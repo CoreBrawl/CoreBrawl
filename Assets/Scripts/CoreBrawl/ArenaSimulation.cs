@@ -1,0 +1,230 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    [Serializable] public class Fighter
+    {
+        public int job, stocks = 3, face = 1, jumps;
+        public float x, y, vx, vy, damage, attackCD, specialCD, dashCD, invincible, stun, animation;
+        public bool ready, ultimate, grounded;
+        public int previous;
+    }
+    [Serializable] public class Shot
+    {
+        public int owner, style;
+        public float x, y, vx, vy, radius, damage, force, life;
+    }
+    [Serializable] public class Pulse
+    {
+        public float x, y, radius, life;
+        public int style;
+    }
+    [Serializable] public class MatchState
+    {
+        public Fighter[] players = { new Fighter(), new Fighter { face = -1 } };
+        public List<Shot> shots = new List<Shot>();
+        public List<Pulse> pulses = new List<Pulse>();
+        public int phase, map, winner = -1, eventId;
+        public float time, countdown, coreTimer = 12, coreHP;
+        public string notice = "CHOOSE YOUR FIGHTER";
+    }
+    public struct Platform
+    {
+        public float x, y, w;
+        public bool fragile, warning;
+        public Platform(float x, float y, float w, bool fragile = false, bool warning = false)
+        { this.x = x; this.y = y; this.w = w; this.fragile = fragile; this.warning = warning; }
+    }
+    public struct Controls
+    {
+        public float move;
+        public int buttons;
+        public Controls(float move, int buttons) { this.move = move; this.buttons = buttons; }
+    }
+
+    // Entire match is simulated by the host; clients only submit controls.
+    public class ArenaSimulation
+    {
+        public const int Jump = 1, Attack = 2, Special = 4, Dash = 8, Ultimate = 16;
+        public static readonly string[] Names = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
+        public static readonly string[] MapNames = { "SKYLINE", "DRIFT STATION", "FRACTURE" };
+        public MatchState state = new MatchState();
+        static readonly float[] Speeds = { 6.7f, 8.9f, 6.1f, 7.2f };
+
+        public static List<Platform> Platforms(int map, float time)
+        {
+            var p = new List<Platform> { new Platform(0, -2, map == 2 ? 11 : 15) };
+            if (map == 0) { p.Add(new Platform(-4.8f, .5f, 4)); p.Add(new Platform(4.8f, .5f, 4)); p.Add(new Platform(0, 3, 3.5f)); }
+            if (map == 1) { p.Add(new Platform(Mathf.Sin(time * .65f) * 5, .7f, 4)); p.Add(new Platform(-6, 2.5f + Mathf.Sin(time) * 1.2f, 3)); p.Add(new Platform(6, 2.5f - Mathf.Sin(time) * 1.2f, 3)); }
+            if (map == 2)
+            {
+                float cycle = time % 8;
+                if (cycle < 6) { p.Add(new Platform(-6.5f, .4f, 4, true, cycle > 4.5f)); p.Add(new Platform(6.5f, .4f, 4, true, cycle > 4.5f)); }
+                p.Add(new Platform(0, 2, 3));
+            }
+            return p;
+        }
+
+        public void StartMatch()
+        {
+            int a = state.players[0].job, b = state.players[1].job, map = state.map;
+            state = new MatchState { map = map, phase = 1, countdown = 3, notice = "GET READY" };
+            state.players[0].job = a; state.players[1].job = b;
+            Respawn(0); Respawn(1);
+        }
+        public void Lobby()
+        {
+            state.phase = 0; state.players[0].ready = state.players[1].ready = false;
+            state.shots.Clear(); state.pulses.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
+        }
+        void Event(string text) { state.notice = text; state.eventId++; }
+        void Respawn(int i)
+        {
+            var p = state.players[i]; p.x = i == 0 ? -4 : 4; p.y = 4.5f;
+            p.vx = p.vy = p.damage = p.stun = p.animation = 0; p.jumps = 0;
+            p.face = i == 0 ? 1 : -1; p.invincible = 2.2f; p.ultimate = false;
+            p.grounded = false; p.attackCD = p.specialCD = p.dashCD = 0; p.previous = 0;
+        }
+        public Controls Bot(int i)
+        {
+            var p = state.players[i]; var e = state.players[1 - i];
+            float tx = state.coreHP > 0 ? 0 : e.x;
+            float ty = state.coreHP > 0 ? 1.4f : e.y;
+            float dx = tx - p.x;
+            int buttons = 0;
+            float range = p.job >= 2 ? 4 : 1.2f;
+            float move = Mathf.Abs(dx) > range ? Mathf.Sign(dx) : 0;
+            if (p.x > 7) move = -1; if (p.x < -7) move = 1;
+            // Pulse jump to allow both grounded jumps and airborne recovery.
+            if ((ty > p.y + 1 || p.y < -2.5f || Mathf.Abs(p.x) > 7) && ((int)(state.time * 4) % 3 == 0)) buttons |= Jump;
+            if (Mathf.Abs(dx) < (p.job >= 2 ? 11 : 2.5f)) buttons |= Attack;
+            if (Mathf.Abs(dx) < 5) buttons |= Special;
+            if (p.ultimate && Mathf.Abs(dx) < 7) buttons |= Ultimate;
+            if (move != 0 && p.stun <= 0) p.face = dx < 0 ? -1 : 1;
+            return new Controls(move, buttons);
+        }
+        public void Tick(float dt, Controls a, Controls b)
+        {
+            if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
+            if (state.phase != 2) return;
+            state.time += dt;
+            for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
+            if (state.coreHP <= 0) { state.coreTimer -= dt; if (state.coreTimer <= 0) { state.coreHP = 100; Event("CORE ONLINE  /  LAST HIT CLAIMS IT"); } }
+            Move(0, a, dt); Move(1, b, dt);
+            for (int n = state.shots.Count - 1; n >= 0; n--)
+            {
+                var s = state.shots[n]; float ox = s.x, oy = s.y;
+                s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+                var target = state.players[1 - s.owner];
+                if (SegmentDistance(target.x, target.y, ox, oy, s.x, s.y) < s.radius + .6f && target.invincible <= 0)
+                { Hit(s.owner, 1 - s.owner, s.damage, s.force, s.vx == 0 ? Mathf.Sign(target.x - ox) : Mathf.Sign(s.vx)); s.life = 0; }
+                else if (state.coreHP > 0 && SegmentDistance(0, 1.3f, ox, oy, s.x, s.y) < s.radius + .65f)
+                { CoreHit(s.owner, s.damage); s.life = 0; }
+                if (s.life <= 0) { Flash(s.x, s.y, s.radius + .3f, s.style); state.shots.RemoveAt(n); }
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                var p = state.players[i];
+                if (Mathf.Abs(p.x) > 13.8f || p.y < -7.5f || p.y > 11)
+                {
+                    Flash(Mathf.Clamp(p.x, -12, 12), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
+                    p.stocks--; Event("P" + (i + 1) + " RING OUT");
+                    if (p.stocks <= 0) { state.winner = 1 - i; state.phase = 3; Event("P" + (2 - i) + " WINS"); return; }
+                    Respawn(i);
+                }
+            }
+        }
+        static float SegmentDistance(float x, float y, float ax, float ay, float bx, float by)
+        {
+            var a = new Vector2(ax, ay); var b = new Vector2(bx, by); var p = new Vector2(x, y);
+            var v = b - a; float t = v.sqrMagnitude < .0001f ? 0 : Mathf.Clamp01(Vector2.Dot(p - a, v) / v.sqrMagnitude);
+            return Vector2.Distance(p, a + t * v);
+        }
+        void Move(int i, Controls c, float dt)
+        {
+            var p = state.players[i];
+            p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt;
+            int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
+            if (p.stun <= 0)
+            {
+                p.vx = Mathf.MoveTowards(p.vx, c.move * Speeds[p.job], dt * (p.grounded ? 55 : 22));
+                if (c.move != 0) p.face = c.move > 0 ? 1 : -1;
+                if ((pressed & Jump) != 0 && p.jumps < 2) { p.vy = 11.8f; p.jumps++; p.grounded = false; Flash(p.x, p.y - .6f, .6f, i); }
+                if ((c.buttons & Dash) != 0 && p.dashCD <= 0) { p.vx = p.face * 22; p.vy = Mathf.Max(0, p.vy); p.invincible = .18f; p.stun = .15f; p.dashCD = 1.2f; Flash(p.x, p.y, 1, i); }
+                if ((c.buttons & Attack) != 0 && p.attackCD <= 0) AttackWith(i, false);
+                if ((c.buttons & Special) != 0 && p.specialCD <= 0) AttackWith(i, true);
+                if ((pressed & Ultimate) != 0 && p.ultimate) UltimateWith(i);
+            }
+            float bottom = p.y - .65f;
+            p.vy -= 28 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.grounded = false;
+            foreach (var platform in Platforms(state.map, state.time))
+            {
+                if (p.vy <= 0 && bottom >= platform.y - .15f && p.y - .65f <= platform.y && Mathf.Abs(p.x - platform.x) < platform.w / 2 + .25f)
+                { p.y = platform.y + .65f; p.vy = 0; p.grounded = true; p.jumps = 0; break; }
+            }
+        }
+        void AttackWith(int i, bool special)
+        {
+            var p = state.players[i]; p.animation = .2f;
+            if (special) p.specialCD = p.job == 1 ? 2.4f : 3.5f;
+            else p.attackCD = new[] { .45f, .22f, .52f, .2f }[p.job];
+            switch (p.job)
+            {
+                case 0:
+                    if (special) { p.vx = p.face * 19; p.stun = .16f; }
+                    Melee(i, special ? 3.4f : 2.1f, special ? 22 : 13, special ? 11 : 8); break;
+                case 1:
+                    if (special) { p.x += p.face * 2.7f; p.invincible = .2f; }
+                    Melee(i, special ? 3.2f : 1.7f, special ? 15 : 7, special ? 8 : 5.5f); break;
+                case 2:
+                    if (special) Area(i, p.x + p.face * 2.2f, p.y, 3, 22, 9);
+                    else Projectile(i, p.x + p.face * .7f, p.y, p.face * 12, 0, .32f, 11, 6, 2); break;
+                case 3:
+                    if (special) for (int k = -1; k <= 1; k++) Projectile(i, p.x + p.face * .7f, p.y, p.face * 17, k * 4, .2f, 9, 7, 3);
+                    else Projectile(i, p.x + p.face * .7f, p.y, p.face * 22, 0, .12f, 5, 4.5f, 3); break;
+            }
+        }
+        void Melee(int i, float range, float damage, float force)
+        {
+            var p = state.players[i]; var t = state.players[1 - i];
+            Flash(p.x + p.face * range * .55f, p.y, range * .7f, p.job + 2);
+            if ((t.x - p.x) * p.face >= -.4f && Mathf.Abs(t.x - p.x) < range && Mathf.Abs(t.y - p.y) < 1.5f) Hit(i, 1 - i, damage, force, p.face);
+            if (state.coreHP > 0 && -p.x * p.face >= -.4f && Mathf.Abs(p.x) < range + .3f && Mathf.Abs(p.y - 1.3f) < 1.6f) CoreHit(i, damage);
+        }
+        void Area(int i, float x, float y, float r, float damage, float force)
+        {
+            Flash(x, y, r, state.players[i].job + 2);
+            var t = state.players[1 - i];
+            if (Vector2.Distance(new Vector2(t.x, t.y), new Vector2(x, y)) < r + .5f) Hit(i, 1 - i, damage, force, t.x >= x ? 1 : -1);
+            if (state.coreHP > 0 && Vector2.Distance(new Vector2(0, 1.3f), new Vector2(x, y)) < r + .5f) CoreHit(i, damage);
+        }
+        void UltimateWith(int i)
+        {
+            var p = state.players[i]; var target = state.players[1 - i]; p.ultimate = false;
+            p.invincible = .6f; Event(Names[p.job] + "  /  ULTIMATE");
+            if (p.job == 0) { Projectile(i, p.x + p.face, p.y, p.face * 19, 0, 1.5f, 42, 17, 0); }
+            if (p.job == 1) { p.x = target.x - target.face; p.y = target.y; Area(i, target.x, target.y, 2.8f, 38, 16); }
+            if (p.job == 2) { for (int k = -1; k <= 1; k++) Projectile(i, target.x + k * 2.2f, 8 + Mathf.Abs(k), 0, -14, .9f, 32, 14, 2); }
+            if (p.job == 3) { for (int k = -2; k <= 2; k++) Projectile(i, target.x + k * 1.8f, 8 + Mathf.Abs(k), 0, -17, .55f, 23, 12, 3); }
+        }
+        void Projectile(int owner, float x, float y, float vx, float vy, float radius, float damage, float force, int style)
+        { state.shots.Add(new Shot { owner = owner, x = x, y = y, vx = vx, vy = vy, radius = radius, damage = damage, force = force, style = style, life = 2.4f }); }
+        void Hit(int owner, int victim, float damage, float force, float direction)
+        {
+            var p = state.players[victim]; if (p.invincible > 0) return;
+            p.damage += damage; float power = force * (1 + p.damage / 65);
+            p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
+            p.stun = Mathf.Min(.65f, .14f + p.damage / 450); p.invincible = .12f;
+            Flash(p.x, p.y, .9f, owner); state.eventId++;
+        }
+        void CoreHit(int i, float damage)
+        {
+            state.coreHP = Mathf.Max(0, state.coreHP - damage); Flash(0, 1.3f, .9f, 4);
+            if (state.coreHP == 0) { state.players[i].ultimate = true; state.coreTimer = 22; Event("P" + (i + 1) + " CLAIMED THE CORE  /  PRESS I"); }
+        }
+        void Flash(float x, float y, float r, int style)
+        { if (state.pulses.Count < 50) state.pulses.Add(new Pulse { x = x, y = y, radius = r, life = .3f, style = style }); }
+    }
+}

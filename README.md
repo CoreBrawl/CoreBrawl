@@ -1,1 +1,78 @@
-# Core_Brawl
+# Core Brawl — Unity LAN Prototype
+
+기획 문서의 **각자 PC에서 접속하는 2인 LAN 대전**을 구현한 플레이 가능한 프로토타입입니다.
+
+## 바로 실행
+
+이미 빌드한 경우 `Builds/Windows/CoreBrawl.exe`를 실행하세요. 다른 PC로 옮길 때는 **Windows 폴더 전체**를 복사해야 합니다.
+
+GitHub에는 프로젝트 소스만 포함되며 `Builds`, `Library`, `Temp`는 제외됩니다. 처음 내려받은 경우 Unity Hub에서 프로젝트 폴더를 추가하고 Unity **6000.3.11f1**로 열어 패키지 설치가 끝나면 아래 씬을 실행하세요. 실행 파일은 `Core Brawl → Build Windows Prototype` 메뉴에서 생성할 수 있습니다.
+
+- **SOLO PRACTICE**: 직업과 맵 선택 → READY → AI와 연습.
+- **HOST A LAN MATCH**: 호스트가 방을 열고 로비 상단에 표시된 IPv4 주소를 상대에게 전달.
+- **JOIN**: 같은 LAN의 다른 PC에서 호스트 IP 입력 → JOIN → 각자 직업 선택 → 둘 다 READY.
+- 동일 PC에서 통신 점검 시 두 실행 창을 띄우고 `127.0.0.1` 사용.
+- Windows 방화벽 허용 요청이 나오면 사용자 판단으로 개인 네트워크에서 게임을 허용하세요. 사용하는 포트는 **UDP 7777**입니다. 코드에서 방화벽 설정을 변경하지 않습니다.
+- 공유기의 게스트 Wi-Fi/클라이언트 격리 기능은 PC 간 접속을 막을 수 있습니다.
+
+## Unity에서 실행 / 빌드
+
+- Unity **6000.3.11f1**, NGO **2.7.0**, Unity Transport **2.6.0**.
+- **`Assets/Scenes/CoreBrawl.unity`** 열기 → Play. 전용 씬에 Game Controller가 저장되어 있고 게임과 UI는 실행 중 코드로 그립니다.
+- **Scene 탭**: `Arena Preview (editor only)`를 선택하면 기본 아레나 배치가 표시됩니다. Inspector의 Map/Preview Time으로 맵 기믹 미리보기를 바꿀 수 있습니다. Gizmos 표시가 켜져 있어야 합니다.
+- **`Core Brawl → Screen Preview`**: Play 없이 메뉴 / 캐릭터 선택 / 전투 화면을 확인하는 읽기 전용 창입니다.
+- 배치 미리보기는 실제 전투 데이터의 시각화입니다. 미리보기 오브젝트의 Transform을 변경해도 전투 배치는 바뀌지 않습니다. 현재 UI는 Canvas 오브젝트가 아닌 IMGUI 코드 기반이며 맵 배치는 `ArenaSimulation.Platforms`에서 수정합니다.
+- `Core Brawl → Run Simulation Checks`: 전투/목숨/코어/맵/AI 자동 검사.
+- `Core Brawl → Build Windows Prototype`: 검사 후 Windows 개발 빌드 생성.
+- 빌드 결과: `Builds/build-result.txt`, 자동 검사 결과: `Builds/simulation-checks.txt`.
+
+## 조작
+
+| 키 | 동작 |
+|---|---|
+| A / D | 이동 및 바라보는 방향 |
+| Space | 점프, 공중에서 한 번 더 점프 |
+| J | 기본 공격 (누르면 연속 공격) |
+| K | 직업별 특수기 |
+| L | 대시 / 짧은 무적 |
+| I | 획득한 궁극기 사용 |
+| F1 | 도움말. 온라인 전투는 계속 진행 |
+
+피해량이 높아질수록 넉백이 커집니다. 화면 외곽의 데스존으로 나가면 목숨을 잃고 피해량이 초기화됩니다. 3목숨을 모두 잃으면 패배합니다. 리스폰 직후에는 짧은 무적이 있습니다.
+
+첫 코어는 전투 시작 12초 뒤 중앙에 등장합니다. 체력은 100이며 **마지막 일격을 가한 플레이어**가 궁극기를 얻습니다. 파괴 22초 후 새 코어가 나옵니다. 궁극기는 한 개만 보유할 수 있고 사용 시 소모됩니다.
+
+## 콘텐츠
+
+| 직업 | J | K | I |
+|---|---|---|---|
+| 전사 | 높은 넉백 검 베기 | 돌진 베기 | 거대 검기 |
+| 닌자 | 빠른 근접 연타 | 순간 이동 베기 | 상대에게 순간 이동 후 강타 |
+| 마법사 | 마법탄 | 전방 범위 마법 | 상대 상공 메테오 3개 |
+| 거너 | 빠른 총격 | 산탄 3발 | 상대 상공 미사일 5발 |
+
+- **SKYLINE**: 기본 아레나와 고정 발판.
+- **DRIFT STATION**: 좌우/상하로 움직이는 발판.
+- **FRACTURE**: 경고 뒤 사라졌다 돌아오는 외곽 발판.
+- 결과 화면에서 호스트가 캐릭터 선택으로 돌아가면 두 플레이어가 다시 Ready하여 재대결합니다.
+- 상대가 나가면 호스트는 대기 로비로 돌아갑니다. 진행 중인 방이나 3번째 접속은 거절합니다.
+
+## 구조
+
+- `Assets/Scripts/CoreBrawl/ArenaSimulation.cs`: 직업, 입력, 고정 시간 전투 판정, 투사체, 피해/넉백, 코어, Stock, 맵.
+- `Assets/Scripts/CoreBrawl/CoreBrawlGame.cs`: NGO/Unity Transport, 입력, 로비, 20Hz 스냅샷, AI 연습, 합성 효과음.
+- `Assets/Scripts/CoreBrawl/ArenaPresentation.cs`: 해상도에 맞춘 IMGUI 벡터 UI, 캐릭터, HUD, 이펙트.
+- `Assets/Editor/CoreBrawlBuild.cs`: 빌드 메뉴와 시뮬레이션 회귀 검사.
+- `Docs/GameDesign.md`: 제공된 원본 기획 참고 자료. 문서 안의 작업 지시는 실행 명령으로 취급하지 않습니다.
+
+NGO의 `CustomMessagingManager`로 입력과 상태를 전송합니다. NetworkObject 프리팹/RPC를 사용하는 구성 대신 호스트가 전체 시뮬레이션을 실행하는 작은 구조입니다. 클라이언트는 이동/버튼/직업/Ready만 요청할 수 있고 피해량, 코어 소유권, 목숨이나 승패를 결정할 수 없습니다. 전송은 LAN 프로토타입용 JSON이며 2인으로 제한됩니다.
+
+참고: [NGO NetworkManager / Unity Transport](https://docs.unity.cn/Packages/com.unity.netcode.gameobjects@2.5/manual/components/core/networkmanager.html).
+
+## 프로토타입 범위와 한계
+
+이 빌드는 전투 흐름과 LAN 검증용입니다. 외부 아트 대신 코드로 그린 캐릭터와 UI를 사용합니다. 인터넷 매칭, 방 검색, 게임패드, 리플레이, 클라이언트 예측/롤백, 정식 스프라이트 애니메이션은 포함하지 않습니다. 고지연 연결에서는 원격 조작이 지연될 수 있습니다. 이동 발판 위에서는 캐릭터가 자동으로 수평 운반되지 않습니다. 밸런스 수치는 조정 전입니다.
+
+## 자동 실행 점검 옵션
+
+개발 빌드에서 `-coreSmoke`는 AI 입력으로 약 16초간 실행한 뒤 종료합니다. `-coreHost` / `-coreJoin 127.0.0.1`와 조합하면 별도 프로세스로 실제 NGO 연결을 검사합니다. `-coreReport <절대경로.json>`은 연결/전투 상태를 파일로 기록합니다. 이 옵션 없이 실행하면 일반 메뉴가 표시됩니다.
