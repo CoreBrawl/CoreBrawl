@@ -2,11 +2,28 @@
 
 기획 문서의 **각자 PC에서 접속하는 2인 LAN 대전**을 구현한 플레이 가능한 프로토타입입니다.
 
+## 개발 환경
+
+- **Unity 6.3 LTS — 6000.3.27f1**로 프로젝트를 열어 주세요. 팀원 모두 같은 버전을 사용합니다.
+- Netcode for GameObjects **2.13.3**, Unity Transport **2.7.4**.
+- 패키지 버전은 `Packages/manifest.json`과 `Packages/packages-lock.json`에 기록되어 있습니다.
+
+## 새 타이틀 화면
+
+`Assets/Scenes/Title.unity`를 열고 **Play**를 누르면 확인할 수 있습니다.
+
+- 배경과 로고 페이드인, 로고 크기 전환, 코어 부유·맥동, 시작 안내 문구 점멸.
+- `Title Canvas` 아래의 Background / Floating Core / Core Brawl Logo / Press Any Button / Intro Fade를 Inspector에서 개별 편집할 수 있습니다.
+- 이미지는 `Assets/UI/Title`, 한글 폰트와 라이선스는 `Assets/UI/Fonts`에 있습니다.
+- `Core Brawl → Run Title Checks`에서 페이드 시간 계산을 검사합니다.
+- 현재는 타이틀 화면까지 구현했습니다. 키보드 또는 마우스 입력 시 다음 화면 연결 예정 안내가 표시되며, 모드 선택 화면과 사운드는 아직 없습니다.
+- 기존 `CoreBrawl.unity` 전투 씬과 Windows 프로토타입 빌드 메뉴는 그대로 사용합니다. 빌드 메뉴는 아직 새 타이틀 씬을 포함하지 않습니다.
+
 ## 바로 실행
 
 이미 빌드한 경우 `Builds/Windows/CoreBrawl.exe`를 실행하세요. 다른 PC로 옮길 때는 **Windows 폴더 전체**를 복사해야 합니다.
 
-GitHub에는 프로젝트 소스만 포함되며 `Builds`, `Library`, `Temp`는 제외됩니다. 처음 내려받은 경우 Unity Hub에서 프로젝트 폴더를 추가하고 Unity **6000.3.11f1**로 열어 패키지 설치가 끝나면 아래 씬을 실행하세요. 실행 파일은 `Core Brawl → Build Windows Prototype` 메뉴에서 생성할 수 있습니다.
+GitHub에는 프로젝트 소스만 포함되며 `Builds`, `Library`, `Temp`는 제외됩니다. 처음 내려받은 경우 Unity Hub에서 프로젝트 폴더를 추가하고 Unity **6000.3.27f1**로 열어 패키지 설치가 끝나면 아래 씬을 실행하세요. 실행 파일은 `Core Brawl → Build Windows Prototype` 메뉴에서 생성할 수 있습니다.
 
 - **SOLO PRACTICE**: 직업과 맵 선택 → READY → AI와 연습.
 - **HOST A LAN MATCH**: 호스트가 방을 열고 로비 상단에 표시된 IPv4 주소를 상대에게 전달.
@@ -17,11 +34,11 @@ GitHub에는 프로젝트 소스만 포함되며 `Builds`, `Library`, `Temp`는 
 
 ## Unity에서 실행 / 빌드
 
-- Unity **6000.3.11f1**, NGO **2.7.0**, Unity Transport **2.6.0**.
+- Unity **6000.3.27f1**, NGO **2.13.3**, Unity Transport **2.7.4**.
 - **`Assets/Scenes/CoreBrawl.unity`** 열기 → Play. 전용 씬에 Game Controller가 저장되어 있고 게임과 UI는 실행 중 코드로 그립니다.
 - **Scene 탭**: `Arena Preview (editor only)`를 선택하면 기본 아레나 배치가 표시됩니다. Inspector의 Map/Preview Time으로 맵 기믹 미리보기를 바꿀 수 있습니다. Gizmos 표시가 켜져 있어야 합니다.
 - **`Core Brawl → Screen Preview`**: Play 없이 메뉴 / 캐릭터 선택 / 전투 화면을 확인하는 읽기 전용 창입니다.
-- 배치 미리보기는 실제 전투 데이터의 시각화입니다. 미리보기 오브젝트의 Transform을 변경해도 전투 배치는 바뀌지 않습니다. 현재 UI는 Canvas 오브젝트가 아닌 IMGUI 코드 기반이며 맵 배치는 `ArenaSimulation.Platforms`에서 수정합니다.
+- 배치 미리보기는 실제 전투 데이터의 시각화입니다. 미리보기 오브젝트의 Transform을 변경해도 전투 배치는 바뀌지 않습니다. 기존 전투 프로토타입의 UI는 Canvas 오브젝트가 아닌 IMGUI 코드 기반이며 맵 배치는 `ArenaSimulation.Platforms`에서 수정합니다.
 - `Core Brawl → Run Simulation Checks`: 전투/목숨/코어/맵/AI 자동 검사.
 - `Core Brawl → Build Windows Prototype`: 검사 후 Windows 개발 빌드 생성.
 - 빌드 결과: `Builds/build-result.txt`, 자동 검사 결과: `Builds/simulation-checks.txt`.

@@ -34,6 +34,7 @@ namespace CoreBrawl
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            if (FindFirstObjectByType<TitleScreen>() != null) return;
             if (FindFirstObjectByType<CoreBrawlGame>() == null)
                 new GameObject("Core Brawl • Runtime").AddComponent<CoreBrawlGame>();
         }
