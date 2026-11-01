@@ -1,5 +1,7 @@
 # Core Brawl — Unity LAN Prototype
 
+GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
+
 기획 문서의 **각자 PC에서 접속하는 2인 LAN 대전**을 구현한 플레이 가능한 프로토타입입니다.
 
 ## 개발 환경
@@ -16,7 +18,13 @@
 - `Title Canvas` 아래의 Background / Floating Core / Core Brawl Logo / Press Any Button / Intro Fade를 Inspector에서 개별 편집할 수 있습니다.
 - 이미지는 `Assets/UI/Title`, 한글 폰트와 라이선스는 `Assets/UI/Fonts`에 있습니다.
 - `Core Brawl → Run Title Checks`에서 페이드 시간 계산을 검사합니다.
-- 현재는 타이틀 화면까지 구현했습니다. 키보드 또는 마우스 입력 시 다음 화면 연결 예정 안내가 표시되며, 모드 선택 화면과 사운드는 아직 없습니다.
+- 타이틀에서 키보드 또는 마우스 버튼을 누르면 훈련장 / 멀티 플레이 모드 선택 화면으로 전환됩니다. 뒤로가기 버튼 또는 Escape로 타이틀에 돌아올 수 있습니다.
+- 두 모드 카드와 뒤로가기 버튼에는 마우스 hover 확대·청록색 테두리 발광·누름 효과가 있습니다. UI는 `Title Canvas/Mode Selection`에서 편집합니다. 편집 모드에서 미리 보려면 해당 CanvasGroup의 Alpha를 1로 설정하세요(실행 시 자동 초기화).
+- 멀티 플레이 카드를 누르면 방 만들기 / 게임 참가 LAN 화면으로 이동합니다. LAN 화면의 뒤로가기 또는 Escape는 모드 선택으로 돌아옵니다. LAN 카드와 뒤로가기에도 확대·청록색 발광·누름 효과가 있습니다.
+- 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. IPv4 주소 입력, 접속 버튼의 형식 검사, 취소/Escape 닫기와 버튼 hover를 지원합니다. 팝업은 최초 클릭 시 `LAN Connection/Join IP Dialog` 아래에 생성됩니다.
+- 훈련장과 방 만들기는 선택 안내만 표시합니다. COM 전투·실제 방 생성 및 접속·사운드는 연결하지 않았습니다.
+- LAN 화면은 `Title Canvas/Mode Selection/LAN Connection`, 일러스트는 `Assets/UI/LAN`에 있습니다. `Core Brawl → Run LAN Checks`로 왕복 전환·선택 안내·버튼 및 hover 연결을 검사합니다.
+- 모드 선택 이미지는 `Assets/UI/ModeSelect`에 있습니다. `Core Brawl → Run Menu Checks`에서 버튼·hover 연결과 전환 참조를 검사합니다.
 - 기존 `CoreBrawl.unity` 전투 씬과 Windows 프로토타입 빌드 메뉴는 그대로 사용합니다. 빌드 메뉴는 아직 새 타이틀 씬을 포함하지 않습니다.
 
 ## 바로 실행
