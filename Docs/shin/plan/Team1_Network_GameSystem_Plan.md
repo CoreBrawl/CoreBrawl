@@ -302,25 +302,26 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 대응: §17 2단계. 담당: Host/Client, IP 접속, NetworkManager, Transport.
 
-- [ ] `Bootstrap.unity` 생성, 루트에 NetworkManager + UnityTransport 배치
-- [ ] Build Settings 순서 지정: Bootstrap, Title, Lobby, Game
-- [ ] `CoreBrawlBuild.cs:32`를 `EditorBuildSettings.scenes` 기반으로 변경
-- [ ] `CoreBrawlGame.Boot()` 제거. 프로토타입 씬은 씬에 저장된 컨트롤러로 계속 실행되는지 확인
-- [ ] `ConnectionManager` 작성: 상태 머신, Start/Leave, `ShutdownInProgress` 대기
-- [ ] 접속 승인: 인원 2명 제한, 로비 단계만 허용, 빌드 버전 비교
+- [x] `Bootstrap.unity` 생성, 루트에 NetworkManager + UnityTransport 배치
+- [x] Build Settings 순서 지정: Bootstrap, Title, Lobby, Game (Lobby, Game은 빈 씬. M3까지 CoreBrawl을 5번째로 유지)
+- [x] `CoreBrawlBuild.cs:32`를 `EditorBuildSettings.scenes` 기반으로 변경
+- [x] `CoreBrawlGame.Boot()` 제거. 프로토타입 씬은 `-corePrototype`으로 실행해 확인
+- [x] `ConnectionManager` 작성: 상태 머신, Start/Leave, `ShutdownInProgress` 대기
+- [x] 접속 승인: 인원 2명 제한, 로비 단계만 허용, 빌드 버전 비교
   - `NetworkConfig.ConnectionData`에 `Application.version`을 담아 비교
   - 거절 사유 코드: `ROOM_FULL`, `MATCH_IN_PROGRESS`, `VERSION_MISMATCH` → 한국어 문구로 변환
-- [ ] 전송 설정: `ConnectTimeoutMS` 1000 × `MaxConnectAttempts` 10, `DisconnectTimeoutMS` 5000 (Wi-Fi 테스트에서 오탐이 나면 상향)
-- [ ] `ModeSelectionScreen.CreateRoom`, `LanJoinDialog.Submit` 연결. 실패 사유를 팝업에 표시
-- [ ] `CoreBrawlLanSetup.CheckNavigation`에서 실제 Host 시작이 호출되지 않도록 수정
-- [ ] `LocalAddressProvider`: 활성 상태이고 게이트웨이가 있는 Ethernet, Wi-Fi 주소만 표시
+  - `MatchInProgress`는 M3의 GameManager가 설정한다. 지금은 항상 false
+- [x] 전송 설정: `ConnectTimeoutMS` 1000 × `MaxConnectAttempts` 9, `DisconnectTimeoutMS` 5000 (Wi-Fi 테스트에서 오탐이 나면 상향). 10회로는 실패까지 10초를 넘겨 9회로 변경
+- [x] `ModeSelectionScreen.CreateRoom`, `LanJoinDialog.Submit` 연결. 실패 사유를 팝업에 표시
+- [x] `CoreBrawlLanSetup.CheckNavigation`에서 실제 Host 시작이 호출되지 않도록 수정
+- [x] `LocalAddressProvider`: 활성 상태이고 게이트웨이가 있는 Ethernet, Wi-Fi 주소만 표시
 
 **완료 기준:**
 
-- 타이틀에서 방 만들기 → 다른 PC에서 IP 입력 → 접속 성공
-- 잘못된 IP는 10초 안에 실패 문구 표시
-- 3번째 접속이 사유와 함께 거절됨
-- `-coreHost`, `-coreJoin` 자동 점검 옵션을 새 ConnectionManager에서 유지
+- [ ] 타이틀에서 방 만들기 → 다른 PC에서 IP 입력 → 접속 성공 (두 PC와 버튼 클릭 경로 미검증)
+- [x] 잘못된 IP는 10초 안에 실패 문구 표시
+- [x] 3번째 접속이 사유와 함께 거절됨
+- [x] `-coreHost`, `-coreJoin` 자동 점검 옵션을 새 ConnectionManager에서 유지
 
 ### M2. 씬 전환 + 플레이어 생성 + 이동 동기화 (3일)
 

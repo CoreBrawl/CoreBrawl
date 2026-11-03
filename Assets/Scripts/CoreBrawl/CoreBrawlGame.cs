@@ -31,20 +31,14 @@ namespace CoreBrawl
         AudioClip tickSound;
         int lastSoundEvent;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot()
-        {
-            if (FindFirstObjectByType<TitleScreen>() != null) return;
-            if (FindFirstObjectByType<CoreBrawlGame>() == null)
-                new GameObject("Core Brawl • Runtime").AddComponent<CoreBrawlGame>();
-        }
         void Awake()
         {
             if (!Application.isPlaying || (gameObject.hideFlags & HideFlags.DontSave) != 0) return;
             Application.runInBackground = true; Application.targetFrameRate = 60;
             Time.fixedDeltaTime = 1f / 60;
             if (Camera.main != null) Camera.main.backgroundColor = new Color(.035f, .05f, .09f);
-            try { localIP = string.Join(" / ", Dns.GetHostAddresses(Dns.GetHostName()).Where(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork).Select(a => a.ToString())); } catch { }
+            var addresses = LocalAddressProvider.GetAddresses();
+            if (addresses.Count > 0) localIP = string.Join(" / ", addresses);
             var go = new GameObject("Core Brawl • Network");
             network = go.AddComponent<NetworkManager>(); transport = go.AddComponent<UnityTransport>();
             network.NetworkConfig = new NetworkConfig { NetworkTransport = transport, EnableSceneManagement = false, ConnectionApproval = true, TickRate = 30 };

@@ -86,7 +86,14 @@ namespace CoreBrawl
             address.ActivateInputField();
         }
 
-        public void Close() { gameObject.SetActive(false); }
+        public void Close()
+        {
+            var connection = ConnectionManager.Instance;
+            if (connection != null && connection.State == ConnectionState.Connecting) connection.Leave();
+            gameObject.SetActive(false);
+        }
+
+        public void ShowMessage(string text) { message.text = text; }
 
         void OnDisable()
         {
@@ -104,8 +111,9 @@ namespace CoreBrawl
                 address.ActivateInputField();
                 return;
             }
-            // shortcut: validate only until the new menu is connected to the LAN transport.
-            message.text = "IP 입력 완료 · 실제 접속 기능은 아직 연결되지 않았습니다";
+            var connection = ConnectionManager.Instance;
+            if (connection != null) connection.Join(address.text.Trim());
+            else message.text = ModeSelectionScreen.NoNetworkMessage;
         }
 
         static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)
