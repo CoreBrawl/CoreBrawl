@@ -37,6 +37,7 @@ public static class CoreBrawlLanSetup
         var art = Picture("Button Art", back, "Assets/UI/ModeSelect/Mode_Button.png", Vector2.zero, new Vector2(310, 103));
         Label("Label", back, "‹  뒤로가기", Vector2.zero, new Vector2(270, 70), 26);
         Hover(back, art);
+        mode.joinDialogButtonSprite = art.sprite;
         mode.lanStatus = Label("Status", panel, "같은 로컬 네트워크에서 함께 플레이하세요", new Vector2(220, -440), new Vector2(1100, 65), 23);
         mode.lanStatus.color = new Color(.65f, .88f, .9f);
         panel.gameObject.SetActive(false);
@@ -63,7 +64,7 @@ public static class CoreBrawlLanSetup
                 if (child.gameObject.activeSelf != (child.gameObject == mode.lanPage))
                     throw new Exception("LAN navigation did not hide the mode menu.");
             mode.CreateRoom();
-            if (!mode.lanStatus.text.StartsWith("방 만들기")) throw new Exception("Host feedback missing.");
+            if (!mode.lanStatus.text.StartsWith("CREATE ROOM")) throw new Exception("Host feedback missing.");
             foreach (var valid in new[] { "192.168.0.10", "127.0.0.1", " 10.0.0.1 " })
                 if (!LanJoinDialog.IsValidAddress(valid)) throw new Exception("Valid IPv4 rejected: " + valid);
             foreach (var invalid in new[] { "", "127.1", "256.1.1.1", "1.2.3.-1", "1..2.3", "host.local", "1.2.3.4:7777" })

@@ -10,6 +10,7 @@ namespace CoreBrawl
         public Image border;
         public Outline glow;
         public CanvasGroup posterHighlight;
+        public bool posterStyle;
         bool hovered, pressed, initialized;
         Color normalColor;
         Vector3 normalScale;
@@ -31,8 +32,10 @@ namespace CoreBrawl
                 posterHighlight.alpha = Mathf.Lerp(posterHighlight.alpha, hovered ? 1 : 0, blend);
             else
             {
-                border.color = Color.Lerp(border.color, hovered ? new Color(.48f, 1, 1) : normalColor, blend);
-                glow.effectColor = Color.Lerp(glow.effectColor, new Color(0, 1, 1, hovered ? .75f : 0), blend);
+                var tint = posterStyle ? new Color(1, .87f, .7f) : new Color(.48f, 1, 1);
+                var outline = posterStyle ? new Color(1, .22f, .02f, hovered ? .75f : 0) : new Color(0, 1, 1, hovered ? .75f : 0);
+                border.color = Color.Lerp(border.color, hovered ? tint : normalColor, blend);
+                glow.effectColor = Color.Lerp(glow.effectColor, outline, blend);
             }
         }
 
