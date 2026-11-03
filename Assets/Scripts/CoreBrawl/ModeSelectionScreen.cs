@@ -11,7 +11,7 @@ namespace CoreBrawl
         LanJoinDialog joinDialog;
         public bool IsJoinDialogOpen => joinDialog != null && joinDialog.gameObject.activeSelf;
         public bool IsLanVisible => lanPage != null && lanPage.activeSelf;
-        public void SelectTraining() { status.text = "훈련장 선택됨 · COM 전투 연결은 다음 단계에서 진행합니다"; }
+        public void SelectTraining() { status.text = "TRAINING — COM BATTLE COMING NEXT"; }
         public void SelectMultiplayer()
         {
             if (lanPage == null) return;

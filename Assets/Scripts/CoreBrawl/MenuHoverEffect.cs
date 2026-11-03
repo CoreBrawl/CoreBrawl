@@ -9,6 +9,7 @@ namespace CoreBrawl
     {
         public Image border;
         public Outline glow;
+        public CanvasGroup posterHighlight;
         bool hovered, pressed, initialized;
         Color normalColor;
         Vector3 normalScale;
@@ -26,8 +27,13 @@ namespace CoreBrawl
         {
             float blend = 1 - Mathf.Exp(-14 * Time.unscaledDeltaTime);
             transform.localScale = Vector3.Lerp(transform.localScale, normalScale * TargetScale(hovered, pressed), blend);
-            border.color = Color.Lerp(border.color, hovered ? new Color(.48f, 1, 1) : normalColor, blend);
-            glow.effectColor = Color.Lerp(glow.effectColor, new Color(0, 1, 1, hovered ? .75f : 0), blend);
+            if (posterHighlight != null)
+                posterHighlight.alpha = Mathf.Lerp(posterHighlight.alpha, hovered ? 1 : 0, blend);
+            else
+            {
+                border.color = Color.Lerp(border.color, hovered ? new Color(.48f, 1, 1) : normalColor, blend);
+                glow.effectColor = Color.Lerp(glow.effectColor, new Color(0, 1, 1, hovered ? .75f : 0), blend);
+            }
         }
 
         public void OnPointerEnter(PointerEventData e) { hovered = true; }
@@ -37,6 +43,7 @@ namespace CoreBrawl
         void OnDisable()
         {
             hovered = pressed = false;
+            if (posterHighlight != null) posterHighlight.alpha = 0;
             if (!initialized || border == null || glow == null) return;
             transform.localScale = normalScale;
             border.color = normalColor;
