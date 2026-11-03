@@ -13,6 +13,7 @@ namespace CoreBrawl
         public Image fade;
         public Text promptText;
         public CanvasGroup modeSelection;
+        public CanvasGroup posterBackground;
         public UnityEvent startRequested = new UnityEvent();
 
         float age;
@@ -32,6 +33,7 @@ namespace CoreBrawl
             confirmation = 0;
             modeBlend = 0;
             IsModeSelectionVisible = false;
+            if (posterBackground != null) posterBackground.alpha = 1;
             if (modeSelection != null)
             {
                 modeSelection.alpha = 0;
@@ -47,6 +49,7 @@ namespace CoreBrawl
             age += Time.unscaledDeltaTime;
             modeBlend = Mathf.MoveTowards(modeBlend, IsModeSelectionVisible ? 1 : 0, Time.unscaledDeltaTime / .35f);
             float titleAlpha = 1 - Mathf.SmoothStep(0, 1, modeBlend);
+            if (posterBackground != null) posterBackground.alpha = titleAlpha;
             if (modeSelection != null)
             {
                 modeSelection.alpha = 1 - titleAlpha;

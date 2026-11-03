@@ -14,7 +14,8 @@ GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
 
 `Assets/Scenes/Title.unity`를 열고 **Play**를 누르면 확인할 수 있습니다.
 
-- 배경과 로고 페이드인, 로고 크기 전환, 코어 부유·맥동, 시작 안내 문구 점멸.
+- 타이틀은 검정·주황 인쇄 포스터 스타일입니다. 로고 페이드인·크기 전환과 검정색 시작 안내 문구 점멸을 사용하며, 기존 부유 코어 오브젝트는 숨겨 두었습니다.
+- 포스터 이미지는 `Assets/UI/Title/Poster_Title_Background.png`와 `Poster_Title_Logo.png`입니다. `Title Canvas/Poster Background`는 모드 선택 진입 시 사라져 기존 메뉴 배경이 드러납니다. 종이 찢김 연출은 아직 적용하지 않았습니다.
 - `Title Canvas` 아래의 Background / Floating Core / Core Brawl Logo / Press Any Button / Intro Fade를 Inspector에서 개별 편집할 수 있습니다.
 - 이미지는 `Assets/UI/Title`, 한글 폰트와 라이선스는 `Assets/UI/Fonts`에 있습니다.
 - `Core Brawl → Run Title Checks`에서 페이드 시간 계산을 검사합니다.
