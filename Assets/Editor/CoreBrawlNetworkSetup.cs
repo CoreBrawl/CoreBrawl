@@ -5,11 +5,13 @@ using System.Net;
 using System.Net.NetworkInformation;
 using CoreBrawl;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
 
 [InitializeOnLoad]
 public static class CoreBrawlNetworkSetup
@@ -19,6 +21,9 @@ public static class CoreBrawlNetworkSetup
     const string LobbyPath = "Assets/Scenes/Lobby.unity";
     const string GamePath = "Assets/Scenes/Game.unity";
     const string PrefabsPath = "Assets/DefaultNetworkPrefabs.asset";
+    const string PlayerPrefabPath = "Assets/Prefabs/Network/Player_Warrior.prefab";
+    const string PlaceholderSpritePath = "Assets/Art/Placeholder/Placeholder_Square.png";
+    const int TickRate = 60;
     static readonly string[] SceneOrder = { BootstrapPath, TitlePath, LobbyPath, GamePath, CoreBrawlSceneSetup.ScenePath };
 
     static CoreBrawlNetworkSetup()
@@ -45,13 +50,23 @@ public static class CoreBrawlNetworkSetup
             : null;
     }
 
+    // Safe to run again: existing scenes, the player prefab and a populated Game scene are kept as they are.
     [MenuItem("Core Brawl/Setup Network Scenes")]
     public static void Setup()
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit play mode first.");
-        CreateScene(BootstrapPath, AddNetworkRoot);
-        CreateScene(LobbyPath, null);
-        CreateScene(GamePath, null);
+        foreach (var path in new[] { BootstrapPath, LobbyPath, GamePath }) EnsureScene(path);
+        var sprite = EnsurePlaceholderSprite();
+        var player = EnsurePlayerPrefab(sprite);
+        var prefabs = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabsPath);
+        if (prefabs == null) throw new FileNotFoundException("Missing network prefab list.", PrefabsPath);
+        if (!prefabs.Contains(player))
+        {
+            prefabs.Add(new NetworkPrefab { Prefab = player });
+            EditorUtility.SetDirty(prefabs);
+        }
+        EditScene(BootstrapPath, scene => ConfigureNetworkRoot(scene, prefabs));
+        EditScene(GamePath, scene => PopulateGame(scene, player, sprite));
         var others = EditorBuildSettings.scenes.Where(scene => !SceneOrder.Contains(scene.path));
         EditorBuildSettings.scenes = SceneOrder.Select(path => new EditorBuildSettingsScene(path, true)).Concat(others).ToArray();
         AssetDatabase.SaveAssets();
@@ -59,36 +74,152 @@ public static class CoreBrawlNetworkSetup
         Debug.Log("Network scenes ready: " + string.Join(", ", SceneOrder));
     }
 
-    // Additive so the scene the user has open, and any unsaved work in it, stays untouched.
-    static void CreateScene(string path, Action populate)
+    static void EnsureScene(string path)
     {
         if (File.Exists(path)) return;
         var previous = SceneManager.GetActiveScene();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-        SceneManager.SetActiveScene(scene);
-        populate?.Invoke();
         if (!EditorSceneManager.SaveScene(scene, path)) throw new IOException("Could not save " + path);
         SceneManager.SetActiveScene(previous);
         EditorSceneManager.CloseScene(scene, true);
     }
 
-    static void AddNetworkRoot()
+    // Opens the scene additively, so the scene the user has open and any unsaved work in it stay untouched.
+    static void EditScene(string path, Action<Scene> edit)
     {
-        var root = new GameObject("NetworkManager");
-        var network = root.AddComponent<NetworkManager>();
-        var transport = root.AddComponent<UnityTransport>();
-        root.AddComponent<ConnectionManager>();
-        root.AddComponent<Bootstrap>();
+        var previous = SceneManager.GetActiveScene();
+        var scene = SceneManager.GetSceneByPath(path);
+        bool wasOpen = scene.isLoaded;
+        if (!wasOpen) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+        SceneManager.SetActiveScene(scene);
+        try
+        {
+            edit(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + path);
+        }
+        finally
+        {
+            if (previous.IsValid() && previous != scene) SceneManager.SetActiveScene(previous);
+            if (!wasOpen) EditorSceneManager.CloseScene(scene, true);
+        }
+    }
+
+    static void ConfigureNetworkRoot(Scene scene, NetworkPrefabsList prefabs)
+    {
+        var root = scene.GetRootGameObjects().FirstOrDefault(go => go.GetComponent<NetworkManager>() != null);
+        if (root == null)
+        {
+            root = new GameObject("NetworkManager");
+            root.AddComponent<NetworkManager>();
+            root.AddComponent<UnityTransport>();
+            root.AddComponent<ConnectionManager>();
+            root.AddComponent<Bootstrap>();
+        }
+        var network = root.GetComponent<NetworkManager>();
         if (network.NetworkConfig == null) network.NetworkConfig = new NetworkConfig();
         var config = network.NetworkConfig;
-        config.NetworkTransport = transport;
+        config.NetworkTransport = root.GetComponent<UnityTransport>();
         config.ConnectionApproval = true;
-        config.EnableSceneManagement = false;
-        config.TickRate = 30;
-        var prefabs = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabsPath);
-        if (prefabs == null) throw new FileNotFoundException("Missing network prefab list.", PrefabsPath);
+        config.EnableSceneManagement = true;
+        config.TickRate = TickRate;
         if (!config.Prefabs.NetworkPrefabsLists.Contains(prefabs)) config.Prefabs.NetworkPrefabsLists.Add(prefabs);
         EditorUtility.SetDirty(network);
+    }
+
+    static Sprite EnsurePlaceholderSprite()
+    {
+        if (!File.Exists(PlaceholderSpritePath))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(PlaceholderSpritePath));
+            var texture = new Texture2D(4, 4);
+            texture.SetPixels32(Enumerable.Repeat(new Color32(255, 255, 255, 255), 16).ToArray());
+            File.WriteAllBytes(PlaceholderSpritePath, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(PlaceholderSpritePath);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(PlaceholderSpritePath);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 4;
+            importer.filterMode = FilterMode.Point;
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderSpritePath);
+    }
+
+    static GameObject EnsurePlayerPrefab(Sprite sprite)
+    {
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
+        if (existing != null) return existing;
+        Directory.CreateDirectory(Path.GetDirectoryName(PlayerPrefabPath));
+        var root = new GameObject("Player_Warrior");
+        try
+        {
+            root.AddComponent<NetworkObject>();
+            var body = root.AddComponent<Rigidbody2D>();
+            body.gravityScale = 3;
+            body.freezeRotation = true;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            root.AddComponent<CapsuleCollider2D>().size = new Vector2(.8f, 1.6f);
+            var sync = root.AddComponent<NetworkTransform>();
+            sync.AuthorityMode = NetworkTransform.AuthorityModes.Owner;
+            sync.SyncPositionZ = false;
+            sync.SyncRotAngleX = sync.SyncRotAngleY = sync.SyncRotAngleZ = false;
+            sync.SyncScaleX = sync.SyncScaleY = sync.SyncScaleZ = false;
+            root.AddComponent<NetworkRigidbody2D>();
+            root.AddComponent<PlayerNetworkState>();
+            var view = root.AddComponent<PlayerView>();
+            view.body = SpriteChild("Body", root.transform, sprite, Vector3.zero, new Vector2(.8f, 1.6f), 0);
+            view.face = SpriteChild("Face", root.transform, sprite, new Vector3(.22f, .45f, 0), new Vector2(.22f, .22f), 1).transform;
+            view.face.GetComponent<SpriteRenderer>().color = new Color(.05f, .07f, .12f);
+            root.AddComponent<TemporaryPlayerMover>();
+            return PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    static SpriteRenderer SpriteChild(string name, Transform parent, Sprite sprite, Vector3 position, Vector2 size, int order)
+    {
+        var renderer = new GameObject(name).AddComponent<SpriteRenderer>();
+        renderer.transform.SetParent(parent, false);
+        renderer.transform.localPosition = position;
+        renderer.transform.localScale = new Vector3(size.x, size.y, 1);
+        renderer.sprite = sprite;
+        renderer.sortingOrder = order;
+        return renderer;
+    }
+
+    // Placeholder arena: the prototype's main platform and spawn points. Team member 3 replaces it with map prefabs.
+    static void PopulateGame(Scene scene, GameObject player, Sprite sprite)
+    {
+        if (scene.GetRootGameObjects().Any(go => go.GetComponent<PlayerSpawner>() != null)) return;
+        var camera = new GameObject("Main Camera").AddComponent<Camera>();
+        camera.tag = "MainCamera";
+        camera.orthographic = true;
+        camera.orthographicSize = 7;
+        camera.transform.position = new Vector3(0, 1, -10);
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = new Color(.035f, .05f, .09f);
+        camera.gameObject.AddComponent<AudioListener>();
+
+        var ground = new GameObject("Ground").AddComponent<SpriteRenderer>();
+        ground.sprite = sprite;
+        ground.color = new Color(.2f, .3f, .4f);
+        ground.transform.position = new Vector3(0, -2.5f, 0);
+        ground.transform.localScale = new Vector3(15, 1, 1);
+        ground.gameObject.AddComponent<BoxCollider2D>();
+
+        var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
+        spawner.playerPrefab = player.GetComponent<NetworkObject>();
+        spawner.spawnPoints = new[] { -4f, 4f }.Select((x, slot) =>
+        {
+            var point = new GameObject("Spawn P" + (slot + 1)).transform;
+            point.SetParent(spawner.transform, false);
+            point.position = new Vector3(x, 0, 0);
+            return point;
+        }).ToArray();
     }
 
     [MenuItem("Core Brawl/Run Network Checks")]
@@ -119,6 +250,12 @@ public static class CoreBrawlNetworkSetup
 
         var enabled = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
         check(enabled.SequenceEqual(SceneOrder), "build scene order");
+
+        var player = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
+        check(player != null, "player prefab exists");
+        check(player.GetComponent<NetworkTransform>().AuthorityMode == NetworkTransform.AuthorityModes.Owner, "owner moves the player");
+        check(player.GetComponent<NetworkRigidbody2D>() != null && player.GetComponent<PlayerNetworkState>() != null, "player network components");
+        check(AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabsPath).Contains(player), "player prefab is registered");
 
         Directory.CreateDirectory("Builds");
         File.WriteAllText("Builds/network-checks.txt", checks + " checks passed");

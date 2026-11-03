@@ -21,7 +21,7 @@ namespace CoreBrawl
         readonly HashSet<ulong> admitted = new HashSet<ulong>();
         NetworkManager network;
         UnityTransport transport;
-        string stopReason;
+        string stopReason, notice;
 
         public static ConnectionManager Instance { get; private set; }
         public ConnectionState State { get; private set; }
@@ -79,6 +79,14 @@ namespace CoreBrawl
             network.Shutdown();
         }
 
+        // Why the last session ended, kept for the Title screen after a return from the Game scene.
+        public string TakeNotice()
+        {
+            string text = notice;
+            notice = null;
+            return text;
+        }
+
         bool EnsureOffline()
         {
             if (State == ConnectionState.Offline) return true;
@@ -103,7 +111,11 @@ namespace CoreBrawl
         {
             if (network.IsServer)
             {
-                if (clientId != network.LocalClientId) SetState(ConnectionState.Hosting, "P2 접속 완료 · 로비 연결은 다음 단계에서 진행합니다");
+                if (clientId == network.LocalClientId) return;
+                SetState(ConnectionState.Hosting, "P2 접속 완료 · 게임을 시작합니다");
+                // Temporary until M4, where the lobby starts the match once both players are ready.
+                if (network.ConnectedClientsIds.Count >= ConnectionRules.MaxPlayers)
+                    MatchInProgress = SceneFlow.LoadGame(network);
             }
             else if (clientId == network.LocalClientId) SetState(ConnectionState.Connected);
         }
@@ -112,8 +124,14 @@ namespace CoreBrawl
         {
             if (network.IsServer)
             {
-                if (admitted.Remove(clientId) && clientId != network.LocalClientId && State == ConnectionState.Hosting)
-                    SetState(ConnectionState.Hosting, "상대가 나갔습니다 · 다시 접속을 기다립니다");
+                if (!admitted.Remove(clientId) || clientId == network.LocalClientId || State != ConnectionState.Hosting) return;
+                if (MatchInProgress)
+                {
+                    // M3 sends the host back to the lobby instead.
+                    stopReason = "상대가 나가 게임을 종료했습니다";
+                    Leave();
+                }
+                else SetState(ConnectionState.Hosting, "상대가 나갔습니다 · 다시 접속을 기다립니다");
             }
             else if (State == ConnectionState.Connecting || State == ConnectionState.Connected)
             {
@@ -130,6 +148,7 @@ namespace CoreBrawl
             MatchInProgress = false;
             admitted.Clear();
             SetState(ConnectionState.Offline, reason);
+            if (SceneFlow.ReturnToTitle()) notice = reason;
         }
 
         void SetState(ConnectionState state, string reason = null)

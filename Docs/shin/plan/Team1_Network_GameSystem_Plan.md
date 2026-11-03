@@ -327,19 +327,21 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 대응: §17 3~4단계. 담당: 플레이어 생성, 상태 동기화, 씬 전환. **이 단계의 산출물이 팀원 2 작업의 시작점이다.**
 
-- [ ] `EnableSceneManagement = true`, TickRate 60
-- [ ] `SceneFlow`: `NetworkManager.SceneManager.LoadScene`으로 전환, `OnLoadEventCompleted` 처리
-- [ ] 이 단계에 한해 두 명이 접속하면 곧바로 Game 씬 진입 (임시, M4에서 로비로 교체)
-- [ ] `Player_Warrior` 프리팹: NetworkObject, NetworkTransform(Owner), NetworkRigidbody2D, NetworkAnimator, `PlayerNetworkState`
-- [ ] `PlayerSpawner`: 스폰 포인트 2개 (프로토타입 기준 x = ±4)
-- [ ] 임시 이동 코드로 전사 VS 전사 확인 (팀원 2 코드로 교체)
-- [ ] 스폰 위치, 양쪽 카메라, 입력이 자기 캐릭터에만 적용되는지 확인
+- [x] `EnableSceneManagement = true`, TickRate 60
+- [x] `SceneFlow`: `NetworkManager.SceneManager.LoadScene`으로 전환, `OnLoadEventCompleted` 처리 (`PlayerSpawner`가 처리)
+- [x] 이 단계에 한해 두 명이 접속하면 곧바로 Game 씬 진입 (임시, M4에서 로비로 교체)
+- [x] `Player_Warrior` 프리팹: NetworkObject, NetworkTransform(Owner), NetworkRigidbody2D, `PlayerNetworkState`
+  - NetworkAnimator는 Animator가 생기면 추가한다. 빈 Animator에 붙이면 오류가 난다.
+- [x] `PlayerSpawner`: 스폰 포인트 2개 (프로토타입 기준 x = ±4)
+- [x] 임시 이동 코드로 전사 VS 전사 확인 (팀원 2 코드로 교체)
+- [ ] 스폰 위치, 양쪽 카메라, 입력이 자기 캐릭터에만 적용되는지 확인 (자동 점검으로 스폰 위치와 입력 분리만 확인, 화면은 미확인)
+- [x] 게임 중 상대가 나가면 남은 쪽은 타이틀로 복귀하고 사유 표시 (M3에서 Host는 로비 복귀로 변경)
 
 **완료 기준:**
 
-- 두 PC에서 각자 자기 캐릭터만 조작 가능
-- 상대 움직임이 끊기지 않음
-- 팀원 2에게 프리팹과 `Docs/plan`의 사용 안내 전달
+- [ ] 두 PC에서 각자 자기 캐릭터만 조작 가능 (같은 PC 자동 점검만 통과)
+- [ ] 상대 움직임이 끊기지 않음 (위치 일치만 확인, 화면으로는 미확인)
+- [x] 팀원 2에게 전달할 사용 안내: `Docs/shin/plan/M2_Player_Prefab_Guide.md`
 
 **전달 후 함께 할 일:** 공격 RPC 하나와 넉백 RPC 하나를 팀원 2와 끝까지 연결해 패턴을 만든다. 나머지 기술은 이 패턴을 복제하면 된다.
 

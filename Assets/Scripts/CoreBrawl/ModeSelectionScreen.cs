@@ -17,7 +17,11 @@ namespace CoreBrawl
 
         void OnEnable()
         {
-            if (ConnectionManager.Instance != null) ConnectionManager.Instance.StateChanged += OnConnectionChanged;
+            var connection = ConnectionManager.Instance;
+            if (connection == null) return;
+            connection.StateChanged += OnConnectionChanged;
+            string notice = connection.TakeNotice();
+            if (notice != null) status.text = notice;
         }
 
         void OnDisable()
@@ -40,7 +44,7 @@ namespace CoreBrawl
                 case ConnectionState.StartingHost: return "방을 만드는 중입니다";
                 case ConnectionState.Hosting: return DescribeHost();
                 case ConnectionState.Connecting: return "접속 중입니다 · 최대 10초 걸립니다";
-                case ConnectionState.Connected: return "방에 접속했습니다 · 로비 연결은 다음 단계에서 진행합니다";
+                case ConnectionState.Connected: return "방에 접속했습니다 · 게임을 불러오는 중입니다";
                 case ConnectionState.ShuttingDown: return "연결을 정리하는 중입니다";
                 default: return LanIdleMessage;
             }
