@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Reflection;
 using CoreBrawl;
 using Unity.Netcode;
 using Unity.Netcode.Components;
@@ -67,6 +68,9 @@ public static class CoreBrawlNetworkSetup
         }
         EditScene(BootstrapPath, scene => ConfigureNetworkRoot(scene, prefabs));
         EditScene(GamePath, scene => PopulateGame(scene, player, sprite));
+        EditScene(GamePath, AddMatchObjects);
+        // A second pass, because new objects only get the file IDs their network ID is hashed from once saved.
+        EditScene(GamePath, RefreshNetworkIds);
         var others = EditorBuildSettings.scenes.Where(scene => !SceneOrder.Contains(scene.path));
         EditorBuildSettings.scenes = SceneOrder.Select(path => new EditorBuildSettingsScene(path, true)).Concat(others).ToArray();
         AssetDatabase.SaveAssets();
@@ -222,6 +226,29 @@ public static class CoreBrawlNetworkSetup
         }).ToArray();
     }
 
+    // Separate from PopulateGame so a Game scene populated in M2 also receives them.
+    static void AddMatchObjects(Scene scene)
+    {
+        var roots = scene.GetRootGameObjects();
+        if (roots.Any(go => go.GetComponent<GameManager>() != null)) return;
+        var game = new GameObject("GameManager");
+        game.AddComponent<NetworkObject>();
+        game.AddComponent<GameManager>().spawner = roots.Select(go => go.GetComponent<PlayerSpawner>()).First(spawner => spawner != null);
+        new GameObject("TemporaryMatchHud").AddComponent<TemporaryMatchHud>();
+    }
+
+    // NGO computes the in-scene network ID in its internal OnValidate; an ID of 0 would break scene object spawning.
+    static void RefreshNetworkIds(Scene scene)
+    {
+        var validate = typeof(NetworkObject).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic);
+        foreach (var networkObject in scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<NetworkObject>(true)))
+        {
+            validate.Invoke(networkObject, null);
+            if (new SerializedObject(networkObject).FindProperty("GlobalObjectIdHash").uintValue == 0)
+                throw new InvalidOperationException(networkObject.name + " in " + scene.path + " has no network ID.");
+        }
+    }
+
     [MenuItem("Core Brawl/Run Network Checks")]
     public static void RunChecks()
     {
@@ -247,6 +274,23 @@ public static class CoreBrawlNetworkSetup
         check(!LocalAddressProvider.IsUsableIPv4(IPAddress.Parse("169.254.1.1")), "link-local address is hidden");
         check(!LocalAddressProvider.IsUsableIPv4(IPAddress.Parse("0.0.0.0")), "unset gateway is hidden");
         check(!LocalAddressProvider.IsUsableIPv4(IPAddress.IPv6Loopback), "IPv6 is hidden");
+
+        var match = new MatchRules();
+        match.Start(10);
+        check(match.Phase == MatchPhase.Countdown && match.Stocks.All(stocks => stocks == PlayerNetworkState.StartingStocks), "match starts with a countdown and full stocks");
+        check(!match.RingOut(0, 11) && match.Stocks[0] == 3, "ring-out during the countdown is ignored");
+        check(!match.Tick(12.9) && match.Tick(13) && match.Phase == MatchPhase.Fighting, "countdown ends after three seconds");
+        check(match.RingOut(0, 14) && match.Stocks[0] == 2, "ring-out costs a stock");
+        check(!match.RingOut(0, 14.5) && match.Stocks[0] == 2, "repeat report while respawning is ignored");
+        check(match.RingOut(1, 14.5) && match.Stocks[1] == 2, "the guard only covers the respawning player");
+        check(match.RingOut(0, 15) && match.RingOut(0, 16) && match.Phase == MatchPhase.MatchOver && match.Winner == 1, "last stock ends the match");
+        check(!match.RingOut(1, 20) && match.Stocks[1] == 2, "ring-out after the match is ignored");
+        check(!match.RingOut(7, 20) && !match.VoteRematch(-1), "unknown slots are rejected");
+        check(!match.VoteRematch(0) && !match.VoteRematch(0) && match.VoteRematch(1), "rematch needs both players");
+        match.Start(30);
+        check(match.Phase == MatchPhase.Countdown && match.Winner == -1 && match.Stocks.All(stocks => stocks == 3), "rematch resets stocks and winner");
+        check(match.Tick(33) && match.RingOut(0, 33) && match.Stocks[0] == 2, "rematch plays like a fresh match");
+        check(!new MatchRules().VoteRematch(0), "no rematch vote before a match ends");
 
         var enabled = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
         check(enabled.SequenceEqual(SceneOrder), "build scene order");

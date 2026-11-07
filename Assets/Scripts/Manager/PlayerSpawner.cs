@@ -36,6 +36,8 @@ namespace CoreBrawl
                 player.GetComponent<PlayerNetworkState>().Slot.Value = slot;
             }
             foreach (ulong clientId in timedOut) Debug.LogWarning("Client " + clientId + " did not finish loading " + sceneName);
+            // A client that timed out is dropped by ConnectionManager, so the match only starts with both players.
+            if (completed.Count == ConnectionRules.MaxPlayers) GameManager.Instance.ServerStartMatch(respawn: false);
         }
     }
 }

@@ -61,7 +61,26 @@ public sealed class WarriorController : NetworkBehaviour
 
 위치의 권한이 Owner에게 있어서 Host가 상대 캐릭터를 직접 움직일 수 없다. Host가 계산한 속도를 `[Rpc(SendTo.Owner)]`로 보내고, 받은 쪽이 자기 Rigidbody2D에 적용한다.
 
-### 4. 값이 바뀔 때 화면을 갱신하려면
+### 4. 전투 중일 때만 움직인다 (M3)
+
+카운트다운과 결과 화면에서는 입력을 막아야 한다. 이동과 공격 코드 맨 앞에서 확인한다.
+
+```csharp
+if (!GameManager.CanAct) return;   // Fighting 단계일 때만 true
+```
+
+### 5. Death Zone과 리스폰 (M3)
+
+- 화면 밖 판정은 지금 `GameManager.FixedUpdate`의 임시 경계 검사가 한다. Death Zone을 만들면 Host에서 아래를 호출하고, 임시 검사(`shortcut:` 주석이 있는 블록)는 지운다.
+
+  ```csharp
+  if (IsServer) GameManager.Instance.ServerReportRingOut(player.OwnerClientId);
+  ```
+
+- 같은 플레이어의 보고는 1초 동안 한 번만 처리하므로 Trigger가 여러 번 불려도 된다.
+- Stock 감소, Damage 초기화, 리스폰 위치 이동은 GameManager가 한다. 리스폰은 `PlayerNetworkState.RespawnRpc`가 Owner 쪽에서 속도를 0으로 만들고 스폰 지점으로 순간이동시킨다. 리스폰 무적 같은 전투 규칙을 넣으려면 이 RPC에 붙인다.
+
+### 6. 값이 바뀔 때 화면을 갱신하려면
 
 ```csharp
 state.DamagePercent.OnValueChanged += (previous, current) => { /* HUD 갱신 */ };
@@ -74,5 +93,5 @@ M4에서 `Player_Ninja`, `Player_Mage`, `Player_Gunner`를 같은 구성으로 �
 ## 아직 없는 것
 
 - `NetworkAnimator`: 애니메이터가 생기면 추가한다. 빈 Animator에 붙이면 오류가 나서 지금은 넣지 않았다.
-- Death Zone, 리스폰, Stock 감소: M3에서 `GameManager.ServerReportRingOut`과 함께 만든다.
+- 진짜 Death Zone: 위 5번 참고. 지금은 임시 경계 검사다.
 - 맵: 지금은 바닥 하나뿐이다. 팀원 3의 맵 프리팹으로 교체한다.

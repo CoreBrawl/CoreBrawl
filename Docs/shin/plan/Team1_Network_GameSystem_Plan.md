@@ -349,18 +349,23 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 대응: §17 6단계. 담당: GameManager, 승패 판정.
 
-- [ ] §4 상태 머신 구현, `CanAct`로 입력 잠금
-- [ ] `ServerReportRingOut`: Stock 감소, Damage 초기화 지시, 리스폰 지시, Stock 0이면 MatchOver
-- [ ] **Stock 이중 감소 방지:** Owner가 리스폰해도 Host 화면에는 잠시 Death Zone 안의 위치가 보인다. Ring Out 처리 후 리스폰 완료 응답을 받을 때까지(또는 최대 1초) 같은 플레이어의 보고를 무시한다.
-- [ ] MatchOver 이후 도착하는 보고 무시
-- [ ] 재대결: 두 명 동의 시 Stock 3, Damage 0, 양쪽 리스폰으로 씬 유지 초기화
-- [ ] 로비 복귀 요청 처리
-- [ ] 프로토타입과 기능이 같아지면 정리
+- [x] §4 상태 머신 구현, `CanAct`로 입력 잠금
+- [x] `ServerReportRingOut`: Stock 감소, Damage 초기화, 리스폰 지시, Stock 0이면 MatchOver
+  - Death Zone은 임시로 프로토타입 경계(`|x| > 13.8`, `y < -7.5`, `y > 11`)를 GameManager가 검사한다. 팀원 2의 Death Zone으로 교체한다.
+- [x] **Stock 이중 감소 방지:** Ring Out 처리 후 1초 동안 같은 플레이어의 보고를 무시한다. 리스폰 완료 응답은 받지 않는다.
+- [x] MatchOver 이후 도착하는 보고 무시
+- [x] 재대결: 두 명 동의 시 Stock 3, Damage 0, 양쪽 리스폰으로 씬 유지 초기화
+- [x] 결과 표시와 재대결 입력: 임시 IMGUI(`TemporaryMatchHud`). 팀원 3의 HUD와 결과 화면으로 교체한다.
+- [ ] 로비 복귀 요청 처리 → M4로 이동. 로비가 없어 지금은 Esc로 나가 타이틀로 복귀한다.
+- [ ] 프로토타입과 기능이 같아지면 정리 → 새 구조에 전투가 들어온 뒤로 연기 (팀원 2 작업 필요)
   - 삭제 대상: `CoreBrawlGame`, `ArenaPresentation`, `ArenaScenePreview`, `CoreBrawl.unity`
   - 함께 정리: `CoreBrawlSceneSetup.cs`, `CoreBrawlBuild.RunChecks`
   - `ArenaSimulation`은 팀원 2가 수치를 옮긴 뒤 삭제
 
-**완료 기준:** 두 PC에서 Stock 3개 소진까지 1판 진행, 양쪽 결과 일치, 재대결 3회 연속 정상.
+**완료 기준:**
+
+- [ ] 두 PC에서 Stock 3개 소진까지 1판 진행, 양쪽 결과 일치 (같은 PC 자동 점검만 통과)
+- [ ] 재대결 3회 연속 정상 (자동 점검은 1회)
 
 ### M4. 로비 + 캐릭터 선택 동기화 (3일)
 

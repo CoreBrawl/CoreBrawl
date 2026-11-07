@@ -44,6 +44,7 @@ namespace CoreBrawl
         {
             if (!IsSpawned || !IsOwner) return;
             float move = AutomatedMove ?? ReadKeyboardMove();
+            if (!GameManager.CanAct) { move = 0; jumpRequested = false; }
             var velocity = body.linearVelocity;
             velocity.x = move * Speed;
             if (jumpRequested && hitbox.IsTouching(ground)) velocity.y = JumpSpeed;

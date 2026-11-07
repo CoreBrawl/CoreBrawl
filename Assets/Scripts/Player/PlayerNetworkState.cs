@@ -1,4 +1,6 @@
 using Unity.Netcode;
+using Unity.Netcode.Components;
+using UnityEngine;
 
 namespace CoreBrawl
 {
@@ -14,5 +16,16 @@ namespace CoreBrawl
         public readonly NetworkVariable<bool> HasUltimate = new NetworkVariable<bool>();
         public readonly NetworkVariable<sbyte> Facing = new NetworkVariable<sbyte>(1,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        // The host decides, the owner moves: NetworkTransform.Teleport throws anywhere but on the owner.
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+        public void RespawnRpc(Vector3 position)
+        {
+            var body = GetComponent<Rigidbody2D>();
+            body.linearVelocity = Vector2.zero;
+            body.position = position;
+            GetComponent<NetworkTransform>().Teleport(position, transform.rotation, transform.localScale);
+            Facing.Value = (sbyte)(position.x > 0 ? -1 : 1);
+        }
     }
 }

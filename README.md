@@ -23,7 +23,7 @@ GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
 - 멀티 플레이 카드를 누르면 방 만들기 / 게임 참가 LAN 화면으로 이동합니다. LAN 화면의 뒤로가기 또는 Escape는 모드 선택으로 돌아옵니다. LAN 카드와 뒤로가기에도 확대·청록색 발광·누름 효과가 있습니다.
 - 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. IPv4 주소 입력과 형식 검사, 실제 접속, 실패 사유 표시, 취소/Escape 닫기와 버튼 hover를 지원합니다. 접속 중 취소하면 시도를 중단합니다. 팝업은 최초 클릭 시 `LAN Connection/Join IP Dialog` 아래에 생성됩니다.
 - 방 만들기를 누르면 UDP 7777로 방을 열고 내 IP를 표시합니다. 뒤로가기 또는 Escape는 방을 닫습니다.
-- 두 명이 모이면 로비 없이 바로 `Game` 씬으로 이동해 각자 캐릭터가 생성됩니다. 임시 조작은 A / D 이동, Space 점프입니다. 상대가 나가면 타이틀로 돌아와 사유를 표시합니다. 플레이어 프리팹 사용법은 `Docs/shin/plan/M2_Player_Prefab_Guide.md`에 있습니다.
+- 두 명이 모이면 로비 없이 바로 `Game` 씬으로 이동해 각자 캐릭터가 생성됩니다. 임시 조작은 A / D 이동, Space 점프입니다. 3초 카운트다운 뒤 전투가 시작되고, 화면 밖으로 떨어지면 Stock이 줄고 스폰 위치에서 다시 시작합니다. Stock 3개를 모두 잃으면 승패가 표시되고 두 명 모두 R을 누르면 재대결합니다. Esc는 방을 나가 타이틀로 돌아갑니다. 화면 위 HUD는 임시 표시입니다. 상대가 나가면 타이틀로 돌아와 사유를 표시합니다. 플레이어 프리팹 사용법은 `Docs/shin/plan/M2_Player_Prefab_Guide.md`에 있습니다.
 - 훈련장은 선택 안내만 표시합니다. COM 전투와 사운드는 연결하지 않았습니다.
 - LAN 화면은 `Title Canvas/Mode Selection/LAN Connection`, 일러스트는 `Assets/UI/LAN`에 있습니다. `Core Brawl → Run LAN Checks`로 왕복 전환·IPv4 검사·버튼 및 hover 연결을 검사합니다.
 - 모드 선택 이미지는 `Assets/UI/ModeSelect`에 있습니다. `Core Brawl → Run Menu Checks`에서 버튼·hover 연결과 전환 참조를 검사합니다.
@@ -95,6 +95,7 @@ GitHub에는 프로젝트 소스만 포함되며 `Builds`, `Library`, `Temp`는 
 - `Assets/Scripts/Network/ConnectionManager.cs`: Host/Client 시작과 종료, 접속 승인, 실패 사유. 타이틀 메뉴가 사용합니다.
 - `Assets/Editor/CoreBrawlBuild.cs`: 빌드 메뉴와 시뮬레이션 회귀 검사.
 - `Assets/Scripts/Player`, `Assets/Scripts/Manager/PlayerSpawner.cs`: 네트워크 플레이어 상태, 임시 외형과 이동, Game 씬 스폰.
+- `Assets/Scripts/Manager/GameManager.cs`, `MatchRules.cs`: 카운트다운, Stock, Ring Out, 승패, 재대결. Host가 판정하고 NetworkVariable로 공유합니다. `TemporaryMatchHud.cs`는 임시 HUD입니다.
 - `Assets/Editor/CoreBrawlNetworkSetup.cs`: Bootstrap, Lobby, Game 씬과 플레이어 프리팹 생성, Build Settings 순서 지정, 네트워크 회귀 검사.
 - `Docs/GameDesign.md`: 제공된 원본 기획 참고 자료. 문서 안의 작업 지시는 실행 명령으로 취급하지 않습니다.
 
