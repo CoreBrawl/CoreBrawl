@@ -22,7 +22,7 @@ GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
 - 타이틀에서 키보드 또는 마우스 버튼을 누르면 훈련장 / 멀티 플레이 모드 선택 화면으로 전환됩니다. 뒤로가기 버튼 또는 Escape로 타이틀에 돌아올 수 있습니다.
 - 모드 선택은 TRAINING / LAN BATTLE 포스터 이미지로 구성됩니다. 두 모드와 BACK 버튼에는 마우스 hover 확대·주황색 붓 터치·누름 효과가 있습니다. UI는 `Title Canvas/Panel_ModeSelection`에서 편집합니다. 편집 모드에서 미리 보려면 해당 CanvasGroup의 Alpha를 1로 설정하세요(실행 시 자동 초기화).
 - 멀티 플레이 카드를 누르면 방 만들기 / 게임 참가 LAN 화면으로 이동합니다. LAN 화면의 뒤로가기 또는 Escape는 모드 선택으로 돌아옵니다. LAN 화면도 로고 없는 검정·주황 포스터 스타일이며 CREATE ROOM / JOIN GAME / BACK 버튼에 확대·주황 테두리·누름 효과가 있습니다.
-- 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. IPv4 주소 입력, 접속 버튼의 형식 검사, 취소/Escape 닫기와 버튼 hover를 지원합니다. 팝업은 최초 클릭 시 `Panel_LanConnection/Join IP Dialog` 아래에 생성됩니다.
+- 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. HTML 시안의 종이 배경·검정 제목·주황 CONNECT 버튼을 적용했습니다. IPv4 주소 입력, CONNECT/입력칸 Enter 형식 검사, CANCEL/닫기/Escape와 버튼 hover를 지원합니다. 팝업은 최초 클릭 시 `Panel_LanConnection/Panel_JoinDialog` 아래에 생성됩니다.
 - 훈련장과 방 만들기는 선택 안내만 표시합니다. COM 전투·실제 방 생성 및 접속·사운드는 연결하지 않았습니다.
 - LAN 화면은 `Title Canvas/Panel_ModeSelection/Panel_LanConnection`, 포스터 이미지는 `Assets/UI/LanPoster`에 있습니다. `Core Brawl → Apply Poster LAN Page`는 LAN 하위 배치를 재생성하므로 수동 편집 후에는 재실행에 주의하세요. `Core Brawl → Run LAN Checks`로 왕복 전환·선택 안내·버튼 및 hover 연결을 검사합니다.
 - 모드 선택 이미지는 `Assets/UI/ModeSelectPoster`, 전환 셰이더는 `Assets/UI/Title/PaperTear.shader`에 있습니다. `Core Brawl → Run Poster Checks`에서 버튼·hover·LAN 왕복 연결과 셰이더 시작/중간/종료의 GPU 투명도를 검사합니다. `Apply Poster Mode Menu`는 LAN 화면을 보존하고 모드 선택 배치를 다시 생성하므로 수동 배치 편집 후에는 재실행에 주의하세요.
