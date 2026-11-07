@@ -8,15 +8,16 @@ namespace CoreBrawl
         public Text status;
         public GameObject lanPage;
         public Text lanStatus;
+        public Sprite joinDialogButtonSprite;
         LanJoinDialog joinDialog;
         public bool IsJoinDialogOpen => joinDialog != null && joinDialog.gameObject.activeSelf;
         public bool IsLanVisible => lanPage != null && lanPage.activeSelf;
-        public void SelectTraining() { status.text = "훈련장 선택됨 · COM 전투 연결은 다음 단계에서 진행합니다"; }
+        public void SelectTraining() { status.text = "TRAINING — COM BATTLE COMING NEXT"; }
         public void SelectMultiplayer()
         {
             if (lanPage == null) return;
             foreach (Transform child in transform) child.gameObject.SetActive(child.gameObject == lanPage);
-            lanStatus.text = "같은 로컬 네트워크에서 함께 플레이하세요";
+            lanStatus.text = "LOCAL NETWORK ONLY";
         }
         public void ReturnToModes()
         {
@@ -24,14 +25,14 @@ namespace CoreBrawl
             foreach (Transform child in transform) child.gameObject.SetActive(child.gameObject != lanPage);
         }
         // shortcut: room actions show feedback until the LAN lobby is connected.
-        public void CreateRoom() { lanStatus.text = "방 만들기 선택됨 · 대기실 연결은 다음 단계에서 진행합니다"; }
+        public void CreateRoom() { lanStatus.text = "CREATE ROOM — LOBBY COMING NEXT"; }
         public void JoinRoom()
         {
             if (IsJoinDialogOpen) return;
             if (joinDialog == null)
             {
-                var back = lanPage.transform.Find("Back to Modes").GetComponent<MenuHoverEffect>();
-                joinDialog = LanJoinDialog.Create(lanPage.transform, status.font, back.border.sprite);
+                var paper = lanPage.transform.Find("Image_LanBackground")?.GetComponent<Image>();
+                joinDialog = LanJoinDialog.Create(lanPage.transform, status.font, paper != null ? paper.sprite : null);
             }
             joinDialog.Open();
         }
