@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -13,7 +14,17 @@ namespace CoreBrawl
         public Image fade;
         public Text promptText;
         public CanvasGroup modeSelection;
+        public CanvasGroup posterBackground;
         public UnityEvent startRequested = new UnityEvent();
+        [Header("Paper transition")]
+        [SerializeField] Shader paperTearShader;
+        [SerializeField, Range(.5f, 5f)] float tearDuration = 2.6f;
+
+        bool transitioning;
+        RawImage tearOverlay;
+        Texture2D capturedTitle;
+        Material tearMaterial;
+        public bool IsTransitioning => transitioning;
 
         float age;
         float confirmation;
@@ -32,6 +43,7 @@ namespace CoreBrawl
             confirmation = 0;
             modeBlend = 0;
             IsModeSelectionVisible = false;
+            if (posterBackground != null) posterBackground.alpha = 1;
             if (modeSelection != null)
             {
                 modeSelection.alpha = 0;
@@ -47,11 +59,12 @@ namespace CoreBrawl
             age += Time.unscaledDeltaTime;
             modeBlend = Mathf.MoveTowards(modeBlend, IsModeSelectionVisible ? 1 : 0, Time.unscaledDeltaTime / .35f);
             float titleAlpha = 1 - Mathf.SmoothStep(0, 1, modeBlend);
+            if (posterBackground != null) posterBackground.alpha = titleAlpha;
             if (modeSelection != null)
             {
                 modeSelection.alpha = 1 - titleAlpha;
-                modeSelection.interactable = IsModeSelectionVisible && modeBlend >= 1;
-                modeSelection.blocksRaycasts = IsModeSelectionVisible;
+                modeSelection.interactable = IsModeSelectionVisible && modeBlend >= 1 && !transitioning;
+                modeSelection.blocksRaycasts = IsModeSelectionVisible && !transitioning;
             }
             float reveal = Reveal(age, .35f, 1.1f);
             logo.alpha = reveal * titleAlpha;
@@ -63,6 +76,7 @@ namespace CoreBrawl
             confirmation = Mathf.Max(0, confirmation - Time.unscaledDeltaTime);
             prompt.alpha = Reveal(age, 1.6f, .6f) * (confirmation > 0 ? 1 : .72f + .28f * Mathf.Cos(age * 2.4f)) * titleAlpha;
 
+            if (transitioning) return;
             if (IsModeSelectionVisible)
             {
                 if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -87,12 +101,75 @@ namespace CoreBrawl
 
         public void ShowModeSelection()
         {
+            if (transitioning || IsModeSelectionVisible) return;
+            if (paperTearShader != null && paperTearShader.isSupported)
+            {
+                transitioning = true;
+                StartCoroutine(TearToModes());
+                return;
+            }
             IsModeSelectionVisible = true;
             startRequested.Invoke();
         }
 
+        IEnumerator TearToModes()
+        {
+            // Capture the final composed title, including its live text, before revealing the next screen.
+            yield return new WaitForEndOfFrame();
+            capturedTitle = ScreenCapture.CaptureScreenshotAsTexture();
+            if (capturedTitle == null)
+            {
+                transitioning = false;
+                IsModeSelectionVisible = true;
+                startRequested.Invoke();
+                yield break;
+            }
+            capturedTitle.wrapMode = TextureWrapMode.Clamp;
+            tearMaterial = new Material(paperTearShader);
+            tearMaterial.SetFloat("_Aspect", (float)capturedTitle.width / capturedTitle.height);
+            var overlay = new GameObject("RawImage_PaperTear", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            overlay.transform.SetParent(transform, false);
+            tearOverlay = overlay.GetComponent<RawImage>();
+            tearOverlay.rectTransform.anchorMin = Vector2.zero;
+            tearOverlay.rectTransform.anchorMax = Vector2.one;
+            tearOverlay.rectTransform.offsetMin = tearOverlay.rectTransform.offsetMax = Vector2.zero;
+            tearOverlay.texture = capturedTitle;
+            tearOverlay.material = tearMaterial;
+            tearOverlay.raycastTarget = true;
+            modeBlend = 1;
+            IsModeSelectionVisible = true;
+            modeSelection.interactable = modeSelection.blocksRaycasts = false;
+            startRequested.Invoke();
+            float elapsed = 0;
+            while (elapsed < tearDuration)
+            {
+                tearMaterial.SetFloat("_Progress", Mathf.Clamp01(elapsed / tearDuration));
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+            }
+            ClearTransition();
+        }
+
+        void ClearTransition()
+        {
+            if (tearOverlay != null) Destroy(tearOverlay.gameObject);
+            if (tearMaterial != null) Destroy(tearMaterial);
+            if (capturedTitle != null) Destroy(capturedTitle);
+            tearOverlay = null;
+            tearMaterial = null;
+            capturedTitle = null;
+            transitioning = false;
+        }
+
+        void OnDisable()
+        {
+            StopAllCoroutines();
+            ClearTransition();
+        }
+
         public void ReturnToTitle()
         {
+            if (transitioning) return;
             IsModeSelectionVisible = false;
             ignoreInputUntil = Time.unscaledTime + .3f;
             if (modeSelection != null) modeSelection.interactable = modeSelection.blocksRaycasts = false;

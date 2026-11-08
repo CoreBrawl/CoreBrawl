@@ -11,6 +11,7 @@ namespace CoreBrawl
         public Text status;
         public GameObject lanPage;
         public Text lanStatus;
+        public Sprite joinDialogButtonSprite;
         LanJoinDialog joinDialog;
         public bool IsJoinDialogOpen => joinDialog != null && joinDialog.gameObject.activeSelf;
         public bool IsLanVisible => lanPage != null && lanPage.activeSelf;
@@ -81,8 +82,8 @@ namespace CoreBrawl
             if (IsJoinDialogOpen) return;
             if (joinDialog == null)
             {
-                var back = lanPage.transform.Find("Back to Modes").GetComponent<MenuHoverEffect>();
-                joinDialog = LanJoinDialog.Create(lanPage.transform, status.font, back.border.sprite);
+                var paper = lanPage.transform.Find("Image_LanBackground")?.GetComponent<Image>();
+                joinDialog = LanJoinDialog.Create(lanPage.transform, status.font, paper != null ? paper.sprite : null);
             }
             joinDialog.Open();
         }

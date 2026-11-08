@@ -14,19 +14,20 @@ GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
 
 `Assets/Scenes/Title.unity`를 열고 **Play**를 누르면 확인할 수 있습니다. 에디터는 이때 자동으로 `Bootstrap` 씬부터 실행해 네트워크를 준비합니다.
 
-- 배경과 로고 페이드인, 로고 크기 전환, 코어 부유·맥동, 시작 안내 문구 점멸.
+- 타이틀은 검정·주황 인쇄 포스터 스타일입니다. 로고 페이드인·크기 전환과 검정색 시작 안내 문구 점멸을 사용하며, 기존 부유 코어 오브젝트는 숨겨 두었습니다.
+- 포스터 이미지는 `Assets/UI/Title/Poster_Title_Background.png`와 `Poster_Title_Logo.png`입니다. 타이틀 진입 시 현재 화면을 캡처해 가운데 넓은 띠가 사선으로 왼쪽 아래로 찢겨 말리고, 양옆 종이가 벌어지면서 실제 모드 선택 화면을 드러냅니다. 전환은 약 2.6초이며 진행 중 입력을 차단합니다.
 - `Title Canvas` 아래의 Background / Floating Core / Core Brawl Logo / Press Any Button / Intro Fade를 Inspector에서 개별 편집할 수 있습니다.
 - 이미지는 `Assets/UI/Title`, 한글 폰트와 라이선스는 `Assets/UI/Fonts`에 있습니다.
 - `Core Brawl → Run Title Checks`에서 페이드 시간 계산을 검사합니다.
 - 타이틀에서 키보드 또는 마우스 버튼을 누르면 훈련장 / 멀티 플레이 모드 선택 화면으로 전환됩니다. 뒤로가기 버튼 또는 Escape로 타이틀에 돌아올 수 있습니다.
-- 두 모드 카드와 뒤로가기 버튼에는 마우스 hover 확대·청록색 테두리 발광·누름 효과가 있습니다. UI는 `Title Canvas/Mode Selection`에서 편집합니다. 편집 모드에서 미리 보려면 해당 CanvasGroup의 Alpha를 1로 설정하세요(실행 시 자동 초기화).
-- 멀티 플레이 카드를 누르면 방 만들기 / 게임 참가 LAN 화면으로 이동합니다. LAN 화면의 뒤로가기 또는 Escape는 모드 선택으로 돌아옵니다. LAN 카드와 뒤로가기에도 확대·청록색 발광·누름 효과가 있습니다.
-- 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. IPv4 주소 입력과 형식 검사, 실제 접속, 실패 사유 표시, 취소/Escape 닫기와 버튼 hover를 지원합니다. 접속 중 취소하면 시도를 중단합니다. 팝업은 최초 클릭 시 `LAN Connection/Join IP Dialog` 아래에 생성됩니다.
+- 모드 선택은 TRAINING / LAN BATTLE 포스터 이미지로 구성됩니다. 두 모드와 BACK 버튼에는 마우스 hover 확대·주황색 붓 터치·누름 효과가 있습니다. UI는 `Title Canvas/Panel_ModeSelection`에서 편집합니다. 편집 모드에서 미리 보려면 해당 CanvasGroup의 Alpha를 1로 설정하세요(실행 시 자동 초기화).
+- 멀티 플레이 카드를 누르면 방 만들기 / 게임 참가 LAN 화면으로 이동합니다. LAN 화면의 뒤로가기 또는 Escape는 모드 선택으로 돌아옵니다. LAN 화면도 로고 없는 검정·주황 포스터 스타일이며 CREATE ROOM / JOIN GAME / BACK 버튼에 확대·주황 테두리·누름 효과가 있습니다.
+- 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. HTML 시안의 종이 배경·검정 제목·주황 CONNECT 버튼을 적용했습니다. IPv4 주소 입력과 형식 검사(CONNECT/입력칸 Enter), 실제 접속, 실패 사유 표시, CANCEL/닫기/Escape와 버튼 hover를 지원합니다. 접속 중 취소하면 시도를 중단합니다. 팝업은 최초 클릭 시 `Panel_LanConnection/Panel_JoinDialog` 아래에 생성됩니다.
 - 방 만들기를 누르면 UDP 7777로 방을 열고 내 IP를 표시합니다. 뒤로가기 또는 Escape는 방을 닫습니다.
 - 두 명이 모이면 로비 없이 바로 `Game` 씬으로 이동해 각자 캐릭터가 생성됩니다. 임시 조작은 A / D 이동, Space 점프입니다. 3초 카운트다운 뒤 전투가 시작되고, 화면 밖으로 떨어지면 Stock이 줄고 스폰 위치에서 다시 시작합니다. Stock 3개를 모두 잃으면 승패가 표시되고 두 명 모두 R을 누르면 재대결합니다. Esc는 방을 나가 타이틀로 돌아갑니다. 화면 위 HUD는 임시 표시입니다. 상대가 나가면 타이틀로 돌아와 사유를 표시합니다. 플레이어 프리팹 사용법은 `Docs/shin/plan/M2_Player_Prefab_Guide.md`에 있습니다.
 - 훈련장은 선택 안내만 표시합니다. COM 전투와 사운드는 연결하지 않았습니다.
-- LAN 화면은 `Title Canvas/Mode Selection/LAN Connection`, 일러스트는 `Assets/UI/LAN`에 있습니다. `Core Brawl → Run LAN Checks`로 왕복 전환·IPv4 검사·버튼 및 hover 연결을 검사합니다.
-- 모드 선택 이미지는 `Assets/UI/ModeSelect`에 있습니다. `Core Brawl → Run Menu Checks`에서 버튼·hover 연결과 전환 참조를 검사합니다.
+- LAN 화면은 `Title Canvas/Panel_ModeSelection/Panel_LanConnection`, 포스터 이미지는 `Assets/UI/LanPoster`에 있습니다. `Core Brawl → Apply Poster LAN Page`는 LAN 하위 배치를 재생성하므로 수동 편집 후에는 재실행에 주의하세요. `Core Brawl → Run LAN Checks`로 왕복 전환·IPv4 검사·버튼 및 hover 연결을 검사합니다.
+- 모드 선택 이미지는 `Assets/UI/ModeSelectPoster`, 전환 셰이더는 `Assets/UI/Title/PaperTear.shader`에 있습니다. `Core Brawl → Run Poster Checks`에서 버튼·hover·LAN 왕복 연결과 셰이더 시작/중간/종료의 GPU 투명도를 검사합니다. `Apply Poster Mode Menu`는 LAN 화면을 보존하고 모드 선택 배치를 다시 생성하므로 수동 배치 편집 후에는 재실행에 주의하세요.
 - 빌드 메뉴는 Build Settings의 씬 순서(Bootstrap, Title, Lobby, Game, CoreBrawl)를 따릅니다. `Core Brawl → Setup Network Scenes`가 이 순서를 지정하고 `Core Brawl → Run Network Checks`가 접속 규칙과 씬 순서를 검사합니다.
 - 기존 `CoreBrawl.unity` 전투 씬은 에디터에서 직접 Play하거나 빌드를 `-corePrototype` 옵션으로 실행해 사용합니다.
 

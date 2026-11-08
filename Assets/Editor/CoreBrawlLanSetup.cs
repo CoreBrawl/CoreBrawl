@@ -37,6 +37,7 @@ public static class CoreBrawlLanSetup
         var art = Picture("Button Art", back, "Assets/UI/ModeSelect/Mode_Button.png", Vector2.zero, new Vector2(310, 103));
         Label("Label", back, "‹  뒤로가기", Vector2.zero, new Vector2(270, 70), 26);
         Hover(back, art);
+        mode.joinDialogButtonSprite = art.sprite;
         mode.lanStatus = Label("Status", panel, "같은 로컬 네트워크에서 함께 플레이하세요", new Vector2(220, -440), new Vector2(1100, 65), 23);
         mode.lanStatus.color = new Color(.65f, .88f, .9f);
         panel.gameObject.SetActive(false);
