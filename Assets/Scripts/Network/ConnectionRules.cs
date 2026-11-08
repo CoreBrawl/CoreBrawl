@@ -2,7 +2,8 @@ namespace CoreBrawl
 {
     public static class ConnectionRules
     {
-        public const int MaxPlayers = 2;
+        // A match needs two players and holds four, in free-for-all or teams.
+        public const int MinPlayers = 2, MaxPlayers = 4;
         public const string RoomFull = "ROOM_FULL";
         public const string MatchInProgress = "MATCH_IN_PROGRESS";
         public const string VersionMismatch = "VERSION_MISMATCH";

@@ -11,6 +11,7 @@ namespace CoreBrawl
 
         public readonly NetworkVariable<int> Slot = new NetworkVariable<int>(-1);
         public readonly NetworkVariable<int> JobId = new NetworkVariable<int>();
+        public readonly NetworkVariable<int> Team = new NetworkVariable<int>();   // only meaningful in MatchMode.Teams
         public readonly NetworkVariable<int> Stocks = new NetworkVariable<int>(StartingStocks);
         public readonly NetworkVariable<float> DamagePercent = new NetworkVariable<float>();
         public readonly NetworkVariable<bool> HasUltimate = new NetworkVariable<bool>();

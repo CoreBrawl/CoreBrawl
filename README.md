@@ -114,6 +114,8 @@ NGO의 `CustomMessagingManager`로 입력과 상태를 전송합니다. NetworkO
 
 - `-coreHost`: 시작하면서 방을 만듭니다.
 - `-coreJoin <IPv4>`: 시작하면서 해당 주소의 방에 접속합니다.
-- `-coreSmoke`: 약 16초 뒤 종료합니다. `-coreHost` 또는 `-coreJoin`과 조합하면 별도 프로세스로 실제 NGO 연결을 검사합니다.
+- `-coreSmoke`: 단독으로는 5초 뒤 종료합니다. `-coreHost` 또는 `-coreJoin`과 조합하면 별도 프로세스로 로비 선택, 전투 두 판(재대결), 로비 복귀, 직업 변경 후 재시작까지 진행하고 종료합니다(최대 120초).
+- `-corePlayers <N>`: 자동 점검 인원(2~4, 기본 2). 같은 실행의 모든 프로세스에 같은 값을 준다. 개인전에서는 마지막 슬롯, 팀전에서는 B팀이 이기도록 나머지가 떨어진다.
+- `-coreTeams`: Host가 로비에서 팀전으로 바꾼다. 팀은 슬롯 순서대로 A, B, A, B.
 - `-coreReport <절대경로.json>`: `-coreSmoke`의 연결 상태 변화와 최종 상태를 파일로 기록합니다.
 - `-corePrototype`: 타이틀 대신 기존 프로토타입 씬을 실행합니다. 프로토타입 전투와 AI 연습은 이 옵션으로 실행하며, 위 옵션과 조합하면 예전처럼 AI 입력 전투를 검사합니다. 예: `-corePrototype -coreSmoke -coreHost`

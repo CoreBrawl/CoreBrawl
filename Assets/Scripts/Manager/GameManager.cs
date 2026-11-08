@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CoreBrawl
 {
@@ -12,12 +13,17 @@ namespace CoreBrawl
         public static bool CanAct => Instance != null && Instance.Phase.Value == MatchPhase.Fighting;
 
         public PlayerSpawner spawner;
+        public GameObject[] mapPrefabs;   // index = map id, length = LobbyRules.MapCount
 
         public readonly NetworkVariable<MatchPhase> Phase = new NetworkVariable<MatchPhase>();
-        public readonly NetworkVariable<int> WinnerSlot = new NetworkVariable<int>(-1);
+        // Winning team, -1 while undecided. In free-for-all every player is their own team, so this is the slot.
+        public readonly NetworkVariable<int> WinnerTeam = new NetworkVariable<int>(-1);
+        public readonly NetworkVariable<MatchMode> Mode = new NetworkVariable<MatchMode>();
         public readonly NetworkVariable<double> CountdownEndTime = new NetworkVariable<double>();
+        public readonly NetworkVariable<int> MapId = new NetworkVariable<int>();
 
         readonly MatchRules rules = new MatchRules();
+        bool returning;
 
         public double CountdownRemaining => System.Math.Max(0, CountdownEndTime.Value - NetworkManager.ServerTime.Time);
 
@@ -29,11 +35,27 @@ namespace CoreBrawl
             base.OnDestroy();
         }
 
+        // The map is static ground, so each side builds it locally (D3). MapId arrives with the spawn on clients.
+        // shortcut: spawn points stay in the Game scene; move them into the map prefabs once maps differ in layout.
+        public override void OnNetworkSpawn()
+        {
+            if (IsServer)
+            {
+                MapId.Value = MatchConfig.MapId;
+                Mode.Value = MatchConfig.Mode;
+            }
+            var map = Instantiate(mapPrefabs[MapId.Value]);
+            SceneManager.MoveGameObjectToScene(map, gameObject.scene);
+        }
+
         // Host only. Fresh players already stand on their spawn points, so only a rematch moves them back.
         public void ServerStartMatch(bool respawn)
         {
             if (!IsServer) return;
-            rules.Start(NetworkManager.ServerTime.Time);
+            var teams = new int[MatchRules.Players];
+            for (int slot = 0; slot < teams.Length; slot++) teams[slot] = -1;
+            foreach (var player in Players()) teams[player.Slot.Value] = TeamOf(player);
+            rules.Start(NetworkManager.ServerTime.Time, teams);
             foreach (var player in Players())
             {
                 player.Stocks.Value = rules.Stocks[player.Slot.Value];
@@ -53,7 +75,8 @@ namespace CoreBrawl
             if (player == null || !rules.RingOut(player.Slot.Value, NetworkManager.ServerTime.Time)) return;
             player.Stocks.Value = rules.Stocks[player.Slot.Value];
             player.DamagePercent.Value = 0;
-            if (rules.Phase != MatchPhase.MatchOver) player.RespawnRpc(SpawnPoint(player));
+            // shortcut: a player out of stocks keeps falling off-screen; add a spectator state when the real HUD arrives.
+            if (rules.Phase != MatchPhase.MatchOver && player.Stocks.Value > 0) player.RespawnRpc(SpawnPoint(player));
             Publish();
         }
 
@@ -63,6 +86,14 @@ namespace CoreBrawl
             var playerObject = NetworkManager.SpawnManager.GetPlayerNetworkObject(rpcParams.Receive.SenderClientId);
             if (playerObject != null && rules.VoteRematch(playerObject.GetComponent<PlayerNetworkState>().Slot.Value))
                 ServerStartMatch(respawn: true);
+        }
+
+        // One player is enough; unlike a rematch there is nothing to agree on.
+        [Rpc(SendTo.Server)]
+        public void RequestReturnToLobbyRpc()
+        {
+            if (returning || rules.Phase != MatchPhase.MatchOver) return;
+            returning = ConnectionManager.Instance.LoadScene(SceneFlow.Lobby);
         }
 
         void FixedUpdate()
@@ -80,9 +111,11 @@ namespace CoreBrawl
         void Publish()
         {
             Phase.Value = rules.Phase;
-            WinnerSlot.Value = rules.Winner;
+            WinnerTeam.Value = rules.Winner;
             CountdownEndTime.Value = rules.CountdownEnd;
         }
+
+        public int TeamOf(PlayerNetworkState player) => Mode.Value == MatchMode.Teams ? player.Team.Value : player.Slot.Value;
 
         Vector3 SpawnPoint(PlayerNetworkState player) => spawner.spawnPoints[player.Slot.Value].position;
 

@@ -4,14 +4,15 @@ M2에서 만든 네트워크 플레이어 기반이다. 이동, 공격, 직업 �
 
 - 브랜치: `feature/net-player`
 - 프리팹: `Assets/Prefabs/Network/Player_Warrior.prefab`
-- 테스트 씬: `Assets/Scenes/Game.unity` (임시 바닥과 스폰 지점 2개)
+- 테스트 씬: `Assets/Scenes/Game.unity` (스폰 지점 2개. 바닥은 `Assets/Prefabs/Maps/Map_Basic.prefab`을 실행 중에 생성)
+- 직업 프리팹: `Player_Warrior`(0), `Player_Ninja`(1), `Player_Mage`(2), `Player_Gunner`(3). 나머지 셋은 `Player_Warrior`의 Prefab Variant다. 공통 수정은 `Player_Warrior`에 하면 셋에 반영된다
 
 ## 실행 방법
 
 1. `Assets/Scenes/Title.unity`를 열고 Play. 자동으로 Bootstrap부터 실행된다.
 2. 멀티 플레이 → 방 만들기.
 3. 다른 창이나 다른 PC에서 게임 참가 → Host IP 입력.
-4. 두 명이 모이면 Host가 Game 씬을 불러오고 각자 캐릭터를 스폰한다.
+4. 두 명이 모이면 Lobby로 이동한다. 1~4로 직업을 고르고 Space로 Ready. 둘 다 Ready면 Game 씬에서 고른 직업으로 스폰한다.
 
 한 PC에서 두 창으로 시험할 때는 빌드(`Core Brawl → Build Windows Prototype`)를 하나 더 띄우고 `127.0.0.1`로 접속한다.
 

@@ -7,15 +7,16 @@ namespace CoreBrawl
     public static class SceneFlow
     {
         public const string Title = "Title";
+        public const string Lobby = "Lobby";
         public const string Game = "Game";
         public const string Prototype = "CoreBrawl";
 
         // Host only. Clients follow through NGO scene synchronization.
-        public static bool LoadGame(NetworkManager network)
+        public static bool Load(NetworkManager network, string scene)
         {
-            var status = network.SceneManager.LoadScene(Game, LoadSceneMode.Single);
+            var status = network.SceneManager.LoadScene(scene, LoadSceneMode.Single);
             if (status == SceneEventProgressStatus.Started) return true;
-            Debug.LogError("Could not load the Game scene: " + status);
+            Debug.LogError("Could not load the " + scene + " scene: " + status);
             return false;
         }
 

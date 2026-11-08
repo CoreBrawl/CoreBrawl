@@ -23,6 +23,15 @@ public static class CoreBrawlNetworkSetup
     const string GamePath = "Assets/Scenes/Game.unity";
     const string PrefabsPath = "Assets/DefaultNetworkPrefabs.asset";
     const string PlayerPrefabPath = "Assets/Prefabs/Network/Player_Warrior.prefab";
+    const string MapPrefabPath = "Assets/Prefabs/Maps/Map_Basic.prefab";
+    // index = LobbyRules job id. Variants of the warrior that only differ in the face colour until team member 2's characters arrive.
+    static readonly (string name, Color face)[] Jobs =
+    {
+        ("Player_Warrior", new Color(.05f, .07f, .12f)), ("Player_Ninja", new Color(.55f, .2f, .85f)),
+        ("Player_Mage", new Color(.2f, .85f, .45f)), ("Player_Gunner", new Color(1f, .8f, .15f)),
+    };
+    // index = slot. P1 and P2 keep the M2 positions; P3 and P4 stand nearer the centre on the 15-unit ground.
+    static readonly float[] SpawnX = { -4f, 4f, -1.5f, 1.5f };
     const string PlaceholderSpritePath = "Assets/Art/Placeholder/Placeholder_Square.png";
     const int TickRate = 60;
     static readonly string[] SceneOrder = { BootstrapPath, TitlePath, LobbyPath, GamePath, CoreBrawlSceneSetup.ScenePath };
@@ -59,17 +68,21 @@ public static class CoreBrawlNetworkSetup
         foreach (var path in new[] { BootstrapPath, LobbyPath, GamePath }) EnsureScene(path);
         var sprite = EnsurePlaceholderSprite();
         var player = EnsurePlayerPrefab(sprite);
+        var jobPrefabs = EnsureJobPrefabs(player);
         var prefabs = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabsPath);
         if (prefabs == null) throw new FileNotFoundException("Missing network prefab list.", PrefabsPath);
-        if (!prefabs.Contains(player))
+        foreach (var job in jobPrefabs.Where(job => !prefabs.Contains(job)))
         {
-            prefabs.Add(new NetworkPrefab { Prefab = player });
+            prefabs.Add(new NetworkPrefab { Prefab = job });
             EditorUtility.SetDirty(prefabs);
         }
         EditScene(BootstrapPath, scene => ConfigureNetworkRoot(scene, prefabs));
-        EditScene(GamePath, scene => PopulateGame(scene, player, sprite));
+        EditScene(LobbyPath, PopulateLobby);
+        EditScene(GamePath, scene => PopulateGame(scene, sprite));
         EditScene(GamePath, AddMatchObjects);
+        EditScene(GamePath, scene => ConnectGamePrefabs(scene, jobPrefabs));
         // A second pass, because new objects only get the file IDs their network ID is hashed from once saved.
+        EditScene(LobbyPath, RefreshNetworkIds);
         EditScene(GamePath, RefreshNetworkIds);
         var others = EditorBuildSettings.scenes.Where(scene => !SceneOrder.Contains(scene.path));
         EditorBuildSettings.scenes = SceneOrder.Select(path => new EditorBuildSettingsScene(path, true)).Concat(others).ToArray();
@@ -184,6 +197,35 @@ public static class CoreBrawlNetworkSetup
         finally { Object.DestroyImmediate(root); }
     }
 
+    // Built in a preview scene: an instance in a build-list scene would be flagged as in-scene placed and saved that way.
+    static GameObject[] EnsureJobPrefabs(GameObject warrior)
+    {
+        var validate = typeof(NetworkObject).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic);
+        return Jobs.Select((job, id) =>
+        {
+            if (id == 0) return warrior;
+            string path = JobPrefabPath(id);
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null) return existing;
+            var stage = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(warrior, stage);
+                instance.name = job.name;
+                instance.GetComponent<PlayerView>().face.GetComponent<SpriteRenderer>().color = job.face;
+                var variant = PrefabUtility.SaveAsPrefabAsset(instance, path);
+                // The variant inherits the warrior's network ID until it is hashed again from its own asset ID.
+                validate.Invoke(variant.GetComponent<NetworkObject>(), null);
+                EditorUtility.SetDirty(variant);
+                AssetDatabase.SaveAssetIfDirty(variant);
+                return variant;
+            }
+            finally { EditorSceneManager.ClosePreviewScene(stage); }
+        }).ToArray();
+    }
+
+    static string JobPrefabPath(int id) => Path.GetDirectoryName(PlayerPrefabPath).Replace('\\', '/') + "/" + Jobs[id].name + ".prefab";
+
     static SpriteRenderer SpriteChild(string name, Transform parent, Sprite sprite, Vector3 position, Vector2 size, int order)
     {
         var renderer = new GameObject(name).AddComponent<SpriteRenderer>();
@@ -196,7 +238,7 @@ public static class CoreBrawlNetworkSetup
     }
 
     // Placeholder arena: the prototype's main platform and spawn points. Team member 3 replaces it with map prefabs.
-    static void PopulateGame(Scene scene, GameObject player, Sprite sprite)
+    static void PopulateGame(Scene scene, Sprite sprite)
     {
         if (scene.GetRootGameObjects().Any(go => go.GetComponent<PlayerSpawner>() != null)) return;
         var camera = new GameObject("Main Camera").AddComponent<Camera>();
@@ -215,15 +257,21 @@ public static class CoreBrawlNetworkSetup
         ground.transform.localScale = new Vector3(15, 1, 1);
         ground.gameObject.AddComponent<BoxCollider2D>();
 
-        var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
-        spawner.playerPrefab = player.GetComponent<NetworkObject>();
-        spawner.spawnPoints = new[] { -4f, 4f }.Select((x, slot) =>
+        new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>().spawnPoints = new Transform[0];
+    }
+
+    // Separate from PopulateGame so a two-point Game scene from M2 grows to one point per slot.
+    static void EnsureSpawnPoints(PlayerSpawner spawner)
+    {
+        var points = (spawner.spawnPoints ?? new Transform[0]).ToList();
+        for (int slot = points.Count; slot < MatchRules.Players; slot++)
         {
             var point = new GameObject("Spawn P" + (slot + 1)).transform;
             point.SetParent(spawner.transform, false);
-            point.position = new Vector3(x, 0, 0);
-            return point;
-        }).ToArray();
+            point.position = new Vector3(SpawnX[slot], 0, 0);
+            points.Add(point);
+        }
+        spawner.spawnPoints = points.ToArray();
     }
 
     // Separate from PopulateGame so a Game scene populated in M2 also receives them.
@@ -235,6 +283,43 @@ public static class CoreBrawlNetworkSetup
         game.AddComponent<NetworkObject>();
         game.AddComponent<GameManager>().spawner = roots.Select(go => go.GetComponent<PlayerSpawner>()).First(spawner => spawner != null);
         new GameObject("TemporaryMatchHud").AddComponent<TemporaryMatchHud>();
+    }
+
+    // Ground moves out of the scene into the first map prefab; GameManager instantiates the chosen map.
+    static void ConnectGamePrefabs(Scene scene, GameObject[] jobPrefabs)
+    {
+        var roots = scene.GetRootGameObjects();
+        var ground = roots.FirstOrDefault(go => go.name == "Ground");
+        var map = AssetDatabase.LoadAssetAtPath<GameObject>(MapPrefabPath);
+        if (map == null)
+        {
+            if (ground == null) throw new InvalidOperationException("Game scene has no Ground to turn into " + MapPrefabPath);
+            Directory.CreateDirectory(Path.GetDirectoryName(MapPrefabPath));
+            map = PrefabUtility.SaveAsPrefabAsset(ground, MapPrefabPath);
+        }
+        var game = roots.Select(go => go.GetComponent<GameManager>()).First(component => component != null);
+        if (ground != null) Object.DestroyImmediate(ground);
+        // Team member 3 appends maps 2 and 3 here, so an existing list is left alone.
+        if (game.mapPrefabs == null || game.mapPrefabs.Length == 0) game.mapPrefabs = new[] { map };
+        game.spawner.jobPrefabs = jobPrefabs.Select(job => job.GetComponent<NetworkObject>()).ToArray();
+        EnsureSpawnPoints(game.spawner);
+        EditorUtility.SetDirty(game);
+        EditorUtility.SetDirty(game.spawner);
+    }
+
+    static void PopulateLobby(Scene scene)
+    {
+        if (scene.GetRootGameObjects().Any(go => go.GetComponent<LobbyManager>() != null)) return;
+        var camera = new GameObject("Main Camera").AddComponent<Camera>();
+        camera.tag = "MainCamera";
+        camera.orthographic = true;
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = new Color(.035f, .05f, .09f);
+        camera.gameObject.AddComponent<AudioListener>();
+        var lobby = new GameObject("LobbyManager");
+        lobby.AddComponent<NetworkObject>();
+        lobby.AddComponent<LobbyManager>();
+        new GameObject("TemporaryLobbyHud").AddComponent<TemporaryLobbyHud>();
     }
 
     // NGO computes the in-scene network ID in its internal OnValidate; an ID of 0 would break scene object spawning.
@@ -249,6 +334,15 @@ public static class CoreBrawlNetworkSetup
         }
     }
 
+    static bool ReadScene(string path, Func<Scene, bool> read)
+    {
+        var scene = SceneManager.GetSceneByPath(path);
+        bool wasOpen = scene.isLoaded;
+        if (!wasOpen) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+        try { return read(scene); }
+        finally { if (!wasOpen) EditorSceneManager.CloseScene(scene, true); }
+    }
+
     [MenuItem("Core Brawl/Run Network Checks")]
     public static void RunChecks()
     {
@@ -257,7 +351,8 @@ public static class CoreBrawlNetworkSetup
 
         check(ConnectionRules.Evaluate("1", "1", 0, false) == null, "host is admitted");
         check(ConnectionRules.Evaluate("1", "1", 1, false) == null, "second player is admitted");
-        check(ConnectionRules.Evaluate("1", "1", 2, false) == ConnectionRules.RoomFull, "third player is rejected");
+        check(ConnectionRules.Evaluate("1", "1", 3, false) == null, "fourth player is admitted");
+        check(ConnectionRules.Evaluate("1", "1", 4, false) == ConnectionRules.RoomFull, "fifth player is rejected");
         check(ConnectionRules.Evaluate("1", "1", 1, true) == ConnectionRules.MatchInProgress, "joining a running match is rejected");
         check(ConnectionRules.Evaluate("1", "2", 1, false) == ConnectionRules.VersionMismatch, "other versions are rejected");
         check(ConnectionRules.Describe(ConnectionRules.RoomFull, false) == "방이 가득 찼습니다", "room full message");
@@ -275,9 +370,10 @@ public static class CoreBrawlNetworkSetup
         check(!LocalAddressProvider.IsUsableIPv4(IPAddress.Parse("0.0.0.0")), "unset gateway is hidden");
         check(!LocalAddressProvider.IsUsableIPv4(IPAddress.IPv6Loopback), "IPv6 is hidden");
 
+        int[] duel = { 0, 1, -1, -1 };
         var match = new MatchRules();
-        match.Start(10);
-        check(match.Phase == MatchPhase.Countdown && match.Stocks.All(stocks => stocks == PlayerNetworkState.StartingStocks), "match starts with a countdown and full stocks");
+        match.Start(10, duel);
+        check(match.Phase == MatchPhase.Countdown && match.Stocks[0] == 3 && match.Stocks[1] == 3 && match.Stocks[2] == 0, "match starts with a countdown and full stocks for seated players");
         check(!match.RingOut(0, 11) && match.Stocks[0] == 3, "ring-out during the countdown is ignored");
         check(!match.Tick(12.9) && match.Tick(13) && match.Phase == MatchPhase.Fighting, "countdown ends after three seconds");
         check(match.RingOut(0, 14) && match.Stocks[0] == 2, "ring-out costs a stock");
@@ -285,12 +381,73 @@ public static class CoreBrawlNetworkSetup
         check(match.RingOut(1, 14.5) && match.Stocks[1] == 2, "the guard only covers the respawning player");
         check(match.RingOut(0, 15) && match.RingOut(0, 16) && match.Phase == MatchPhase.MatchOver && match.Winner == 1, "last stock ends the match");
         check(!match.RingOut(1, 20) && match.Stocks[1] == 2, "ring-out after the match is ignored");
-        check(!match.RingOut(7, 20) && !match.VoteRematch(-1), "unknown slots are rejected");
-        check(!match.VoteRematch(0) && !match.VoteRematch(0) && match.VoteRematch(1), "rematch needs both players");
-        match.Start(30);
-        check(match.Phase == MatchPhase.Countdown && match.Winner == -1 && match.Stocks.All(stocks => stocks == 3), "rematch resets stocks and winner");
+        check(!match.RingOut(7, 20) && !match.VoteRematch(-1) && !match.VoteRematch(2), "unknown and empty slots are rejected");
+        check(!match.VoteRematch(0) && !match.VoteRematch(0) && match.VoteRematch(1), "rematch needs every player");
+        match.Start(30, duel);
+        check(match.Phase == MatchPhase.Countdown && match.Winner == -1 && match.Stocks[0] == 3 && match.Stocks[1] == 3, "rematch resets stocks and winner");
         check(match.Tick(33) && match.RingOut(0, 33) && match.Stocks[0] == 2, "rematch plays like a fresh match");
         check(!new MatchRules().VoteRematch(0), "no rematch vote before a match ends");
+
+        // Ring-outs one second apart, past the respawn guard.
+        Action<MatchRules, int, double> knockOut = (rules, slot, from) => { for (int fall = 0; fall < 3; fall++) rules.RingOut(slot, from + fall); };
+        var ffa = new MatchRules();
+        ffa.Start(0, new[] { 0, 1, 2, 3 });
+        check(ffa.Stocks.All(stocks => stocks == 3), "four players start with full stocks");
+        ffa.Tick(3);
+        knockOut(ffa, 0, 4);
+        check(ffa.Phase == MatchPhase.Fighting && ffa.Stocks[0] == 0, "free-for-all goes on after the first player is out");
+        check(!ffa.RingOut(0, 10) && ffa.Stocks[0] == 0, "a player out of stocks is ignored");
+        knockOut(ffa, 1, 10);
+        check(ffa.Phase == MatchPhase.Fighting, "free-for-all goes on with two left");
+        knockOut(ffa, 3, 20);
+        check(ffa.Phase == MatchPhase.MatchOver && ffa.Winner == 2, "last survivor wins free-for-all");
+        check(!ffa.VoteRematch(0) && !ffa.VoteRematch(1) && !ffa.VoteRematch(2) && ffa.VoteRematch(3), "rematch needs every seated player, out or not");
+
+        var uneven = new MatchRules();
+        uneven.Start(0, new[] { 0, 1, 0, -1 });
+        uneven.Tick(3);
+        knockOut(uneven, 0, 4);
+        check(uneven.Phase == MatchPhase.Fighting, "a team fights on while a teammate survives");
+        knockOut(uneven, 1, 10);
+        check(uneven.Phase == MatchPhase.MatchOver && uneven.Winner == 0, "the team with a survivor wins 2 v 1");
+        var solo = new MatchRules();
+        solo.Start(0, new[] { 0, 1, 0, -1 });
+        solo.Tick(3);
+        knockOut(solo, 1, 4);
+        check(solo.Phase == MatchPhase.MatchOver && solo.Winner == 0, "the lone player losing ends 2 v 1");
+
+        var lobbyRules = new LobbyRules();
+        lobbyRules.Join(0);
+        check(lobbyRules.SetReady(0, true) && !lobbyRules.AllReady, "one player alone is never all ready");
+        check(!lobbyRules.SetReady(1, true) && !lobbyRules.SetJob(1, 2), "empty slot is rejected");
+        lobbyRules.Join(1);
+        check(lobbyRules.SetReady(1, true) && lobbyRules.AllReady, "two ready players start");
+        lobbyRules.Join(2);
+        check(!lobbyRules.AllReady, "a new player has to ready too");
+        check(lobbyRules.SetReady(2, true) && lobbyRules.AllReady, "three ready players start");
+        check(lobbyRules.SetJob(1, 1) && !lobbyRules.Ready[1] && lobbyRules.Ready[0], "changing job clears only own ready");
+        lobbyRules.SetReady(1, true);
+        check(lobbyRules.SetJob(0, 0) && lobbyRules.Ready[0], "picking the same job keeps ready");
+        check(!lobbyRules.SetJob(0, -1) && !lobbyRules.SetJob(0, LobbyRules.JobCount) && lobbyRules.Jobs[0] == 0, "unknown job is rejected");
+        check(!lobbyRules.SetMap(-1) && !lobbyRules.SetMap(LobbyRules.MapCount) && lobbyRules.Map == 0, "unknown map is rejected");
+        // shortcut: with one map only "same map keeps ready" runs; add "map change clears all ready" once MapCount > 1.
+        check(lobbyRules.SetMap(0) && lobbyRules.AllReady, "same map keeps ready");
+        check(!lobbyRules.SetTeam(0, 1), "teams are only chosen in team mode");
+        check(!lobbyRules.SetMode((MatchMode)5), "unknown mode is rejected");
+        check(lobbyRules.SetMode(MatchMode.Teams) && !lobbyRules.Ready.Any(ready => ready), "changing mode clears every ready");
+        check(lobbyRules.Teams[0] == 0 && lobbyRules.Teams[1] == 1 && lobbyRules.Teams[2] == 0, "players start on alternating teams");
+        for (int slot = 0; slot < 3; slot++) lobbyRules.SetReady(slot, true);
+        check(lobbyRules.AllReady, "uneven teams (2 v 1) can start");
+        check(lobbyRules.SetTeam(1, 0) && !lobbyRules.Ready[1] && lobbyRules.Ready[0], "changing team clears only own ready");
+        lobbyRules.SetReady(1, true);
+        check(!lobbyRules.AllReady, "one team alone cannot start");
+        check(!lobbyRules.SetTeam(1, -1) && !lobbyRules.SetTeam(1, LobbyRules.TeamCount), "unknown team is rejected");
+        lobbyRules.Leave(1);
+        check(!lobbyRules.Filled[1] && !lobbyRules.Ready[0] && !lobbyRules.AllReady, "leaving clears the remaining ready");
+        lobbyRules.Join(1);
+        check(lobbyRules.Jobs[1] == 0 && !lobbyRules.Ready[1] && lobbyRules.Teams[1] == 1, "new player starts fresh");
+        lobbyRules.Join(3);
+        check(lobbyRules.Filled.All(filled => filled) && lobbyRules.Teams[3] == 1, "four players fill the lobby");
 
         var enabled = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
         check(enabled.SequenceEqual(SceneOrder), "build scene order");
@@ -299,7 +456,20 @@ public static class CoreBrawlNetworkSetup
         check(player != null, "player prefab exists");
         check(player.GetComponent<NetworkTransform>().AuthorityMode == NetworkTransform.AuthorityModes.Owner, "owner moves the player");
         check(player.GetComponent<NetworkRigidbody2D>() != null && player.GetComponent<PlayerNetworkState>() != null, "player network components");
-        check(AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabsPath).Contains(player), "player prefab is registered");
+        var registered = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabsPath);
+        var jobs = Jobs.Select((_, id) => AssetDatabase.LoadAssetAtPath<GameObject>(JobPrefabPath(id))).ToArray();
+        check(jobs.All(job => job != null && registered.Contains(job)), "job prefabs are registered");
+        var hashes = jobs.Select(job => new SerializedObject(job.GetComponent<NetworkObject>()).FindProperty("GlobalObjectIdHash").uintValue).ToArray();
+        check(hashes.All(hash => hash != 0) && hashes.Distinct().Count() == hashes.Length, "job prefabs have their own network IDs");
+        check(ReadScene(GamePath, scene =>
+        {
+            var game = scene.GetRootGameObjects().Select(go => go.GetComponent<GameManager>()).First(component => component != null);
+            return game.mapPrefabs.Length == LobbyRules.MapCount && game.mapPrefabs.All(map => map != null)
+                && game.spawner.jobPrefabs.Length == LobbyRules.JobCount && game.spawner.jobPrefabs.All(job => job != null)
+                && game.spawner.spawnPoints.Length == MatchRules.Players && game.spawner.spawnPoints.All(point => point != null);
+        }), "Game scene has one map per MapCount, one prefab per job and one spawn point per slot");
+        check(ReadScene(LobbyPath, scene => scene.GetRootGameObjects().Any(go => go.GetComponent<LobbyManager>() != null
+            && new SerializedObject(go.GetComponent<NetworkObject>()).FindProperty("GlobalObjectIdHash").uintValue != 0)), "Lobby scene has a LobbyManager with a network ID");
 
         Directory.CreateDirectory("Builds");
         File.WriteAllText("Builds/network-checks.txt", checks + " checks passed");

@@ -4,6 +4,7 @@ using System.Text;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CoreBrawl
 {
@@ -79,6 +80,14 @@ namespace CoreBrawl
             network.Shutdown();
         }
 
+        // Host only. Joining is refused while Game is loaded or loading, and allowed again in the Lobby.
+        public bool LoadScene(string scene)
+        {
+            if (!SceneFlow.Load(network, scene)) return false;
+            MatchInProgress = scene == SceneFlow.Game;
+            return true;
+        }
+
         // Why the last session ended, kept for the Title screen after a return from the Game scene.
         public string TakeNotice()
         {
@@ -112,10 +121,11 @@ namespace CoreBrawl
             if (network.IsServer)
             {
                 if (clientId == network.LocalClientId) return;
-                SetState(ConnectionState.Hosting, "P2 접속 완료 · 게임을 시작합니다");
-                // Temporary until M4, where the lobby starts the match once both players are ready.
-                if (network.ConnectedClientsIds.Count >= ConnectionRules.MaxPlayers)
-                    MatchInProgress = SceneFlow.LoadGame(network);
+                // A host already waiting in the Lobby keeps it; LobbyManager seats the new player.
+                bool inLobby = SceneManager.GetActiveScene().name == SceneFlow.Lobby;
+                bool enough = network.ConnectedClientsIds.Count >= ConnectionRules.MinPlayers;
+                SetState(ConnectionState.Hosting, inLobby || !enough ? "새 플레이어 접속 완료" : "새 플레이어 접속 완료 · 로비로 이동합니다");
+                if (!inLobby && enough) LoadScene(SceneFlow.Lobby);
             }
             else if (clientId == network.LocalClientId) SetState(ConnectionState.Connected);
         }
@@ -125,13 +135,11 @@ namespace CoreBrawl
             if (network.IsServer)
             {
                 if (!admitted.Remove(clientId) || clientId == network.LocalClientId || State != ConnectionState.Hosting) return;
-                if (MatchInProgress)
-                {
-                    // M3 sends the host back to the lobby instead.
-                    stopReason = "상대가 나가 게임을 종료했습니다";
-                    Leave();
-                }
-                else SetState(ConnectionState.Hosting, "상대가 나갔습니다 · 다시 접속을 기다립니다");
+                SetState(ConnectionState.Hosting, "플레이어가 나갔습니다 · 다시 접속을 기다립니다");
+                // shortcut: anyone leaving mid-match sends the whole room to the Lobby, even with three still playing;
+                // eliminate the leaver instead if 3~4 player matches need to continue.
+                // If Game is still loading this load is refused, and PlayerSpawner sends the host back once it finishes.
+                if (MatchInProgress) LoadScene(SceneFlow.Lobby);
             }
             else if (State == ConnectionState.Connecting || State == ConnectionState.Connected)
             {
@@ -146,6 +154,7 @@ namespace CoreBrawl
             string reason = stopReason ?? (State == ConnectionState.ShuttingDown ? null : "네트워크 오류로 연결이 종료되었습니다");
             stopReason = null;
             MatchInProgress = false;
+            MatchConfig.Clear();
             admitted.Clear();
             SetState(ConnectionState.Offline, reason);
             if (SceneFlow.ReturnToTitle()) notice = reason;

@@ -122,7 +122,8 @@ Lobby 또는 Title
 | 재대결 | 둘 다 동의하면 같은 직업과 맵으로 씬 유지 초기화 | 직업을 바꾸려면 로비로 복귀 |
 | 전투 중 상대 이탈 | 남은 쪽을 로비로 복귀, 난입과 재접속 불가 | 프로토타입 동작 |
 | 동시 Ring Out | Host가 먼저 처리한 쪽이 Stock 감소 | 별도 규칙 없이 처리 순서를 따름 |
-| 인터넷 멀티, 3~4인, 방 자동 검색 | 범위 밖 | §16 확장 항목 |
+| 인터넷 멀티, 방 자동 검색 | 범위 밖 | §16 확장 항목 |
+| 2~4인 개인전·팀전 | **범위 안** (2026-11-08 결정) | 마지막 생존자(팀) 승리. 팀 인원이 달라도(2:1) 전원 Ready면 시작. M4 브랜치에서 구현 |
 
 ---
 
@@ -286,6 +287,8 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 ## 7. 단계별 계획
 
+단계별 세부 계획: `M1_Connection_Plan.md`, `M2_Player_Sync_Plan.md`, `M3_GameManager_Plan.md`, `M4_Lobby_Plan.md`
+
 순서는 §17을 따른다. 플레이어 프리팹이 나와야 팀원 2가 시작할 수 있으므로 **로비보다 플레이어 생성을 먼저** 한다. 작업량은 혼자 집중했을 때의 대략적인 추정치다.
 
 ### M0. 사전 정리 (0.5일)
@@ -356,7 +359,7 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 - [x] MatchOver 이후 도착하는 보고 무시
 - [x] 재대결: 두 명 동의 시 Stock 3, Damage 0, 양쪽 리스폰으로 씬 유지 초기화
 - [x] 결과 표시와 재대결 입력: 임시 IMGUI(`TemporaryMatchHud`). 팀원 3의 HUD와 결과 화면으로 교체한다.
-- [ ] 로비 복귀 요청 처리 → M4로 이동. 로비가 없어 지금은 Esc로 나가 타이틀로 복귀한다.
+- [x] 로비 복귀 요청 처리 → M4에서 완료. 로비가 없어 지금은 Esc로 나가 타이틀로 복귀한다.
 - [ ] 프로토타입과 기능이 같아지면 정리 → 새 구조에 전투가 들어온 뒤로 연기 (팀원 2 작업 필요)
   - 삭제 대상: `CoreBrawlGame`, `ArenaPresentation`, `ArenaScenePreview`, `CoreBrawl.unity`
   - 함께 정리: `CoreBrawlSceneSetup.cs`, `CoreBrawlBuild.RunChecks`
@@ -371,14 +374,14 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 대응: §17 7단계. 담당: 로비 시스템, 캐릭터 선택 동기화, 씬 전환 완성. 협업: 팀원 3.
 
-- [ ] `Lobby.unity`와 `LobbyManager` (씬 배치 NetworkObject)
-- [ ] 접속과 이탈에 맞춰 슬롯 갱신. Host는 슬롯 0, Client는 슬롯 1
-- [ ] `LobbyRules`: 직업 변경 시 본인 Ready 해제, 맵 변경 시 전원 Ready 해제, 범위 밖 값 거부
-- [ ] 두 명 모두 Ready면 `MatchConfig`에 저장 후 Game 씬 전환
-- [ ] `PlayerSpawner`를 `MatchConfig` 기반으로 변경, 직업 프리팹 3종 추가 등록
-- [ ] 선택한 맵 프리팹 로드
-- [ ] Host IP를 로비 화면에 표시 (`LocalAddresses` 제공)
-- [ ] 팀원 3의 선택 화면과 연결. 먼저 보이는 임시 UI를 만들어 주고 교체
+- [x] `Lobby.unity`와 `LobbyManager` (씬 배치 NetworkObject)
+- [x] 접속과 이탈에 맞춰 슬롯 갱신. Host는 슬롯 0, Client는 슬롯 1
+- [x] `LobbyRules`: 직업 변경 시 본인 Ready 해제, 맵 변경 시 전원 Ready 해제, 범위 밖 값 거부
+- [x] 두 명 모두 Ready면 `MatchConfig`에 저장 후 Game 씬 전환
+- [x] `PlayerSpawner`를 `MatchConfig` 기반으로 변경, 직업 프리팹 3종 추가 등록
+- [x] 선택한 맵 프리팹 로드
+- [x] Host IP를 로비 화면에 표시 (`LocalAddresses` 제공)
+- [ ] 팀원 3의 선택 화면과 연결. 먼저 보이는 임시 UI를 만들어 주고 교체 (임시 UI와 `M4_Lobby_Guide.md`까지 완료, 교체는 팀원 3)
 
 **완료 기준:**
 
