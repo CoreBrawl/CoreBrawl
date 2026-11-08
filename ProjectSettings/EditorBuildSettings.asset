@@ -6,6 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Bootstrap.unity
+    guid: 06ead627b9037db419f0c239b2b63ce4
+  - enabled: 1
+    path: Assets/Scenes/Title.unity
+    guid: 47484cd66a06aec43b62e87d265bbc65
+  - enabled: 1
+    path: Assets/Scenes/Lobby.unity
+    guid: 11f9c0b2378bda140ae1805217c3b848
+  - enabled: 1
+    path: Assets/Scenes/Game.unity
+    guid: 6ea54815fbdd82d48bd8992b22ea3464
+  - enabled: 1
     path: Assets/Scenes/CoreBrawl.unity
     guid: 357087938e81210449846074ee1fb32e
   - enabled: 0

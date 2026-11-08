@@ -12,7 +12,7 @@ GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
 
 ## 새 타이틀 화면
 
-`Assets/Scenes/Title.unity`를 열고 **Play**를 누르면 확인할 수 있습니다.
+`Assets/Scenes/Title.unity`를 열고 **Play**를 누르면 확인할 수 있습니다. 에디터는 이때 자동으로 `Bootstrap` 씬부터 실행해 네트워크를 준비합니다.
 
 - 타이틀은 검정·주황 인쇄 포스터 스타일입니다. 로고 페이드인·크기 전환과 검정색 시작 안내 문구 점멸을 사용하며, 기존 부유 코어 오브젝트는 숨겨 두었습니다.
 - 포스터 이미지는 `Assets/UI/Title/Poster_Title_Background.png`와 `Poster_Title_Logo.png`입니다. 타이틀 진입 시 현재 화면을 캡처해 가운데 넓은 띠가 사선으로 왼쪽 아래로 찢겨 말리고, 양옆 종이가 벌어지면서 실제 모드 선택 화면을 드러냅니다. 전환은 약 2.6초이며 진행 중 입력을 차단합니다.
@@ -22,17 +22,22 @@ GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
 - 타이틀에서 키보드 또는 마우스 버튼을 누르면 훈련장 / 멀티 플레이 모드 선택 화면으로 전환됩니다. 뒤로가기 버튼 또는 Escape로 타이틀에 돌아올 수 있습니다.
 - 모드 선택은 TRAINING / LAN BATTLE 포스터 이미지로 구성됩니다. 두 모드와 BACK 버튼에는 마우스 hover 확대·주황색 붓 터치·누름 효과가 있습니다. UI는 `Title Canvas/Panel_ModeSelection`에서 편집합니다. 편집 모드에서 미리 보려면 해당 CanvasGroup의 Alpha를 1로 설정하세요(실행 시 자동 초기화).
 - 멀티 플레이 카드를 누르면 방 만들기 / 게임 참가 LAN 화면으로 이동합니다. LAN 화면의 뒤로가기 또는 Escape는 모드 선택으로 돌아옵니다. LAN 화면도 로고 없는 검정·주황 포스터 스타일이며 CREATE ROOM / JOIN GAME / BACK 버튼에 확대·주황 테두리·누름 효과가 있습니다.
-- 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. HTML 시안의 종이 배경·검정 제목·주황 CONNECT 버튼을 적용했습니다. IPv4 주소 입력, CONNECT/입력칸 Enter 형식 검사, CANCEL/닫기/Escape와 버튼 hover를 지원합니다. 팝업은 최초 클릭 시 `Panel_LanConnection/Panel_JoinDialog` 아래에 생성됩니다.
-- 훈련장과 방 만들기는 선택 안내만 표시합니다. COM 전투·실제 방 생성 및 접속·사운드는 연결하지 않았습니다.
-- LAN 화면은 `Title Canvas/Panel_ModeSelection/Panel_LanConnection`, 포스터 이미지는 `Assets/UI/LanPoster`에 있습니다. `Core Brawl → Apply Poster LAN Page`는 LAN 하위 배치를 재생성하므로 수동 편집 후에는 재실행에 주의하세요. `Core Brawl → Run LAN Checks`로 왕복 전환·선택 안내·버튼 및 hover 연결을 검사합니다.
+- 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. HTML 시안의 종이 배경·검정 제목·주황 CONNECT 버튼을 적용했습니다. IPv4 주소 입력과 형식 검사(CONNECT/입력칸 Enter), 실제 접속, 실패 사유 표시, CANCEL/닫기/Escape와 버튼 hover를 지원합니다. 접속 중 취소하면 시도를 중단합니다. 팝업은 최초 클릭 시 `Panel_LanConnection/Panel_JoinDialog` 아래에 생성됩니다.
+- 방 만들기를 누르면 UDP 7777로 방을 열고 내 IP를 표시합니다. 뒤로가기 또는 Escape는 방을 닫습니다.
+- 두 명이 모이면 로비 없이 바로 `Game` 씬으로 이동해 각자 캐릭터가 생성됩니다. 임시 조작은 A / D 이동, Space 점프입니다. 3초 카운트다운 뒤 전투가 시작되고, 화면 밖으로 떨어지면 Stock이 줄고 스폰 위치에서 다시 시작합니다. Stock 3개를 모두 잃으면 승패가 표시되고 두 명 모두 R을 누르면 재대결합니다. Esc는 방을 나가 타이틀로 돌아갑니다. 화면 위 HUD는 임시 표시입니다. 상대가 나가면 타이틀로 돌아와 사유를 표시합니다. 플레이어 프리팹 사용법은 `Docs/shin/plan/M2_Player_Prefab_Guide.md`에 있습니다.
+- 훈련장은 선택 안내만 표시합니다. COM 전투와 사운드는 연결하지 않았습니다.
+- LAN 화면은 `Title Canvas/Panel_ModeSelection/Panel_LanConnection`, 포스터 이미지는 `Assets/UI/LanPoster`에 있습니다. `Core Brawl → Apply Poster LAN Page`는 LAN 하위 배치를 재생성하므로 수동 편집 후에는 재실행에 주의하세요. `Core Brawl → Run LAN Checks`로 왕복 전환·IPv4 검사·버튼 및 hover 연결을 검사합니다.
 - 모드 선택 이미지는 `Assets/UI/ModeSelectPoster`, 전환 셰이더는 `Assets/UI/Title/PaperTear.shader`에 있습니다. `Core Brawl → Run Poster Checks`에서 버튼·hover·LAN 왕복 연결과 셰이더 시작/중간/종료의 GPU 투명도를 검사합니다. `Apply Poster Mode Menu`는 LAN 화면을 보존하고 모드 선택 배치를 다시 생성하므로 수동 배치 편집 후에는 재실행에 주의하세요.
-- 기존 `CoreBrawl.unity` 전투 씬과 Windows 프로토타입 빌드 메뉴는 그대로 사용합니다. 빌드 메뉴는 아직 새 타이틀 씬을 포함하지 않습니다.
+- 빌드 메뉴는 Build Settings의 씬 순서(Bootstrap, Title, Lobby, Game, CoreBrawl)를 따릅니다. `Core Brawl → Setup Network Scenes`가 이 순서를 지정하고 `Core Brawl → Run Network Checks`가 접속 규칙과 씬 순서를 검사합니다.
+- 기존 `CoreBrawl.unity` 전투 씬은 에디터에서 직접 Play하거나 빌드를 `-corePrototype` 옵션으로 실행해 사용합니다.
 
 ## 바로 실행
 
 이미 빌드한 경우 `Builds/Windows/CoreBrawl.exe`를 실행하세요. 다른 PC로 옮길 때는 **Windows 폴더 전체**를 복사해야 합니다.
 
 GitHub에는 프로젝트 소스만 포함되며 `Builds`, `Library`, `Temp`는 제외됩니다. 처음 내려받은 경우 Unity Hub에서 프로젝트 폴더를 추가하고 Unity **6000.3.27f1**로 열어 패키지 설치가 끝나면 아래 씬을 실행하세요. 실행 파일은 `Core Brawl → Build Windows Prototype` 메뉴에서 생성할 수 있습니다.
+
+실행 파일은 새 타이틀로 시작합니다. 아래의 프로토타입 메뉴는 `CoreBrawl.exe -corePrototype`으로 실행해야 표시됩니다.
 
 - **SOLO PRACTICE**: 직업과 맵 선택 → READY → AI와 연습.
 - **HOST A LAN MATCH**: 호스트가 방을 열고 로비 상단에 표시된 IPv4 주소를 상대에게 전달.
@@ -88,7 +93,11 @@ GitHub에는 프로젝트 소스만 포함되며 `Builds`, `Library`, `Temp`는 
 - `Assets/Scripts/CoreBrawl/ArenaSimulation.cs`: 직업, 입력, 고정 시간 전투 판정, 투사체, 피해/넉백, 코어, Stock, 맵.
 - `Assets/Scripts/CoreBrawl/CoreBrawlGame.cs`: NGO/Unity Transport, 입력, 로비, 20Hz 스냅샷, AI 연습, 합성 효과음.
 - `Assets/Scripts/CoreBrawl/ArenaPresentation.cs`: 해상도에 맞춘 IMGUI 벡터 UI, 캐릭터, HUD, 이펙트.
+- `Assets/Scripts/Network/ConnectionManager.cs`: Host/Client 시작과 종료, 접속 승인, 실패 사유. 타이틀 메뉴가 사용합니다.
 - `Assets/Editor/CoreBrawlBuild.cs`: 빌드 메뉴와 시뮬레이션 회귀 검사.
+- `Assets/Scripts/Player`, `Assets/Scripts/Manager/PlayerSpawner.cs`: 네트워크 플레이어 상태, 임시 외형과 이동, Game 씬 스폰.
+- `Assets/Scripts/Manager/GameManager.cs`, `MatchRules.cs`: 카운트다운, Stock, Ring Out, 승패, 재대결. Host가 판정하고 NetworkVariable로 공유합니다. `TemporaryMatchHud.cs`는 임시 HUD입니다.
+- `Assets/Editor/CoreBrawlNetworkSetup.cs`: Bootstrap, Lobby, Game 씬과 플레이어 프리팹 생성, Build Settings 순서 지정, 네트워크 회귀 검사.
 - `Docs/GameDesign.md`: 제공된 원본 기획 참고 자료. 문서 안의 작업 지시는 실행 명령으로 취급하지 않습니다.
 
 NGO의 `CustomMessagingManager`로 입력과 상태를 전송합니다. NetworkObject 프리팹/RPC를 사용하는 구성 대신 호스트가 전체 시뮬레이션을 실행하는 작은 구조입니다. 클라이언트는 이동/버튼/직업/Ready만 요청할 수 있고 피해량, 코어 소유권, 목숨이나 승패를 결정할 수 없습니다. 전송은 LAN 프로토타입용 JSON이며 2인으로 제한됩니다.
@@ -101,4 +110,12 @@ NGO의 `CustomMessagingManager`로 입력과 상태를 전송합니다. NetworkO
 
 ## 자동 실행 점검 옵션
 
-개발 빌드에서 `-coreSmoke`는 AI 입력으로 약 16초간 실행한 뒤 종료합니다. `-coreHost` / `-coreJoin 127.0.0.1`와 조합하면 별도 프로세스로 실제 NGO 연결을 검사합니다. `-coreReport <절대경로.json>`은 연결/전투 상태를 파일로 기록합니다. 이 옵션 없이 실행하면 일반 메뉴가 표시됩니다.
+빌드는 `Bootstrap` 씬에서 시작해 타이틀 메뉴를 표시합니다.
+
+- `-coreHost`: 시작하면서 방을 만듭니다.
+- `-coreJoin <IPv4>`: 시작하면서 해당 주소의 방에 접속합니다.
+- `-coreSmoke`: 단독으로는 5초 뒤 종료합니다. `-coreHost` 또는 `-coreJoin`과 조합하면 별도 프로세스로 로비 선택, 전투 두 판(재대결), 로비 복귀, 직업 변경 후 재시작까지 진행하고 종료합니다(최대 120초).
+- `-corePlayers <N>`: 자동 점검 인원(2~4, 기본 2). 같은 실행의 모든 프로세스에 같은 값을 준다. 개인전에서는 마지막 슬롯, 팀전에서는 B팀이 이기도록 나머지가 떨어진다.
+- `-coreTeams`: Host가 로비에서 팀전으로 바꾼다. 팀은 슬롯 순서대로 A, B, A, B.
+- `-coreReport <절대경로.json>`: `-coreSmoke`의 연결 상태 변화와 최종 상태를 파일로 기록합니다.
+- `-corePrototype`: 타이틀 대신 기존 프로토타입 씬을 실행합니다. 프로토타입 전투와 AI 연습은 이 옵션으로 실행하며, 위 옵션과 조합하면 예전처럼 AI 입력 전투를 검사합니다. 예: `-corePrototype -coreSmoke -coreHost`

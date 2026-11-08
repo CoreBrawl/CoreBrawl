@@ -5,6 +5,9 @@ namespace CoreBrawl
 {
     public sealed class ModeSelectionScreen : MonoBehaviour
     {
+        public const string NoNetworkMessage = "네트워크가 준비되지 않았습니다. Bootstrap 씬에서 실행하세요";
+        const string LanIdleMessage = "같은 로컬 네트워크에서 함께 플레이하세요";
+
         public Text status;
         public GameObject lanPage;
         public Text lanStatus;
@@ -12,20 +15,68 @@ namespace CoreBrawl
         LanJoinDialog joinDialog;
         public bool IsJoinDialogOpen => joinDialog != null && joinDialog.gameObject.activeSelf;
         public bool IsLanVisible => lanPage != null && lanPage.activeSelf;
-        public void SelectTraining() { status.text = "TRAINING — COM BATTLE COMING NEXT"; }
+
+        void OnEnable()
+        {
+            var connection = ConnectionManager.Instance;
+            if (connection == null) return;
+            connection.StateChanged += OnConnectionChanged;
+            string notice = connection.TakeNotice();
+            if (notice != null) status.text = notice;
+        }
+
+        void OnDisable()
+        {
+            if (ConnectionManager.Instance != null) ConnectionManager.Instance.StateChanged -= OnConnectionChanged;
+        }
+
+        void OnConnectionChanged(ConnectionState state, string reason)
+        {
+            string text = reason ?? Describe(state);
+            if (state == ConnectionState.Connected) CloseJoinDialog();
+            lanStatus.text = text;
+            if (IsJoinDialogOpen) joinDialog.ShowMessage(text);
+        }
+
+        static string Describe(ConnectionState state)
+        {
+            switch (state)
+            {
+                case ConnectionState.StartingHost: return "방을 만드는 중입니다";
+                case ConnectionState.Hosting: return DescribeHost();
+                case ConnectionState.Connecting: return "접속 중입니다 · 최대 10초 걸립니다";
+                case ConnectionState.Connected: return "방에 접속했습니다 · 게임을 불러오는 중입니다";
+                case ConnectionState.ShuttingDown: return "연결을 정리하는 중입니다";
+                default: return LanIdleMessage;
+            }
+        }
+
+        static string DescribeHost()
+        {
+            var addresses = ConnectionManager.Instance.LocalAddresses;
+            return addresses.Count > 0
+                ? "방 생성 완료 · 내 IP: " + string.Join(" / ", addresses) + " · 상대를 기다리는 중입니다"
+                : "방 생성 완료 · 내 IP를 찾지 못했습니다. ipconfig로 확인하세요";
+        }
+
+        public void SelectTraining() { status.text = "훈련장 선택됨 · COM 전투 연결은 다음 단계에서 진행합니다"; }
         public void SelectMultiplayer()
         {
             if (lanPage == null) return;
             foreach (Transform child in transform) child.gameObject.SetActive(child.gameObject == lanPage);
-            lanStatus.text = "LOCAL NETWORK ONLY";
+            lanStatus.text = LanIdleMessage;
         }
         public void ReturnToModes()
         {
             CloseJoinDialog();
+            if (ConnectionManager.Instance != null) ConnectionManager.Instance.Leave();
             foreach (Transform child in transform) child.gameObject.SetActive(child.gameObject != lanPage);
         }
-        // shortcut: room actions show feedback until the LAN lobby is connected.
-        public void CreateRoom() { lanStatus.text = "CREATE ROOM — LOBBY COMING NEXT"; }
+        public void CreateRoom()
+        {
+            if (ConnectionManager.Instance != null) ConnectionManager.Instance.CreateRoom();
+            else lanStatus.text = NoNetworkMessage;
+        }
         public void JoinRoom()
         {
             if (IsJoinDialogOpen) return;

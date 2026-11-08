@@ -24,7 +24,7 @@ public static class CoreBrawlJoinDialogChecks
         if (!message.text.StartsWith("Enter a valid")) throw new Exception("Invalid IP accepted.");
         input.text = "192.168.0.10";
         dialog.Submit();
-        if (!message.text.StartsWith("Address accepted")) throw new Exception("Valid IP rejected.");
+        if (message.text.Length == 0 || message.text.StartsWith("Enter a valid")) throw new Exception("Valid IP rejected.");
         foreach (var control in mode.lanPage.GetComponentsInChildren<Selectable>())
             if (!control.transform.IsChildOf(dialog.transform) && control.interactable)
                 throw new Exception("Background control still enabled.");

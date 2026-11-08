@@ -122,7 +122,8 @@ Lobby 또는 Title
 | 재대결 | 둘 다 동의하면 같은 직업과 맵으로 씬 유지 초기화 | 직업을 바꾸려면 로비로 복귀 |
 | 전투 중 상대 이탈 | 남은 쪽을 로비로 복귀, 난입과 재접속 불가 | 프로토타입 동작 |
 | 동시 Ring Out | Host가 먼저 처리한 쪽이 Stock 감소 | 별도 규칙 없이 처리 순서를 따름 |
-| 인터넷 멀티, 3~4인, 방 자동 검색 | 범위 밖 | §16 확장 항목 |
+| 인터넷 멀티, 방 자동 검색 | 범위 밖 | §16 확장 항목 |
+| 2~4인 개인전·팀전 | **범위 안** (2026-11-08 결정) | 마지막 생존자(팀) 승리. 팀 인원이 달라도(2:1) 전원 Ready면 시작. M4 브랜치에서 구현 |
 
 ---
 
@@ -286,6 +287,8 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 ## 7. 단계별 계획
 
+단계별 세부 계획: `M1_Connection_Plan.md`, `M2_Player_Sync_Plan.md`, `M3_GameManager_Plan.md`, `M4_Lobby_Plan.md`
+
 순서는 §17을 따른다. 플레이어 프리팹이 나와야 팀원 2가 시작할 수 있으므로 **로비보다 플레이어 생성을 먼저** 한다. 작업량은 혼자 집중했을 때의 대략적인 추정치다.
 
 ### M0. 사전 정리 (0.5일)
@@ -302,43 +305,46 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 대응: §17 2단계. 담당: Host/Client, IP 접속, NetworkManager, Transport.
 
-- [ ] `Bootstrap.unity` 생성, 루트에 NetworkManager + UnityTransport 배치
-- [ ] Build Settings 순서 지정: Bootstrap, Title, Lobby, Game
-- [ ] `CoreBrawlBuild.cs:32`를 `EditorBuildSettings.scenes` 기반으로 변경
-- [ ] `CoreBrawlGame.Boot()` 제거. 프로토타입 씬은 씬에 저장된 컨트롤러로 계속 실행되는지 확인
-- [ ] `ConnectionManager` 작성: 상태 머신, Start/Leave, `ShutdownInProgress` 대기
-- [ ] 접속 승인: 인원 2명 제한, 로비 단계만 허용, 빌드 버전 비교
+- [x] `Bootstrap.unity` 생성, 루트에 NetworkManager + UnityTransport 배치
+- [x] Build Settings 순서 지정: Bootstrap, Title, Lobby, Game (Lobby, Game은 빈 씬. M3까지 CoreBrawl을 5번째로 유지)
+- [x] `CoreBrawlBuild.cs:32`를 `EditorBuildSettings.scenes` 기반으로 변경
+- [x] `CoreBrawlGame.Boot()` 제거. 프로토타입 씬은 `-corePrototype`으로 실행해 확인
+- [x] `ConnectionManager` 작성: 상태 머신, Start/Leave, `ShutdownInProgress` 대기
+- [x] 접속 승인: 인원 2명 제한, 로비 단계만 허용, 빌드 버전 비교
   - `NetworkConfig.ConnectionData`에 `Application.version`을 담아 비교
   - 거절 사유 코드: `ROOM_FULL`, `MATCH_IN_PROGRESS`, `VERSION_MISMATCH` → 한국어 문구로 변환
-- [ ] 전송 설정: `ConnectTimeoutMS` 1000 × `MaxConnectAttempts` 10, `DisconnectTimeoutMS` 5000 (Wi-Fi 테스트에서 오탐이 나면 상향)
-- [ ] `ModeSelectionScreen.CreateRoom`, `LanJoinDialog.Submit` 연결. 실패 사유를 팝업에 표시
-- [ ] `CoreBrawlLanSetup.CheckNavigation`에서 실제 Host 시작이 호출되지 않도록 수정
-- [ ] `LocalAddressProvider`: 활성 상태이고 게이트웨이가 있는 Ethernet, Wi-Fi 주소만 표시
+  - `MatchInProgress`는 M3의 GameManager가 설정한다. 지금은 항상 false
+- [x] 전송 설정: `ConnectTimeoutMS` 1000 × `MaxConnectAttempts` 9, `DisconnectTimeoutMS` 5000 (Wi-Fi 테스트에서 오탐이 나면 상향). 10회로는 실패까지 10초를 넘겨 9회로 변경
+- [x] `ModeSelectionScreen.CreateRoom`, `LanJoinDialog.Submit` 연결. 실패 사유를 팝업에 표시
+- [x] `CoreBrawlLanSetup.CheckNavigation`에서 실제 Host 시작이 호출되지 않도록 수정
+- [x] `LocalAddressProvider`: 활성 상태이고 게이트웨이가 있는 Ethernet, Wi-Fi 주소만 표시
 
 **완료 기준:**
 
-- 타이틀에서 방 만들기 → 다른 PC에서 IP 입력 → 접속 성공
-- 잘못된 IP는 10초 안에 실패 문구 표시
-- 3번째 접속이 사유와 함께 거절됨
-- `-coreHost`, `-coreJoin` 자동 점검 옵션을 새 ConnectionManager에서 유지
+- [ ] 타이틀에서 방 만들기 → 다른 PC에서 IP 입력 → 접속 성공 (두 PC와 버튼 클릭 경로 미검증)
+- [x] 잘못된 IP는 10초 안에 실패 문구 표시
+- [x] 3번째 접속이 사유와 함께 거절됨
+- [x] `-coreHost`, `-coreJoin` 자동 점검 옵션을 새 ConnectionManager에서 유지
 
 ### M2. 씬 전환 + 플레이어 생성 + 이동 동기화 (3일)
 
 대응: §17 3~4단계. 담당: 플레이어 생성, 상태 동기화, 씬 전환. **이 단계의 산출물이 팀원 2 작업의 시작점이다.**
 
-- [ ] `EnableSceneManagement = true`, TickRate 60
-- [ ] `SceneFlow`: `NetworkManager.SceneManager.LoadScene`으로 전환, `OnLoadEventCompleted` 처리
-- [ ] 이 단계에 한해 두 명이 접속하면 곧바로 Game 씬 진입 (임시, M4에서 로비로 교체)
-- [ ] `Player_Warrior` 프리팹: NetworkObject, NetworkTransform(Owner), NetworkRigidbody2D, NetworkAnimator, `PlayerNetworkState`
-- [ ] `PlayerSpawner`: 스폰 포인트 2개 (프로토타입 기준 x = ±4)
-- [ ] 임시 이동 코드로 전사 VS 전사 확인 (팀원 2 코드로 교체)
-- [ ] 스폰 위치, 양쪽 카메라, 입력이 자기 캐릭터에만 적용되는지 확인
+- [x] `EnableSceneManagement = true`, TickRate 60
+- [x] `SceneFlow`: `NetworkManager.SceneManager.LoadScene`으로 전환, `OnLoadEventCompleted` 처리 (`PlayerSpawner`가 처리)
+- [x] 이 단계에 한해 두 명이 접속하면 곧바로 Game 씬 진입 (임시, M4에서 로비로 교체)
+- [x] `Player_Warrior` 프리팹: NetworkObject, NetworkTransform(Owner), NetworkRigidbody2D, `PlayerNetworkState`
+  - NetworkAnimator는 Animator가 생기면 추가한다. 빈 Animator에 붙이면 오류가 난다.
+- [x] `PlayerSpawner`: 스폰 포인트 2개 (프로토타입 기준 x = ±4)
+- [x] 임시 이동 코드로 전사 VS 전사 확인 (팀원 2 코드로 교체)
+- [ ] 스폰 위치, 양쪽 카메라, 입력이 자기 캐릭터에만 적용되는지 확인 (자동 점검으로 스폰 위치와 입력 분리만 확인, 화면은 미확인)
+- [x] 게임 중 상대가 나가면 남은 쪽은 타이틀로 복귀하고 사유 표시 (M3에서 Host는 로비 복귀로 변경)
 
 **완료 기준:**
 
-- 두 PC에서 각자 자기 캐릭터만 조작 가능
-- 상대 움직임이 끊기지 않음
-- 팀원 2에게 프리팹과 `Docs/plan`의 사용 안내 전달
+- [ ] 두 PC에서 각자 자기 캐릭터만 조작 가능 (같은 PC 자동 점검만 통과)
+- [ ] 상대 움직임이 끊기지 않음 (위치 일치만 확인, 화면으로는 미확인)
+- [x] 팀원 2에게 전달할 사용 안내: `Docs/shin/plan/M2_Player_Prefab_Guide.md`
 
 **전달 후 함께 할 일:** 공격 RPC 하나와 넉백 RPC 하나를 팀원 2와 끝까지 연결해 패턴을 만든다. 나머지 기술은 이 패턴을 복제하면 된다.
 
@@ -346,31 +352,36 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 대응: §17 6단계. 담당: GameManager, 승패 판정.
 
-- [ ] §4 상태 머신 구현, `CanAct`로 입력 잠금
-- [ ] `ServerReportRingOut`: Stock 감소, Damage 초기화 지시, 리스폰 지시, Stock 0이면 MatchOver
-- [ ] **Stock 이중 감소 방지:** Owner가 리스폰해도 Host 화면에는 잠시 Death Zone 안의 위치가 보인다. Ring Out 처리 후 리스폰 완료 응답을 받을 때까지(또는 최대 1초) 같은 플레이어의 보고를 무시한다.
-- [ ] MatchOver 이후 도착하는 보고 무시
-- [ ] 재대결: 두 명 동의 시 Stock 3, Damage 0, 양쪽 리스폰으로 씬 유지 초기화
-- [ ] 로비 복귀 요청 처리
-- [ ] 프로토타입과 기능이 같아지면 정리
+- [x] §4 상태 머신 구현, `CanAct`로 입력 잠금
+- [x] `ServerReportRingOut`: Stock 감소, Damage 초기화, 리스폰 지시, Stock 0이면 MatchOver
+  - Death Zone은 임시로 프로토타입 경계(`|x| > 13.8`, `y < -7.5`, `y > 11`)를 GameManager가 검사한다. 팀원 2의 Death Zone으로 교체한다.
+- [x] **Stock 이중 감소 방지:** Ring Out 처리 후 1초 동안 같은 플레이어의 보고를 무시한다. 리스폰 완료 응답은 받지 않는다.
+- [x] MatchOver 이후 도착하는 보고 무시
+- [x] 재대결: 두 명 동의 시 Stock 3, Damage 0, 양쪽 리스폰으로 씬 유지 초기화
+- [x] 결과 표시와 재대결 입력: 임시 IMGUI(`TemporaryMatchHud`). 팀원 3의 HUD와 결과 화면으로 교체한다.
+- [x] 로비 복귀 요청 처리 → M4에서 완료. 로비가 없어 지금은 Esc로 나가 타이틀로 복귀한다.
+- [ ] 프로토타입과 기능이 같아지면 정리 → 새 구조에 전투가 들어온 뒤로 연기 (팀원 2 작업 필요)
   - 삭제 대상: `CoreBrawlGame`, `ArenaPresentation`, `ArenaScenePreview`, `CoreBrawl.unity`
   - 함께 정리: `CoreBrawlSceneSetup.cs`, `CoreBrawlBuild.RunChecks`
   - `ArenaSimulation`은 팀원 2가 수치를 옮긴 뒤 삭제
 
-**완료 기준:** 두 PC에서 Stock 3개 소진까지 1판 진행, 양쪽 결과 일치, 재대결 3회 연속 정상.
+**완료 기준:**
+
+- [ ] 두 PC에서 Stock 3개 소진까지 1판 진행, 양쪽 결과 일치 (같은 PC 자동 점검만 통과)
+- [ ] 재대결 3회 연속 정상 (자동 점검은 1회)
 
 ### M4. 로비 + 캐릭터 선택 동기화 (3일)
 
 대응: §17 7단계. 담당: 로비 시스템, 캐릭터 선택 동기화, 씬 전환 완성. 협업: 팀원 3.
 
-- [ ] `Lobby.unity`와 `LobbyManager` (씬 배치 NetworkObject)
-- [ ] 접속과 이탈에 맞춰 슬롯 갱신. Host는 슬롯 0, Client는 슬롯 1
-- [ ] `LobbyRules`: 직업 변경 시 본인 Ready 해제, 맵 변경 시 전원 Ready 해제, 범위 밖 값 거부
-- [ ] 두 명 모두 Ready면 `MatchConfig`에 저장 후 Game 씬 전환
-- [ ] `PlayerSpawner`를 `MatchConfig` 기반으로 변경, 직업 프리팹 3종 추가 등록
-- [ ] 선택한 맵 프리팹 로드
-- [ ] Host IP를 로비 화면에 표시 (`LocalAddresses` 제공)
-- [ ] 팀원 3의 선택 화면과 연결. 먼저 보이는 임시 UI를 만들어 주고 교체
+- [x] `Lobby.unity`와 `LobbyManager` (씬 배치 NetworkObject)
+- [x] 접속과 이탈에 맞춰 슬롯 갱신. Host는 슬롯 0, Client는 슬롯 1
+- [x] `LobbyRules`: 직업 변경 시 본인 Ready 해제, 맵 변경 시 전원 Ready 해제, 범위 밖 값 거부
+- [x] 두 명 모두 Ready면 `MatchConfig`에 저장 후 Game 씬 전환
+- [x] `PlayerSpawner`를 `MatchConfig` 기반으로 변경, 직업 프리팹 3종 추가 등록
+- [x] 선택한 맵 프리팹 로드
+- [x] Host IP를 로비 화면에 표시 (`LocalAddresses` 제공)
+- [ ] 팀원 3의 선택 화면과 연결. 먼저 보이는 임시 UI를 만들어 주고 교체 (임시 UI와 `M4_Lobby_Guide.md`까지 완료, 교체는 팀원 3)
 
 **완료 기준:**
 

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using CoreBrawl;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -22,6 +23,7 @@ public static class CoreBrawlBuild
         try
         {
             RunChecks();
+            CoreBrawlNetworkSetup.RunChecks();
             PlayerSettings.productName = "Core Brawl";
             PlayerSettings.companyName = "Core Brawl Team";
             PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720;
@@ -29,7 +31,7 @@ public static class CoreBrawlBuild
             PlayerSettings.runInBackground = true;
             Directory.CreateDirectory("Builds/Windows");
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-                scenes = new[] { File.Exists(CoreBrawlSceneSetup.ScenePath) ? CoreBrawlSceneSetup.ScenePath : "Assets/Scenes/SampleScene.unity" },
+                scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
                 locationPathName = "Builds/Windows/CoreBrawl.exe", target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.Development
             });

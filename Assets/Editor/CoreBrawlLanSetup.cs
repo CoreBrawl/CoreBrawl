@@ -63,8 +63,6 @@ public static class CoreBrawlLanSetup
             foreach (Transform child in mode.transform)
                 if (child.gameObject.activeSelf != (child.gameObject == mode.lanPage))
                     throw new Exception("LAN navigation did not hide the mode menu.");
-            mode.CreateRoom();
-            if (!mode.lanStatus.text.StartsWith("CREATE ROOM")) throw new Exception("Host feedback missing.");
             foreach (var valid in new[] { "192.168.0.10", "127.0.0.1", " 10.0.0.1 " })
                 if (!LanJoinDialog.IsValidAddress(valid)) throw new Exception("Valid IPv4 rejected: " + valid);
             foreach (var invalid in new[] { "", "127.1", "256.1.1.1", "1.2.3.-1", "1..2.3", "host.local", "1.2.3.4:7777" })
