@@ -22,11 +22,20 @@ namespace CoreBrawl
             public List<string> samples = new List<string>();
         }
 
+        // -coreCase variants of the run, each acted out by one process picked by its slot:
+        // FightQuit: the last slot kills its process 2 s into the first fight (§8 scenario 7, host back to the Lobby).
+        // LoadQuit: the last slot leaves as soon as the Game load starts.
+        // LobbyRejoin: P2 leaves the first Lobby and joins again into its empty slot as a new client (scenario 6).
+        // ReadySpam: every client sends Ready and then two job changes in one frame (scenario 10).
+        const string FightQuit = "fightQuit", LoadQuit = "loadQuit", LobbyRejoin = "lobbyRejoin", ReadySpam = "readySpam";
+        // QuitLobbySeconds gives the remaining clients time to finish loading the Lobby before the host ends the run.
+        const float FightQuitSeconds = 2, QuitLobbySeconds = 4;
+
         readonly AutoTestReport report = new AutoTestReport();
-        string reportPath;
-        bool autoTest, autoHost, autoJoin, autoTeams, wasInLobby, lobbyActed, overActed, wasConnected;
+        string reportPath, autoCase, joinAddress;
+        bool autoTest, autoHost, autoJoin, autoTeams, wasInLobby, overActed, wasConnected, caseActed, rejoinPending;
         float autoTestAge, nextSample, lobbyAt, fightAt, overAt, offlineAt = -1;
-        int lobbyVisits, fights, matchOvers, expectedPlayers;
+        int lobbyVisits, fights, matchOvers, expectedPlayers, teamASize, lobbySlot = -1;
         MatchPhase? lastPhase;
 
         void Start()
@@ -47,9 +56,12 @@ namespace CoreBrawl
             // Every process of a run gets the same -corePlayers, so nobody readies before the room is full.
             expectedPlayers = int.TryParse(Argument(args, "-corePlayers"), out int players) ? players : ConnectionRules.MinPlayers;
             autoTeams = args.Contains("-coreTeams");
+            teamASize = int.TryParse(Argument(args, "-coreTeamA"), out int teamA) ? teamA : 0;
+            autoCase = Argument(args, "-coreCase");
+            joinAddress = Argument(args, "-coreJoin");
             if (autoTest) connection.StateChanged += Record;
             if (autoHost) connection.CreateRoom();
-            else if (autoJoin = args.Contains("-coreJoin")) connection.Join(Argument(args, "-coreJoin"));
+            else if (autoJoin = args.Contains("-coreJoin")) connection.Join(joinAddress);
             SceneManager.LoadScene(SceneFlow.Title);
         }
 
@@ -57,6 +69,7 @@ namespace CoreBrawl
         // Lobby (host warrior, clients mage, all ready) → fight, every loser falls three times → rematch
         // → losers fall three times again → clients return to the Lobby → clients switch to gunner, all ready → host quits.
         // Losers: in free-for-all everyone but the last slot, in team mode team A.
+        // -coreTeamA N puts the first N slots on team A instead of alternating (4 players, 3 → a 3:1 match).
         void Update()
         {
             if (!autoTest) return;
@@ -65,17 +78,36 @@ namespace CoreBrawl
             TrackMatch();
             var mine = FindObjectsByType<PlayerNetworkState>(FindObjectsSortMode.None).FirstOrDefault(player => player.IsOwner);
             TemporaryPlayerMover.AutomatedMove = fights > 0 && mine != null ? AutoMove(autoTestAge - fightAt, mine.Slot.Value, IsLoser(mine)) : 0;
+            if (autoCase == FightQuit && !caseActed && fights == 1 && mine != null && mine.Slot.Value == expectedPlayers - 1 && autoTestAge - fightAt >= FightQuitSeconds)
+            {
+                caseActed = true;
+                report.events.Add(autoTestAge.ToString("F2") + "s killing this process mid-fight");
+                Finish(kill: true);
+                return;
+            }
             if (autoTestAge >= nextSample)
             {
                 nextSample += 1;
                 report.samples.Add(autoTestAge.ToString("F2") + "s " + SceneManager.GetActiveScene().name + " " + DescribeLobby() + DescribeMatch() + " " + DescribePlayers());
             }
-            var state = ConnectionManager.Instance.State;
+            var connection = ConnectionManager.Instance;
+            // Wait for Title so the rejoin does not race the scene load that ended the old session.
+            if (rejoinPending && connection.State == ConnectionState.Offline && SceneManager.GetActiveScene().name == SceneFlow.Title)
+            {
+                rejoinPending = false;
+                wasConnected = false;
+                offlineAt = -1;
+                connection.Join(joinAddress);
+            }
+            var state = connection.State;
             wasConnected |= state == ConnectionState.Connected;
             if (wasConnected && state == ConnectionState.Offline && offlineAt < 0) offlineAt = autoTestAge;
             // Without -coreHost or -coreJoin there is no session to follow, so the run only checks that the game starts.
-            bool done = autoHost ? fights >= 3 && GameManager.Instance != null && autoTestAge - fightAt >= FinalFightSeconds
-                : autoJoin ? offlineAt >= 0 && autoTestAge - offlineAt >= ActDelay
+            // In the quit cases the host stops once the remaining players are back in the Lobby.
+            bool quitCase = autoCase == FightQuit || autoCase == LoadQuit;
+            bool done = autoHost ? quitCase ? lobbyVisits >= 2 && wasInLobby && autoTestAge - lobbyAt >= QuitLobbySeconds
+                    : fights >= 3 && GameManager.Instance != null && autoTestAge - fightAt >= FinalFightSeconds
+                : autoJoin ? !rejoinPending && offlineAt >= 0 && autoTestAge - offlineAt >= ActDelay
                 : autoTestAge >= SoloSeconds;
             if (done || autoTestAge >= AutoTestTimeout) Finish();
         }
@@ -88,18 +120,48 @@ namespace CoreBrawl
             {
                 lobbyVisits++;
                 lobbyAt = autoTestAge;
-                lobbyActed = false;
+                report.events.Add(autoTestAge.ToString("F2") + "s entered Lobby " + lobbyVisits);
                 // Before anyone readies, because a mode change clears every Ready.
                 if (autoHost && autoTeams && lobbyVisits == 1) lobby.RequestModeRpc(MatchMode.Teams);
             }
+            // A client never sees the all-ready list: the Lobby despawns as soon as the Game load starts, so that is the cue.
+            if (autoCase == LoadQuit && !caseActed && wasInLobby && !inLobby && lobbySlot == expectedPlayers - 1)
+            {
+                caseActed = true;
+                report.events.Add(autoTestAge.ToString("F2") + "s leaving while Game loads");
+                ConnectionManager.Instance.Leave();
+            }
             wasInLobby = inLobby;
-            if (!inLobby || lobbyActed || lobby.Slots.Count < expectedPlayers || autoTestAge - lobbyAt < ActDelay) return;
-            lobbyActed = true;
+            if (!inLobby || lobby.Slots.Count < expectedPlayers) return;
+            var seats = Enumerable.Range(0, lobby.Slots.Count).Select(index => lobby.Slots[index]).ToArray();
+            int mine = Array.FindIndex(seats, seat => seat.ClientId == NetworkManager.Singleton.LocalClientId);
+            if (mine < 0) return;
+            int slot = lobbySlot = seats[mine].Slot;
+            if (autoTestAge - lobbyAt < ActDelay || autoTeams && lobby.Mode.Value != MatchMode.Teams) return;
+            // Acting again whenever this seat is not ready covers Ready cleared by someone leaving or joining.
+            if (seats[mine].Ready) return;
+            lobbyAt = autoTestAge;
             // Logged before acting, so the second visit shows whether jobs were kept and Ready was cleared.
             report.events.Add(autoTestAge.ToString("F2") + "s Lobby visit " + lobbyVisits + " " + DescribeLobby());
-            int job = lobbyVisits == 1 ? (autoHost ? 0 : 2) : (autoHost ? 0 : 3);
+            if (autoCase == LobbyRejoin && !caseActed && slot == 1)
+            {
+                caseActed = true;
+                rejoinPending = true;
+                ConnectionManager.Instance.Leave();
+                return;
+            }
+            int job = fights == 0 ? (autoHost ? 0 : 2) : (autoHost ? 0 : 3);
+            if (teamASize > 0) lobby.RequestTeamRpc(slot < teamASize ? 0 : 1);
             lobby.RequestJobRpc(job);
             lobby.RequestReadyRpc(true);
+            if (autoCase == ReadySpam && !autoHost && !caseActed)
+            {
+                // The host either starts on the Ready (later changes are ignored) or the first change clears it; both must spawn `job`.
+                // Once only: clients that kept clearing each other's Ready would never start.
+                caseActed = true;
+                lobby.RequestJobRpc(1);
+                lobby.RequestJobRpc(job);
+            }
         }
 
         void TrackMatch()
@@ -125,15 +187,17 @@ namespace CoreBrawl
             else if (!autoHost) game.RequestReturnToLobbyRpc();
         }
 
-        void Finish()
+        // kill skips NGO's disconnect message, so the host only notices through the transport timeout, like a crash.
+        void Finish(bool kill = false)
         {
             autoTest = false;
             report.finalState = ConnectionManager.Instance.State.ToString();
             report.finalScene = SceneManager.GetActiveScene().name;
-            report.finalPlayers = DescribeMatch() + " " + DescribePlayers();
+            report.finalPlayers = DescribeLobby() + DescribeMatch() + " " + DescribePlayers();
             if (autoTestAge >= AutoTestTimeout) report.events.Add("timed out");
             if (!string.IsNullOrEmpty(reportPath)) File.WriteAllText(reportPath, JsonUtility.ToJson(report, true));
-            Application.Quit();
+            if (kill) System.Diagnostics.Process.GetCurrentProcess().Kill();
+            else Application.Quit();
         }
 
         void OnDestroy()

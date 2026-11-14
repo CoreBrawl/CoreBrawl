@@ -2,7 +2,7 @@
 
 GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
 
-기획 문서의 **각자 PC에서 접속하는 2인 LAN 대전**을 구현한 플레이 가능한 프로토타입입니다.
+기획 문서의 **각자 PC에서 접속하는 LAN 대전**을 2~4인 개인전·팀전으로 구현한 플레이 가능한 프로토타입입니다.
 
 ## 개발 환경
 
@@ -24,7 +24,8 @@ GitHub 저장소: [CoreBrawl/CoreBrawl](https://github.com/CoreBrawl/CoreBrawl)
 - 멀티 플레이 카드를 누르면 방 만들기 / 게임 참가 LAN 화면으로 이동합니다. LAN 화면의 뒤로가기 또는 Escape는 모드 선택으로 돌아옵니다. LAN 화면도 로고 없는 검정·주황 포스터 스타일이며 CREATE ROOM / JOIN GAME / BACK 버튼에 확대·주황 테두리·누름 효과가 있습니다.
 - 게임 참가를 누르면 배경 입력을 차단하는 IP 입력 팝업이 열립니다. HTML 시안의 종이 배경·검정 제목·주황 CONNECT 버튼을 적용했습니다. IPv4 주소 입력과 형식 검사(CONNECT/입력칸 Enter), 실제 접속, 실패 사유 표시, CANCEL/닫기/Escape와 버튼 hover를 지원합니다. 접속 중 취소하면 시도를 중단합니다. 팝업은 최초 클릭 시 `Panel_LanConnection/Panel_JoinDialog` 아래에 생성됩니다.
 - 방 만들기를 누르면 UDP 7777로 방을 열고 내 IP를 표시합니다. 뒤로가기 또는 Escape는 방을 닫습니다.
-- 두 명이 모이면 로비 없이 바로 `Game` 씬으로 이동해 각자 캐릭터가 생성됩니다. 임시 조작은 A / D 이동, Space 점프입니다. 3초 카운트다운 뒤 전투가 시작되고, 화면 밖으로 떨어지면 Stock이 줄고 스폰 위치에서 다시 시작합니다. Stock 3개를 모두 잃으면 승패가 표시되고 두 명 모두 R을 누르면 재대결합니다. Esc는 방을 나가 타이틀로 돌아갑니다. 화면 위 HUD는 임시 표시입니다. 상대가 나가면 타이틀로 돌아와 사유를 표시합니다. 플레이어 프리팹 사용법은 `Docs/shin/plan/M2_Player_Prefab_Guide.md`에 있습니다.
+- 두 명이 모이면 `Lobby` 씬으로 이동합니다. 최대 4명까지 들어올 수 있습니다. 로비 임시 조작은 1~4 직업 선택(전사·닌자·마법사·거너), Space Ready 전환, T 팀 변경(팀전), Esc 나가기입니다. Host는 G로 개인전/팀전, M으로 맵을 바꿉니다. 모두 Ready를 누르면 `Game` 씬으로 이동해 각자 고른 직업으로 생성됩니다. 팀전은 2:1, 3:1처럼 인원이 달라도 시작할 수 있지만, 한 팀만 있으면 시작하지 않습니다.
+- 전투 임시 조작은 A / D 이동, Space 점프입니다. 3초 카운트다운 뒤 전투가 시작되고, 화면 밖으로 떨어지면 Stock이 줄고 스폰 위치에서 다시 시작합니다. 마지막까지 남은 플레이어(팀전은 팀)가 이깁니다. 결과 화면에서 모두 R을 누르면 재대결하고, L을 누르면 모두 로비로 돌아갑니다. 로비에서는 직업과 팀을 유지하고 Ready만 풀립니다. Esc는 방을 나가 타이틀로 돌아갑니다. 전투 중 누가 나가면 남은 인원이 모두 로비로 돌아갑니다. Host가 나가면 Client는 타이틀로 돌아와 사유를 표시합니다. 로비와 결과 HUD는 임시 표시입니다(`TemporaryLobbyHud`, `TemporaryMatchHud`). 플레이어 프리팹 사용법은 `Docs/shin/plan/M2_Player_Prefab_Guide.md`, 로비·결과 화면 API는 `Docs/shin/plan/M4_Lobby_Guide.md`에 있습니다.
 - 훈련장은 선택 안내만 표시합니다. COM 전투와 사운드는 연결하지 않았습니다.
 - LAN 화면은 `Title Canvas/Panel_ModeSelection/Panel_LanConnection`, 포스터 이미지는 `Assets/UI/LanPoster`에 있습니다. `Core Brawl → Apply Poster LAN Page`는 LAN 하위 배치를 재생성하므로 수동 편집 후에는 재실행에 주의하세요. `Core Brawl → Run LAN Checks`로 왕복 전환·IPv4 검사·버튼 및 hover 연결을 검사합니다.
 - 모드 선택 이미지는 `Assets/UI/ModeSelectPoster`, 전환 셰이더는 `Assets/UI/Title/PaperTear.shader`에 있습니다. `Core Brawl → Run Poster Checks`에서 버튼·hover·LAN 왕복 연결과 셰이더 시작/중간/종료의 GPU 투명도를 검사합니다. `Apply Poster Mode Menu`는 LAN 화면을 보존하고 모드 선택 배치를 다시 생성하므로 수동 배치 편집 후에는 재실행에 주의하세요.
@@ -117,5 +118,12 @@ NGO의 `CustomMessagingManager`로 입력과 상태를 전송합니다. NetworkO
 - `-coreSmoke`: 단독으로는 5초 뒤 종료합니다. `-coreHost` 또는 `-coreJoin`과 조합하면 별도 프로세스로 로비 선택, 전투 두 판(재대결), 로비 복귀, 직업 변경 후 재시작까지 진행하고 종료합니다(최대 120초).
 - `-corePlayers <N>`: 자동 점검 인원(2~4, 기본 2). 같은 실행의 모든 프로세스에 같은 값을 준다. 개인전에서는 마지막 슬롯, 팀전에서는 B팀이 이기도록 나머지가 떨어진다.
 - `-coreTeams`: Host가 로비에서 팀전으로 바꾼다. 팀은 슬롯 순서대로 A, B, A, B.
+- `-coreTeamA <N>`: `-coreTeams`와 함께 쓴다. 앞의 N개 슬롯을 A팀, 나머지를 B팀으로 둔다. 예: `-corePlayers 4 -coreTeams -coreTeamA 3`은 3:1.
+- `-coreCase <이름>`: 이탈·예외 상황을 섞는다. 같은 실행의 모든 프로세스에 같은 값을 준다.
+  - `fightQuit`: 마지막 슬롯이 첫 전투 2초 뒤 자기 프로세스를 강제 종료한다. Host는 남은 인원과 로비로 돌아간 뒤 종료한다.
+  - `loadQuit`: 마지막 슬롯이 Game 로드가 시작되는 순간 나간다. Host는 로비로 돌아간 뒤 종료한다.
+  - `lobbyRejoin`: P2가 첫 로비에서 나갔다가 새 접속으로 빈 P2 자리에 다시 들어온다. 이후는 기본 시나리오와 같다.
+  - `readySpam`: Client가 Ready 직후 같은 프레임에 직업을 두 번 바꾼다. 이후는 기본 시나리오와 같다.
+- 자동 점검은 `-batchmode -nographics`를 붙여 창 없이 실행하는 것을 권장한다. 창을 띄우면 다른 입력이 게임 창에 들어갈 수 있다. Host를 먼저 실행하고 몇 초 뒤 Client를 실행한다. 슬롯은 접속 순서로 정해진다.
 - `-coreReport <절대경로.json>`: `-coreSmoke`의 연결 상태 변화와 최종 상태를 파일로 기록합니다.
 - `-corePrototype`: 타이틀 대신 기존 프로토타입 씬을 실행합니다. 프로토타입 전투와 AI 연습은 이 옵션으로 실행하며, 위 옵션과 조합하면 예전처럼 AI 입력 전투를 검사합니다. 예: `-corePrototype -coreSmoke -coreHost`
