@@ -56,6 +56,7 @@ namespace CoreBrawl
 
         void Update()
         {
+            if (TrainingRoom.Instance != null) return;
             age += Time.unscaledDeltaTime;
             modeBlend = Mathf.MoveTowards(modeBlend, IsModeSelectionVisible ? 1 : 0, Time.unscaledDeltaTime / .35f);
             float titleAlpha = 1 - Mathf.SmoothStep(0, 1, modeBlend);

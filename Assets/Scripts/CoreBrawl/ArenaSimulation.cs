@@ -10,6 +10,10 @@ namespace CoreBrawl
         public float x, y, vx, vy, damage, attackCD, specialCD, dashCD, invincible, stun, animation;
         public bool ready, ultimate, grounded;
         public int previous;
+        // Host-owned action clock drives both hit timing and the sprite timeline.
+        public int action;
+        public float actionAge;
+        public bool actionHit;
     }
     [Serializable] public class Shot
     {
@@ -51,6 +55,9 @@ namespace CoreBrawl
         public static readonly string[] Names = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
         public static readonly string[] MapNames = { "SKYLINE", "DRIFT STATION", "FRACTURE" };
         public MatchState state = new MatchState();
+        public bool training;
+        public const int SlashAction = 1, RushAction = 2, DodgeAction = 3, UltimateAction = 4;
+        public const float SlashImpact = .24f, RushImpact = .20f, UltimateImpact = .24f;
         static readonly float[] Speeds = { 6.7f, 8.9f, 6.1f, 7.2f };
 
         public static List<Platform> Platforms(int map, float time)
@@ -86,6 +93,7 @@ namespace CoreBrawl
             p.vx = p.vy = p.damage = p.stun = p.animation = 0; p.jumps = 0;
             p.face = i == 0 ? 1 : -1; p.invincible = 2.2f; p.ultimate = false;
             p.grounded = false; p.attackCD = p.specialCD = p.dashCD = 0; p.previous = 0;
+            p.action = 0; p.actionAge = 0; p.actionHit = false;
         }
         public Controls Bot(int i)
         {
@@ -130,7 +138,8 @@ namespace CoreBrawl
                 if (Mathf.Abs(p.x) > 13.8f || p.y < -7.5f || p.y > 11)
                 {
                     Flash(Mathf.Clamp(p.x, -12, 12), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
-                    p.stocks--; Event("P" + (i + 1) + " RING OUT");
+                    if (!training) p.stocks--;
+                    Event("P" + (i + 1) + " RING OUT");
                     if (p.stocks <= 0) { state.winner = 1 - i; state.phase = 3; Event("P" + (2 - i) + " WINS"); return; }
                     Respawn(i);
                 }
@@ -147,15 +156,27 @@ namespace CoreBrawl
             var p = state.players[i];
             p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt;
             int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
-            if (p.stun <= 0)
+            if (p.job == 0 && p.action != 0) AdvanceWarrior(i, dt);
+            if (p.stun <= 0 && p.action == 0)
             {
                 p.vx = Mathf.MoveTowards(p.vx, c.move * Speeds[p.job], dt * (p.grounded ? 55 : 22));
                 if (c.move != 0) p.face = c.move > 0 ? 1 : -1;
                 if ((pressed & Jump) != 0 && p.jumps < 2) { p.vy = 11.8f; p.jumps++; p.grounded = false; Flash(p.x, p.y - .6f, .6f, i); }
-                if ((c.buttons & Dash) != 0 && p.dashCD <= 0) { p.vx = p.face * 22; p.vy = Mathf.Max(0, p.vy); p.invincible = .18f; p.stun = .15f; p.dashCD = 1.2f; Flash(p.x, p.y, 1, i); }
-                if ((c.buttons & Attack) != 0 && p.attackCD <= 0) AttackWith(i, false);
-                if ((c.buttons & Special) != 0 && p.specialCD <= 0) AttackWith(i, true);
-                if ((pressed & Ultimate) != 0 && p.ultimate) UltimateWith(i);
+                if (p.job == 0)
+                {
+                    // One action per tick. Ultimate/special take priority over a held basic attack.
+                    if ((pressed & Ultimate) != 0 && p.ultimate) { p.ultimate = false; BeginWarrior(p, UltimateAction); p.invincible = .6f; }
+                    else if ((c.buttons & Dash) != 0 && p.dashCD <= 0) { BeginWarrior(p, DodgeAction); p.dashCD = 1.2f; p.invincible = .18f; p.vy = Mathf.Max(0, p.vy); }
+                    else if ((c.buttons & Special) != 0 && p.specialCD <= 0) { BeginWarrior(p, RushAction); p.specialCD = 3.5f; }
+                    else if ((c.buttons & Attack) != 0 && p.attackCD <= 0) { BeginWarrior(p, SlashAction); p.attackCD = .5f; }
+                }
+                else
+                {
+                    if ((c.buttons & Dash) != 0 && p.dashCD <= 0) { p.vx = p.face * 22; p.vy = Mathf.Max(0, p.vy); p.invincible = .18f; p.stun = .15f; p.dashCD = 1.2f; Flash(p.x, p.y, 1, i); }
+                    if ((c.buttons & Attack) != 0 && p.attackCD <= 0) AttackWith(i, false);
+                    if ((c.buttons & Special) != 0 && p.specialCD <= 0) AttackWith(i, true);
+                    if ((pressed & Ultimate) != 0 && p.ultimate) UltimateWith(i);
+                }
             }
             float bottom = p.y - .65f;
             p.vy -= 28 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.grounded = false;
@@ -164,6 +185,30 @@ namespace CoreBrawl
                 if (p.vy <= 0 && bottom >= platform.y - .15f && p.y - .65f <= platform.y && Mathf.Abs(p.x - platform.x) < platform.w / 2 + .25f)
                 { p.y = platform.y + .65f; p.vy = 0; p.grounded = true; p.jumps = 0; break; }
             }
+        }
+        static void BeginWarrior(Fighter p, int action)
+        {
+            p.action = action; p.actionAge = 0; p.actionHit = false; p.animation = .5f;
+            p.vx = action == DodgeAction ? p.face * 22 : 0;
+        }
+        void AdvanceWarrior(int i, float dt)
+        {
+            var p = state.players[i]; p.actionAge += dt;
+            float duration = p.action == DodgeAction ? .18f : p.action == UltimateAction ? .6f : .5f;
+            if (p.action == RushAction) p.vx = p.actionAge >= .12f && p.actionAge < .30f ? p.face * 19 : 0;
+            if (p.action == SlashAction || p.action == UltimateAction) p.vx = Mathf.MoveTowards(p.vx, 0, dt * 55);
+            float impact = p.action == RushAction ? RushImpact : SlashImpact;
+            if (!p.actionHit && p.action != DodgeAction && p.actionAge >= impact)
+            {
+                p.actionHit = true;
+                if (p.action == UltimateAction)
+                {
+                    Projectile(i, p.x + p.face, p.y, p.face * 19, 0, 1.1f, 42, 17, 0);
+                    Event("WARRIOR / CORE BREAKER");
+                }
+                else Melee(i, p.action == RushAction ? 3.4f : 2.1f, p.action == RushAction ? 22 : 13, p.action == RushAction ? 11 : 8);
+            }
+            if (p.actionAge >= duration) { p.action = 0; p.actionAge = 0; p.vx *= .3f; }
         }
         void AttackWith(int i, bool special)
         {
@@ -217,6 +262,7 @@ namespace CoreBrawl
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
             p.stun = Mathf.Min(.65f, .14f + p.damage / 450); p.invincible = .12f;
+            p.action = 0; p.actionAge = 0; p.animation = 0;
             Flash(p.x, p.y, .9f, owner); state.eventId++;
         }
         void CoreHit(int i, float damage)

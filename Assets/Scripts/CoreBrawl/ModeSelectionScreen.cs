@@ -60,7 +60,12 @@ namespace CoreBrawl
             return "방 생성 완료\n" + addressText + "\n상대가 접속하면 로비로 이동합니다";
         }
 
-        public void SelectTraining() { status.text = "훈련장 선택됨 · COM 전투 연결은 다음 단계에서 진행합니다"; }
+        public void SelectTraining()
+        {
+            if (ConnectionManager.Instance != null && ConnectionManager.Instance.State != ConnectionState.Offline)
+            { status.text = "LAN 방에서 나온 뒤 트레이닝을 시작하세요"; return; }
+            TrainingRoom.Open(this);
+        }
         public void SelectMultiplayer()
         {
             if (lanPage == null) return;
