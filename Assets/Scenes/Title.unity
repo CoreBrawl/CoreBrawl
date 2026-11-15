@@ -2509,18 +2509,18 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 1a2962e5195802847b9af6407262b5a2, type: 3}
-    m_FontSize: 20
-    m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
-    m_Alignment: 5
+    m_FontSize: 30
+    m_FontStyle: 1
+    m_BestFit: 1
+    m_MinSize: 20
+    m_MaxSize: 30
+    m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: LOCAL NETWORK ONLY
+  m_Text: "\uAC19\uC740 \uB85C\uCEEC \uB124\uD2B8\uC6CC\uD06C\uC5D0\uC11C \uD568\uAED8 \uD50C\uB808\uC774\uD558\uC138\uC694"
 --- !u!222 &1636433303
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2545,8 +2545,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 365, y: -505}
-  m_SizeDelta: {x: 1080, y: 35}
+  m_AnchoredPosition: {x: -550, y: -299}
+  m_SizeDelta: {x: 550, y: 160}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1738674233
 GameObject:

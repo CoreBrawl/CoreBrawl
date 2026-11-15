@@ -43,9 +43,13 @@ public static class CoreBrawlLanPosterSetup
         Card(panel, "Button_CreateRoom", "Image_CreateRoom", new Vector2(-230, 0), new Vector2(1410, 455), mode.CreateRoom);
         Card(panel, "Button_JoinGame", "Image_JoinGame", new Vector2(275, -325), new Vector2(1300, 385), mode.JoinRoom);
         Card(panel, "Button_BackToModes", "Image_Back", new Vector2(-745, -450), new Vector2(320, 106), mode.ReturnToModes);
-        mode.lanStatus = Label("Text_LanStatus", panel, "LOCAL NETWORK ONLY", new Vector2(365, -505), new Vector2(1080, 35), 20);
+        mode.lanStatus = Label("Text_LanStatus", panel, "같은 로컬 네트워크에서 함께 플레이하세요", new Vector2(-550, -299), new Vector2(550, 160), 30);
         mode.lanStatus.color = new Color(.06f, .05f, .04f);
-        mode.lanStatus.alignment = TextAnchor.MiddleRight;
+        mode.lanStatus.alignment = TextAnchor.MiddleLeft;
+        mode.lanStatus.fontStyle = FontStyle.Bold;
+        mode.lanStatus.resizeTextForBestFit = true;
+        mode.lanStatus.resizeTextMinSize = 20;
+        mode.lanStatus.resizeTextMaxSize = 30;
         mode.joinDialogButtonSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/ModeSelect/Mode_Button.png");
         mode.ReturnToModes();
         EditorUtility.SetDirty(mode);

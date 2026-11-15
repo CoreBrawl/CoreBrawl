@@ -34,7 +34,7 @@ namespace CoreBrawl
         {
             string text = reason ?? Describe(state);
             if (state == ConnectionState.Connected) CloseJoinDialog();
-            lanStatus.text = text;
+            lanStatus.text = state == ConnectionState.Hosting && reason != null ? DescribeHost() : text;
             if (IsJoinDialogOpen) joinDialog.ShowMessage(text);
         }
 
@@ -54,9 +54,10 @@ namespace CoreBrawl
         static string DescribeHost()
         {
             var addresses = ConnectionManager.Instance.LocalAddresses;
-            return addresses.Count > 0
-                ? "방 생성 완료 · 내 IP: " + string.Join(" / ", addresses) + " · 상대를 기다리는 중입니다"
-                : "방 생성 완료 · 내 IP를 찾지 못했습니다. ipconfig로 확인하세요";
+            string addressText = addresses.Count > 0
+                ? "호스트 IP  " + string.Join(" / ", addresses)
+                : "이 PC의 IPv4 주소를 확인하세요";
+            return "방 생성 완료\n" + addressText + "\n상대가 접속하면 로비로 이동합니다";
         }
 
         public void SelectTraining() { status.text = "훈련장 선택됨 · COM 전투 연결은 다음 단계에서 진행합니다"; }
