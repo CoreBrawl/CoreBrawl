@@ -16,11 +16,13 @@ namespace CoreBrawl
         public Sprite startEnabled;
         public Sprite startDisabled;
         TrainingRoom room;
+        bool previewing;
 
         public void Initialize(TrainingRoom owner) { room = owner; Refresh(); }
-        public void PreviewKain() { if (room != null) { kainArtwork.SetActive(true); kainName.SetActive(true); selecting.SetActive(false); } }
-        public void EndPreview() { Refresh(); }
-        public void SelectKain() { if (room != null) room.SelectWarrior(); }
+        public void PreviewKain() { previewing = true; Refresh(); }
+        public void EndPreview() { previewing = false; Refresh(); }
+        void OnDisable() { previewing = false; }
+        public void SelectKain() { if (room != null) room.ToggleWarriorSelection(); }
         public void Back() { if (room != null) room.Close(); }
         public void StartTraining()
         {
@@ -31,11 +33,11 @@ namespace CoreBrawl
         {
             if (room == null) return;
             bool selected = room.WarriorSelected;
-            kainArtwork.SetActive(selected);
+            kainArtwork.SetActive(selected || previewing);
             readyStamp.SetActive(selected);
             portraitSelected.SetActive(selected);
-            kainName.SetActive(selected);
-            selecting.SetActive(!selected);
+            kainName.SetActive(selected || previewing);
+            selecting.SetActive(!selected && !previewing);
             startButton.interactable = selected && room.InkAssetsReady;
             startButton.image.sprite = startButton.interactable ? startEnabled : startDisabled;
         }

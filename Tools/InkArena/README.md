@@ -38,7 +38,7 @@ Effect segments use a local stroke transform composed after the arena parent mat
 
 TRAINING now opens `Assets/Resources/CharacterSelect/Canvas_TrainingCharacterSelect.prefab`, a uGUI Canvas prefab. Open the prefab in Unity to edit its image, text and button hierarchy. The title scene itself is unchanged. `TrainingRoom` instantiates this prefab and retains the existing ink arena renderer only during combat.
 
-The screen uses four panels in a 2x2 layout. Hover the Kain portrait to preview his illustration; click it (or press 1) to confirm and become READY. START MATCH (or Enter) then opens the existing training room with COM enabled. Escape or BACK returns to mode selection; the arena's character selection button returns to this screen and preserves the choice. Button tint gives hover/press feedback.
+The screen uses four panels in a 2x2 layout. Hover the Kain portrait to preview his illustration; click it (or press 1) to confirm and become READY. Repeat to cancel selection and disable START MATCH; hovering still previews Kain until the pointer leaves. START MATCH (or Enter) then opens the existing training room with COM enabled. Escape or BACK returns to mode selection; the arena's character selection button returns to this screen and preserves the choice. Button tint gives hover/press feedback.
 
 The current playable roster contains only Kain, and training is still 1 vs COM. The COM card shows ? / RANDOM (the only available opponent is currently Kain); the remaining two panels explicitly say NOT IN USE. No 4-player training or multiplayer lobby behavior was added.
 

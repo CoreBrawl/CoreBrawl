@@ -60,7 +60,7 @@ namespace CoreBrawl
             impact.SetData(samples, 0);
         }
 
-        public void SelectWarrior() { WarriorSelected = true; if (selection != null) selection.Refresh(); }
+        public void ToggleWarriorSelection() { WarriorSelected = !WarriorSelected; if (selection != null) selection.Refresh(); }
         public void EnterRoom()
         {
             if (!WarriorSelected || !InkAssetsReady) return;
@@ -105,7 +105,7 @@ namespace CoreBrawl
             if (k.escapeKey.wasPressedThisFrame) { if (InArena) ReturnToSelection(); else Close(); return; }
             if (!InArena)
             {
-                if (k.digit1Key.wasPressedThisFrame) SelectWarrior();
+                if (k.digit1Key.wasPressedThisFrame) ToggleWarriorSelection();
                 if (k.enterKey.wasPressedThisFrame) EnterRoom();
                 return;
             }

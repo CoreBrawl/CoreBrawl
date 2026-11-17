@@ -201,12 +201,21 @@ public static class TrainingCharacterSelectSetup
             page.StartTraining(); if(room.InArena) throw new Exception("Unselected player started training.");
             page.PreviewKain(); if(!page.kainArtwork.activeSelf || !page.kainName.activeSelf || page.readyStamp.activeSelf || page.selecting.activeSelf) throw new Exception("Hover state is invalid.");
             page.EndPreview(); if(page.kainArtwork.activeSelf || page.kainName.activeSelf || !page.selecting.activeSelf) throw new Exception("Preview did not clear.");
-            room.SelectWarrior(); page.Refresh();
+            page.SelectKain(); page.Refresh();
             if(!page.startButton.interactable || !page.readyStamp.activeSelf || !page.kainName.activeSelf || page.selecting.activeSelf) throw new Exception("Confirmed selection did not become ready.");
+            page.PreviewKain(); page.SelectKain(); page.Refresh();
+            if(room.WarriorSelected || page.readyStamp.activeSelf || page.portraitSelected.activeSelf || page.startButton.interactable)
+                throw new Exception("Second click did not cancel readiness.");
+            if(!page.kainArtwork.activeSelf || page.selecting.activeSelf)
+                throw new Exception("Cancelled selection must keep the hovered preview.");
+            page.StartTraining(); room.EnterRoom(); if(room.InArena) throw new Exception("Cancelled player started training.");
+            page.EndPreview(); if(page.kainArtwork.activeSelf || !page.selecting.activeSelf) throw new Exception("Cancelled preview did not clear.");
+            page.SelectKain(); page.Refresh();
+            if(!room.WarriorSelected || !page.startButton.interactable) throw new Exception("Could not reselect after cancellation.");
             page.StartTraining(); if(!room.InArena || !room.BotEnabled) throw new Exception("Training/COM did not start.");
             room.ReturnToSelection(); if(room.InArena) throw new Exception("Could not return to selection.");
         }
         finally { UnityEngine.Object.DestroyImmediate(root); }
-        Debug.Log("Character selection checks passed: preview, ready, start gate, COM and return.");
+        Debug.Log("Character selection checks passed: preview, ready, cancellation, reselection, start gate, COM and return.");
     }
 }
