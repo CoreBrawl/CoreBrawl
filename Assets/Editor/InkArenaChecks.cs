@@ -22,7 +22,7 @@ public static class InkArenaChecks
         Check(stage.width==1671 && stage.height==941,"foreground dimensions match collision measurements");
         var platforms=ArenaSimulation.Platforms(InkArenaLayout.MapId,0);
         Check(platforms.Count==4,"Ink arena has four physical platforms");
-        Check(Mathf.Abs(platforms[0].y+2)<.001f && Mathf.Abs(platforms[0].w-24)<.001f,"Ink arena ground is 60 percent wider with unchanged landing height");
+        Check(Mathf.Abs(platforms[0].y+2)<.001f && Mathf.Abs(platforms[0].w-28)<.001f,"Ink arena ground spans 28 units with unchanged landing height");
         float[] expectedTop={519,323,350,255};
         for(int i=0;i<platforms.Count;i++)
         {
@@ -69,6 +69,20 @@ public static class InkArenaChecks
                 }
                 Check(aligned,"effect endpoints and thickness align at "+viewport+", facing "+face+", shake "+shake);
             }
+        }
+        var closeA=InkArenaLayout.World(-2,-1.35f); var closeB=InkArenaLayout.World(2,-1.35f);
+        float closeZoom=TrainingArenaCamera.Zoom(closeA,closeB);
+        float farZoom=TrainingArenaCamera.Zoom(InkArenaLayout.World(-13,-1.35f),InkArenaLayout.World(13,-1.35f));
+        Check(closeZoom>farZoom && closeZoom<=1.22f && farZoom==1,"distance zooms in nearby and out at opposite arena edges");
+        Check(TrainingArenaCamera.Zoom(new Vector2(600,10),new Vector2(600,650))==1,"vertical separation also zooms out");
+        foreach(float zoom in new[]{1f,1.1f,1.22f})
+        foreach(var point in new[]{Vector2.zero,new Vector2(640,360),new Vector2(1280,720),new Vector2(-400,1500)})
+        {
+            var center=TrainingArenaCamera.Center(point,zoom);
+            var matrix=TrainingArenaCamera.Matrix(center,zoom);
+            var left=matrix.MultiplyPoint3x4(Vector3.zero);
+            var right=matrix.MultiplyPoint3x4(new Vector3(1280,720,0));
+            Check(left.x<=.01f && left.y<=.01f && right.x>=1279.99f && right.y>=719.99f,"camera stays inside arena at "+point+" / "+zoom);
         }
         Directory.CreateDirectory("Builds"); File.WriteAllLines("Builds/ink-arena-checks.txt",passed);
         Debug.Log("Ink arena: "+passed.Count+" checks passed.");

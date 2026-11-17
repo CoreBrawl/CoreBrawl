@@ -89,12 +89,13 @@ namespace CoreBrawl
             Simulation.state.map = InkArenaLayout.MapId;
             Simulation.StartMatch();
             var state = Simulation.state;
-            state.phase = 2; state.coreTimer = 99999; state.notice = "TRAINING";
+            state.coreTimer = 99999; state.notice = "GET READY";
             for (int i = 0; i < 2; i++)
             {
                 var p = state.players[i];
                 p.x = i == 0 ? -2 : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
+            cameraCenter = new Vector2(640,360); cameraZoom = 1;
             state.players[0].ultimate = true;
             ultimateCooldown = comboAge = comboDamage = lastDamage = hitFlash = 0;
             comboHits = lastEvent = bufferedButtons = 0; lastAction = "READY";
@@ -128,7 +129,7 @@ namespace CoreBrawl
             if (k.tKey.wasPressedThisFrame) SetBot(!BotEnabled);
             if (k.oKey.wasPressedThisFrame) Refill();
             if (k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
-            if (paused) { bufferedButtons = 0; return; }
+            if (paused || Simulation.state.phase != 2) { bufferedButtons = 0; return; }
             // Keep short key presses between render and physics ticks.
             if (k.kKey.wasPressedThisFrame) bufferedButtons |= (k.sKey.isPressed || k.downArrowKey.isPressed) ? ArenaSimulation.Drop : ArenaSimulation.Jump;
             if (k.jKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Attack;
@@ -155,6 +156,13 @@ namespace CoreBrawl
 
         public void Step(Controls input, float dt)
         {
+            UpdateArenaCamera(dt);
+            if(Simulation.state.phase == 1)
+            {
+                Simulation.Tick(dt, default, default);
+                bufferedButtons = 0;
+                return;
+            }
             var p = Simulation.state.players[0];
             bool charged = p.ultimate;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);

@@ -5,6 +5,19 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         Texture2D inkBackground, inkStage;
+        Vector2 cameraCenter = new Vector2(640,360);
+        float cameraZoom = 1;
+        void UpdateArenaCamera(float dt)
+        {
+            var players=Simulation.state.players;
+            var a=World(players[0].x,players[0].y);
+            var b=World(players[1].x,players[1].y);
+            float zoom=TrainingArenaCamera.Zoom(a,b);
+            cameraZoom=Mathf.Lerp(cameraZoom,zoom,1-Mathf.Exp(-dt*(zoom<cameraZoom ? 8 : 3)));
+            var center=TrainingArenaCamera.Center((a+b)*.5f,cameraZoom);
+            cameraCenter=Vector2.Lerp(cameraCenter,center,1-Mathf.Exp(-dt*5));
+            cameraCenter=TrainingArenaCamera.Center(cameraCenter,cameraZoom);
+        }
         public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null;
 
         void DrawInkArena()
@@ -12,10 +25,11 @@ namespace CoreBrawl
             var state=Simulation.state;
             var me=state.players[0]; var target=state.players[1];
             var sceneMatrix=GUI.matrix;
+            GUI.matrix=sceneMatrix*TrainingArenaCamera.Matrix(cameraCenter,cameraZoom);
             if(hitFlash>0)
             {
                 float shake=hitFlash/.13f;
-                GUI.matrix=sceneMatrix*Matrix4x4.Translate(new Vector3(Mathf.Sin(state.time*125)*3*shake,Mathf.Cos(state.time*91)*2*shake,0));
+                GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(Mathf.Sin(state.time*125)*3*shake,Mathf.Cos(state.time*91)*2*shake,0));
             }
             GUI.DrawTexture(new Rect(0,0,1280,720),inkBackground,ScaleMode.StretchToFill);
             GUI.DrawTexture(new Rect(0,0,1280,720),inkStage,ScaleMode.StretchToFill,true);
@@ -77,6 +91,14 @@ namespace CoreBrawl
             if(Button(paused?"P  계속":"P  일시정지",595,662,170,31)) paused=!paused;
             Text("A D 이동 · K 점프 · S+K ↓",782,671,235,12,paper);
             if(Button("캐릭터 선택",1040,662,198,31)) ReturnToSelection();
+            if(state.phase==1 || state.time<.65f)
+            {
+                string message=state.phase==1 ? Mathf.CeilToInt(state.countdown).ToString() : "BRAWL!";
+                var countdownStyle=new GUIStyle(label) {fontSize=state.phase==1 ? 104 : 70, fontStyle=FontStyle.Bold, alignment=TextAnchor.MiddleCenter};
+                countdownStyle.normal.textColor=paper;
+                Box(470,195,340,160,ink); Box(470,349,340,6,orange);
+                GUI.Label(new Rect(470,195,340,154),message,countdownStyle);
+            }
             if(paused || !Application.isFocused)
             {
                 Box(340,256,600,100,new Color(.045f,.04f,.035f,.9f));
