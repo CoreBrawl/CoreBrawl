@@ -11,6 +11,12 @@ namespace CoreBrawl
         {
             var state=Simulation.state;
             var me=state.players[0]; var target=state.players[1];
+            var sceneMatrix=GUI.matrix;
+            if(hitFlash>0)
+            {
+                float shake=hitFlash/.13f;
+                GUI.matrix=sceneMatrix*Matrix4x4.Translate(new Vector3(Mathf.Sin(state.time*125)*3*shake,Mathf.Cos(state.time*91)*2*shake,0));
+            }
             GUI.DrawTexture(new Rect(0,0,1280,720),inkBackground,ScaleMode.StretchToFill);
             GUI.DrawTexture(new Rect(0,0,1280,720),inkStage,ScaleMode.StretchToFill,true);
             // Subtle embers move independently of the printed environment.
@@ -30,7 +36,7 @@ namespace CoreBrawl
                 if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
                 Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
                 if(p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
-                sprite.Draw(pos.x,pos.y+33.8f,160,p.face,animation,elapsed,tint);
+                sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint);
                 DrawSwordAction(p,pos);
                 Box(pos.x-25,pos.y-82,58,20,ink);
                 Text(i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
@@ -45,6 +51,7 @@ namespace CoreBrawl
                 }
             }
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
+            GUI.matrix=sceneMatrix;
             // Compact corner HUD keeps the illustrated stage and its playable tops visible.
             Box(22,18,370,85,new Color(.055f,.05f,.04f,.91f));
             Box(22,18,4,85,orange);
@@ -61,14 +68,14 @@ namespace CoreBrawl
             }
             Box(18,610,1244,94,new Color(.045f,.04f,.035f,.94f));
             SkillBadge("J  IRON SLASH",me.attackCD,.5f,36);
-            SkillBadge("K  BREACH RUSH",me.specialCD,3.5f,344);
+            SkillBadge("U  BREACH RUSH",me.specialCD,3.5f,344);
             SkillBadge("L  EVADE",me.dashCD,1.2f,652);
             SkillBadge("I  CORE BREAKER",me.ultimate?0:ultimateCooldown,8,960);
             if(Button(BotEnabled?"T  COM → 허수아비":"T  허수아비 → COM",35,662,230,31)) SetBot(!BotEnabled);
             if(Button("R  초기화",280,662,145,31)) ResetTraining();
-            if(Button("U  충전",440,662,140,31)) Refill();
+            if(Button("O  충전",440,662,140,31)) Refill();
             if(Button(paused?"P  계속":"P  일시정지",595,662,170,31)) paused=!paused;
-            Text("A D 이동 · SPACE 점프",782,671,235,12,paper);
+            Text("A D 이동 · K 점프 · S+K ↓",782,671,235,12,paper);
             if(Button("캐릭터 선택",1040,662,198,31)) ReturnToSelection();
             if(paused || !Application.isFocused)
             {

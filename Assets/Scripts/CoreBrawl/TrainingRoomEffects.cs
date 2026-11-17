@@ -9,6 +9,7 @@ namespace CoreBrawl
         {
             public float x, y, age, frame;
             public int face;
+            public string animation;
         }
         readonly List<SwordEcho> swordEchoes = new List<SwordEcho>(24);
         float echoClock;
@@ -19,14 +20,15 @@ namespace CoreBrawl
             for (int i=swordEchoes.Count-1;i>=0;i--)
             {
                 var echo=swordEchoes[i]; echo.age+=dt;
-                if(echo.age>=.19f) swordEchoes.RemoveAt(i); else swordEchoes[i]=echo;
+                if(echo.age>=.25f) swordEchoes.RemoveAt(i); else swordEchoes[i]=echo;
             }
             echoClock+=dt;
-            if(echoClock<.028f) return;
+            if(echoClock<.025f) return;
             echoClock=0;
             foreach(var p in Simulation.state.players)
-                if(p.action==ArenaSimulation.DodgeAction || p.action==ArenaSimulation.RushAction && p.actionAge>=.12f && p.actionAge<.31f)
-                    swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,frame=p.actionAge});
+                if(p.action==ArenaSimulation.DodgeAction || p.action==ArenaSimulation.RushAction && p.actionAge>=.12f && p.actionAge<.31f
+                    || (p.action==ArenaSimulation.SlashAction || p.action==ArenaSimulation.UltimateAction) && p.actionAge>=.2f && p.actionAge<.38f)
+                    swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,frame=p.actionAge,animation=sprite.Animation(p)});
         }
 
         void Stroke(Vector2 from, Vector2 to, float width, Color color)
@@ -41,8 +43,8 @@ namespace CoreBrawl
         Color Fade(Color color,float alpha) { color.a=Mathf.Clamp01(alpha); return color; }
         void Beam(Vector2 from,Vector2 to,float width,float alpha)
         {
-            Stroke(from,to,width*3,Fade(orange,alpha*.12f));
-            Stroke(from,to,width*1.5f,Fade(orange,alpha*.5f));
+            Stroke(from,to,width*4,Fade(orange,alpha*.14f));
+            Stroke(from,to,width*2,Fade(orange,alpha*.75f));
             Stroke(from,to,width,Fade(bladeLight,alpha));
         }
         void Crescent(Vector2 center,int face,float rx,float ry,float begin,float end,float width,float alpha)
@@ -64,7 +66,7 @@ namespace CoreBrawl
             foreach(var echo in swordEchoes)
             {
                 var pos=World(echo.x,echo.y);
-                sprite.Draw(pos.x,pos.y+33.8f,160,echo.face,"DashSlash",echo.frame,Fade(orange,(1-echo.age/.19f)*.35f));
+                sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,echo.face,echo.animation,echo.frame,Fade(orange,(1-echo.age/.25f)*.4f));
             }
         }
         void DrawSwordAction(Fighter p,Vector2 pos)
@@ -72,7 +74,7 @@ namespace CoreBrawl
             if(p.action==0) return;
             int face=p.face;
             float age=p.actionAge;
-            var hand=pos+new Vector2(face*19,-12);
+            var hand=pos+new Vector2(face*16,-12);
             if(p.action==ArenaSimulation.DodgeAction)
             {
                 float fade=1-age/.18f;
@@ -85,7 +87,8 @@ namespace CoreBrawl
             if(ultimate && age<impact)
             {
                 float charge=age/impact;
-                Crescent(hand,face,54-28*charge,54-28*charge,-180,180,2,charge*.8f);
+                Crescent(hand,face,68-38*charge,68-38*charge,-180,180,4,charge);
+                Crescent(hand,face,85-41*charge,35-17*charge,-180,180,2,charge*.7f);
                 for(int i=0;i<7;i++)
                 {
                     float a=i*Mathf.PI*2/7+age*8;
@@ -96,7 +99,10 @@ namespace CoreBrawl
             if(p.action==ArenaSimulation.RushAction && age>=.12f && age<.4f)
             {
                 float fade=1-Mathf.InverseLerp(.22f,.4f,age);
-                Beam(hand+new Vector2(-face*145,12),hand+new Vector2(face*150,-4),4,fade);
+                float reach=ArenaSimulation.RushRange*InkArenaLayout.ScaleX-16;
+                Beam(hand+new Vector2(-face*145,12),hand+new Vector2(face*reach,-4),7,fade);
+                Crescent(pos+new Vector2(-face*35,15),face,42,52,-90,90,5,fade*.8f);
+                BladeSparks(hand,face,age-.12f,reach,fade,14);
                 for(int i=0;i<4;i++)
                     Stroke(pos+new Vector2(-face*(90+i*14),i*17-30),pos+new Vector2(face*(20+i*8),i*17-34),2,Fade(orange,fade*.65f));
             }
@@ -104,22 +110,40 @@ namespace CoreBrawl
             if(swing<0 || swing>1) return;
             float strength=Mathf.Sin(Mathf.PI*Mathf.Pow(swing,.65f));
             float head=Mathf.Lerp(-90,135,swing);
-            float size=ultimate?1.38f:1;
-            Crescent(hand,face,132*size,79*size,head-145,head,ultimate?9:6,strength);
-            Crescent(hand+new Vector2(-face*12,4),face,113*size,70*size,head-155,head-14,2,strength*.6f);
+            float reachPixels=(p.action==ArenaSimulation.RushAction?ArenaSimulation.RushRange:ArenaSimulation.SlashRange)*InkArenaLayout.ScaleX-16;
+            if(ultimate) reachPixels*=1.35f;
+            float height=ultimate?103:73;
+            Crescent(hand,face,reachPixels,height,head-145,head,ultimate?16:11,strength);
+            Crescent(hand+new Vector2(-face*7,4),face,reachPixels*.8f,height*.85f,head-161,head-10,5,strength*.85f);
+            Crescent(hand,face,reachPixels*.95f,height*.97f,head-140,head,2,strength);
+            if(age>=impact) BladeSparks(hand,face,age-impact,reachPixels,strength,ultimate?22:12);
             if(ultimate)
-                Beam(hand+new Vector2(-face*38,55),hand+new Vector2(face*149,-65),4,strength);
+                Beam(hand+new Vector2(-face*38,55),hand+new Vector2(face*reachPixels,-65),4,strength);
         }
         void DrawSwordWave(Shot shot)
         {
             var pos=World(shot.x,shot.y); int face=shot.vx<0?-1:1;
             float shimmer=.88f+.12f*Mathf.Sin(Simulation.state.time*34);
-            Crescent(pos,face,39,74,-100,100,10,shimmer);
-            Crescent(pos+new Vector2(-face*17,0),face,35,65,-94,94,4,.75f);
+            Crescent(pos,face,45,80,-100,100,17,shimmer);
+            Crescent(pos,face,50,88,-95,95,3,shimmer*.7f);
+            Crescent(pos+new Vector2(-face*23,0),face,40,69,-94,94,7,.85f);
+            BladeSparks(pos, -face, Mathf.Repeat(Simulation.state.time,.24f),100,.8f,18);
             for(int i=0;i<5;i++)
             {
                 float y=(i-2)*19;
                 Beam(pos+new Vector2(-face*(88+12*Mathf.Sin(i*4)),y),pos+new Vector2(face*20,y*.8f),i==2?3:1.5f,.7f);
+            }
+        }
+        void BladeSparks(Vector2 origin,int face,float age,float radius,float alpha,int count)
+        {
+            for(int i=0;i<count;i++)
+            {
+                float phase=i*2.39996f;
+                float travel=age*(140+(i%4)*38);
+                var direction=new Vector2(Mathf.Cos(phase)*.5f+.5f,Mathf.Sin(phase));
+                var at=origin+new Vector2(face*(radius*.35f+direction.x*travel),direction.y*(18+travel*.55f));
+                var tail=at-new Vector2(face*(5+(i%3)*4),direction.y*5);
+                Beam(tail,at,i%3==0?2.7f:1.4f,alpha*(.5f+.5f*Mathf.Sin(phase+1)));
             }
         }
         void DrawSwordImpact(Pulse pulse)
@@ -128,12 +152,13 @@ namespace CoreBrawl
             if(pulse.style>1) return;
             var pos=World(pulse.x,pulse.y);
             float t=1-pulse.life/.3f, alpha=(1-t)*(1-t);
-            for(int i=0;i<10;i++)
+            Crescent(pos,1,18+t*62,12+t*40,-180,180,4,alpha*.8f);
+            for(int i=0;i<16;i++)
             {
-                float a=i*Mathf.PI*2/10+.37f;
+                float a=i*Mathf.PI*2/16+.37f;
                 var direction=new Vector2(Mathf.Cos(a),Mathf.Sin(a));
                 float radius=(17+t*75)*(i%2==0?1:.63f);
-                Beam(pos+direction*radius*.35f,pos+direction*radius,i%2==0?3:1.5f,alpha);
+                Beam(pos+direction*radius*.35f,pos+direction*radius,i%2==0?5:2,alpha);
             }
             Beam(pos+new Vector2(-46,-29)*(1+t),pos+new Vector2(46,29)*(1+t),5,alpha);
             Beam(pos+new Vector2(-27,37)*(1+t),pos+new Vector2(27,-37)*(1+t),3,alpha);

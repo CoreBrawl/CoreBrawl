@@ -102,13 +102,13 @@ namespace CoreBrawl
             if (k.pKey.wasPressedThisFrame) paused = !paused;
             if (k.rKey.wasPressedThisFrame) ResetTraining();
             if (k.tKey.wasPressedThisFrame) SetBot(!BotEnabled);
-            if (k.uKey.wasPressedThisFrame) Refill();
+            if (k.oKey.wasPressedThisFrame) Refill();
             if (k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
             if (paused) { bufferedButtons = 0; return; }
             // Keep short key presses between render and physics ticks.
-            if (k.spaceKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Jump;
+            if (k.kKey.wasPressedThisFrame) bufferedButtons |= (k.sKey.isPressed || k.downArrowKey.isPressed) ? ArenaSimulation.Drop : ArenaSimulation.Jump;
             if (k.jKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Attack;
-            if (k.kKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Special;
+            if (k.uKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Special;
             if (k.lKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Dash;
             if (k.iKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Ultimate;
         }
@@ -120,9 +120,9 @@ namespace CoreBrawl
             if (k == null) return;
             float move = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1 : 0) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1 : 0);
             int buttons = bufferedButtons;
-            if (k.spaceKey.isPressed) buttons |= ArenaSimulation.Jump;
+            if (k.kKey.isPressed) buttons |= (k.sKey.isPressed || k.downArrowKey.isPressed) ? ArenaSimulation.Drop : ArenaSimulation.Jump;
             if (k.jKey.isPressed) buttons |= ArenaSimulation.Attack;
-            if (k.kKey.isPressed) buttons |= ArenaSimulation.Special;
+            if (k.uKey.isPressed) buttons |= ArenaSimulation.Special;
             if (k.lKey.isPressed) buttons |= ArenaSimulation.Dash;
             if (k.iKey.isPressed) buttons |= ArenaSimulation.Ultimate;
             bufferedButtons = 0;
@@ -206,10 +206,10 @@ namespace CoreBrawl
             Text("잉크 전사 · 철골 경기장",516,192,660,30,ink,true);
             Text("육중한 검으로 적을 밀어내는 근접 전사.\n공격 전 준비 동작과 타격 순간을 익혀보세요.",518,243,650,18,subdued);
             SkillRow("J", "IRON SLASH", "기본 베기 · 13 피해 · 준비 후 전방 타격",324);
-            SkillRow("K", "BREACH RUSH", "돌진 베기 · 22 피해 · 재사용 3.5초",382);
+            SkillRow("U", "BREACH RUSH", "돌진 베기 · 22 피해 · 재사용 3.5초",382);
             SkillRow("L", "EVADE", "회피 · 짧은 무적 · 재사용 1.2초",440);
             SkillRow("I", "CORE BREAKER", "검기 궁극기 · 42 피해 · 훈련장 충전 8초",498);
-            Text("A / D 이동    SPACE 이단 점프    ESC 돌아가기",520,565,660,15,subdued);
+            Text("A / D 이동    K 이단 점프    S + K 발판 내려가기",520,565,660,15,subdued);
             if (Button("← 모드 선택",48,641,210,46)) Close();
             GUI.enabled = WarriorSelected && InkAssetsReady;
             if (Button("트레이닝 시작  /  ENTER  →",820,633,412,54,true)) EnterRoom();

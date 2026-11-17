@@ -8,8 +8,9 @@ namespace CoreBrawl
     public static class InkArenaLayout
     {
         public const int MapId = 3;
+        public const float Width = 24, FighterSize = 144;
         public const float SourceWidth = 1671, SourceHeight = 941, ScaleY = 52;
-        public const float ScaleX = (1578f - 95) * 1280 / SourceWidth / 15;
+        public const float ScaleX = (1578f - 95) * 1280 / SourceWidth / Width;
         public const float OriginX = (1578f + 95) * .5f * 1280 / SourceWidth;
         public const float OriginY = 519f * 720 / SourceHeight - 2 * ScaleY;
         public static Vector2 World(float x, float y) => new Vector2(OriginX + x * ScaleX, OriginY - y * ScaleY);

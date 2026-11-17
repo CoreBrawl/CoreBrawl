@@ -2,7 +2,7 @@
 
 The selected training art direction is the ink silhouette warrior and industrial colosseum. TRAINING opens the ink warrior selection directly. The previous pixel warrior and A/B switch have been removed; historical versions remain in Git.
 
-Select WARRIOR, then start training. A/D or arrows move, Space double-jumps, J performs Iron Slash (13 damage), K performs Breach Rush (22 damage, 3.5 s cooldown), L evades (1.2 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). T toggles the dummy/bot, R resets, U refills skills, P pauses, F2 displays contact bounds, and Esc returns to selection. Training has unlimited respawns and pauses when unfocused.
+Select WARRIOR, then start training. Controls follow the supplied keyboard layout: A/D or left/right move, J performs Iron Slash (13 damage), K double-jumps, L evades (1.2 s cooldown), U performs Breach Rush (22 damage, 3.5 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). S+K drops through upper platforms. O refills skills for practice, T toggles the dummy/bot, R resets, P pauses, F2 displays contact bounds, and Esc returns to selection. Space no longer jumps. Training has unlimited respawns and pauses when unfocused.
 
 `InkArenaLayout` converts measured foreground platform edges to simulation coordinates. All four platform tops are physical. Support towers and the central reactor are scenery. Multiplayer maps remain separate from this local training room.
 
@@ -17,3 +17,11 @@ Unity batch entry: `InkArenaChecks.PrepareAndBuild`. It configures textures, val
 ## Sword effects
 
 The training renderer adds tapered ivory/orange slash arcs, movement-sampled rush/evade afterimages, converging ultimate charge streaks, a travelling crescent wave, and crossed contact sparks. Effects follow the simulation action clock and mirror with the fighter. Reset clears echoes; pause freezes effect progression. They do not change damage, range or cooldowns. The seven Aseprite animation tags remain editable independently of the procedural effects in TrainingRoomEffects.cs.
+
+## Close-combat tuning
+
+The illustrated floor now spans 24 world units (previously 15); its four collision surfaces still align with the artwork. Fighters use 144-pixel canvases in the arena. Training knockback uses short, bounded pushes and lower launch heights, including at high accumulated damage. Normal matches retain their original launch scaling.
+
+The warrior bot shares the actual melee range and height constants. It approaches before attacking, predicts whether the target will leave reach during windup, faces nearby targets, and avoids rushing off the floor. The expanded arena also has updated recovery and ring-out bounds. Regression checks cover the former 2.1–2.5 dead zone, vertical separation, facing, approaching targets, high-damage knockback and platform drop-through.
+
+Effects now include broader layered slash ribbons, attack-pose echoes, directional sparks, a double charge ring, denser ultimate wakes and brief local hit shake. The main slash edge follows the projected hit range on the wider arena.

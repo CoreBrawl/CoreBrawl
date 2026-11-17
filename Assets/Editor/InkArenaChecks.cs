@@ -22,7 +22,7 @@ public static class InkArenaChecks
         Check(stage.width==1671 && stage.height==941,"foreground dimensions match collision measurements");
         var platforms=ArenaSimulation.Platforms(InkArenaLayout.MapId,0);
         Check(platforms.Count==4,"Ink arena has four physical platforms");
-        Check(Mathf.Abs(platforms[0].y+2)<.001f && Mathf.Abs(platforms[0].w-15)<.001f,"Ink arena ground preserves spawn and movement scale");
+        Check(Mathf.Abs(platforms[0].y+2)<.001f && Mathf.Abs(platforms[0].w-24)<.001f,"Ink arena ground is 60 percent wider with unchanged landing height");
         float[] expectedTop={519,323,350,255};
         for(int i=0;i<platforms.Count;i++)
         {
