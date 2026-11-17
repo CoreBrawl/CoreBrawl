@@ -1,0 +1,565 @@
+fileFormatVersion: 2
+guid: a23e3ad33cb620e45818505df838edb7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4093057835394298878
+    second: Image_LabelAtlas_0
+  - first:
+      213: -8981033892728594662
+    second: Image_LabelAtlas_1
+  - first:
+      213: -1575882263204659256
+    second: Image_LabelAtlas_2
+  - first:
+      213: -7768861560939038781
+    second: Image_LabelAtlas_3
+  - first:
+      213: 676398399033270598
+    second: Image_LabelAtlas_4
+  - first:
+      213: -3842710397154140371
+    second: Image_LabelAtlas_5
+  - first:
+      213: -2110349507470877193
+    second: Image_LabelAtlas_6
+  - first:
+      213: -140152196740153253
+    second: Image_LabelAtlas_7
+  - first:
+      213: -2457202076811414318
+    second: Image_LabelAtlas_8
+  - first:
+      213: 3807206897811296056
+    second: Image_LabelAtlas_9
+  - first:
+      213: 6223995932883385423
+    second: Image_LabelAtlas_10
+  - first:
+      213: 7470163012179549279
+    second: Image_LabelAtlas_11
+  - first:
+      213: 4439664680639730831
+    second: Image_LabelAtlas_12
+  - first:
+      213: 7915352491675023650
+    second: Image_LabelAtlas_13
+  - first:
+      213: -8895196615219468596
+    second: Image_LabelAtlas_14
+  - first:
+      213: -2354314648428103601
+    second: Image_LabelAtlas_15
+  - first:
+      213: 2299384778049467840
+    second: Image_LabelAtlas_16
+  - first:
+      213: 2113901282454455058
+    second: Image_LabelAtlas_17
+  - first:
+      213: -4554224953263046692
+    second: Image_LabelAtlas_18
+  - first:
+      213: -1757234878267360155
+    second: Image_LabelAtlas_19
+  - first:
+      213: 3166438561608273581
+    second: Image_LabelAtlas_20
+  - first:
+      213: -3510638995513446568
+    second: Image_LabelAtlas_21
+  - first:
+      213: -9127699634885796464
+    second: Image_LabelAtlas_22
+  - first:
+      213: -603350732666101753
+    second: Image_LabelAtlas_23
+  - first:
+      213: -1563078630220808826
+    second: Image_LabelAtlas_24
+  - first:
+      213: 3257219408877697105
+    second: Image_LabelAtlas_25
+  - first:
+      213: 4353515816860658701
+    second: Image_LabelAtlas_26
+  - first:
+      213: -6257357477715013914
+    second: Image_LabelAtlas_27
+  - first:
+      213: -2365281665060158794
+    second: Image_LabelAtlas_28
+  - first:
+      213: 7634856952539819186
+    second: Image_LabelAtlas_29
+  - first:
+      213: -1912131312381244999
+    second: Image_LabelAtlas_30
+  - first:
+      213: 8400525080551512016
+    second: Image_LabelAtlas_31
+  - first:
+      213: 8430159780891463683
+    second: Image_LabelAtlas_32
+  - first:
+      213: -7119861297031665944
+    second: Image_LabelAtlas_33
+  - first:
+      213: 2555461186405801012
+    second: KAIN
+  - first:
+      213: -3289918803227169746
+    second: RANDOM
+  - first:
+      213: 2833678669287725682
+    second: Question
+  - first:
+      213: -7430448665617567251
+    second: P1
+  - first:
+      213: -8148994385818596881
+    second: P2
+  - first:
+      213: 1304826630363294270
+    second: P3
+  - first:
+      213: 1725345927701011304
+    second: P4
+  - first:
+      213: 3938138099301841177
+    second: SELECTING
+  - first:
+      213: -6912815648032198825
+    second: COM
+  - first:
+      213: 6470125782150013662
+    second: Dots
+  - first:
+      213: 4175893442493817586
+    second: Unused
+  - first:
+      213: -6482045926808306178
+    second: TRAINING
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: KAIN
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 777
+        width: 261
+        height: 201
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43c140dd862d67320800000000000000
+      internalID: 2555461186405801012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RANDOM
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 777
+        width: 379
+        height: 202
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2c24c9774cd752d0800000000000000
+      internalID: -3289918803227169746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Question
+      rect:
+        serializedVersion: 2
+        x: 1230
+        y: 781
+        width: 103
+        height: 200
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27a1f7a7cbf335720800000000000000
+      internalID: 2833678669287725682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: P1
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 545
+        width: 143
+        height: 166
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de1f61c8e4eb1e890800000000000000
+      internalID: -7430448665617567251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: P2
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 544
+        width: 170
+        height: 169
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe941a408c4f8ee80800000000000000
+      internalID: -8148994385818596881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: P3
+      rect:
+        serializedVersion: 2
+        x: 1194
+        y: 542
+        width: 172
+        height: 170
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3a264438ecab1210800000000000000
+      internalID: 1304826630363294270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: P4
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 296
+        width: 163
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86b194fdaf8a1f710800000000000000
+      internalID: 1725345927701011304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SELECTING
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 294
+        width: 428
+        height: 172
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91971557cb317a630800000000000000
+      internalID: 3938138099301841177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: COM
+      rect:
+        serializedVersion: 2
+        x: 1138
+        y: 291
+        width: 283
+        height: 178
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75f67453bceb010a0800000000000000
+      internalID: -6912815648032198825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Dots
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 100
+        width: 211
+        height: 54
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed2e5216e118ac950800000000000000
+      internalID: 6470125782150013662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Unused
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 51
+        width: 446
+        height: 157
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f22abb06f0c3f930800000000000000
+      internalID: 4175893442493817586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TRAINING
+      rect:
+        serializedVersion: 2
+        x: 1066
+        y: 46
+        width: 429
+        height: 165
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efdb2daa2952b06a0800000000000000
+      internalID: -6482045926808306178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      COM: -6912815648032198825
+      Dots: 6470125782150013662
+      Image_LabelAtlas_0: 4093057835394298878
+      Image_LabelAtlas_1: -8981033892728594662
+      Image_LabelAtlas_10: 6223995932883385423
+      Image_LabelAtlas_11: 7470163012179549279
+      Image_LabelAtlas_12: 4439664680639730831
+      Image_LabelAtlas_13: 7915352491675023650
+      Image_LabelAtlas_14: -8895196615219468596
+      Image_LabelAtlas_15: -2354314648428103601
+      Image_LabelAtlas_16: 2299384778049467840
+      Image_LabelAtlas_17: 2113901282454455058
+      Image_LabelAtlas_18: -4554224953263046692
+      Image_LabelAtlas_19: -1757234878267360155
+      Image_LabelAtlas_2: -1575882263204659256
+      Image_LabelAtlas_20: 3166438561608273581
+      Image_LabelAtlas_21: -3510638995513446568
+      Image_LabelAtlas_22: -9127699634885796464
+      Image_LabelAtlas_23: -603350732666101753
+      Image_LabelAtlas_24: -1563078630220808826
+      Image_LabelAtlas_25: 3257219408877697105
+      Image_LabelAtlas_26: 4353515816860658701
+      Image_LabelAtlas_27: -6257357477715013914
+      Image_LabelAtlas_28: -2365281665060158794
+      Image_LabelAtlas_29: 7634856952539819186
+      Image_LabelAtlas_3: -7768861560939038781
+      Image_LabelAtlas_30: -1912131312381244999
+      Image_LabelAtlas_31: 8400525080551512016
+      Image_LabelAtlas_32: 8430159780891463683
+      Image_LabelAtlas_33: -7119861297031665944
+      Image_LabelAtlas_4: 676398399033270598
+      Image_LabelAtlas_5: -3842710397154140371
+      Image_LabelAtlas_6: -2110349507470877193
+      Image_LabelAtlas_7: -140152196740153253
+      Image_LabelAtlas_8: -2457202076811414318
+      Image_LabelAtlas_9: 3807206897811296056
+      KAIN: 2555461186405801012
+      P1: -7430448665617567251
+      P2: -8148994385818596881
+      P3: 1304826630363294270
+      P4: 1725345927701011304
+      Question: 2833678669287725682
+      RANDOM: -3289918803227169746
+      SELECTING: 3938138099301841177
+      TRAINING: -6482045926808306178
+      Unused: 4175893442493817586
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

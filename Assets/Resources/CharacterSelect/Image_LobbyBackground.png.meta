@@ -5,6 +5,9 @@ TextureImporter:
   - first:
       213: 6866230279078500366
     second: Image_LobbyBackground_0
+  - first:
+      213: -1012983787265807290
+    second: Image_LobbyBackground
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +49,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -100,23 +103,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Image_LobbyBackground_0
+      name: Image_LobbyBackground
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 1672
         height: 941
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e08518a5f00c94f50800000000000000
-      internalID: 6866230279078500366
+      spriteID: 64caacccc9821f1f0800000000000000
+      internalID: -1012983787265807290
       vertices: []
       indices: 
       edges: []
@@ -135,6 +138,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      Image_LobbyBackground: -1012983787265807290
       Image_LobbyBackground_0: 6866230279078500366
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0

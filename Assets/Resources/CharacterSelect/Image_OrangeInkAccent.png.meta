@@ -11,6 +11,9 @@ TextureImporter:
   - first:
       213: 167191923345555927
     second: Image_OrangeInkAccent_2
+  - first:
+      213: 2192772120344960194
+    second: Image_OrangeInkAccent
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +55,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -106,67 +109,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Image_OrangeInkAccent_0
+      name: Image_OrangeInkAccent
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1759
-        height: 887
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 31
+        y: 39
+        width: 1718
+        height: 824
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 361bb0720b2a656a0800000000000000
-      internalID: -6460797737963376285
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_OrangeInkAccent_1
-      rect:
-        serializedVersion: 2
-        x: 1062
-        y: 31
-        width: 16
-        height: 18
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: cbf687695f518f0a0800000000000000
-      internalID: -6847699088881193028
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_OrangeInkAccent_2
-      rect:
-        serializedVersion: 2
-        x: 1147
-        y: 15
-        width: 9
-        height: 15
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 7d183502b2cf15200800000000000000
-      internalID: 167191923345555927
+      spriteID: 2cc9a8a20aa4e6e10800000000000000
+      internalID: 2192772120344960194
       vertices: []
       indices: 
       edges: []
@@ -185,6 +144,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      Image_OrangeInkAccent: 2192772120344960194
       Image_OrangeInkAccent_0: -6460797737963376285
       Image_OrangeInkAccent_1: -6847699088881193028
       Image_OrangeInkAccent_2: 167191923345555927

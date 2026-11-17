@@ -38,6 +38,9 @@ TextureImporter:
   - first:
       213: 5294522637812655166
     second: Image_ReadyStamp_11
+  - first:
+      213: 90234956194815767
+    second: Image_ReadyStamp
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -79,7 +82,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -133,265 +136,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Image_ReadyStamp_0
+      name: Image_ReadyStamp
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1607
-        height: 965
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 71
+        y: 33
+        width: 1490
+        height: 871
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 323ea725f24b610c0800000000000000
-      internalID: -4605295453599505629
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_1
-      rect:
-        serializedVersion: 2
-        x: 490
-        y: 937
-        width: 9
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 65f655a750e08cf20800000000000000
-      internalID: 3443017331814788950
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_2
-      rect:
-        serializedVersion: 2
-        x: 510
-        y: 946
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 935c0ec1dd8b93d60800000000000000
-      internalID: 7870525083618428217
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_3
-      rect:
-        serializedVersion: 2
-        x: 476
-        y: 932
-        width: 11
-        height: 12
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: fbb25f7cb51d470c0800000000000000
-      internalID: -4578804729001989185
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_4
-      rect:
-        serializedVersion: 2
-        x: 442
-        y: 916
-        width: 13
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ef026c7754a1b0c30800000000000000
-      internalID: 4326580752684032254
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_5
-      rect:
-        serializedVersion: 2
-        x: 510
-        y: 917
-        width: 9
-        height: 10
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8a826cccb2cbec7a0800000000000000
-      internalID: -6354935127868036952
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_6
-      rect:
-        serializedVersion: 2
-        x: 411
-        y: 896
-        width: 10
-        height: 14
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a46a06e70a8675690800000000000000
-      internalID: -7613501606522214838
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_7
-      rect:
-        serializedVersion: 2
-        x: 40
-        y: 801
-        width: 7
-        height: 18
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6666ba6d5ea953550800000000000000
-      internalID: 6139983978929284710
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_8
-      rect:
-        serializedVersion: 2
-        x: 46
-        y: 801
-        width: 6
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ffb37c244185908c0800000000000000
-      internalID: -4032595147290625025
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_9
-      rect:
-        serializedVersion: 2
-        x: 1573
-        y: 97
-        width: 8
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 64c39ae925fea6150800000000000000
-      internalID: 5866764602731740230
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_10
-      rect:
-        serializedVersion: 2
-        x: 1588
-        y: 93
-        width: 27
-        height: 22
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b4547046eee1ea210800000000000000
-      internalID: 1346047347859604811
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_ReadyStamp_11
-      rect:
-        serializedVersion: 2
-        x: 513
-        y: 23
-        width: 11
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e34661a994ce97940800000000000000
-      internalID: 5294522637812655166
+      spriteID: 71f905ee634904100800000000000000
+      internalID: 90234956194815767
       vertices: []
       indices: 
       edges: []
@@ -410,6 +171,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      Image_ReadyStamp: 90234956194815767
       Image_ReadyStamp_0: -4605295453599505629
       Image_ReadyStamp_1: 3443017331814788950
       Image_ReadyStamp_10: 1346047347859604811

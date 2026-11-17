@@ -11,6 +11,9 @@ TextureImporter:
   - first:
       213: -720925782398914277
     second: Image_PortraitFrame_2
+  - first:
+      213: 7068635033610413595
+    second: Image_PortraitFrame
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +55,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -106,67 +109,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Image_PortraitFrame_0
+      name: Image_PortraitFrame
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1246
-        height: 1246
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 84
+        y: 67
+        width: 1089
+        height: 1095
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0bd17331545efc810800000000000000
-      internalID: 1787899661927259568
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_PortraitFrame_1
-      rect:
-        serializedVersion: 2
-        x: 370
-        y: 23
-        width: 8
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 59d5f50049699d660800000000000000
-      internalID: 7411120224220437909
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_PortraitFrame_2
-      rect:
-        serializedVersion: 2
-        x: 476
-        y: 17
-        width: 9
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b1131be02d1cef5f0800000000000000
-      internalID: -720925782398914277
+      spriteID: b16ea31ac16d81260800000000000000
+      internalID: 7068635033610413595
       vertices: []
       indices: 
       edges: []
@@ -185,6 +144,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      Image_PortraitFrame: 7068635033610413595
       Image_PortraitFrame_0: 1787899661927259568
       Image_PortraitFrame_1: 7411120224220437909
       Image_PortraitFrame_2: -720925782398914277

@@ -29,6 +29,9 @@ TextureImporter:
   - first:
       213: -1165340885887845413
     second: Image_BackButton_8
+  - first:
+      213: 5951605569318721504
+    second: Image_BackButton
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -70,7 +73,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -124,199 +127,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Image_BackButton_0
+      name: Image_BackButton
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 2145
-        height: 718
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 80
+        y: 67
+        width: 2009
+        height: 571
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 29cc9e6f61c7a45e0800000000000000
-      internalID: -1924589452673823598
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_BackButton_1
-      rect:
-        serializedVersion: 2
-        x: 440
-        y: 717
-        width: 14
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 398b2d09b2c6f2e10800000000000000
-      internalID: 2175076079412361363
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_BackButton_2
-      rect:
-        serializedVersion: 2
-        x: 1104
-        y: 705
-        width: 36
-        height: 19
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a31f58f6bbd0da690800000000000000
-      internalID: -7589394698368323270
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_BackButton_3
-      rect:
-        serializedVersion: 2
-        x: 1897
-        y: 709
-        width: 19
-        height: 15
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5a778e9688d37a9a0800000000000000
-      internalID: -6221936704087361627
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_BackButton_4
-      rect:
-        serializedVersion: 2
-        x: 1890
-        y: 692
-        width: 24
-        height: 10
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 66ee52eb73eea0fb0800000000000000
-      internalID: -4680666939517440410
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_BackButton_5
-      rect:
-        serializedVersion: 2
-        x: 1938
-        y: 691
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 696ecaa0fab4a42a0800000000000000
-      internalID: -6752501476118174058
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_BackButton_6
-      rect:
-        serializedVersion: 2
-        x: 24
-        y: 353
-        width: 39
-        height: 33
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 494b0d2f1a18be990800000000000000
-      internalID: -7355643033816091500
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_BackButton_7
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 264
-        width: 45
-        height: 67
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 99c9e59a22b4023b0800000000000000
-      internalID: -5539344929423188839
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Image_BackButton_8
-      rect:
-        serializedVersion: 2
-        x: 1309
-        y: 15
-        width: 11
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: bdb7a6673a0e3dfe0800000000000000
-      internalID: -1165340885887845413
+      spriteID: 0e79a7a7bb9589250800000000000000
+      internalID: 5951605569318721504
       vertices: []
       indices: 
       edges: []
@@ -335,6 +162,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      Image_BackButton: 5951605569318721504
       Image_BackButton_0: -1924589452673823598
       Image_BackButton_1: 2175076079412361363
       Image_BackButton_2: -7589394698368323270

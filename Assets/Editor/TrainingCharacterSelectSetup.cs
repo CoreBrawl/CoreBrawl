@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using CoreBrawl;
 using UnityEditor;
 using UnityEditor.Events;
@@ -28,6 +29,7 @@ public static class TrainingCharacterSelectSetup
     [MenuItem("Core Brawl/Build Training Character Selection")]
     public static void Build()
     {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new Exception("Exit Play mode before rebuilding.");
         AssetDatabase.Refresh();
         foreach (var path in Directory.GetFiles(folder,"*.png"))
         {
@@ -40,6 +42,7 @@ public static class TrainingCharacterSelectSetup
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.maxTextureSize = 2048;
             importer.SaveAndReimport();
+            ImportSpriteRegions(path.Replace('\\','/'), importer);
         }
         font = Resources.Load<Font>("Training/Font_Training");
         var root = new GameObject("Canvas_TrainingCharacterSelect", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -60,44 +63,47 @@ public static class TrainingCharacterSelectSetup
             content.anchorMin = content.anchorMax = new Vector2(.5f,.5f);
             content.pivot = new Vector2(.5f,.5f); content.anchoredPosition = Vector2.zero;
             Image("Image_Background",content,"Image_LobbyBackground",0,0,1280,720);
-            Image("Image_Title",content,"Image_SelectFighterTitle",320,12,640,92);
-            Label("Text_Mode",content,"TRAINING / SOLO",70,40,240,32,22);
-            var p1 = Rect("Panel_Player1",content,65,115,570,215);
-            page.kainArtwork = Image("Image_Kain",p1,"Image_KainIllustration",0,0,570,215).gameObject;
-            Image("Image_Frame",p1,"Image_PlayerSlotFrame",0,0,570,215);
-            Label("Text_Player",p1,"P1 / YOU",20,30,220,42,30);
-            page.playerStatus = Label("Text_Status",p1,"CHOOSE YOUR FIGHTER",340,76,210,65,26);
-            page.readyStamp = Image("Image_Ready",p1,"Image_ReadyStamp",375,130,170,72,true).gameObject;
-            var com = Rect("Panel_COM",content,645,115,570,215);
-            Image("Image_Frame",com,"Image_PlayerSlotFrame",0,0,570,215);
-            Label("Text_Player",com,"P2 / COM",20,30,220,42,30);
-            Label("Text_Question",com,"?",170,32,100,145,108);
-            Label("Text_Random",com,"RANDOM",310,70,240,55,35);
-            Label("Text_RosterLimit",com,"CURRENT ROSTER: KAIN",310,135,250,35,16);
+            Image("Image_Title",content,"Image_SelectFighterTitle",400,10,480,91);
+            Image("Image_Mode",content,"TRAINING",82,28,145,45);
+            var p1 = Rect("Panel_Player1",content,80,110,555,226);
+            var art = Rect("Panel_Artwork",p1,4,4,547,218);
+            art.gameObject.AddComponent<RectMask2D>();
+            page.kainArtwork = art.gameObject;
+            // Cover the panel at the original 2:1 ratio; clip the printed source border.
+            Image("Image_Kain",art,"Image_KainIllustration",-16,-24,580,290);
+            Image("Image_Frame",p1,"Image_PlayerSlotFrame",0,0,555,226,false);
+            Image("Image_Player",p1,"P1",15,12,55,62);
+            page.kainName = Image("Image_Name",p1,"KAIN",373,44,165,91).gameObject;
+            page.selecting = Image("Image_Selecting",p1,"SELECTING",354,151,182,44).gameObject;
+            page.readyStamp = Image("Image_Ready",p1,"Image_ReadyStamp",397,143,140,65).gameObject;
+            var com = Rect("Panel_COM",content,643,110,555,226);
+            Image("Image_Frame",com,"Image_PlayerSlotFrame",0,0,555,226,false);
+            Image("Image_Player",com,"P2",15,12,55,62);
+            Image("Image_COM",com,"COM",15,79,56,26);
+            Image("Image_Question",com,"Question",170,37,108,150);
+            Image("Image_Random",com,"RANDOM",335,48,200,88);
             for (int i=0;i<2;i++)
             {
-                var slot = Rect("Panel_Unused"+(i+3),content,65+i*580,340,570,215);
-                Image("Image_Frame",slot,"Image_PlayerSlotFrame",0,0,570,215);
-                Label("Text_Player",slot,"P"+(i+3),20,30,130,40,30);
-                var dots=Label("Text_Dots",slot,"...",0,65,570,60,44); dots.alignment=TextAnchor.MiddleCenter;
-                var waiting=Label("Text_Unused",slot,"NOT IN USE / 1 VS COM",0,125,570,40,20); waiting.alignment=TextAnchor.MiddleCenter;
+                var slot = Rect("Panel_Unused"+(i+3),content,80+i*563,344,555,210);
+                Image("Image_Frame",slot,"Image_PlayerSlotFrame",0,0,555,210,false);
+                Image("Image_Player",slot,"P"+(i+3),15,12,55,62);
+                Image("Image_Dots",slot,"Dots",237,85,81,25);
+                Image("Image_Unused",slot,"Unused",192,131,171,36);
             }
-            var portrait = Button("Button_Kain",content,"Image_KainPortrait",500,580,110,110,page.SelectKain);
+            var portrait = Button("Button_Kain",content,"Image_KainPortrait",585,570,110,110,page.SelectKain);
             Image("Image_PortraitFrame",portrait.transform,"Image_PortraitFrame",0,0,110,110);
-            page.portraitSelected = Image("Image_Selected",portrait.transform,"Image_PortraitSelected",-8,-6,126,132).gameObject;
+            page.portraitSelected = Image("Image_Selected",portrait.transform,"Image_PortraitSelected",-4,-4,118,134).gameObject;
             var trigger = portrait.gameObject.AddComponent<EventTrigger>();
             AddTrigger(trigger,EventTriggerType.PointerEnter,page.PreviewKain);
             AddTrigger(trigger,EventTriggerType.PointerExit,page.EndPreview);
             AddTrigger(trigger,EventTriggerType.Select,page.PreviewKain);
             AddTrigger(trigger,EventTriggerType.Deselect,page.EndPreview);
-            Label("Text_Name",content,"KAIN",635,605,200,40,32);
-            Label("Text_Job",content,"WARRIOR",635,647,200,30,18);
-            Button("Button_Back",content,"Image_BackButton",35,615,220,74,page.Back);
-            page.startButton = Button("Button_Start",content,"Image_StartMatchButton",1000,615,235,78,page.StartTraining);
+            Button("Button_Back",content,"Image_BackButton",18,613,222,74,page.Back);
+            page.startButton = Button("Button_Start",content,"Image_StartMatchButton",1010,604,250,80,page.StartTraining);
             page.startEnabled = Sprite("Image_StartMatchButton"); page.startDisabled = Sprite("Image_StartMatchDisabled");
-            page.help=Label("Text_Help",content,"SELECT KAIN / CLICK PORTRAIT OR PRESS 1",320,558,650,24,15);
+            page.help=Label("Text_Help",content,"SELECT KAIN / CLICK PORTRAIT OR PRESS 1",340,694,600,18,12);
             page.help.alignment=TextAnchor.MiddleCenter;
-            page.readyStamp.SetActive(false); page.kainArtwork.SetActive(false); page.portraitSelected.SetActive(false);
+            page.kainName.SetActive(false); page.readyStamp.SetActive(false); page.kainArtwork.SetActive(false); page.portraitSelected.SetActive(false);
             page.startButton.interactable=false; page.startButton.image.sprite=page.startDisabled;
             PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
         }
@@ -112,14 +118,48 @@ public static class TrainingCharacterSelectSetup
         UnityEventTools.AddVoidPersistentListener(entry.callback,action);
         trigger.triggers.Add(entry);
     }
-    static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(folder+name+".png");
+    static Sprite Sprite(string name)
+    {
+        var path = File.Exists(folder+name+".png") ? folder+name+".png" : folder+"Image_LabelAtlas.png";
+        return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault(s => s.name == name);
+    }
+    static void ImportSpriteRegions(string path, TextureImporter importer)
+    {
+        var texture = new Texture2D(2,2);
+        try
+        {
+            texture.LoadImage(File.ReadAllBytes(path));
+            var pixels = texture.GetPixels32();
+            bool atlas = path.EndsWith("Image_LabelAtlas.png");
+            var names = atlas ? new[] {"KAIN","RANDOM","Question","P1","P2","P3","P4","SELECTING","COM","Dots","Unused","TRAINING"}
+                : new[] {Path.GetFileNameWithoutExtension(path)};
+            var regions = new SpriteMetaData[names.Length];
+            int columns = atlas ? 3 : 1, rows = atlas ? 4 : 1;
+            for (int i=0;i<names.Length;i++)
+            {
+                int x0=i%columns*texture.width/columns, x1=(i%columns+1)*texture.width/columns;
+                int y0=(rows-1-i/columns)*texture.height/rows, y1=(rows-i/columns)*texture.height/rows;
+                int left=x1, right=x0, bottom=y1, top=y0;
+                for(int y=y0;y<y1;y++) for(int x=x0;x<x1;x++)
+                    if(pixels[y*texture.width+x].a>32) {left=Math.Min(left,x);right=Math.Max(right,x);bottom=Math.Min(bottom,y);top=Math.Max(top,y);}
+                if(left>right || bottom>top) throw new Exception("Empty sprite: "+names[i]);
+                regions[i]=new SpriteMetaData {name=names[i], rect=new Rect(left,bottom,right-left+1,top-bottom+1), alignment=9, pivot=new Vector2(.5f,.5f)};
+            }
+            importer.spriteImportMode=SpriteImportMode.Multiple;
+#pragma warning disable 0618
+            importer.spritesheet=regions;
+#pragma warning restore 0618
+            importer.SaveAndReimport();
+        }
+        finally { UnityEngine.Object.DestroyImmediate(texture); }
+    }
     static RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
     {
         var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>(); rect.SetParent(parent,false);
         rect.anchorMin=rect.anchorMax=new Vector2(0,1); rect.pivot=new Vector2(0,1);
         rect.anchoredPosition=new Vector2(x,-y); rect.sizeDelta=new Vector2(w,h); return rect;
     }
-    static Image Image(string name,Transform parent,string asset,float x,float y,float w,float h,bool preserve=false)
+    static Image Image(string name,Transform parent,string asset,float x,float y,float w,float h,bool preserve=true)
     {
         var image=Rect(name,parent,x,y,w,h).gameObject.AddComponent<Image>(); image.sprite=Sprite(asset);
         if(image.sprite==null) throw new Exception("Missing image: "+asset);
@@ -146,6 +186,10 @@ public static class TrainingCharacterSelectSetup
             throw new Exception("Selection prefab or initial input state is invalid.");
         foreach(var button in prefab.GetComponentsInChildren<Button>(true))
             if(button.onClick.GetPersistentEventCount()!=1) throw new Exception("Button callback missing: "+button.name);
+        if(prefab.transform.Find("Panel_Content/Text_Name")!=null || prefab.transform.Find("Panel_Content/Text_Job")!=null)
+            throw new Exception("Portrait must not have a duplicate name/job label.");
+        if(!prefab.transform.Find("Panel_Content/Image_Title").GetComponent<Image>().preserveAspect)
+            throw new Exception("Title aspect ratio must be preserved.");
         if(prefab.kainArtwork.activeSelf || prefab.readyStamp.activeSelf || prefab.portraitSelected.activeSelf)
             throw new Exception("Selection must begin unconfirmed.");
         var root=new GameObject("Controller_SelectionCheck");
@@ -155,10 +199,10 @@ public static class TrainingCharacterSelectSetup
             if (!Application.isPlaying) room.SendMessage("Awake");
             var page=UnityEngine.Object.Instantiate(prefab,root.transform); page.Initialize(room);
             page.StartTraining(); if(room.InArena) throw new Exception("Unselected player started training.");
-            page.PreviewKain(); if(!page.kainArtwork.activeSelf || page.readyStamp.activeSelf) throw new Exception("Hover confirmed selection.");
-            page.EndPreview(); if(page.kainArtwork.activeSelf) throw new Exception("Preview did not clear.");
+            page.PreviewKain(); if(!page.kainArtwork.activeSelf || !page.kainName.activeSelf || page.readyStamp.activeSelf) throw new Exception("Hover confirmed selection.");
+            page.EndPreview(); if(page.kainArtwork.activeSelf || page.kainName.activeSelf) throw new Exception("Preview did not clear.");
             room.SelectWarrior(); page.Refresh();
-            if(!page.startButton.interactable || !page.readyStamp.activeSelf) throw new Exception("Confirmed selection did not become ready.");
+            if(!page.startButton.interactable || !page.readyStamp.activeSelf || !page.kainName.activeSelf || page.selecting.activeSelf) throw new Exception("Confirmed selection did not become ready.");
             page.StartTraining(); if(!room.InArena || !room.BotEnabled) throw new Exception("Training/COM did not start.");
             room.ReturnToSelection(); if(room.InArena) throw new Exception("Could not return to selection.");
         }

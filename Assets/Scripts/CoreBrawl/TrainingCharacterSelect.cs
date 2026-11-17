@@ -9,7 +9,8 @@ namespace CoreBrawl
         public GameObject kainArtwork;
         public GameObject readyStamp;
         public GameObject portraitSelected;
-        public Text playerStatus;
+        public GameObject kainName;
+        public GameObject selecting;
         [Header("Start button")]
         public Button startButton;
         public Sprite startEnabled;
@@ -18,7 +19,7 @@ namespace CoreBrawl
         TrainingRoom room;
 
         public void Initialize(TrainingRoom owner) { room = owner; Refresh(); }
-        public void PreviewKain() { if (room != null) kainArtwork.SetActive(true); }
+        public void PreviewKain() { if (room != null) { kainArtwork.SetActive(true); kainName.SetActive(true); } }
         public void EndPreview() { Refresh(); }
         public void SelectKain() { if (room != null) room.SelectWarrior(); }
         public void Back() { if (room != null) room.Close(); }
@@ -34,7 +35,8 @@ namespace CoreBrawl
             kainArtwork.SetActive(selected);
             readyStamp.SetActive(selected);
             portraitSelected.SetActive(selected);
-            playerStatus.text = selected ? "KAIN / WARRIOR" : "CHOOSE YOUR FIGHTER";
+            kainName.SetActive(selected);
+            selecting.SetActive(!selected);
             startButton.interactable = selected && room.InkAssetsReady;
             startButton.image.sprite = startButton.interactable ? startEnabled : startDisabled;
             help.text = !room.InkAssetsReady ? "TRAINING ASSETS MISSING"
