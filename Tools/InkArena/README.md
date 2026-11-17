@@ -33,3 +33,13 @@ Tap J again during a slash (after its first 0.06 s) or within 0.22 s of its reco
 ## Display consistency
 
 Effect segments use a local stroke transform composed after the arena parent matrix. This preserves attachment to the warrior at scaled Game-view sizes, letterboxed aspect ratios, left/right facing and hit shake. The regression suite checks both segment endpoints and thickness across seven viewport sizes. Open the Title or Bootstrap scene, then TRAINING, using Unity 6000.3.27f1. Art, import settings, and effect code are all tracked; a local Aseprite installation is not needed to run the project.
+
+## Kain character selection
+
+TRAINING now opens `Assets/Resources/CharacterSelect/Canvas_TrainingCharacterSelect.prefab`, a uGUI Canvas prefab. Open the prefab in Unity to edit its image, text and button hierarchy. The title scene itself is unchanged. `TrainingRoom` instantiates this prefab and retains the existing ink arena renderer only during combat.
+
+The screen uses four panels in a 2x2 layout. Hover the Kain portrait to preview his illustration; click it (or press 1) to confirm and become READY. START MATCH (or Enter) then opens the existing training room with COM enabled. Escape or BACK returns to mode selection; the arena's character selection button returns to this screen and preserves the choice. Button tint gives hover/press feedback.
+
+The current playable roster contains only Kain, and training is still 1 vs COM. The COM card shows ? / RANDOM plus CURRENT ROSTER: KAIN; the remaining two panels explicitly say NOT IN USE. No 4-player training or multiplayer lobby behavior was added.
+
+`Core Brawl > Check Training Character Selection` checks preview/confirmation, the start gate, COM entry and return state. `Build Training Character Selection` regenerates the prefab and overwrites its layout; do not run it after manual prefab editing unless rebuilding intentionally.
