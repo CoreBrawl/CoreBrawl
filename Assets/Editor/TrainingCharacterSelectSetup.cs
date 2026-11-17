@@ -193,10 +193,27 @@ public static class TrainingCharacterSelectSetup
             throw new Exception("Title aspect ratio must be preserved.");
         if(prefab.kainArtwork.activeSelf || prefab.readyStamp.activeSelf || prefab.portraitSelected.activeSelf)
             throw new Exception("Selection must begin unconfirmed.");
-        var root=new GameObject("Canvas_SelectionCheck", typeof(Canvas));
-        var canvas=root.GetComponent<Canvas>();
-        var owner=root.AddComponent<ModeSelectionScreen>();
-        owner.enabled=false;
+        // Play-mode checks use the real title buttons, so hidden-screen navigation is covered.
+        var owner=Application.isPlaying ? UnityEngine.Object.FindFirstObjectByType<ModeSelectionScreen>(FindObjectsInactive.Include) : null;
+        GameObject root=null;
+        if(owner==null)
+        {
+            if(Application.isPlaying) throw new Exception("Run Play-mode checks in the Title scene.");
+            root=new GameObject("Canvas_SelectionCheck", typeof(Canvas));
+            owner=root.AddComponent<ModeSelectionScreen>(); owner.enabled=false;
+        }
+        var canvas=owner.GetComponentInParent<Canvas>(true).rootCanvas;
+        bool canvasEnabled=canvas.enabled;
+        float fixedDelta=Time.fixedDeltaTime;
+        var title=canvas.GetComponentInChildren<TitleScreen>(true);
+        bool titleEnabled=title!=null && title.enabled;
+        if(title!=null) title.enabled=false;
+        bool modeActive=owner.gameObject.activeSelf;
+        var group=owner.GetComponent<CanvasGroup>();
+        bool groupInteractable=group!=null && group.interactable;
+        owner.gameObject.SetActive(true);
+        if(group!=null) group.interactable=true;
+        var modeButtons=owner.GetComponentsInChildren<Button>();
         var eventSystem=EventSystem.current;
         var previousFocus=eventSystem != null ? eventSystem.currentSelectedGameObject : null;
         GameObject testEventSystem=null;
@@ -215,6 +232,8 @@ public static class TrainingCharacterSelectSetup
             var page=room.GetComponentInChildren<TrainingCharacterSelect>();
             if(page==null || !page.gameObject.activeInHierarchy || canvas.enabled)
                 throw new Exception("Training entry did not show selection and hide the mode canvas.");
+            if(owner.gameObject.activeInHierarchy || modeButtons.Any(button => button.IsActive()))
+                throw new Exception("Hidden mode buttons still accept input.");
             page.StartTraining(); if(room.InArena) throw new Exception("Unselected player started training.");
             page.PreviewKain(); if(!page.kainArtwork.activeSelf || !page.kainName.activeSelf || page.readyStamp.activeSelf || page.selecting.activeSelf) throw new Exception("Hover state is invalid.");
             page.EndPreview(); if(page.kainArtwork.activeSelf || page.kainName.activeSelf || !page.selecting.activeSelf) throw new Exception("Preview did not clear.");
@@ -229,6 +248,14 @@ public static class TrainingCharacterSelectSetup
             page.EndPreview(); if(page.kainArtwork.activeSelf || !page.selecting.activeSelf) throw new Exception("Cancelled preview did not clear.");
             page.SelectKain();
             if(!room.WarriorSelected || !page.startButton.interactable) throw new Exception("Could not reselect after cancellation.");
+            Canvas.ForceUpdateCanvases();
+            foreach(var button in page.GetComponentsInChildren<Button>())
+                foreach(var direction in new[] {Vector3.up,Vector3.down,Vector3.left,Vector3.right})
+                {
+                    var next=button.FindSelectable(direction);
+                    if(next!=null && !next.transform.IsChildOf(page.transform))
+                        throw new Exception("Navigation escaped selection: "+button.name+" -> "+next.name);
+                }
             if(Application.isPlaying)
             {
                 var portrait=page.transform.Find("Panel_Content/Button_Kain").gameObject;
@@ -253,14 +280,22 @@ public static class TrainingCharacterSelectSetup
                 throw new Exception("Return did not restore the selection screen and readiness.");
             if(Application.isPlaying && eventSystem.currentSelectedGameObject!=page.startButton.gameObject)
                 throw new Exception("Return did not restore START MATCH keyboard focus.");
+            UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
+            if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))
+                throw new Exception("Closing training did not restore the mode screen and its buttons.");
         }
         finally
         {
             if(room!=null) UnityEngine.Object.DestroyImmediate(room.gameObject);
-            UnityEngine.Object.DestroyImmediate(root);
+            canvas.enabled=canvasEnabled;
+            Time.fixedDeltaTime=fixedDelta;
+            if(group!=null) group.interactable=groupInteractable;
+            owner.gameObject.SetActive(modeActive);
+            if(title!=null) title.enabled=titleEnabled;
+            if(root!=null) UnityEngine.Object.DestroyImmediate(root);
             if(eventSystem!=null) eventSystem.SetSelectedGameObject(previousFocus);
             if(testEventSystem!=null) UnityEngine.Object.DestroyImmediate(testEventSystem);
         }
-        Debug.Log("Character selection checks passed: actual entry, preview, ready, cancellation, reselection, start gate, COM, screen hide, return readiness and portrait-click Submit focus.");
+        Debug.Log("Character selection checks passed: actual entry, preview, ready, cancellation, reselection, start gate, COM, screen hide, return readiness portrait-click Submit focus, hidden-mode navigation isolation and mode restoration.");
     }
 }

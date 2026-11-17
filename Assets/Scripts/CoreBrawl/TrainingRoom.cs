@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 namespace CoreBrawl
 {
@@ -18,6 +19,8 @@ namespace CoreBrawl
         public string CurrentAnimation => InArena ? sprite.Animation(Simulation.state.players[0]) : "Idle";
 
         Canvas titleCanvas;
+        GameObject modePage, previousFocus;
+        bool modeWasActive;
         TrainingCharacterSelect selection;
         TitleScreen titleScreen;
         bool canvasWasEnabled, titleWasEnabled, paused, showHitboxes;
@@ -37,6 +40,11 @@ namespace CoreBrawl
             room.titleScreen = room.titleCanvas.GetComponentInChildren<TitleScreen>(true);
             room.canvasWasEnabled = room.titleCanvas.enabled;
             room.titleWasEnabled = room.titleScreen != null && room.titleScreen.enabled;
+            room.modePage = owner.gameObject;
+            room.modeWasActive = room.modePage.activeSelf;
+            room.previousFocus = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            room.modePage.SetActive(false);
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             room.titleCanvas.enabled = false;
             var prefab = Resources.Load<TrainingCharacterSelect>("CharacterSelect/Canvas_TrainingCharacterSelect");
             if (prefab == null) { room.Close(); Debug.LogError("Training character selection prefab missing."); return null; }
@@ -177,6 +185,9 @@ namespace CoreBrawl
         {
             if (Instance == this) Instance = null;
             if (titleCanvas != null) titleCanvas.enabled = canvasWasEnabled;
+            if (modePage != null) modePage.SetActive(modeWasActive);
+            if (EventSystem.current != null && previousFocus != null && previousFocus.activeInHierarchy)
+                EventSystem.current.SetSelectedGameObject(previousFocus);
             Time.fixedDeltaTime = oldFixedDelta;
             if (impact != null) Destroy(impact);
         }
