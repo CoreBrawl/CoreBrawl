@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace CoreBrawl
 {
     // Local training reuses the deterministic combat simulation, without starting an NGO session.
-    public sealed class TrainingRoom : MonoBehaviour
+    public sealed partial class TrainingRoom : MonoBehaviour
     {
         static readonly Color ink = new Color(.09f, .085f, .075f);
         static readonly Color paper = new Color(.94f, .88f, .75f);
@@ -23,7 +23,8 @@ namespace CoreBrawl
         float oldFixedDelta, ultimateCooldown, lastDamage, comboAge, comboDamage, hitFlash;
         int comboHits, bufferedButtons, lastEvent;
         Texture2D background;
-        WarriorSprite sprite;
+        WarriorSprite pixelSprite, inkSprite;
+        WarriorSprite sprite => InkStyle ? inkSprite : pixelSprite;
         GUIStyle label;
         AudioSource audioSource;
         AudioClip impact;
@@ -44,7 +45,10 @@ namespace CoreBrawl
         void Awake()
         {
             Instance = this;
-            sprite = new WarriorSprite();
+            pixelSprite = new WarriorSprite();
+            inkSprite = new WarriorSprite("TrainingInk/Sprite_InkWarrior");
+            inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
+            inkStage = Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
             background = Resources.Load<Texture2D>("Training/Texture_TrainingPaper");
             oldFixedDelta = Time.fixedDeltaTime;
             Time.fixedDeltaTime = 1f / 60;
@@ -64,6 +68,7 @@ namespace CoreBrawl
         public void ResetTraining()
         {
             Simulation = new ArenaSimulation { training = true };
+            Simulation.state.map = InkStyle ? InkArenaLayout.MapId : 0;
             Simulation.StartMatch();
             var state = Simulation.state;
             state.phase = 2; state.coreTimer = 99999; state.notice = "TRAINING";
@@ -91,6 +96,7 @@ namespace CoreBrawl
             var k = Keyboard.current;
             if (k == null || !Application.isFocused) return;
             if (k.escapeKey.wasPressedThisFrame) { if (InArena) ReturnToSelection(); else Close(); return; }
+            if (k.tabKey.wasPressedThisFrame) SelectStyle(!InkStyle);
             if (!InArena)
             {
                 if (k.digit1Key.wasPressedThisFrame) SelectWarrior();
@@ -186,20 +192,23 @@ namespace CoreBrawl
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,Vector3.one*scale);
             Box(0,0,1280,720,paper);
             if (background != null) GUI.DrawTexture(new Rect(0,0,1280,720),background,ScaleMode.StretchToFill);
-            if (InArena) DrawArena(); else DrawSelection();
+            if (InArena) { if (InkStyle) DrawInkArena(); else DrawArena(); }
+            else DrawSelection();
             GUI.matrix = matrix;
         }
         void DrawSelection()
         {
             Text("CORE BRAWL  /  SOLO LAB",46,32,800,16,orange,true);
             Text("CHOOSE YOUR WARRIOR",44,65,1100,49,ink,true);
-            Text("전사를 선택하고 트레이닝 룸에 입장하세요.",48,130,850,18,subdued);
-            Box(48,181,420,427,ink); Box(48,181,420,5,orange);
-            Text("01  /  THE VANGUARD",72,203,360,16,paper,true);
-            sprite.Draw(258,496,300,1,"Idle",Time.unscaledTime,Color.white);
-            Text("WARRIOR",74,505,360,36,paper,true);
+            Text("전사를 선택하세요. TAB으로 A/B 비교 · 기존 A안 보존",48,136,710,17,subdued);
+            DrawStyleButtons();
+            Color cardText = InkStyle ? ink : paper;
+            Box(48,181,420,427,InkStyle ? new Color(.85f,.77f,.62f) : ink); Box(48,181,420,5,orange);
+            Text("01  /  THE VANGUARD",72,203,360,16,cardText,true);
+            sprite.Draw(258,496,InkStyle ? 380 : 300,1,"Idle",Time.unscaledTime,Color.white);
+            Text("WARRIOR",74,505,360,36,cardText,true);
             if (Button(WarriorSelected ? "선택됨  /  WARRIOR" : "전사 선택  /  [1]",72,558,372,38,WarriorSelected)) SelectWarrior();
-            Text("현대식 중갑 · 코어 대검",516,192,660,30,ink,true);
+            Text(InkStyle ? "B / 잉크 전사 · 철골 경기장" : "A / 픽셀 전사 · 오리지널",516,192,660,30,ink,true);
             Text("육중한 검으로 적을 밀어내는 근접 전사.\n공격 전 준비 동작과 타격 순간을 익혀보세요.",518,243,650,18,subdued);
             SkillRow("J", "IRON SLASH", "기본 베기 · 13 피해 · 준비 후 전방 타격",324);
             SkillRow("K", "BREACH RUSH", "돌진 베기 · 22 피해 · 재사용 3.5초",382);
@@ -217,12 +226,13 @@ namespace CoreBrawl
             Box(520,y,38,38,ink); Text(key,531,y+5,30,22,paper,true);
             Text(title,576,y-3,600,18,ink,true); Text(detail,576,y+23,630,15,subdued);
         }
-        Vector2 World(float x, float y) => new Vector2(640+x*52,406-y*52);
+        Vector2 World(float x, float y) => InkStyle ? InkArenaLayout.World(x,y) : new Vector2(640+x*52,406-y*52);
         void DrawArena()
         {
             var state = Simulation.state; var me = state.players[0]; var target = state.players[1];
             Box(0,0,1280,151,ink);
             Text("TRAINING ROOM",32,18,560,30,paper,true);
+            if (Button("TAB  B안 비교",570,27,230,36)) SelectStyle(true);
             Text("WARRIOR  /  "+CurrentAnimation.ToUpperInvariant(),34,62,520,15,orange,true);
             Text("A D 이동   SPACE 점프   J 베기   K 돌진   L 회피   I 궁극기",34,99,870,16,paper);
             Text(BotEnabled ? "COM / ACTIVE" : "TARGET / DUMMY",900,22,340,18,orange,true);

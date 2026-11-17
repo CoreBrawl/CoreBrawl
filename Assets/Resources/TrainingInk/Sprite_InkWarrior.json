@@ -1,0 +1,236 @@
+{ "frames": [
+   {
+    "filename": "Sprite_InkWarrior 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 180
+   },
+   {
+    "filename": "Sprite_InkWarrior 1.aseprite",
+    "frame": { "x": 320, "y": 0, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 180
+   },
+   {
+    "filename": "Sprite_InkWarrior 2.aseprite",
+    "frame": { "x": 640, "y": 0, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 180
+   },
+   {
+    "filename": "Sprite_InkWarrior 3.aseprite",
+    "frame": { "x": 960, "y": 0, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 180
+   },
+   {
+    "filename": "Sprite_InkWarrior 4.aseprite",
+    "frame": { "x": 1280, "y": 0, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 100
+   },
+   {
+    "filename": "Sprite_InkWarrior 5.aseprite",
+    "frame": { "x": 1600, "y": 0, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 100
+   },
+   {
+    "filename": "Sprite_InkWarrior 6.aseprite",
+    "frame": { "x": 0, "y": 320, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 80
+   },
+   {
+    "filename": "Sprite_InkWarrior 7.aseprite",
+    "frame": { "x": 320, "y": 320, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 80
+   },
+   {
+    "filename": "Sprite_InkWarrior 8.aseprite",
+    "frame": { "x": 640, "y": 320, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 80
+   },
+   {
+    "filename": "Sprite_InkWarrior 9.aseprite",
+    "frame": { "x": 960, "y": 320, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 80
+   },
+   {
+    "filename": "Sprite_InkWarrior 10.aseprite",
+    "frame": { "x": 1280, "y": 320, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 80
+   },
+   {
+    "filename": "Sprite_InkWarrior 11.aseprite",
+    "frame": { "x": 1600, "y": 320, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 80
+   },
+   {
+    "filename": "Sprite_InkWarrior 12.aseprite",
+    "frame": { "x": 0, "y": 640, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 60
+   },
+   {
+    "filename": "Sprite_InkWarrior 13.aseprite",
+    "frame": { "x": 320, "y": 640, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 90
+   },
+   {
+    "filename": "Sprite_InkWarrior 14.aseprite",
+    "frame": { "x": 640, "y": 640, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 90
+   },
+   {
+    "filename": "Sprite_InkWarrior 15.aseprite",
+    "frame": { "x": 960, "y": 640, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 50
+   },
+   {
+    "filename": "Sprite_InkWarrior 16.aseprite",
+    "frame": { "x": 1280, "y": 640, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 80
+   },
+   {
+    "filename": "Sprite_InkWarrior 17.aseprite",
+    "frame": { "x": 1600, "y": 640, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 130
+   },
+   {
+    "filename": "Sprite_InkWarrior 18.aseprite",
+    "frame": { "x": 0, "y": 960, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 120
+   },
+   {
+    "filename": "Sprite_InkWarrior 19.aseprite",
+    "frame": { "x": 320, "y": 960, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 80
+   },
+   {
+    "filename": "Sprite_InkWarrior 20.aseprite",
+    "frame": { "x": 640, "y": 960, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 100
+   },
+   {
+    "filename": "Sprite_InkWarrior 21.aseprite",
+    "frame": { "x": 960, "y": 960, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 200
+   },
+   {
+    "filename": "Sprite_InkWarrior 22.aseprite",
+    "frame": { "x": 1280, "y": 960, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 100
+   },
+   {
+    "filename": "Sprite_InkWarrior 23.aseprite",
+    "frame": { "x": 1600, "y": 960, "w": 320, "h": 320 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 320 },
+    "sourceSize": { "w": 320, "h": 320 },
+    "duration": 120
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.6-dev",
+  "image": "Sprite_InkWarrior.png",
+  "format": "RGBA8888",
+  "size": { "w": 1920, "h": 1280 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "Idle", "from": 0, "to": 3, "direction": "forward", "color": "#000000ff" },
+   { "name": "Jump", "from": 4, "to": 4, "direction": "forward", "color": "#000000ff" },
+   { "name": "Fall", "from": 5, "to": 5, "direction": "forward", "color": "#000000ff" },
+   { "name": "Run", "from": 6, "to": 11, "direction": "forward", "color": "#000000ff" },
+   { "name": "Slash", "from": 12, "to": 17, "direction": "forward", "color": "#000000ff" },
+   { "name": "DashSlash", "from": 18, "to": 21, "direction": "forward", "color": "#000000ff" },
+   { "name": "Hurt", "from": 22, "to": 23, "direction": "forward", "color": "#000000ff" }
+  ]
+ }
+}

@@ -62,6 +62,7 @@ namespace CoreBrawl
 
         public static List<Platform> Platforms(int map, float time)
         {
+            if (map == InkArenaLayout.MapId) return InkArenaLayout.Platforms();
             var p = new List<Platform> { new Platform(0, -2, map == 2 ? 11 : 15) };
             if (map == 0) { p.Add(new Platform(-4.8f, .5f, 4)); p.Add(new Platform(4.8f, .5f, 4)); p.Add(new Platform(0, 3, 3.5f)); }
             if (map == 1) { p.Add(new Platform(Mathf.Sin(time * .65f) * 5, .7f, 4)); p.Add(new Platform(-6, 2.5f + Mathf.Sin(time) * 1.2f, 3)); p.Add(new Platform(6, 2.5f - Mathf.Sin(time) * 1.2f, 3)); }

@@ -16,10 +16,10 @@ namespace CoreBrawl
         readonly Sheet sheet;
         public bool IsValid => texture != null && sheet?.frames?.Length == 24 && sheet.meta?.frameTags?.Length == 7;
 
-        public WarriorSprite()
+        public WarriorSprite(string resourcePath = "Training/Sprite_Warrior")
         {
-            texture = Resources.Load<Texture2D>("Training/Sprite_Warrior");
-            var data = Resources.Load<TextAsset>("Training/Sprite_Warrior");
+            texture = Resources.Load<Texture2D>(resourcePath);
+            var data = Resources.Load<TextAsset>(resourcePath);
             if (data != null) sheet = JsonUtility.FromJson<Sheet>(data.text);
         }
 
