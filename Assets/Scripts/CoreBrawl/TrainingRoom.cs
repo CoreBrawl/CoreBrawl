@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 namespace CoreBrawl
 {
@@ -14,10 +15,13 @@ namespace CoreBrawl
         public ArenaSimulation Simulation { get; private set; }
         public bool InArena { get; private set; }
         public bool WarriorSelected { get; private set; }
-        public bool BotEnabled { get; private set; }
+        public bool BotEnabled { get; private set; } = true;
         public string CurrentAnimation => InArena ? sprite.Animation(Simulation.state.players[0]) : "Idle";
 
         Canvas titleCanvas;
+        GameObject modePage, previousFocus;
+        bool modeWasActive;
+        TrainingCharacterSelect selection;
         TitleScreen titleScreen;
         bool canvasWasEnabled, titleWasEnabled, paused, showHitboxes;
         float oldFixedDelta, ultimateCooldown, lastDamage, comboAge, comboDamage, hitFlash;
@@ -36,7 +40,16 @@ namespace CoreBrawl
             room.titleScreen = room.titleCanvas.GetComponentInChildren<TitleScreen>(true);
             room.canvasWasEnabled = room.titleCanvas.enabled;
             room.titleWasEnabled = room.titleScreen != null && room.titleScreen.enabled;
+            room.modePage = owner.gameObject;
+            room.modeWasActive = room.modePage.activeSelf;
+            room.previousFocus = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            room.modePage.SetActive(false);
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             room.titleCanvas.enabled = false;
+            var prefab = Resources.Load<TrainingCharacterSelect>("CharacterSelect/Canvas_TrainingCharacterSelect");
+            if (prefab == null) { room.Close(); Debug.LogError("Training character selection prefab missing."); return null; }
+            room.selection = Instantiate(prefab, room.transform);
+            room.selection.Initialize(room);
             return room;
         }
 
@@ -55,11 +68,19 @@ namespace CoreBrawl
             impact.SetData(samples, 0);
         }
 
-        public void SelectWarrior() { WarriorSelected = true; }
+        public void ToggleWarriorSelection()
+        {
+            WarriorSelected = !WarriorSelected;
+            if (selection == null) return;
+            selection.Refresh();
+            // Submit must target START MATCH after confirmation, not toggle the portrait again.
+            if (WarriorSelected) selection.startButton.Select();
+        }
         public void EnterRoom()
         {
             if (!WarriorSelected || !InkAssetsReady) return;
             InArena = true; paused = false; ResetTraining();
+            if (selection != null) selection.gameObject.SetActive(false);
         }
         public void ResetTraining()
         {
@@ -85,7 +106,11 @@ namespace CoreBrawl
             var p = Simulation.state.players[0];
             p.attackCD = p.specialCD = p.dashCD = 0; p.ultimate = true; ultimateCooldown = 0;
         }
-        public void ReturnToSelection() { InArena = false; paused = false; bufferedButtons = 0; }
+        public void ReturnToSelection()
+        {
+            InArena = false; paused = false; bufferedButtons = 0;
+            if (selection != null) { selection.gameObject.SetActive(true); selection.Refresh(); if (WarriorSelected) selection.startButton.Select(); }
+        }
         public void Close() { if (Instance == this) Instance = null; Destroy(gameObject); }
 
         void Update()
@@ -95,8 +120,7 @@ namespace CoreBrawl
             if (k.escapeKey.wasPressedThisFrame) { if (InArena) ReturnToSelection(); else Close(); return; }
             if (!InArena)
             {
-                if (k.digit1Key.wasPressedThisFrame) SelectWarrior();
-                if (k.enterKey.wasPressedThisFrame) EnterRoom();
+                if (k.digit1Key.wasPressedThisFrame) ToggleWarriorSelection();
                 return;
             }
             if (k.pKey.wasPressedThisFrame) paused = !paused;
@@ -161,6 +185,9 @@ namespace CoreBrawl
         {
             if (Instance == this) Instance = null;
             if (titleCanvas != null) titleCanvas.enabled = canvasWasEnabled;
+            if (modePage != null) modePage.SetActive(modeWasActive);
+            if (EventSystem.current != null && previousFocus != null && previousFocus.activeInHierarchy)
+                EventSystem.current.SetSelectedGameObject(previousFocus);
             Time.fixedDeltaTime = oldFixedDelta;
             if (impact != null) Destroy(impact);
         }
@@ -181,6 +208,7 @@ namespace CoreBrawl
         }
         void OnGUI()
         {
+            if (!InArena) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { font = Resources.Load<Font>("Training/Font_Training"), wordWrap = true };
             var matrix = GUI.matrix;
             float scale = Mathf.Min(Screen.width/1280f,Screen.height/720f);
@@ -188,38 +216,8 @@ namespace CoreBrawl
             Box(0,0,Screen.width,Screen.height,ink);
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,Vector3.one*scale);
             Box(0,0,1280,720,paper);
-            if (InArena) DrawInkArena();
-            else DrawSelection();
+            DrawInkArena();
             GUI.matrix = matrix;
-        }
-        void DrawSelection()
-        {
-            Text("CORE BRAWL  /  SOLO LAB",46,32,800,16,orange,true);
-            Text("CHOOSE YOUR WARRIOR",44,65,1100,49,ink,true);
-            Text("전사를 선택하고 철골 경기장에서 기술을 연습하세요.",48,136,710,17,subdued);
-            Color cardText = ink;
-            Box(48,181,420,427,new Color(.85f,.77f,.62f)); Box(48,181,420,5,orange);
-            Text("01  /  THE VANGUARD",72,203,360,16,cardText,true);
-            sprite.Draw(258,496,380,1,"Idle",Time.unscaledTime,Color.white);
-            Text("WARRIOR",74,505,360,36,cardText,true);
-            if (Button(WarriorSelected ? "선택됨  /  WARRIOR" : "전사 선택  /  [1]",72,558,372,38,WarriorSelected)) SelectWarrior();
-            Text("잉크 전사 · 철골 경기장",516,192,660,30,ink,true);
-            Text("육중한 검으로 적을 밀어내는 근접 전사.\n공격 전 준비 동작과 타격 순간을 익혀보세요.",518,243,650,18,subdued);
-            SkillRow("J", "IRON SLASH", "J 연속 입력 · 3연격 · 13 / 13 / 18 피해",324);
-            SkillRow("U", "BREACH RUSH", "돌진 베기 · 22 피해 · 재사용 3.5초",382);
-            SkillRow("L", "EVADE", "회피 · 짧은 무적 · 재사용 1.2초",440);
-            SkillRow("I", "CORE BREAKER", "검기 궁극기 · 42 피해 · 훈련장 충전 8초",498);
-            Text("A / D 이동    K 이단 점프    S + K 발판 내려가기",520,565,660,15,subdued);
-            if (Button("← 모드 선택",48,641,210,46)) Close();
-            GUI.enabled = WarriorSelected && InkAssetsReady;
-            if (Button("트레이닝 시작  /  ENTER  →",820,633,412,54,true)) EnterRoom();
-            GUI.enabled = true;
-            if (!InkAssetsReady) Text("전사 또는 경기장 리소스를 불러오지 못했습니다.",500,625,600,20,orange,true);
-        }
-        void SkillRow(string key, string title, string detail, float y)
-        {
-            Box(520,y,38,38,ink); Text(key,531,y+5,30,22,paper,true);
-            Text(title,576,y-3,600,18,ink,true); Text(detail,576,y+23,630,15,subdued);
         }
         Vector2 World(float x, float y) => InkArenaLayout.World(x,y);
     }

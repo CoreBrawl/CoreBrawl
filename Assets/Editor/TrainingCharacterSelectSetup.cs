@@ -1,0 +1,301 @@
+using System;
+using System.IO;
+using System.Linq;
+using CoreBrawl;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+[InitializeOnLoad]
+public static class TrainingCharacterSelectSetup
+{
+    const string folder = "Assets/Resources/CharacterSelect/";
+    const string prefabPath = folder + "Canvas_TrainingCharacterSelect.prefab";
+    static readonly Color ink = new Color(.055f,.05f,.04f);
+    static Font font;
+    static TrainingCharacterSelectSetup() { EditorApplication.update += Poll; }
+    static void Poll()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode
+            || !File.Exists("Temp/CharacterSelect.setup-request")) return;
+        File.Delete("Temp/CharacterSelect.setup-request");
+        try { Build(); File.WriteAllText("Temp/CharacterSelect.result", "PASS"); }
+        catch (Exception e) { File.WriteAllText("Temp/CharacterSelect.result", e.ToString()); Debug.LogException(e); }
+    }
+
+    [MenuItem("Core Brawl/Build Training Character Selection")]
+    public static void Build()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new Exception("Exit Play mode before rebuilding.");
+        AssetDatabase.Refresh();
+        foreach (var path in Directory.GetFiles(folder,"*.png"))
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path.Replace('\\','/'));
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.maxTextureSize = 2048;
+            importer.SaveAndReimport();
+            ImportSpriteRegions(path.Replace('\\','/'), importer);
+        }
+        font = Resources.Load<Font>("Training/Font_Training");
+        var root = new GameObject("Canvas_TrainingCharacterSelect", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        try
+        {
+            var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 100;
+            var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1280,720); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            var page = root.AddComponent<TrainingCharacterSelect>();
+            var matte = new GameObject("Image_Letterbox", typeof(RectTransform), typeof(Image));
+            matte.transform.SetParent(root.transform, false);
+            var matteRect = matte.GetComponent<RectTransform>();
+            matteRect.anchorMin = Vector2.zero; matteRect.anchorMax = Vector2.one;
+            matteRect.offsetMin = matteRect.offsetMax = Vector2.zero;
+            matte.GetComponent<Image>().color = ink;
+            matte.GetComponent<Image>().raycastTarget = false;
+            var content = Rect("Panel_Content", root.transform, 0,0,1280,720);
+            content.anchorMin = content.anchorMax = new Vector2(.5f,.5f);
+            content.pivot = new Vector2(.5f,.5f); content.anchoredPosition = Vector2.zero;
+            Image("Image_Background",content,"Image_LobbyBackground",0,0,1280,720);
+            Image("Image_Title",content,"Image_SelectFighterTitle",400,10,480,91);
+            Image("Image_Crown",content,"Image_HostCrown",160,8,65,65);
+            Image("Image_TitlePaintLeft",content,"Image_TitlePaintLeft",245,0,145,105);
+            Image("Image_TitlePaintRight",content,"Image_TitlePaintRight",900,10,205,90);
+            var p1 = Rect("Panel_Player1",content,80,110,555,226);
+            var art = Rect("Panel_Artwork",p1,4,4,547,218);
+            art.gameObject.AddComponent<RectMask2D>();
+            page.kainArtwork = art.gameObject;
+            // Cover the panel at the original 2:1 ratio; clip the printed source border.
+            Image("Image_Kain",art,"Image_KainIllustration",-16,-24,580,290);
+            Image("Image_Frame",p1,"Image_PlayerSlotFrame",0,0,555,226,false);
+            Image("Image_Player",p1,"P1",15,12,55,62);
+            page.kainName = Image("Image_Name",p1,"KAIN",373,44,165,91).gameObject;
+            page.selecting = Image("Image_Selecting",p1,"SELECTING",354,151,182,44).gameObject;
+            page.readyStamp = Image("Image_Ready",p1,"Image_ReadyStamp",397,143,140,65).gameObject;
+            var com = Rect("Panel_COM",content,643,110,555,226);
+            Image("Image_Frame",com,"Image_PlayerSlotFrame",0,0,555,226,false);
+            Image("Image_Player",com,"P2",15,12,55,62);
+            Image("Image_COM",com,"COM",15,79,56,26);
+            Image("Image_Question",com,"Question",170,37,108,150);
+            Image("Image_Random",com,"RANDOM",335,48,200,88);
+            for (int i=0;i<2;i++)
+            {
+                var slot = Rect("Panel_Unused"+(i+3),content,80+i*563,344,555,210);
+                Image("Image_Frame",slot,"Image_PlayerSlotFrame",0,0,555,210,false);
+                Image("Image_Player",slot,"P"+(i+3),15,12,55,62);
+                Image("Image_Dots",slot,"Dots",237,85,81,25);
+                Image("Image_Unused",slot,"Unused",192,131,171,36);
+            }
+            var portrait = Button("Button_Kain",content,"Image_KainPortrait",585,570,110,110,page.SelectKain);
+            Image("Image_PortraitFrame",portrait.transform,"Image_PortraitFrame",0,0,110,110);
+            page.portraitSelected = Image("Image_Selected",portrait.transform,"Image_PortraitSelected",-4,-4,118,134).gameObject;
+            var trigger = portrait.gameObject.AddComponent<EventTrigger>();
+            AddTrigger(trigger,EventTriggerType.PointerEnter,page.PreviewKain);
+            AddTrigger(trigger,EventTriggerType.PointerExit,page.EndPreview);
+            AddTrigger(trigger,EventTriggerType.Select,page.PreviewKain);
+            AddTrigger(trigger,EventTriggerType.Deselect,page.EndPreview);
+            Button("Button_Back",content,"Image_BackButton",18,613,222,74,page.Back);
+            page.startButton = Button("Button_Start",content,"Image_StartMatchButton",1010,604,250,80,page.StartTraining);
+            page.startEnabled = Sprite("Image_StartMatchButton"); page.startDisabled = Sprite("Image_StartMatchDisabled");
+            page.kainName.SetActive(false); page.readyStamp.SetActive(false); page.kainArtwork.SetActive(false); page.portraitSelected.SetActive(false);
+            page.startButton.interactable=false; page.startButton.image.sprite=page.startDisabled;
+            PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(root); }
+        RunChecks();
+        AssetDatabase.SaveAssets();
+    }
+    static void AddTrigger(EventTrigger trigger, EventTriggerType type, UnityAction action)
+    {
+        var entry=new EventTrigger.Entry {eventID=type};
+        // Persistent callbacks keep the prefab editable and work after reloading the project.
+        UnityEventTools.AddVoidPersistentListener(entry.callback,action);
+        trigger.triggers.Add(entry);
+    }
+    static Sprite Sprite(string name)
+    {
+        var path = File.Exists(folder+name+".png") ? folder+name+".png" : folder+"Image_LabelAtlas.png";
+        return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault(s => s.name == name);
+    }
+    static void ImportSpriteRegions(string path, TextureImporter importer)
+    {
+        var texture = new Texture2D(2,2);
+        try
+        {
+            texture.LoadImage(File.ReadAllBytes(path));
+            var pixels = texture.GetPixels32();
+            bool atlas = path.EndsWith("Image_LabelAtlas.png");
+            var names = atlas ? new[] {"KAIN","RANDOM","Question","P1","P2","P3","P4","SELECTING","COM","Dots","Unused","TRAINING"}
+                : new[] {Path.GetFileNameWithoutExtension(path)};
+            var regions = new SpriteMetaData[names.Length];
+            int columns = atlas ? 3 : 1, rows = atlas ? 4 : 1;
+            for (int i=0;i<names.Length;i++)
+            {
+                int x0=i%columns*texture.width/columns, x1=(i%columns+1)*texture.width/columns;
+                int y0=(rows-1-i/columns)*texture.height/rows, y1=(rows-i/columns)*texture.height/rows;
+                int left=x1, right=x0, bottom=y1, top=y0;
+                for(int y=y0;y<y1;y++) for(int x=x0;x<x1;x++)
+                    if(pixels[y*texture.width+x].a>32) {left=Math.Min(left,x);right=Math.Max(right,x);bottom=Math.Min(bottom,y);top=Math.Max(top,y);}
+                if(left>right || bottom>top) throw new Exception("Empty sprite: "+names[i]);
+                regions[i]=new SpriteMetaData {name=names[i], rect=new Rect(left,bottom,right-left+1,top-bottom+1), alignment=9, pivot=new Vector2(.5f,.5f)};
+            }
+            importer.spriteImportMode=SpriteImportMode.Multiple;
+#pragma warning disable 0618
+            importer.spritesheet=regions;
+#pragma warning restore 0618
+            importer.SaveAndReimport();
+        }
+        finally { UnityEngine.Object.DestroyImmediate(texture); }
+    }
+    static RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
+    {
+        var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>(); rect.SetParent(parent,false);
+        rect.anchorMin=rect.anchorMax=new Vector2(0,1); rect.pivot=new Vector2(0,1);
+        rect.anchoredPosition=new Vector2(x,-y); rect.sizeDelta=new Vector2(w,h); return rect;
+    }
+    static Image Image(string name,Transform parent,string asset,float x,float y,float w,float h,bool preserve=true)
+    {
+        var image=Rect(name,parent,x,y,w,h).gameObject.AddComponent<Image>(); image.sprite=Sprite(asset);
+        if(image.sprite==null) throw new Exception("Missing image: "+asset);
+        image.preserveAspect=preserve; image.raycastTarget=false; return image;
+    }
+    static Text Label(string name,Transform parent,string value,float x,float y,float w,float h,int size)
+    {
+        var text=Rect(name,parent,x,y,w,h).gameObject.AddComponent<Text>(); text.font=font; text.text=value; text.fontSize=size;
+        text.color=ink; text.fontStyle=FontStyle.Bold; text.raycastTarget=false; return text;
+    }
+    static Button Button(string name,Transform parent,string asset,float x,float y,float w,float h,UnityAction action)
+    {
+        var image=Image(name,parent,asset,x,y,w,h); image.raycastTarget=true;
+        var button=image.gameObject.AddComponent<Button>(); button.targetGraphic=image;
+        var colors=button.colors; colors.highlightedColor=new Color(1,.83f,.6f); colors.pressedColor=new Color(.8f,.65f,.45f);
+        colors.disabledColor=Color.white; button.colors=colors;
+        UnityEventTools.AddPersistentListener(button.onClick,action); return button;
+    }
+    [MenuItem("Core Brawl/Check Training Character Selection")]
+    public static void RunChecks()
+    {
+        if (TrainingRoom.Instance != null) throw new Exception("Close the active training room before running checks.");
+        var prefab=AssetDatabase.LoadAssetAtPath<TrainingCharacterSelect>(prefabPath);
+        if(prefab==null || prefab.GetComponent<GraphicRaycaster>()==null || prefab.startButton.interactable)
+            throw new Exception("Selection prefab or initial input state is invalid.");
+        foreach(var button in prefab.GetComponentsInChildren<Button>(true))
+            if(button.onClick.GetPersistentEventCount()!=1) throw new Exception("Button callback missing: "+button.name);
+        if(prefab.transform.Find("Panel_Content/Text_Help")!=null || prefab.transform.Find("Panel_Content/Text_Name")!=null || prefab.transform.Find("Panel_Content/Text_Job")!=null)
+            throw new Exception("Portrait must not have a duplicate name/job label.");
+        if(!prefab.transform.Find("Panel_Content/Image_Title").GetComponent<Image>().preserveAspect)
+            throw new Exception("Title aspect ratio must be preserved.");
+        if(prefab.kainArtwork.activeSelf || prefab.readyStamp.activeSelf || prefab.portraitSelected.activeSelf)
+            throw new Exception("Selection must begin unconfirmed.");
+        // Play-mode checks use the real title buttons, so hidden-screen navigation is covered.
+        var owner=Application.isPlaying ? UnityEngine.Object.FindFirstObjectByType<ModeSelectionScreen>(FindObjectsInactive.Include) : null;
+        GameObject root=null;
+        if(owner==null)
+        {
+            if(Application.isPlaying) throw new Exception("Run Play-mode checks in the Title scene.");
+            root=new GameObject("Canvas_SelectionCheck", typeof(Canvas));
+            owner=root.AddComponent<ModeSelectionScreen>(); owner.enabled=false;
+        }
+        var canvas=owner.GetComponentInParent<Canvas>(true).rootCanvas;
+        bool canvasEnabled=canvas.enabled;
+        float fixedDelta=Time.fixedDeltaTime;
+        var title=canvas.GetComponentInChildren<TitleScreen>(true);
+        bool titleEnabled=title!=null && title.enabled;
+        if(title!=null) title.enabled=false;
+        bool modeActive=owner.gameObject.activeSelf;
+        var group=owner.GetComponent<CanvasGroup>();
+        bool groupInteractable=group!=null && group.interactable;
+        owner.gameObject.SetActive(true);
+        if(group!=null) group.interactable=true;
+        var modeButtons=owner.GetComponentsInChildren<Button>();
+        var eventSystem=EventSystem.current;
+        var previousFocus=eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+        GameObject testEventSystem=null;
+        if(Application.isPlaying && eventSystem==null)
+        {
+            testEventSystem=new GameObject("EventSystem_SelectionCheck", typeof(EventSystem));
+            eventSystem=testEventSystem.GetComponent<EventSystem>();
+        }
+        TrainingRoom room=null;
+        try
+        {
+            room=TrainingRoom.Open(owner);
+            if(room==null) throw new Exception("Training entry did not create a room.");
+            if (!Application.isPlaying)
+                typeof(TrainingRoom).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(room, null);
+            var page=room.GetComponentInChildren<TrainingCharacterSelect>();
+            if(page==null || !page.gameObject.activeInHierarchy || canvas.enabled)
+                throw new Exception("Training entry did not show selection and hide the mode canvas.");
+            if(owner.gameObject.activeInHierarchy || modeButtons.Any(button => button.IsActive()))
+                throw new Exception("Hidden mode buttons still accept input.");
+            page.StartTraining(); if(room.InArena) throw new Exception("Unselected player started training.");
+            page.PreviewKain(); if(!page.kainArtwork.activeSelf || !page.kainName.activeSelf || page.readyStamp.activeSelf || page.selecting.activeSelf) throw new Exception("Hover state is invalid.");
+            page.EndPreview(); if(page.kainArtwork.activeSelf || page.kainName.activeSelf || !page.selecting.activeSelf) throw new Exception("Preview did not clear.");
+            page.SelectKain();
+            if(!page.startButton.interactable || !page.readyStamp.activeSelf || !page.kainName.activeSelf || page.selecting.activeSelf) throw new Exception("Confirmed selection did not become ready.");
+            page.PreviewKain(); page.SelectKain();
+            if(room.WarriorSelected || page.readyStamp.activeSelf || page.portraitSelected.activeSelf || page.startButton.interactable)
+                throw new Exception("Second click did not cancel readiness.");
+            if(!page.kainArtwork.activeSelf || page.selecting.activeSelf)
+                throw new Exception("Cancelled selection must keep the hovered preview.");
+            page.StartTraining(); room.EnterRoom(); if(room.InArena) throw new Exception("Cancelled player started training.");
+            page.EndPreview(); if(page.kainArtwork.activeSelf || !page.selecting.activeSelf) throw new Exception("Cancelled preview did not clear.");
+            page.SelectKain();
+            if(!room.WarriorSelected || !page.startButton.interactable) throw new Exception("Could not reselect after cancellation.");
+            Canvas.ForceUpdateCanvases();
+            foreach(var button in page.GetComponentsInChildren<Button>())
+                foreach(var direction in new[] {Vector3.up,Vector3.down,Vector3.left,Vector3.right})
+                {
+                    var next=button.FindSelectable(direction);
+                    if(next!=null && !next.transform.IsChildOf(page.transform))
+                        throw new Exception("Navigation escaped selection: "+button.name+" -> "+next.name);
+                }
+            if(Application.isPlaying)
+            {
+                var portrait=page.transform.Find("Panel_Content/Button_Kain").gameObject;
+                var pointer=new PointerEventData(eventSystem) { button=PointerEventData.InputButton.Left };
+                // A second mouse click cancels; the next click confirms and moves Submit focus.
+                ExecuteEvents.Execute(portrait,pointer,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(portrait,pointer,ExecuteEvents.pointerClickHandler);
+                if(room.WarriorSelected || page.startButton.interactable)
+                    throw new Exception("Portrait mouse click did not cancel selection.");
+                ExecuteEvents.Execute(portrait,pointer,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(portrait,pointer,ExecuteEvents.pointerClickHandler);
+                if(!room.WarriorSelected || eventSystem.currentSelectedGameObject!=page.startButton.gameObject)
+                    throw new Exception("Portrait confirmation did not focus START MATCH.");
+                ExecuteEvents.Execute(eventSystem.currentSelectedGameObject,new BaseEventData(eventSystem),ExecuteEvents.submitHandler);
+            }
+            else page.StartTraining();
+            if(!room.InArena || !room.BotEnabled || page.gameObject.activeSelf)
+                throw new Exception("Training/COM did not start with selection hidden.");
+            room.ReturnToSelection();
+            if(room.InArena || !page.gameObject.activeInHierarchy || !room.WarriorSelected
+                || !page.readyStamp.activeSelf || !page.portraitSelected.activeSelf || !page.startButton.interactable)
+                throw new Exception("Return did not restore the selection screen and readiness.");
+            if(Application.isPlaying && eventSystem.currentSelectedGameObject!=page.startButton.gameObject)
+                throw new Exception("Return did not restore START MATCH keyboard focus.");
+            UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
+            if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))
+                throw new Exception("Closing training did not restore the mode screen and its buttons.");
+        }
+        finally
+        {
+            if(room!=null) UnityEngine.Object.DestroyImmediate(room.gameObject);
+            canvas.enabled=canvasEnabled;
+            Time.fixedDeltaTime=fixedDelta;
+            if(group!=null) group.interactable=groupInteractable;
+            owner.gameObject.SetActive(modeActive);
+            if(title!=null) title.enabled=titleEnabled;
+            if(root!=null) UnityEngine.Object.DestroyImmediate(root);
+            if(eventSystem!=null) eventSystem.SetSelectedGameObject(previousFocus);
+            if(testEventSystem!=null) UnityEngine.Object.DestroyImmediate(testEventSystem);
+        }
+        Debug.Log("Character selection checks passed: actual entry, preview, ready, cancellation, reselection, start gate, COM, screen hide, return readiness portrait-click Submit focus, hidden-mode navigation isolation and mode restoration.");
+    }
+}

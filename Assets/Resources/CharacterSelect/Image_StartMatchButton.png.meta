@@ -1,0 +1,227 @@
+fileFormatVersion: 2
+guid: d6572cb8a71bf8643b9d3d256e420860
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6768370976073334836
+    second: Image_StartMatchButton_0
+  - first:
+      213: -4267917035688753067
+    second: Image_StartMatchButton_1
+  - first:
+      213: 8714457131233080714
+    second: Image_StartMatchButton_2
+  - first:
+      213: 1220577949248783241
+    second: Image_StartMatchButton_3
+  - first:
+      213: -6576101428707162950
+    second: Image_StartMatchButton_4
+  - first:
+      213: -3891863493153464643
+    second: Image_StartMatchButton_5
+  - first:
+      213: 8314677922612478756
+    second: Image_StartMatchButton_6
+  - first:
+      213: 2008984989203917560
+    second: Image_StartMatchButton_7
+  - first:
+      213: 7078510767105279179
+    second: Image_StartMatchButton_8
+  - first:
+      213: 4877095919715723536
+    second: Image_StartMatchButton_9
+  - first:
+      213: 4246713586395029677
+    second: Image_StartMatchButton_10
+  - first:
+      213: 2346076582985129331
+    second: Image_StartMatchButton_11
+  - first:
+      213: -2708646175366845746
+    second: Image_StartMatchButton_12
+  - first:
+      213: -7578847230723780523
+    second: Image_StartMatchButton_13
+  - first:
+      213: 6646889987756818145
+    second: Image_StartMatchButton_14
+  - first:
+      213: 6750111971529838978
+    second: Image_StartMatchButton_15
+  - first:
+      213: 5628716959480063328
+    second: Image_StartMatchButton_16
+  - first:
+      213: -2057183435944964568
+    second: Image_StartMatchButton_17
+  - first:
+      213: -8655654190643800154
+    second: Image_StartMatchButton_18
+  - first:
+      213: 1347228915581427915
+    second: Image_StartMatchButton_19
+  - first:
+      213: 5668983250590667551
+    second: Image_StartMatchButton_20
+  - first:
+      213: -7585405619712351376
+    second: Image_StartMatchButton
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Image_StartMatchButton
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 88
+        width: 2094
+        height: 547
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0732bcf27c93bb690800000000000000
+      internalID: -7585405619712351376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Image_StartMatchButton: -7585405619712351376
+      Image_StartMatchButton_0: -6768370976073334836
+      Image_StartMatchButton_1: -4267917035688753067
+      Image_StartMatchButton_10: 4246713586395029677
+      Image_StartMatchButton_11: 2346076582985129331
+      Image_StartMatchButton_12: -2708646175366845746
+      Image_StartMatchButton_13: -7578847230723780523
+      Image_StartMatchButton_14: 6646889987756818145
+      Image_StartMatchButton_15: 6750111971529838978
+      Image_StartMatchButton_16: 5628716959480063328
+      Image_StartMatchButton_17: -2057183435944964568
+      Image_StartMatchButton_18: -8655654190643800154
+      Image_StartMatchButton_19: 1347228915581427915
+      Image_StartMatchButton_2: 8714457131233080714
+      Image_StartMatchButton_20: 5668983250590667551
+      Image_StartMatchButton_3: 1220577949248783241
+      Image_StartMatchButton_4: -6576101428707162950
+      Image_StartMatchButton_5: -3891863493153464643
+      Image_StartMatchButton_6: 8314677922612478756
+      Image_StartMatchButton_7: 2008984989203917560
+      Image_StartMatchButton_8: 7078510767105279179
+      Image_StartMatchButton_9: 4877095919715723536
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
