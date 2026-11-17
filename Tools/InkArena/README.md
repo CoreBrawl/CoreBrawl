@@ -1,0 +1,35 @@
+# Ink warrior training
+
+The selected training art direction is the ink silhouette warrior and industrial colosseum. TRAINING opens the ink warrior selection directly. The previous pixel warrior and A/B switch have been removed; historical versions remain in Git.
+
+Select WARRIOR, then start training. Controls follow the supplied keyboard layout: A/D or left/right move, J performs Iron Slash (13 damage), K double-jumps, L evades (1.2 s cooldown), U performs Breach Rush (22 damage, 3.5 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). S+K drops through upper platforms. O refills skills for practice, T toggles the dummy/bot, R resets, P pauses, F2 displays contact bounds, and Esc returns to selection. Space no longer jumps. Training has unlimited respawns and pauses when unfocused.
+
+`InkArenaLayout` converts measured foreground platform edges to simulation coordinates. All four platform tops are physical. Support towers and the central reactor are scenery. Multiplayer maps remain separate from this local training room.
+
+`Assets/Art/WarriorInk/Sprite_InkWarrior.aseprite` contains 24 frames on 320 x 320 canvases, feet aligned at y=288, and seven tags: Idle, Jump, Fall, Run, Slash, DashSlash, Hurt. Evade reuses a rush pose and the ultimate reuses a slash with a runtime projectile. Preserve slash contact at 0.24 s and rush contact at 0.20 s when editing. This is an initial playable animation pass.
+
+The artwork was generated from the supplied stadium reference and prior warrior action sequence. Exact prompts are recorded in GenerationPrompts.txt. ImportInkWarrior.lua registers frames and cleans alpha in Aseprite.
+
+Export with absolute paths: `--batch --list-tags Sprite_InkWarrior.aseprite --sheet-type rows --sheet-columns 6 --sheet Sprite_InkWarrior.png --format json-array --data Sprite_InkWarrior.json`. Place PNG/JSON in Assets/Resources/TrainingInk. Use bilinear filtering, no mipmaps, no compression and no NPOT scaling. The shared training font retains its OFL license in Assets/UI/Fonts/OFL.txt.
+
+Unity batch entry: `InkArenaChecks.PrepareAndBuild`. It configures textures, validates the default warrior, platform alignment and landing, runs warrior/simulation/network checks, then builds Windows. Reports are in Builds. The editor menu Core Brawl > Play Warrior Training opens the title scene.
+
+## Sword effects
+
+The training renderer adds tapered ivory/orange slash arcs, movement-sampled rush/evade afterimages, converging ultimate charge streaks, a travelling crescent wave, and crossed contact sparks. Effects follow the simulation action clock and mirror with the fighter. Reset clears echoes; pause freezes effect progression. They do not change damage, range or cooldowns. The seven Aseprite animation tags remain editable independently of the procedural effects in TrainingRoomEffects.cs.
+
+## Close-combat tuning
+
+The illustrated floor now spans 24 world units (previously 15); its four collision surfaces still align with the artwork. Fighters use 144-pixel canvases in the arena. Training knockback uses short, bounded pushes and lower launch heights, including at high accumulated damage. Normal matches retain their original launch scaling.
+
+The warrior bot shares the actual melee range and height constants. It approaches before attacking, predicts whether the target will leave reach during windup, faces nearby targets, and avoids rushing off the floor. The expanded arena also has updated recovery and ring-out bounds. Regression checks cover the former 2.1–2.5 dead zone, vertical separation, facing, approaching targets, high-damage knockback and platform drop-through.
+
+Effects now include broader layered slash ribbons, attack-pose echoes, directional sparks, a double charge ring, denser ultimate wakes and brief local hit shake. The main slash edge follows the projected hit range on the wider arena.
+
+## Three-hit basic chain
+
+Tap J again during a slash (after its first 0.06 s) or within 0.22 s of its recovery to chain up to three hits: 13 / 13 / 18 damage. Each stage buffers one next press. Holding J alone performs one slash. The first two hits keep training targets close; the finisher has a stronger push and recovery. Incoming hits, respawn, switching skills, and timeout clear the chain. The second swing reverses the effect arc; the final swing adds a crossing blade streak. Existing slash frames are retimed to each contact point. Jump and double jump no longer emit pulses.
+
+## Display consistency
+
+Effect segments use a local stroke transform composed after the arena parent matrix. This preserves attachment to the warrior at scaled Game-view sizes, letterboxed aspect ratios, left/right facing and hit shake. The regression suite checks both segment endpoints and thickness across seven viewport sizes. Open the Title or Bootstrap scene, then TRAINING, using Unity 6000.3.27f1. Art, import settings, and effect code are all tracked; a local Aseprite installation is not needed to run the project.

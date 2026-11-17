@@ -23,6 +23,8 @@ public static class CoreBrawlBuild
         try
         {
             RunChecks();
+            WarriorTrainingChecks.RunChecks();
+            InkArenaChecks.RunChecks();
             CoreBrawlNetworkSetup.RunChecks();
             PlayerSettings.productName = "Core Brawl";
             PlayerSettings.companyName = "Core Brawl Team";
@@ -51,14 +53,18 @@ public static class CoreBrawlBuild
         sim.state.players[0].x = -1; sim.state.players[0].y = -.5f; sim.state.players[0].invincible = 0;
         sim.state.players[1].x = .5f; sim.state.players[1].y = -.5f; sim.state.players[1].invincible = 0;
         sim.Tick(1f/60,new Controls(0,ArenaSimulation.Attack),default);
+        for (int i=0;i<16;i++) sim.Tick(1f/60,default,default);
         check(sim.state.players[1].damage > 0 && sim.state.players[1].vx > 0,"attack damages and knocks back");
         sim.state.players[1].x=20; sim.Tick(1f/60,default,default);
         check(sim.state.players[1].stocks == 2 && sim.state.players[1].damage == 0,"ring-out consumes stock and resets damage");
         check(sim.state.players[1].invincible>0,"respawn protection");
-        sim.state.coreHP=5; sim.state.players[0].x=-1; sim.state.players[0].y=1.3f; sim.state.players[0].face=1; sim.state.players[0].attackCD=0;
+        sim.state.coreHP=5; sim.state.players[0].x=-1; sim.state.players[0].y=1.3f; sim.state.players[0].vy=0; sim.state.players[0].face=1; sim.state.players[0].attackCD=0; sim.state.players[0].action=0;
         sim.Tick(1f/60,new Controls(0,ArenaSimulation.Attack),default);
+        for (int i=0;i<16;i++) sim.Tick(1f/60,default,default);
         check(sim.state.coreHP==0 && sim.state.players[0].ultimate,"core final hit grants ultimate");
+        for (int i=0;i<17;i++) sim.Tick(1f/60,default,default);
         sim.Tick(1f/60,new Controls(0,ArenaSimulation.Ultimate),default);
+        for (int i=0;i<16;i++) sim.Tick(1f/60,default,default);
         check(!sim.state.players[0].ultimate && sim.state.shots.Count>0,"ultimate is consumed");
         sim.state.players[1].stocks=1; sim.state.players[1].x=20; sim.Tick(1f/60,default,default);
         check(sim.state.phase==3 && sim.state.winner==0,"last stock ends match");
