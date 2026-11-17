@@ -57,6 +57,7 @@ namespace CoreBrawl
         {
             Instance = this;
             sprite = new WarriorSprite();
+            battleHud = new BattleHudArt();
             inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
             inkStage = Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
             oldFixedDelta = Time.fixedDeltaTime;

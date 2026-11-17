@@ -1,0 +1,608 @@
+fileFormatVersion: 2
+guid: a101b982bb452f84cb4b998723efeeea
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2290849158025965676
+    second: Image_Numbers_0
+  - first:
+      213: 768578363779503219
+    second: Image_Numbers_1
+  - first:
+      213: 6623758127141635354
+    second: Image_Numbers_2
+  - first:
+      213: -2375344629018571766
+    second: Image_Numbers_3
+  - first:
+      213: -3304888536576185078
+    second: Image_Numbers_4
+  - first:
+      213: -2869210427889180545
+    second: Image_Numbers_5
+  - first:
+      213: 4102631628170811218
+    second: Image_Numbers_6
+  - first:
+      213: -1174984599556489882
+    second: Image_Numbers_7
+  - first:
+      213: 6175575972318692139
+    second: Image_Numbers_8
+  - first:
+      213: -2513067249864219027
+    second: Image_Numbers_9
+  - first:
+      213: -1149432696573490314
+    second: Image_Numbers_10
+  - first:
+      213: 45531882593412779
+    second: Image_Numbers_11
+  - first:
+      213: -7258197605589545664
+    second: Image_Numbers_12
+  - first:
+      213: -917647938977160082
+    second: Image_Numbers_13
+  - first:
+      213: -8378484179638885645
+    second: Image_Numbers_14
+  - first:
+      213: 1830864756624539578
+    second: Image_Numbers_15
+  - first:
+      213: 5542400234192508257
+    second: Image_Numbers_16
+  - first:
+      213: 5494402488972592487
+    second: Image_Numbers_17
+  - first:
+      213: 6779610000757370735
+    second: Image_Numbers_18
+  - first:
+      213: 6518892992600594483
+    second: Image_Numbers_19
+  - first:
+      213: -5142734880026281145
+    second: Image_Numbers_20
+  - first:
+      213: 1728695233652578271
+    second: Image_Numbers_21
+  - first:
+      213: -3397531445936473491
+    second: Image_Numbers_22
+  - first:
+      213: -1131416515107947026
+    second: Image_Numbers_23
+  - first:
+      213: -5746568775754843478
+    second: Image_Numbers_24
+  - first:
+      213: 1516686384253956262
+    second: Image_Numbers_25
+  - first:
+      213: 8072410780426882064
+    second: Image_Numbers_26
+  - first:
+      213: 5846444687260671813
+    second: Image_Numbers_27
+  - first:
+      213: -3600350714707064721
+    second: Image_Numbers_28
+  - first:
+      213: 2607910433807734656
+    second: Image_Numbers_29
+  - first:
+      213: 6245794613563595762
+    second: Image_Numbers_30
+  - first:
+      213: -947978188473104234
+    second: Image_Numbers_31
+  - first:
+      213: 4709710324097207475
+    second: Image_Numbers_32
+  - first:
+      213: -1863581113274357405
+    second: Image_Numbers_33
+  - first:
+      213: -6973587313971690984
+    second: Image_Numbers_34
+  - first:
+      213: -2444714588382864132
+    second: Image_Numbers_35
+  - first:
+      213: -1244139400621006995
+    second: Image_Numbers_36
+  - first:
+      213: 7330652368734364808
+    second: Image_Numbers_37
+  - first:
+      213: 5372017243465136199
+    second: Image_Numbers_38
+  - first:
+      213: -5837672663203075591
+    second: Image_Numbers_39
+  - first:
+      213: 2791604031200414929
+    second: Image_Numbers_40
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Glyph_0
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 945
+        width: 170
+        height: 223
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3e767ba6350e984d9e99c2d25540dc0
+      internalID: -1995923984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_1
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 948
+        width: 109
+        height: 220
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d14573bf38cab3d4ea69b7be1ddc7d7e
+      internalID: -885946587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_2
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 948
+        width: 176
+        height: 221
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 125df419bb94f854598c655287ff3040
+      internalID: 1865256594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_3
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 945
+        width: 176
+        height: 225
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d3754e9079eb4f43a0eeb22ba9a3c9a
+      internalID: -296440408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_4
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 627
+        width: 181
+        height: 222
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6aabb4bf13dc43e4282b84d018e8e271
+      internalID: -503640358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_5
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 623
+        width: 179
+        height: 225
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22b835b6d6757ce40a92f12edcfd0a12
+      internalID: -568373893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_6
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 623
+        width: 180
+        height: 228
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44f35e8a3f0edb1459253d05cb44607b
+      internalID: -1147729279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_7
+      rect:
+        serializedVersion: 2
+        x: 1012
+        y: 627
+        width: 168
+        height: 220
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ceb6a38253d25e9489d9427f817d251d
+      internalID: 1333146916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_8
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 312
+        width: 180
+        height: 223
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc1862f6e7461b64883155b67ceb9ec5
+      internalID: 312808245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_9
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 312
+        width: 177
+        height: 224
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53b9d4fc48043e242be97f787de54dd6
+      internalID: 233144655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_10
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 314
+        width: 58
+        height: 41
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e807314254fb33b47aad8148675004de
+      internalID: -1891053996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_11
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 313
+        width: 204
+        height: 222
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8e46287fa1667e45bf74f4afb21d464
+      internalID: -256054071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_12
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 72
+        width: 61
+        height: 108
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55d4fb233d222004c8cbb17e5c7fac01
+      internalID: 888379560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_13
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 49
+        width: 164
+        height: 149
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a003be309903254b8c932263fa50435
+      internalID: 848887201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_14
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 57
+        width: 222
+        height: 131
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8b8bb8957bc03e4693d2f3fc5a52a5f
+      internalID: 25143774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Glyph_15
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 32
+        width: 100
+        height: 196
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25c610a43f0267b449cac552fd75040c
+      internalID: -1937380295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5659bd9914cde424b836f49c22737e7b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Glyph_0: -1995923984
+      Glyph_1: -885946587
+      Glyph_10: -1891053996
+      Glyph_11: -256054071
+      Glyph_12: 888379560
+      Glyph_13: 848887201
+      Glyph_14: 25143774
+      Glyph_15: -1937380295
+      Glyph_2: 1865256594
+      Glyph_3: -296440408
+      Glyph_4: -503640358
+      Glyph_5: -568373893
+      Glyph_6: -1147729279
+      Glyph_7: 1333146916
+      Glyph_8: 312808245
+      Glyph_9: 233144655
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

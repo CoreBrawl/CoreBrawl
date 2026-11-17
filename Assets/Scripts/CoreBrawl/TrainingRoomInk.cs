@@ -5,6 +5,7 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         Texture2D inkBackground, inkStage;
+        BattleHudArt battleHud;
         Vector2 cameraCenter = new Vector2(640,360);
         float cameraZoom = 1;
         void UpdateArenaCamera(float dt)
@@ -66,51 +67,43 @@ namespace CoreBrawl
             }
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             GUI.matrix=sceneMatrix;
-            // Compact corner HUD keeps the illustrated stage and its playable tops visible.
-            Box(22,18,370,85,new Color(.055f,.05f,.04f,.91f));
-            Box(22,18,4,85,orange);
-            Text("IRON COLOSSEUM",38,27,355,23,paper,true);
-            Text("WARRIOR  ·  "+(me.action==ArenaSimulation.SlashAction ? "SLASH "+me.comboStep+" / 3" : CurrentAnimation.ToUpperInvariant())+"  ·  "+me.damage.ToString("0")+"%",40,64,345,13,orange,true);
-            Box(1000,18,258,85,new Color(.055f,.05f,.04f,.91f));
-            Text(BotEnabled?"COM / ACTIVE":"TRAINING / DUMMY",1016,28,230,12,paper,true);
-            Text(target.damage.ToString("0")+"%",1016,47,210,38,orange,true);
+            if(battleHud != null && battleHud.IsReady)
+            {
+                battleHud.Paper(new Rect(18,13,148,45));
+                battleHud.Paper(new Rect(1090,12,174,55));
+                battleHud.Label("TRAINING",new Rect(26,23,125,28));
+                battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
+                battleHud.Fighter(24,me,false,Simulation.training);
+                battleHud.Fighter(836,target,true,Simulation.training,BotEnabled);
+            }
             if(comboHits>0 && comboAge<2.5f)
             {
                 Box(34,119,270,61,new Color(.94f,.88f,.75f,.9f));
                 Text(comboHits+" HIT / "+comboDamage.ToString("0")+" DAMAGE",46,127,264,20,orange,true);
                 Text(lastAction,46,154,264,13,ink,true);
             }
-            Box(18,610,1244,94,new Color(.045f,.04f,.035f,.94f));
-            SkillBadge("J  IRON SLASH",me.attackCD,.5f,36);
-            SkillBadge("U  BREACH RUSH",me.specialCD,3.5f,344);
-            SkillBadge("L  EVADE",me.dashCD,1.2f,652);
-            SkillBadge("I  CORE BREAKER",me.ultimate?0:ultimateCooldown,8,960);
-            if(Button(BotEnabled?"T  COM → 허수아비":"T  허수아비 → COM",35,662,230,31)) SetBot(!BotEnabled);
-            if(Button("R  초기화",280,662,145,31)) ResetTraining();
-            if(Button("O  충전",440,662,140,31)) Refill();
-            if(Button(paused?"P  계속":"P  일시정지",595,662,170,31)) paused=!paused;
-            Text("A D 이동 · K 점프 · S+K ↓",782,671,235,12,paper);
-            if(Button("캐릭터 선택",1040,662,198,31)) ReturnToSelection();
             if(state.phase==1 || state.time<.65f)
             {
                 string message=state.phase==1 ? Mathf.CeilToInt(state.countdown).ToString() : "BRAWL!";
                 var countdownStyle=new GUIStyle(label) {fontSize=state.phase==1 ? 104 : 70, fontStyle=FontStyle.Bold, alignment=TextAnchor.MiddleCenter};
                 countdownStyle.normal.textColor=paper;
                 Box(470,195,340,160,ink); Box(470,349,340,6,orange);
-                GUI.Label(new Rect(470,195,340,154),message,countdownStyle);
+                if(state.phase==1 && battleHud.IsReady) battleHud.Number(message,new Rect(597,224,86,104),paper);
+                else GUI.Label(new Rect(470,195,340,154),message,countdownStyle);
             }
             if(paused || !Application.isFocused)
             {
                 Box(340,256,600,100,new Color(.045f,.04f,.035f,.9f));
                 Text(paused?"PAUSED / P로 계속":"창을 클릭하면 훈련을 계속합니다",364,289,570,25,paper,true);
+                if(paused)
+                {
+                    if(Button(BotEnabled?"T  COM → 허수아비":"T  허수아비 → COM",230,375,230,31)) SetBot(!BotEnabled);
+                    if(Button("R  초기화",470,375,145,31)) ResetTraining();
+                    if(Button("O  충전",625,375,140,31)) Refill();
+                    if(Button("캐릭터 선택",775,375,230,31)) ReturnToSelection();
+                    Text("A D 이동 · K 점프 · S+K ↓ · J 공격 · U 돌진 · L 회피 · I 궁극기",250,424,800,16,paper);
+                }
             }
-        }
-        void SkillBadge(string name,float remaining,float total,float x)
-        {
-            Text(name,x,620,245,14,paper,true);
-            Text(remaining<=0?"READY":remaining.ToString("0.0")+"s",x+218,622,76,11,orange,true);
-            Box(x,645,276,3,subdued);
-            Box(x,645,276*(1-Mathf.Clamp01(remaining/total)),3,orange);
         }
     }
 }

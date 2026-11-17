@@ -1,0 +1,72 @@
+using System.Globalization;
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    // Image glyphs keep the printed lettering intact while values change.
+    public sealed class BattleHudArt
+    {
+        public const string characters = "0123456789.%:×∞!";
+        readonly Sprite[] numbers = Resources.LoadAll<Sprite>("BattleHud/Image_Numbers");
+        readonly Sprite[] labels = Resources.LoadAll<Sprite>("CharacterSelect/Image_LabelAtlas");
+        readonly Texture2D plate = Resources.Load<Texture2D>("BattleHud/Image_KainHud");
+        readonly Texture2D opponentPlate = Resources.Load<Texture2D>("BattleHud/Image_KainHudCOM");
+        public bool IsReady => numbers.Length == characters.Length && plate != null && opponentPlate != null && labels.Length > 0;
+
+        public static string Damage(float value) => Mathf.Max(0,value).ToString("0.0",CultureInfo.InvariantCulture)+"%";
+        public static string Clock(float value)
+        {
+            int seconds=Mathf.Max(0,Mathf.FloorToInt(value));
+            return (seconds/60).ToString("00",CultureInfo.InvariantCulture)+":"+(seconds%60).ToString("00",CultureInfo.InvariantCulture);
+        }
+        public static string Lives(int value,bool unlimited) => unlimited ? "∞" : "×"+Mathf.Max(0,value).ToString(CultureInfo.InvariantCulture);
+        static float Advance(char c) => c=='.' ? .22f : c==':' ? .3f : c=='%' || c=='∞' ? .85f : .62f;
+        public static float Width(string value,float height)
+        {
+            float width=0; foreach(char c in value) width+=Advance(c)*height;
+            return width;
+        }
+        static Sprite Find(Sprite[] sprites,string name)
+        {
+            foreach(var sprite in sprites) if(sprite.name==name) return sprite;
+            return null;
+        }
+        static void Draw(Sprite sprite,Rect rect,Color tint)
+        {
+            if(sprite==null) return;
+            var old=GUI.color; GUI.color=tint;
+            var uv=sprite.rect; uv.x/=sprite.texture.width; uv.width/=sprite.texture.width;
+            uv.y/=sprite.texture.height; uv.height/=sprite.texture.height;
+            GUI.DrawTextureWithTexCoords(rect,sprite.texture,uv,true); GUI.color=old;
+        }
+        public void Paper(Rect rect)
+        {
+            GUI.DrawTextureWithTexCoords(rect,plate,new Rect(.32f,.12f,.53f,.21f),true);
+        }
+        public void Label(string name,Rect rect) => Draw(Find(labels,name),rect,Color.white);
+        public void Number(string value,Rect bounds,Color tint)
+        {
+            float height=Mathf.Min(bounds.height,bounds.width/Width(value,1));
+            float x=bounds.x, baseline=bounds.y+(bounds.height+height)*.5f;
+            foreach(char c in value)
+            {
+                var glyph=Find(numbers,"Glyph_"+characters.IndexOf(c));
+                float advance=Advance(c)*height;
+                float h=height*(c=='.' ? .16f : c=='∞' ? .5f : c=='×' ? .6f : c==':' ? .7f : 1);
+                float w=glyph==null ? 0 : Mathf.Min(advance*.94f,h*glyph.rect.width/glyph.rect.height);
+                float y=baseline-h;
+                if(c=='×' || c=='∞' || c==':') y=baseline-(height+h)*.5f;
+                Draw(glyph,new Rect(x+(advance-w)*.5f,y,w,h),tint); x+=advance;
+            }
+        }
+        public void Fighter(float x,Fighter fighter,bool opponent,bool unlimited,bool botActive=true)
+        {
+            GUI.DrawTexture(new Rect(x,550,420,140),opponent ? opponentPlate : plate,ScaleMode.StretchToFill,true);
+            Paper(new Rect(x+130,545,opponent && !botActive ? 99 : 66,33));
+            Label(opponent ? (botActive ? "COM" : "TRAINING") : "P1",new Rect(x+140,549,opponent ? (botActive ? 43 : 78) : 24,25));
+            Number(Damage(fighter.damage),new Rect(x+137,590,245,47),opponent ? new Color(.94f,.22f,.05f) : new Color(1,.32f,.02f));
+            Label("KAIN",new Rect(x+137,650,55,23));
+            Number(Lives(fighter.stocks,unlimited),new Rect(x+282,644,72,30),new Color(.08f,.07f,.06f));
+        }
+    }
+}
