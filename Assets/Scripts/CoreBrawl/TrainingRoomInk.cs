@@ -21,26 +21,8 @@ namespace CoreBrawl
                 float y=540-Mathf.Repeat(t*54,370);
                 Box(x,y,2,3,new Color(1,.27f,.02f,.28f+.2f*Mathf.Sin(t)));
             }
-            foreach(var shot in state.shots)
-            {
-                var pos=World(shot.x,shot.y);
-                for(int j=0;j<9;j++)
-                {
-                    float angle=-1.3f+j*.325f;
-                    float xx=Mathf.Cos(angle)*27*(shot.vx<0?-1:1);
-                    Box(pos.x+xx,pos.y+Mathf.Sin(angle)*45,5,12,orange);
-                    Box(pos.x+xx-10*Mathf.Sign(shot.vx),pos.y+Mathf.Sin(angle)*38,3,7,paper);
-                }
-            }
-            foreach(var pulse in state.pulses)
-            {
-                var pos=World(pulse.x,pulse.y);
-                for(int j=0;j<9;j++)
-                {
-                    float a=j*Mathf.PI*2/9, r=(.3f-pulse.life)*160;
-                    Box(pos.x+Mathf.Cos(a)*r,pos.y+Mathf.Sin(a)*r,3,6,new Color(1,.28f,.02f,pulse.life*3));
-                }
-            }
+            DrawSwordEchoes();
+            foreach(var shot in state.shots) DrawSwordWave(shot);
             for(int i=0;i<2;i++)
             {
                 var p=state.players[i]; var pos=World(p.x,p.y); string animation=sprite.Animation(p);
@@ -48,9 +30,8 @@ namespace CoreBrawl
                 if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
                 Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
                 if(p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
-                if(p.action==ArenaSimulation.RushAction || p.action==ArenaSimulation.DodgeAction)
-                    sprite.Draw(pos.x-p.face*24,pos.y+33.8f,160,p.face,animation,elapsed,new Color(1,.35f,.02f,.25f));
                 sprite.Draw(pos.x,pos.y+33.8f,160,p.face,animation,elapsed,tint);
+                DrawSwordAction(p,pos);
                 Box(pos.x-25,pos.y-82,58,20,ink);
                 Text(i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
                 if(showHitboxes)
@@ -63,6 +44,7 @@ namespace CoreBrawl
                     }
                 }
             }
+            foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             // Compact corner HUD keeps the illustrated stage and its playable tops visible.
             Box(22,18,370,85,new Color(.055f,.05f,.04f,.91f));
             Box(22,18,4,85,orange);

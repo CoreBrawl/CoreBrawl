@@ -13,3 +13,7 @@ The artwork was generated from the supplied stadium reference and prior warrior 
 Export with absolute paths: `--batch --list-tags Sprite_InkWarrior.aseprite --sheet-type rows --sheet-columns 6 --sheet Sprite_InkWarrior.png --format json-array --data Sprite_InkWarrior.json`. Place PNG/JSON in Assets/Resources/TrainingInk. Use bilinear filtering, no mipmaps, no compression and no NPOT scaling. The shared training font retains its OFL license in Assets/UI/Fonts/OFL.txt.
 
 Unity batch entry: `InkArenaChecks.PrepareAndBuild`. It configures textures, validates the default warrior, platform alignment and landing, runs warrior/simulation/network checks, then builds Windows. Reports are in Builds. The editor menu Core Brawl > Play Warrior Training opens the title scene.
+
+## Sword effects
+
+The training renderer adds tapered ivory/orange slash arcs, movement-sampled rush/evade afterimages, converging ultimate charge streaks, a travelling crescent wave, and crossed contact sparks. Effects follow the simulation action clock and mirror with the fighter. Reset clears echoes; pause freezes effect progression. They do not change damage, range or cooldowns. The seven Aseprite animation tags remain editable independently of the procedural effects in TrainingRoomEffects.cs.

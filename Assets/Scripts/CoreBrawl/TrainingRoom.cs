@@ -63,6 +63,7 @@ namespace CoreBrawl
         }
         public void ResetTraining()
         {
+            swordEchoes.Clear(); echoClock = 0;
             Simulation = new ArenaSimulation { training = true };
             Simulation.state.map = InkArenaLayout.MapId;
             Simulation.StartMatch();
@@ -139,6 +140,7 @@ namespace CoreBrawl
                 ultimateCooldown = Mathf.Max(0, ultimateCooldown - dt);
                 if (ultimateCooldown <= 0) p.ultimate = true;
             }
+            UpdateSwordEffects(dt);
             var target = Simulation.state.players[1];
             if (target.damage > lastDamage)
             {
