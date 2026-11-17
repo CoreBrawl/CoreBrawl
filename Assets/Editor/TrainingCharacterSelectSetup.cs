@@ -64,7 +64,9 @@ public static class TrainingCharacterSelectSetup
             content.pivot = new Vector2(.5f,.5f); content.anchoredPosition = Vector2.zero;
             Image("Image_Background",content,"Image_LobbyBackground",0,0,1280,720);
             Image("Image_Title",content,"Image_SelectFighterTitle",400,10,480,91);
-            Image("Image_Mode",content,"TRAINING",82,28,145,45);
+            Image("Image_Crown",content,"Image_HostCrown",160,8,65,65);
+            Image("Image_TitlePaintLeft",content,"Image_OrangeInkAccent",230,14,160,85);
+            Image("Image_TitlePaintRight",content,"Image_OrangeInkAccent",900,12,200,92);
             var p1 = Rect("Panel_Player1",content,80,110,555,226);
             var art = Rect("Panel_Artwork",p1,4,4,547,218);
             art.gameObject.AddComponent<RectMask2D>();
