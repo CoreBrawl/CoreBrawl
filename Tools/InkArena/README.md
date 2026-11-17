@@ -25,3 +25,7 @@ The illustrated floor now spans 24 world units (previously 15); its four collisi
 The warrior bot shares the actual melee range and height constants. It approaches before attacking, predicts whether the target will leave reach during windup, faces nearby targets, and avoids rushing off the floor. The expanded arena also has updated recovery and ring-out bounds. Regression checks cover the former 2.1–2.5 dead zone, vertical separation, facing, approaching targets, high-damage knockback and platform drop-through.
 
 Effects now include broader layered slash ribbons, attack-pose echoes, directional sparks, a double charge ring, denser ultimate wakes and brief local hit shake. The main slash edge follows the projected hit range on the wider arena.
+
+## Three-hit basic chain
+
+Tap J again during a slash (after its first 0.06 s) or within 0.22 s of its recovery to chain up to three hits: 13 / 13 / 18 damage. Each stage buffers one next press. Holding J alone performs one slash. The first two hits keep training targets close; the finisher has a stronger push and recovery. Incoming hits, respawn, switching skills, and timeout clear the chain. The second swing reverses the effect arc; the final swing adds a crossing blade streak. Existing slash frames are retimed to each contact point. Jump and double jump no longer emit pulses.

@@ -150,7 +150,7 @@ namespace CoreBrawl
                 audioSource.PlayOneShot(impact);
             }
             lastDamage = target.damage; comboAge += dt; hitFlash -= dt;
-            if (p.action != 0) lastAction = p.action == 1 ? "IRON SLASH" : p.action == 2 ? "BREACH RUSH" : p.action == 3 ? "EVADE" : "CORE BREAKER";
+            if (p.action != 0) lastAction = p.action == 1 ? "IRON SLASH "+p.comboStep+" / 3" : p.action == 2 ? "BREACH RUSH" : p.action == 3 ? "EVADE" : "CORE BREAKER";
             if (Simulation.state.eventId != lastEvent) lastEvent = Simulation.state.eventId;
             // The stationary target returns after knockback; no stock limit in the training simulation.
             if (!BotEnabled && target.stun <= 0 && target.grounded && Mathf.Abs(target.vx) < .1f && comboAge > 1.2f)
@@ -205,7 +205,7 @@ namespace CoreBrawl
             if (Button(WarriorSelected ? "선택됨  /  WARRIOR" : "전사 선택  /  [1]",72,558,372,38,WarriorSelected)) SelectWarrior();
             Text("잉크 전사 · 철골 경기장",516,192,660,30,ink,true);
             Text("육중한 검으로 적을 밀어내는 근접 전사.\n공격 전 준비 동작과 타격 순간을 익혀보세요.",518,243,650,18,subdued);
-            SkillRow("J", "IRON SLASH", "기본 베기 · 13 피해 · 준비 후 전방 타격",324);
+            SkillRow("J", "IRON SLASH", "J 연속 입력 · 3연격 · 13 / 13 / 18 피해",324);
             SkillRow("U", "BREACH RUSH", "돌진 베기 · 22 피해 · 재사용 3.5초",382);
             SkillRow("L", "EVADE", "회피 · 짧은 무적 · 재사용 1.2초",440);
             SkillRow("I", "CORE BREAKER", "검기 궁극기 · 42 피해 · 훈련장 충전 8초",498);

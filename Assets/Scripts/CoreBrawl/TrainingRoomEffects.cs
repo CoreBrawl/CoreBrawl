@@ -28,7 +28,7 @@ namespace CoreBrawl
             foreach(var p in Simulation.state.players)
                 if(p.action==ArenaSimulation.DodgeAction || p.action==ArenaSimulation.RushAction && p.actionAge>=.12f && p.actionAge<.31f
                     || (p.action==ArenaSimulation.SlashAction || p.action==ArenaSimulation.UltimateAction) && p.actionAge>=.2f && p.actionAge<.38f)
-                    swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,frame=p.actionAge,animation=sprite.Animation(p)});
+                    swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,frame=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.actionAge,animation=sprite.Animation(p)});
         }
 
         void Stroke(Vector2 from, Vector2 to, float width, Color color)
@@ -83,7 +83,7 @@ namespace CoreBrawl
                 return;
             }
             bool ultimate=p.action==ArenaSimulation.UltimateAction;
-            float impact=p.action==ArenaSimulation.RushAction?ArenaSimulation.RushImpact:ArenaSimulation.SlashImpact;
+            float impact=p.action==ArenaSimulation.RushAction?ArenaSimulation.RushImpact:p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashContact(p):ArenaSimulation.UltimateImpact;
             if(ultimate && age<impact)
             {
                 float charge=age/impact;
@@ -109,15 +109,18 @@ namespace CoreBrawl
             float swing=(age-impact+.04f)/.23f;
             if(swing<0 || swing>1) return;
             float strength=Mathf.Sin(Mathf.PI*Mathf.Pow(swing,.65f));
-            float head=Mathf.Lerp(-90,135,swing);
+            bool reverse=p.action==ArenaSimulation.SlashAction && p.comboStep==2;
+            bool finisher=p.action==ArenaSimulation.SlashAction && p.comboStep==3;
+            float head=reverse ? Mathf.Lerp(95,-130,swing) : Mathf.Lerp(-90,135,swing);
+            float arcStart=reverse ? head+145 : head-145;
             float reachPixels=(p.action==ArenaSimulation.RushAction?ArenaSimulation.RushRange:ArenaSimulation.SlashRange)*InkArenaLayout.ScaleX-16;
             if(ultimate) reachPixels*=1.35f;
             float height=ultimate?103:73;
-            Crescent(hand,face,reachPixels,height,head-145,head,ultimate?16:11,strength);
-            Crescent(hand+new Vector2(-face*7,4),face,reachPixels*.8f,height*.85f,head-161,head-10,5,strength*.85f);
-            Crescent(hand,face,reachPixels*.95f,height*.97f,head-140,head,2,strength);
-            if(age>=impact) BladeSparks(hand,face,age-impact,reachPixels,strength,ultimate?22:12);
-            if(ultimate)
+            Crescent(hand,face,reachPixels,height,arcStart,head,ultimate?16:finisher?15:11,strength);
+            Crescent(hand+new Vector2(-face*7,4),face,reachPixels*.8f,height*.85f,reverse?head+161:head-161,reverse?head+10:head-10,5,strength*.85f);
+            Crescent(hand,face,reachPixels*.95f,height*.97f,reverse?head+140:head-140,head,2,strength);
+            if(age>=impact) BladeSparks(hand,face,age-impact,reachPixels,strength,ultimate||finisher?22:12);
+            if(ultimate || finisher)
                 Beam(hand+new Vector2(-face*38,55),hand+new Vector2(face*reachPixels,-65),4,strength);
         }
         void DrawSwordWave(Shot shot)

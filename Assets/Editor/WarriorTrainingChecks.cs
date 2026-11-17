@@ -107,6 +107,48 @@ public static class WarriorTrainingChecks
         Check(sim.state.players[0].grounded && Mathf.Abs(sim.state.players[0].y+1.35f)<.01f,"dropping lands safely on the main floor");
         sim=Fresh(); sim.Tick(dt,new Controls(0,ArenaSimulation.Drop),default); Wait(sim,20);
         Check(sim.state.players[0].grounded,"drop input never passes through the main floor");
+        sim=Fresh(); sim.Tick(dt,new Controls(0,ArenaSimulation.Jump),default);
+        Check(sim.state.players[0].jumps==1 && sim.state.pulses.Count==0,"jump keeps movement without creating visual pulses");
+        Wait(sim,1); sim.Tick(dt,new Controls(0,ArenaSimulation.Jump),default);
+        Check(sim.state.players[0].jumps==2 && sim.state.pulses.Count==0,"double jump also creates no effect");
+        sim=Fresh(); sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default);
+        int lastQueued=0, maxStage=1;
+        for(int f=0;f<100;f++)
+        {
+            var p=sim.state.players[0]; int buttons=0;
+            if(p.action==ArenaSimulation.SlashAction && p.comboStep<3 && p.actionAge>=.1f && lastQueued!=p.comboStep)
+            { buttons=ArenaSimulation.Attack; lastQueued=p.comboStep; }
+            sim.Tick(dt,new Controls(0,buttons),default); maxStage=Mathf.Max(maxStage,p.comboStep);
+        }
+        Check(maxStage==3 && sim.state.players[1].damage==44,"three buffered presses connect for 13 + 13 + 18 damage");
+        Check(sim.state.players[0].comboStep==0 && !sim.state.players[0].comboQueued,"finisher clears the chain and buffered input");
+        sim=Fresh(); for(int f=0;f<100;f++) sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default);
+        Check(sim.state.players[1].damage==13,"holding J does not automatically loop attacks or skip combo stages");
+        sim=Fresh(); sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default); Wait(sim,33);
+        sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default);
+        Check(sim.state.players[0].comboStep==2,"short post-swing grace window accepts the next combo press");
+        sim=Fresh(); sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default); Wait(sim,50);
+        sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default);
+        Check(sim.state.players[0].comboStep==1,"late input starts a fresh first slash");
+        sim=Fresh(); sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default); Wait(sim,7);
+        sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default);
+        sim.state.players[1].job=1; sim.Tick(dt,default,new Controls(0,ArenaSimulation.Attack));
+        Check(sim.state.players[0].comboStep==0 && !sim.state.players[0].comboQueued,"incoming hit cancels a queued combo");
+        sim=Fresh(); sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default); Wait(sim,32);
+        sim.Tick(dt,new Controls(0,ArenaSimulation.Special),default);
+        Check(sim.state.players[0].action==ArenaSimulation.RushAction && sim.state.players[0].comboStep==0,"switching skills clears the basic combo");
+        sim=Fresh(6); sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default);
+        lastQueued=0;
+        for(int f=0;f<95;f++)
+        {
+            var p=sim.state.players[0]; int buttons=0;
+            if(p.action==ArenaSimulation.SlashAction && p.comboStep<3 && p.actionAge>=.1f && lastQueued!=p.comboStep)
+            { buttons=ArenaSimulation.Attack; lastQueued=p.comboStep; }
+            sim.Tick(dt,new Controls(0,buttons),default);
+        }
+        Check(sim.state.players[1].damage==0,"combo effects never bypass melee range");
+        var pose=new Fighter {action=ArenaSimulation.SlashAction,comboStep=2,actionAge=.165f};
+        Check(sprite.FrameAt("Slash",ArenaSimulation.SlashFrameTime(pose),false)==15,"second slash sprite contact matches its faster hit timing");
         Directory.CreateDirectory("Builds"); File.WriteAllLines("Builds/warrior-checks.txt",passed);
         Debug.Log("Warrior training: "+passed.Count+" checks passed.");
     }

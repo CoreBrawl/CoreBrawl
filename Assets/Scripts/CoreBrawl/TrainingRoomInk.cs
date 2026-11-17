@@ -32,7 +32,7 @@ namespace CoreBrawl
             for(int i=0;i<2;i++)
             {
                 var p=state.players[i]; var pos=World(p.x,p.y); string animation=sprite.Animation(p);
-                float elapsed=p.action!=0?p.actionAge:state.time;
+                float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
                 if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
                 Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
                 if(p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
@@ -56,7 +56,7 @@ namespace CoreBrawl
             Box(22,18,370,85,new Color(.055f,.05f,.04f,.91f));
             Box(22,18,4,85,orange);
             Text("IRON COLOSSEUM",38,27,355,23,paper,true);
-            Text("WARRIOR  ·  "+CurrentAnimation.ToUpperInvariant()+"  ·  "+me.damage.ToString("0")+"%",40,64,345,13,orange,true);
+            Text("WARRIOR  ·  "+(me.action==ArenaSimulation.SlashAction ? "SLASH "+me.comboStep+" / 3" : CurrentAnimation.ToUpperInvariant())+"  ·  "+me.damage.ToString("0")+"%",40,64,345,13,orange,true);
             Box(1000,18,258,85,new Color(.055f,.05f,.04f,.91f));
             Text(BotEnabled?"COM / ACTIVE":"TRAINING / DUMMY",1016,28,230,12,paper,true);
             Text(target.damage.ToString("0")+"%",1016,47,210,38,orange,true);

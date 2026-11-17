@@ -13,7 +13,9 @@ namespace CoreBrawl
         // Host-owned action clock drives both hit timing and the sprite timeline.
         public int action;
         public float actionAge, dropTimer;
-        public bool actionHit;
+        public bool actionHit, comboQueued;
+        public int comboStep;
+        public float comboWindow;
     }
     [Serializable] public class Shot
     {
@@ -59,6 +61,12 @@ namespace CoreBrawl
         public const int SlashAction = 1, RushAction = 2, DodgeAction = 3, UltimateAction = 4;
         public const float SlashImpact = .24f, RushImpact = .20f, UltimateImpact = .24f;
         public const float SlashRange = 2.1f, RushRange = 3.4f, MeleeHeight = 1.5f;
+        public static float SlashContact(Fighter p) => p.comboStep==2 ? .16f : p.comboStep==3 ? .20f : SlashImpact;
+        public static float SlashDuration(Fighter p) => p.comboStep==2 ? .42f : p.comboStep==3 ? .55f : .5f;
+        public static float SlashFrameTime(Fighter p) => p.actionAge<SlashContact(p)
+            ? p.actionAge/SlashContact(p)*SlashImpact
+            : SlashImpact+(p.actionAge-SlashContact(p))/(SlashDuration(p)-SlashContact(p))*(.5f-SlashImpact);
+        static void ClearCombo(Fighter p) { p.comboStep=0; p.comboWindow=0; p.comboQueued=false; }
         static readonly float[] Speeds = { 6.7f, 8.9f, 6.1f, 7.2f };
 
         public static List<Platform> Platforms(int map, float time)
@@ -95,7 +103,7 @@ namespace CoreBrawl
             p.vx = p.vy = p.damage = p.stun = p.animation = 0; p.jumps = 0;
             p.face = i == 0 ? 1 : -1; p.invincible = 2.2f; p.ultimate = false;
             p.grounded = false; p.attackCD = p.specialCD = p.dashCD = 0; p.previous = 0;
-            p.action = 0; p.actionAge = 0; p.actionHit = false; p.dropTimer = 0;
+            p.action = 0; p.actionAge = 0; p.actionHit = false; p.dropTimer = 0; ClearCombo(p);
         }
         public Controls Bot(int i)
         {
@@ -120,7 +128,13 @@ namespace CoreBrawl
         {
             var p = state.players[i]; var target = state.players[1-i];
             // Never turn during an active attack: the drawn blade and hit direction stay together.
-            if (p.action != 0 || p.stun > 0) return default;
+            if (p.stun > 0) return default;
+            if (p.action != 0)
+            {
+                bool chain=p.action==SlashAction && p.comboStep<3 && p.actionAge>.12f && !p.comboQueued
+                    && (tx-p.x)*p.face>=0 && Mathf.Abs(tx-p.x)<SlashRange-.15f && Mathf.Abs(ty-p.y)<1.1f;
+                return new Controls(0,chain ? Attack : 0);
+            }
             float dx = tx-p.x, dy = ty-p.y, distance = Mathf.Abs(dx);
             float edge = Platforms(state.map,state.time)[0].w*.5f-.35f;
             float move = distance>1.15f ? Mathf.Sign(dx) : 0;
@@ -186,6 +200,9 @@ namespace CoreBrawl
             var p = state.players[i];
             p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt; p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
             int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
+            if (p.action==0 && p.comboWindow>0)
+            { p.comboWindow=Mathf.Max(0,p.comboWindow-dt); if(p.comboWindow<=0) ClearCombo(p); }
+            if (p.action==SlashAction && p.comboStep<3 && p.actionAge>=.06f && (pressed&Attack)!=0) p.comboQueued=true;
             if (p.job == 0 && p.action != 0) AdvanceWarrior(i, dt);
             if (p.stun <= 0 && p.action == 0)
             {
@@ -193,14 +210,14 @@ namespace CoreBrawl
                 if (c.move != 0) p.face = c.move > 0 ? 1 : -1;
                 if ((pressed & Drop) != 0 && p.grounded && p.y-.65f>-1.9f)
                 { p.dropTimer=.23f; p.y-=.2f; p.vy=-2; p.grounded=false; p.jumps=1; }
-                if ((pressed & Jump) != 0 && p.jumps < 2) { p.vy = 11.8f; p.jumps++; p.grounded = false; Flash(p.x, p.y - .6f, .6f, i); }
+                if ((pressed & Jump) != 0 && p.jumps < 2) { p.vy = 11.8f; p.jumps++; p.grounded = false; }
                 if (p.job == 0)
                 {
                     // One action per tick. Ultimate/special take priority over a held basic attack.
                     if ((pressed & Ultimate) != 0 && p.ultimate) { p.ultimate = false; BeginWarrior(p, UltimateAction); p.invincible = .6f; }
                     else if ((c.buttons & Dash) != 0 && p.dashCD <= 0) { BeginWarrior(p, DodgeAction); p.dashCD = 1.2f; p.invincible = .18f; p.vy = Mathf.Max(0, p.vy); }
                     else if ((c.buttons & Special) != 0 && p.specialCD <= 0) { BeginWarrior(p, RushAction); p.specialCD = 3.5f; }
-                    else if ((c.buttons & Attack) != 0 && p.attackCD <= 0) { BeginWarrior(p, SlashAction); p.attackCD = .5f; }
+                    else if ((pressed & Attack) != 0 && p.attackCD <= 0) BeginSlash(p, p.comboWindow>0 ? p.comboStep+1 : 1);
                 }
                 else
                 {
@@ -221,16 +238,24 @@ namespace CoreBrawl
         }
         static void BeginWarrior(Fighter p, int action)
         {
+            ClearCombo(p);
             p.action = action; p.actionAge = 0; p.actionHit = false; p.animation = .5f;
             p.vx = action == DodgeAction ? p.face * 22 : 0;
+        }
+        static void BeginSlash(Fighter p, int step)
+        {
+            p.comboStep=Mathf.Clamp(step,1,3); p.comboQueued=false; p.comboWindow=0;
+            p.action=SlashAction; p.actionAge=0; p.actionHit=false;
+            p.animation=p.attackCD=SlashDuration(p); p.vx=0;
         }
         void AdvanceWarrior(int i, float dt)
         {
             var p = state.players[i]; p.actionAge += dt;
-            float duration = p.action == DodgeAction ? .18f : p.action == UltimateAction ? .6f : .5f;
+            float duration = p.action == DodgeAction ? .18f : p.action == UltimateAction ? .6f : p.action==SlashAction ? SlashDuration(p) : .5f;
             if (p.action == RushAction) p.vx = p.actionAge >= .12f && p.actionAge < .30f ? p.face * 19 : 0;
             if (p.action == SlashAction || p.action == UltimateAction) p.vx = Mathf.MoveTowards(p.vx, 0, dt * 55);
-            float impact = p.action == RushAction ? RushImpact : SlashImpact;
+            if(p.action==SlashAction && p.comboStep>1 && p.grounded && p.actionAge<.12f) p.vx=p.face*3.5f;
+            float impact = p.action == RushAction ? RushImpact : p.action==SlashAction ? SlashContact(p) : UltimateImpact;
             if (!p.actionHit && p.action != DodgeAction && p.actionAge >= impact)
             {
                 p.actionHit = true;
@@ -239,9 +264,19 @@ namespace CoreBrawl
                     Projectile(i, p.x + p.face, p.y, p.face * 19, 0, 1.1f, 42, 17, 0);
                     Event("WARRIOR / CORE BREAKER");
                 }
-                else Melee(i, p.action == RushAction ? RushRange : SlashRange, p.action == RushAction ? 22 : 13, p.action == RushAction ? 11 : 8);
+                else Melee(i, p.action == RushAction ? RushRange : SlashRange, p.action == RushAction ? 22 : p.comboStep==3 ? 18 : 13, p.action == RushAction ? 11 : p.comboStep==3 ? 10 : 8);
             }
-            if (p.actionAge >= duration) { p.action = 0; p.actionAge = 0; p.vx *= .3f; }
+            if(p.action==SlashAction && p.comboQueued && p.actionHit && p.actionAge>=(p.comboStep==1 ? .32f : .28f))
+            { BeginSlash(p,p.comboStep+1); return; }
+            if (p.actionAge >= duration)
+            {
+                if(p.action==SlashAction)
+                {
+                    if(p.comboStep<3) p.comboWindow=.22f;
+                    else { ClearCombo(p); p.attackCD=.18f; }
+                }
+                p.action = 0; p.actionAge = 0; p.vx *= .3f;
+            }
         }
         void AttackWith(int i, bool special)
         {
@@ -302,8 +337,10 @@ namespace CoreBrawl
                 p.vx = (direction==0 ? 1 : direction)*push;
                 p.vy = damage<=13 ? 2.2f : damage<=22 ? 3.4f : 4.8f;
             }
-            p.stun = training ? .18f : Mathf.Min(.65f, .14f + p.damage / 450); p.invincible = .12f;
-            p.action = 0; p.actionAge = 0; p.animation = 0;
+            bool linking=training && state.players[owner].action==SlashAction && state.players[owner].comboStep<3;
+            if(linking) { p.vx=(direction==0?1:direction)*1.0f; p.vy=.6f; }
+            p.stun = linking ? .30f : training ? .18f : Mathf.Min(.65f, .14f + p.damage / 450); p.invincible = .12f;
+            p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p);
             Flash(p.x, p.y, .9f, owner); state.eventId++;
         }
         void CoreHit(int i, float damage)
