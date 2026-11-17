@@ -197,6 +197,14 @@ public static class TrainingCharacterSelectSetup
         var canvas=root.GetComponent<Canvas>();
         var owner=root.AddComponent<ModeSelectionScreen>();
         owner.enabled=false;
+        var eventSystem=EventSystem.current;
+        var previousFocus=eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+        GameObject testEventSystem=null;
+        if(Application.isPlaying && eventSystem==null)
+        {
+            testEventSystem=new GameObject("EventSystem_SelectionCheck", typeof(EventSystem));
+            eventSystem=testEventSystem.GetComponent<EventSystem>();
+        }
         TrainingRoom room=null;
         try
         {
@@ -221,7 +229,21 @@ public static class TrainingCharacterSelectSetup
             page.EndPreview(); if(page.kainArtwork.activeSelf || !page.selecting.activeSelf) throw new Exception("Cancelled preview did not clear.");
             page.SelectKain();
             if(!room.WarriorSelected || !page.startButton.interactable) throw new Exception("Could not reselect after cancellation.");
-            if(Application.isPlaying) page.startButton.onClick.Invoke();
+            if(Application.isPlaying)
+            {
+                var portrait=page.transform.Find("Panel_Content/Button_Kain").gameObject;
+                var pointer=new PointerEventData(eventSystem) { button=PointerEventData.InputButton.Left };
+                // A second mouse click cancels; the next click confirms and moves Submit focus.
+                ExecuteEvents.Execute(portrait,pointer,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(portrait,pointer,ExecuteEvents.pointerClickHandler);
+                if(room.WarriorSelected || page.startButton.interactable)
+                    throw new Exception("Portrait mouse click did not cancel selection.");
+                ExecuteEvents.Execute(portrait,pointer,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(portrait,pointer,ExecuteEvents.pointerClickHandler);
+                if(!room.WarriorSelected || eventSystem.currentSelectedGameObject!=page.startButton.gameObject)
+                    throw new Exception("Portrait confirmation did not focus START MATCH.");
+                ExecuteEvents.Execute(eventSystem.currentSelectedGameObject,new BaseEventData(eventSystem),ExecuteEvents.submitHandler);
+            }
             else page.StartTraining();
             if(!room.InArena || !room.BotEnabled || page.gameObject.activeSelf)
                 throw new Exception("Training/COM did not start with selection hidden.");
@@ -229,12 +251,16 @@ public static class TrainingCharacterSelectSetup
             if(room.InArena || !page.gameObject.activeInHierarchy || !room.WarriorSelected
                 || !page.readyStamp.activeSelf || !page.portraitSelected.activeSelf || !page.startButton.interactable)
                 throw new Exception("Return did not restore the selection screen and readiness.");
+            if(Application.isPlaying && eventSystem.currentSelectedGameObject!=page.startButton.gameObject)
+                throw new Exception("Return did not restore START MATCH keyboard focus.");
         }
         finally
         {
             if(room!=null) UnityEngine.Object.DestroyImmediate(room.gameObject);
             UnityEngine.Object.DestroyImmediate(root);
+            if(eventSystem!=null) eventSystem.SetSelectedGameObject(previousFocus);
+            if(testEventSystem!=null) UnityEngine.Object.DestroyImmediate(testEventSystem);
         }
-        Debug.Log("Character selection checks passed: actual entry, preview, ready, cancellation, reselection, start gate, COM, screen hide and return readiness.");
+        Debug.Log("Character selection checks passed: actual entry, preview, ready, cancellation, reselection, start gate, COM, screen hide, return readiness and portrait-click Submit focus.");
     }
 }
