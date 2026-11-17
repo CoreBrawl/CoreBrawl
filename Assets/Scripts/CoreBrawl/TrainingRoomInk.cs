@@ -69,18 +69,17 @@ namespace CoreBrawl
             GUI.matrix=sceneMatrix;
             if(battleHud != null && battleHud.IsReady)
             {
-                battleHud.Paper(new Rect(18,13,148,45));
                 battleHud.Paper(new Rect(1090,12,174,55));
-                battleHud.Label("TRAINING",new Rect(26,23,125,28));
                 battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
-                battleHud.Fighter(24,me,false,Simulation.training);
-                battleHud.Fighter(836,target,true,Simulation.training,BotEnabled);
+                battleHud.Fighter(24,me,false,false);
+                battleHud.Fighter(836,target,true,false,BotEnabled);
             }
-            if(comboHits>0 && comboAge<2.5f)
+            if(state.phase==3)
             {
-                Box(34,119,270,61,new Color(.94f,.88f,.75f,.9f));
-                Text(comboHits+" HIT / "+comboDamage.ToString("0")+" DAMAGE",46,127,264,20,orange,true);
-                Text(lastAction,46,154,264,13,ink,true);
+                Box(390,235,500,165,ink);
+                Text(state.winner==0 ? "훈련 종료 · P1 승리" : "훈련 종료 · COM 승리",420,260,440,26,paper,true);
+                if(Button("R  다시 시작",420,330,205,40)) ResetTraining();
+                if(Button("캐릭터 선택",640,330,220,40)) ReturnToSelection();
             }
             if(state.phase==1 || state.time<.65f)
             {

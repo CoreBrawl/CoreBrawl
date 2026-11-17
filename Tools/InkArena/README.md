@@ -2,7 +2,7 @@
 
 The selected training art direction is the ink silhouette warrior and industrial colosseum. TRAINING opens the ink warrior selection directly. The previous pixel warrior and A/B switch have been removed; historical versions remain in Git.
 
-Select WARRIOR, then start training. Controls follow the supplied keyboard layout: A/D or left/right move, J performs Iron Slash (13 damage), K double-jumps, L evades (1.2 s cooldown), U performs Breach Rush (22 damage, 3.5 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). S+K drops through upper platforms. O refills skills for practice, T toggles the dummy/bot, R resets, P pauses, F2 displays contact bounds, and Esc returns to selection. Space no longer jumps. Training has unlimited respawns and pauses when unfocused.
+Select WARRIOR, then start training. Controls follow the supplied keyboard layout: A/D or left/right move, J performs Iron Slash (13 damage), K double-jumps, L evades (1.2 s cooldown), U performs Breach Rush (22 damage, 3.5 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). S+K drops through upper platforms. O refills skills for practice, T toggles the dummy/bot, R resets, P pauses, F2 displays contact bounds, and Esc returns to selection. Space no longer jumps. Training starts with three stocks per fighter, ends when one fighter reaches zero, and pauses when unfocused. Restart restores all three stocks.
 
 `InkArenaLayout` converts measured foreground platform edges to simulation coordinates. All four platform tops are physical. Support towers and the central reactor are scenery. Multiplayer maps remain separate from this local training room.
 

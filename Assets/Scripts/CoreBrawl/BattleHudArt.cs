@@ -64,9 +64,9 @@ namespace CoreBrawl
             GUI.DrawTexture(new Rect(x,550,420,140),opponent ? opponentPlate : plate,ScaleMode.StretchToFill,true);
             Paper(new Rect(x+130,545,opponent && !botActive ? 99 : 66,33));
             Label(opponent ? (botActive ? "COM" : "TRAINING") : "P1",new Rect(x+140,549,opponent ? (botActive ? 43 : 78) : 24,25));
-            Number(Damage(fighter.damage),new Rect(x+137,590,245,47),opponent ? new Color(.94f,.22f,.05f) : new Color(1,.32f,.02f));
-            Label("KAIN",new Rect(x+137,650,55,23));
-            Number(Lives(fighter.stocks,unlimited),new Rect(x+282,644,72,30),new Color(.08f,.07f,.06f));
+            Number(Damage(fighter.damage),new Rect(x+142,597,230,36),opponent ? new Color(.94f,.22f,.05f) : new Color(1,.32f,.02f));
+            Label("KAIN",new Rect(x+142,650,43,18));
+            Number(Lives(fighter.stocks,unlimited),new Rect(x+282,648,65,20),new Color(.08f,.07f,.06f));
         }
     }
 }
