@@ -15,11 +15,10 @@ namespace CoreBrawl
         public Button startButton;
         public Sprite startEnabled;
         public Sprite startDisabled;
-        public Text help;
         TrainingRoom room;
 
         public void Initialize(TrainingRoom owner) { room = owner; Refresh(); }
-        public void PreviewKain() { if (room != null) { kainArtwork.SetActive(true); kainName.SetActive(true); } }
+        public void PreviewKain() { if (room != null) { kainArtwork.SetActive(true); kainName.SetActive(true); selecting.SetActive(false); } }
         public void EndPreview() { Refresh(); }
         public void SelectKain() { if (room != null) room.SelectWarrior(); }
         public void Back() { if (room != null) room.Close(); }
@@ -39,8 +38,6 @@ namespace CoreBrawl
             selecting.SetActive(!selected);
             startButton.interactable = selected && room.InkAssetsReady;
             startButton.image.sprite = startButton.interactable ? startEnabled : startDisabled;
-            help.text = !room.InkAssetsReady ? "TRAINING ASSETS MISSING"
-                : selected ? "READY  /  ENTER TO START" : "SELECT KAIN  /  CLICK PORTRAIT OR PRESS 1";
         }
     }
 }

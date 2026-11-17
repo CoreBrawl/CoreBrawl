@@ -101,8 +101,6 @@ public static class TrainingCharacterSelectSetup
             Button("Button_Back",content,"Image_BackButton",18,613,222,74,page.Back);
             page.startButton = Button("Button_Start",content,"Image_StartMatchButton",1010,604,250,80,page.StartTraining);
             page.startEnabled = Sprite("Image_StartMatchButton"); page.startDisabled = Sprite("Image_StartMatchDisabled");
-            page.help=Label("Text_Help",content,"SELECT KAIN / CLICK PORTRAIT OR PRESS 1",340,694,600,18,12);
-            page.help.alignment=TextAnchor.MiddleCenter;
             page.kainName.SetActive(false); page.readyStamp.SetActive(false); page.kainArtwork.SetActive(false); page.portraitSelected.SetActive(false);
             page.startButton.interactable=false; page.startButton.image.sprite=page.startDisabled;
             PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
@@ -186,7 +184,7 @@ public static class TrainingCharacterSelectSetup
             throw new Exception("Selection prefab or initial input state is invalid.");
         foreach(var button in prefab.GetComponentsInChildren<Button>(true))
             if(button.onClick.GetPersistentEventCount()!=1) throw new Exception("Button callback missing: "+button.name);
-        if(prefab.transform.Find("Panel_Content/Text_Name")!=null || prefab.transform.Find("Panel_Content/Text_Job")!=null)
+        if(prefab.transform.Find("Panel_Content/Text_Help")!=null || prefab.transform.Find("Panel_Content/Text_Name")!=null || prefab.transform.Find("Panel_Content/Text_Job")!=null)
             throw new Exception("Portrait must not have a duplicate name/job label.");
         if(!prefab.transform.Find("Panel_Content/Image_Title").GetComponent<Image>().preserveAspect)
             throw new Exception("Title aspect ratio must be preserved.");
@@ -199,8 +197,8 @@ public static class TrainingCharacterSelectSetup
             if (!Application.isPlaying) room.SendMessage("Awake");
             var page=UnityEngine.Object.Instantiate(prefab,root.transform); page.Initialize(room);
             page.StartTraining(); if(room.InArena) throw new Exception("Unselected player started training.");
-            page.PreviewKain(); if(!page.kainArtwork.activeSelf || !page.kainName.activeSelf || page.readyStamp.activeSelf) throw new Exception("Hover confirmed selection.");
-            page.EndPreview(); if(page.kainArtwork.activeSelf || page.kainName.activeSelf) throw new Exception("Preview did not clear.");
+            page.PreviewKain(); if(!page.kainArtwork.activeSelf || !page.kainName.activeSelf || page.readyStamp.activeSelf || page.selecting.activeSelf) throw new Exception("Hover state is invalid.");
+            page.EndPreview(); if(page.kainArtwork.activeSelf || page.kainName.activeSelf || !page.selecting.activeSelf) throw new Exception("Preview did not clear.");
             room.SelectWarrior(); page.Refresh();
             if(!page.startButton.interactable || !page.readyStamp.activeSelf || !page.kainName.activeSelf || page.selecting.activeSelf) throw new Exception("Confirmed selection did not become ready.");
             page.StartTraining(); if(!room.InArena || !room.BotEnabled) throw new Exception("Training/COM did not start.");
