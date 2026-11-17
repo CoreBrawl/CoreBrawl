@@ -4,24 +4,8 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
-        public bool InkStyle { get; private set; }
         Texture2D inkBackground, inkStage;
-        public bool InkAssetsReady => inkSprite != null && inkSprite.IsValid && inkBackground != null && inkStage != null;
-
-        public void SelectStyle(bool useInk)
-        {
-            if (InkStyle == useInk || useInk && !InkAssetsReady) return;
-            InkStyle = useInk;
-            if (InArena) ResetTraining();
-        }
-        void DrawStyleButtons()
-        {
-            if (Button("A  픽셀 원본",782,127,208,39,!InkStyle)) SelectStyle(false);
-            GUI.enabled = InkAssetsReady;
-            if (Button("B  잉크 경기장",1002,127,230,39,InkStyle)) SelectStyle(true);
-            GUI.enabled = true;
-            if (!InkAssetsReady) Text("B안 리소스를 불러오지 못했습니다.",785,168,445,12,orange);
-        }
+        public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null;
 
         void DrawInkArena()
         {
@@ -82,13 +66,11 @@ namespace CoreBrawl
             // Compact corner HUD keeps the illustrated stage and its playable tops visible.
             Box(22,18,370,85,new Color(.055f,.05f,.04f,.91f));
             Box(22,18,4,85,orange);
-            Text("B / IRON COLOSSEUM",38,27,355,23,paper,true);
+            Text("IRON COLOSSEUM",38,27,355,23,paper,true);
             Text("WARRIOR  ·  "+CurrentAnimation.ToUpperInvariant()+"  ·  "+me.damage.ToString("0")+"%",40,64,345,13,orange,true);
             Box(1000,18,258,85,new Color(.055f,.05f,.04f,.91f));
             Text(BotEnabled?"COM / ACTIVE":"TRAINING / DUMMY",1016,28,230,12,paper,true);
             Text(target.damage.ToString("0")+"%",1016,47,210,38,orange,true);
-            if(Button("TAB  A안 비교",520,22,228,35)) SelectStyle(false);
-            Text("전환하면 훈련 초기화",528,60,220,12,ink,true);
             if(comboHits>0 && comboAge<2.5f)
             {
                 Box(34,119,270,61,new Color(.94f,.88f,.75f,.9f));

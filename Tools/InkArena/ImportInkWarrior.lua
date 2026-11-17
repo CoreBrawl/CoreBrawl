@@ -1,4 +1,4 @@
--- Aseprite batch import. Separate source/export from the preserved pixel warrior.
+-- Aseprite batch import. Import the selected ink warrior artwork.
 local source=app.open(app.params.input)
 assert(source.width==1536 and source.height==1024)
 local raw=Image(source.width,source.height,ColorMode.RGB)

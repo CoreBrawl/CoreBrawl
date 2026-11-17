@@ -16,7 +16,7 @@ namespace CoreBrawl
         readonly Sheet sheet;
         public bool IsValid => texture != null && sheet?.frames?.Length == 24 && sheet.meta?.frameTags?.Length == 7;
 
-        public WarriorSprite(string resourcePath = "Training/Sprite_Warrior")
+        public WarriorSprite(string resourcePath = "TrainingInk/Sprite_InkWarrior")
         {
             texture = Resources.Load<Texture2D>(resourcePath);
             var data = Resources.Load<TextAsset>(resourcePath);

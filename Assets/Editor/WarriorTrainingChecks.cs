@@ -23,7 +23,7 @@ public static class WarriorTrainingChecks
     static void Check(bool ok,string name) { if (!ok) throw new Exception("Warrior check failed: "+name); passed.Add(name); }
     static ArenaSimulation Fresh(float targetX=1)
     {
-        var sim = new ArenaSimulation { training=true }; sim.StartMatch(); sim.state.phase=2; sim.state.coreTimer=99999;
+        var sim = new ArenaSimulation { training=true }; sim.state.map=InkArenaLayout.MapId; sim.StartMatch(); sim.state.phase=2; sim.state.coreTimer=99999;
         for (int i=0;i<2;i++) { var p=sim.state.players[i]; p.x=i==0?0:targetX; p.y=-1.35f; p.grounded=true; p.invincible=0; }
         return sim;
     }
@@ -77,16 +77,11 @@ public static class WarriorTrainingChecks
         Debug.Log("Warrior training: "+passed.Count+" checks passed.");
     }
 
-    // Batch entry: import settings are explicit so nearest-neighbor sprites never get compressed.
+    // Batch entry: keep the ink art import settings consistent with the build.
     public static void PrepareAndCheck()
     {
         AssetDatabase.Refresh();
-        var texture=AssetImporter.GetAtPath("Assets/Resources/Training/Sprite_Warrior.png") as TextureImporter;
-        texture.textureType=TextureImporterType.Default; texture.filterMode=FilterMode.Point;
-        texture.mipmapEnabled=false; texture.alphaIsTransparency=true; texture.npotScale=TextureImporterNPOTScale.None;
-        texture.textureCompression=TextureImporterCompression.Uncompressed; texture.maxTextureSize=2048; texture.SaveAndReimport();
-        var paper=AssetImporter.GetAtPath("Assets/Resources/Training/Texture_TrainingPaper.png") as TextureImporter;
-        paper.mipmapEnabled=false; paper.SaveAndReimport();
+        InkArenaChecks.PrepareTextures();
         RunChecks(); CoreBrawlBuild.RunChecks(); CoreBrawlNetworkSetup.RunChecks();
         AssetDatabase.SaveAssets();
     }

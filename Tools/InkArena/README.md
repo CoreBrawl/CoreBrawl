@@ -1,15 +1,15 @@
-# A/B training comparison
+# Ink warrior training
 
-A is the original pixel warrior and skyline training room. Its source, exports, font and background remain unchanged in `Assets/Art/Warrior` and `Assets/Resources/Training`. The original standalone build remains in outputs/WarriorTraining. Git tag `training-pixel-v1` points to the original implementation.
+The selected training art direction is the ink silhouette warrior and industrial colosseum. TRAINING opens the ink warrior selection directly. The previous pixel warrior and A/B switch have been removed; historical versions remain in Git.
 
-B adds an ink silhouette warrior, a full illustrated industrial arena backdrop, and a separate transparent foreground. The warrior has its own editable Aseprite source and seven animation tags. Timing and skills are shared with A. The central reactor is decorative in this training room; the training ultimate uses its existing eight-second recharge.
+Select WARRIOR, then start training. A/D or arrows move, Space double-jumps, J performs Iron Slash (13 damage), K performs Breach Rush (22 damage, 3.5 s cooldown), L evades (1.2 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). T toggles the dummy/bot, R resets, U refills skills, P pauses, F2 displays contact bounds, and Esc returns to selection. Training has unlimited respawns and pauses when unfocused.
 
-Choose A or B at the top of the character-selection screen. In either room, Tab or the comparison button switches versions and resets training positions, damage and cooldowns. The player can always return to A. Original standalone files are never replaced by the comparison build.
+`InkArenaLayout` converts measured foreground platform edges to simulation coordinates. All four platform tops are physical. Support towers and the central reactor are scenery. Multiplayer maps remain separate from this local training room.
 
-`InkArenaLayout` converts measured foreground platform edges to simulation coordinates. Four surfaces, including the slightly different left/right platform heights, are physical. F2 displays their contact edges. The black support towers and foreground reactor are scenery; players can pass through them.
+`Assets/Art/WarriorInk/Sprite_InkWarrior.aseprite` contains 24 frames on 320 x 320 canvases, feet aligned at y=288, and seven tags: Idle, Jump, Fall, Run, Slash, DashSlash, Hurt. Evade reuses a rush pose and the ultimate reuses a slash with a runtime projectile. Preserve slash contact at 0.24 s and rush contact at 0.20 s when editing. This is an initial playable animation pass.
 
-Art was generated with the built-in image generation tool from the user's stadium reference and previous warrior action sequence. See GenerationPrompts.txt. `ImportInkWarrior.lua` creates a separate 320 x 320, 24-frame Aseprite file, aligns feet at y=288, retains full source resolution, cleans alpha and applies the established action timing.
+The artwork was generated from the supplied stadium reference and prior warrior action sequence. Exact prompts are recorded in GenerationPrompts.txt. ImportInkWarrior.lua registers frames and cleans alpha in Aseprite.
 
-Export using Aseprite with absolute paths: `--batch --list-tags Sprite_InkWarrior.aseprite --sheet-type rows --sheet-columns 6 --sheet Sprite_InkWarrior.png --format json-array --data Sprite_InkWarrior.json`.
+Export with absolute paths: `--batch --list-tags Sprite_InkWarrior.aseprite --sheet-type rows --sheet-columns 6 --sheet Sprite_InkWarrior.png --format json-array --data Sprite_InkWarrior.json`. Place PNG/JSON in Assets/Resources/TrainingInk. Use bilinear filtering, no mipmaps, no compression and no NPOT scaling. The shared training font retains its OFL license in Assets/UI/Fonts/OFL.txt.
 
-Unity batch entry: `InkArenaChecks.PrepareAndBuild`. It sets B texture import options, verifies art and physical platform alignment, runs existing warrior/simulation/network checks, and builds Windows. See Builds/ink-arena-checks.txt and Builds/build-result.txt. B is an art-direction prototype for comparison; no choice is persisted as a final replacement.
+Unity batch entry: `InkArenaChecks.PrepareAndBuild`. It configures textures, validates the default warrior, platform alignment and landing, runs warrior/simulation/network checks, then builds Windows. Reports are in Builds. The editor menu Core Brawl > Play Warrior Training opens the title scene.
