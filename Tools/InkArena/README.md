@@ -42,7 +42,7 @@ The screen uses four panels in a 2x2 layout. Hover the Kain portrait to preview 
 
 The current playable roster contains only Kain, and training is still 1 vs COM. The COM card shows ? / RANDOM (the only available opponent is currently Kain); the remaining two panels explicitly say NOT IN USE. No 4-player training or multiplayer lobby behavior was added.
 
-`Core Brawl > Check Training Character Selection` checks preview/confirmation, the start gate, COM entry and return state. `Build Training Character Selection` regenerates the prefab and overwrites its layout; do not run it after manual prefab editing unless rebuilding intentionally.
+`Core Brawl > Check Training Character Selection` opens the selection through `TrainingRoom.Open` and checks automatic preview/confirmation updates, cancellation, the start gate, COM entry, screen hiding and restored readiness on return. In Play mode it also invokes the saved START MATCH button callback; close any active training room before running the check. `Build Training Character Selection` regenerates the prefab and overwrites its layout; do not run it after manual prefab editing unless rebuilding intentionally.
 
 The poster layout uses tightly bounded imported sprites for the title, labels and buttons. `Image_LabelAtlas.png` is a 3-column, 4-row atlas; the setup tool trims each cell to its alpha bounds without changing the PNG. All typography preserves its aspect ratio. Kain artwork uses a rectangular mask to crop rather than stretch. The large card contains KAIN only, and the portrait has no adjacent name/job text. No caption appears below the portrait. SELECTING is hidden during portrait preview and after confirmation; it returns when an unconfirmed preview ends.
 

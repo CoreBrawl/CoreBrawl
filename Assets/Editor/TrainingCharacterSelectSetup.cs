@@ -181,6 +181,7 @@ public static class TrainingCharacterSelectSetup
     [MenuItem("Core Brawl/Check Training Character Selection")]
     public static void RunChecks()
     {
+        if (TrainingRoom.Instance != null) throw new Exception("Close the active training room before running checks.");
         var prefab=AssetDatabase.LoadAssetAtPath<TrainingCharacterSelect>(prefabPath);
         if(prefab==null || prefab.GetComponent<GraphicRaycaster>()==null || prefab.startButton.interactable)
             throw new Exception("Selection prefab or initial input state is invalid.");
@@ -192,30 +193,48 @@ public static class TrainingCharacterSelectSetup
             throw new Exception("Title aspect ratio must be preserved.");
         if(prefab.kainArtwork.activeSelf || prefab.readyStamp.activeSelf || prefab.portraitSelected.activeSelf)
             throw new Exception("Selection must begin unconfirmed.");
-        var root=new GameObject("Controller_SelectionCheck");
+        var root=new GameObject("Canvas_SelectionCheck", typeof(Canvas));
+        var canvas=root.GetComponent<Canvas>();
+        var owner=root.AddComponent<ModeSelectionScreen>();
+        owner.enabled=false;
+        TrainingRoom room=null;
         try
         {
-            var room=root.AddComponent<TrainingRoom>();
-            if (!Application.isPlaying) room.SendMessage("Awake");
-            var page=UnityEngine.Object.Instantiate(prefab,root.transform); page.Initialize(room);
+            room=TrainingRoom.Open(owner);
+            if(room==null) throw new Exception("Training entry did not create a room.");
+            if (!Application.isPlaying)
+                typeof(TrainingRoom).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(room, null);
+            var page=room.GetComponentInChildren<TrainingCharacterSelect>();
+            if(page==null || !page.gameObject.activeInHierarchy || canvas.enabled)
+                throw new Exception("Training entry did not show selection and hide the mode canvas.");
             page.StartTraining(); if(room.InArena) throw new Exception("Unselected player started training.");
             page.PreviewKain(); if(!page.kainArtwork.activeSelf || !page.kainName.activeSelf || page.readyStamp.activeSelf || page.selecting.activeSelf) throw new Exception("Hover state is invalid.");
             page.EndPreview(); if(page.kainArtwork.activeSelf || page.kainName.activeSelf || !page.selecting.activeSelf) throw new Exception("Preview did not clear.");
-            page.SelectKain(); page.Refresh();
+            page.SelectKain();
             if(!page.startButton.interactable || !page.readyStamp.activeSelf || !page.kainName.activeSelf || page.selecting.activeSelf) throw new Exception("Confirmed selection did not become ready.");
-            page.PreviewKain(); page.SelectKain(); page.Refresh();
+            page.PreviewKain(); page.SelectKain();
             if(room.WarriorSelected || page.readyStamp.activeSelf || page.portraitSelected.activeSelf || page.startButton.interactable)
                 throw new Exception("Second click did not cancel readiness.");
             if(!page.kainArtwork.activeSelf || page.selecting.activeSelf)
                 throw new Exception("Cancelled selection must keep the hovered preview.");
             page.StartTraining(); room.EnterRoom(); if(room.InArena) throw new Exception("Cancelled player started training.");
             page.EndPreview(); if(page.kainArtwork.activeSelf || !page.selecting.activeSelf) throw new Exception("Cancelled preview did not clear.");
-            page.SelectKain(); page.Refresh();
+            page.SelectKain();
             if(!room.WarriorSelected || !page.startButton.interactable) throw new Exception("Could not reselect after cancellation.");
-            page.StartTraining(); if(!room.InArena || !room.BotEnabled) throw new Exception("Training/COM did not start.");
-            room.ReturnToSelection(); if(room.InArena) throw new Exception("Could not return to selection.");
+            if(Application.isPlaying) page.startButton.onClick.Invoke();
+            else page.StartTraining();
+            if(!room.InArena || !room.BotEnabled || page.gameObject.activeSelf)
+                throw new Exception("Training/COM did not start with selection hidden.");
+            room.ReturnToSelection();
+            if(room.InArena || !page.gameObject.activeInHierarchy || !room.WarriorSelected
+                || !page.readyStamp.activeSelf || !page.portraitSelected.activeSelf || !page.startButton.interactable)
+                throw new Exception("Return did not restore the selection screen and readiness.");
         }
-        finally { UnityEngine.Object.DestroyImmediate(root); }
-        Debug.Log("Character selection checks passed: preview, ready, cancellation, reselection, start gate, COM and return.");
+        finally
+        {
+            if(room!=null) UnityEngine.Object.DestroyImmediate(room.gameObject);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+        Debug.Log("Character selection checks passed: actual entry, preview, ready, cancellation, reselection, start gate, COM, screen hide and return readiness.");
     }
 }
