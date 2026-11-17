@@ -29,3 +29,7 @@ Effects now include broader layered slash ribbons, attack-pose echoes, direction
 ## Three-hit basic chain
 
 Tap J again during a slash (after its first 0.06 s) or within 0.22 s of its recovery to chain up to three hits: 13 / 13 / 18 damage. Each stage buffers one next press. Holding J alone performs one slash. The first two hits keep training targets close; the finisher has a stronger push and recovery. Incoming hits, respawn, switching skills, and timeout clear the chain. The second swing reverses the effect arc; the final swing adds a crossing blade streak. Existing slash frames are retimed to each contact point. Jump and double jump no longer emit pulses.
+
+## Display consistency
+
+Effect segments use a local stroke transform composed after the arena parent matrix. This preserves attachment to the warrior at scaled Game-view sizes, letterboxed aspect ratios, left/right facing and hit shake. The regression suite checks both segment endpoints and thickness across seven viewport sizes. Open the Title or Bootstrap scene, then TRAINING, using Unity 6000.3.27f1. Art, import settings, and effect code are all tracked; a local Aseprite installation is not needed to run the project.

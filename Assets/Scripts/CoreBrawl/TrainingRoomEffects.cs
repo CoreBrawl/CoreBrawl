@@ -36,9 +36,12 @@ namespace CoreBrawl
             var delta=to-from;
             if(delta.sqrMagnitude<.01f || color.a<=0) return;
             var matrix=GUI.matrix;
-            GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg,from);
-            Box(from.x,from.y-width*.5f,delta.magnitude+1,width,color);
-            GUI.matrix=matrix;
+            try
+            {
+                GUI.matrix=InkEffectGeometry.StrokeMatrix(matrix,from,to);
+                Box(0,-width*.5f,delta.magnitude+1,width,color);
+            }
+            finally { GUI.matrix=matrix; }
         }
         Color Fade(Color color,float alpha) { color.a=Mathf.Clamp01(alpha); return color; }
         void Beam(Vector2 from,Vector2 to,float width,float alpha)

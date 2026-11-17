@@ -42,6 +42,34 @@ public static class InkArenaChecks
         simCombat.Tick(1f/60,new Controls(0,ArenaSimulation.Attack),default);
         for(int f=0;f<16;f++) simCombat.Tick(1f/60,default,default);
         Check(simCombat.state.players[1].damage==13,"warrior slash deals 13 damage in ink arena");
+        // Regression: a rotated segment must keep both endpoints attached to the arena
+        // under any Game-view size, letterbox offset or hit-shake translation.
+        var viewports=new[]{new Vector2(1280,720),new Vector2(960,540),new Vector2(1920,1080),
+            new Vector2(2560,1440),new Vector2(1024,768),new Vector2(2560,1080),new Vector2(800,1000)};
+        foreach(var viewport in viewports)
+        {
+            float scale=Mathf.Min(viewport.x/1280,viewport.y/720);
+            var parent=Matrix4x4.TRS(new Vector3((viewport.x-1280*scale)/2,(viewport.y-720*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));
+            foreach(int face in new[]{-1,1})
+            foreach(float shake in new[]{0f,3f})
+            {
+                var transformed=parent*Matrix4x4.Translate(new Vector3(shake,-shake*.5f,0));
+                bool aligned=true;
+                foreach(var offset in new[]{new Vector2(80,0),new Vector2(0,60),new Vector2(60,-40),new Vector2(-25,70)})
+                {
+                    var from=new Vector2(624,348); var to=from+new Vector2(offset.x*face,offset.y);
+                    var stroke=InkEffectGeometry.StrokeMatrix(transformed,from,to);
+                    var start=stroke.MultiplyPoint3x4(Vector3.zero);
+                    var end=stroke.MultiplyPoint3x4(new Vector3((to-from).magnitude,0,0));
+                    var upper=stroke.MultiplyPoint3x4(new Vector3(0,5,0));
+                    var lower=stroke.MultiplyPoint3x4(new Vector3(0,-5,0));
+                    aligned &= Vector3.Distance(start,transformed.MultiplyPoint3x4(from))<.01f
+                        && Vector3.Distance(end,transformed.MultiplyPoint3x4(to))<.01f
+                        && Mathf.Abs(Vector3.Distance(upper,lower)-10*scale)<.01f;
+                }
+                Check(aligned,"effect endpoints and thickness align at "+viewport+", facing "+face+", shake "+shake);
+            }
+        }
         Directory.CreateDirectory("Builds"); File.WriteAllLines("Builds/ink-arena-checks.txt",passed);
         Debug.Log("Ink arena: "+passed.Count+" checks passed.");
     }
