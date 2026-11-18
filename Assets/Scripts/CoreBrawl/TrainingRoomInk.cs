@@ -32,14 +32,14 @@ namespace CoreBrawl
                 float shake=hitFlash/.13f;
                 GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(Mathf.Sin(state.time*125)*3*shake,Mathf.Cos(state.time*91)*2*shake,0));
             }
-            GUI.DrawTexture(new Rect(0,0,1280,720),inkBackground,ScaleMode.StretchToFill);
-            GUI.DrawTexture(new Rect(0,0,1280,720),inkStage,ScaleMode.StretchToFill,true);
+            GUI.DrawTexture(new Rect(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight),inkBackground,ScaleMode.StretchToFill);
+            GUI.DrawTexture(new Rect(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight),inkStage,ScaleMode.StretchToFill,true);
             // Subtle embers move independently of the printed environment.
             for(int i=0;i<18;i++)
             {
                 float t=state.time*.23f+i*.71f;
-                float x=180+i*54+Mathf.Sin(t*3)*22;
-                float y=540-Mathf.Repeat(t*54,370);
+                float x=(180+i*54+Mathf.Sin(t*3)*22)*1.5f;
+                float y=(540-Mathf.Repeat(t*54,370))*1.5f;
                 Box(x,y,2,3,new Color(1,.27f,.02f,.28f+.2f*Mathf.Sin(t)));
             }
             DrawSwordEchoes();

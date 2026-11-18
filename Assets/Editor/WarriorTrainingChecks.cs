@@ -74,7 +74,7 @@ public static class WarriorTrainingChecks
             Check(sim.state.players[player].stocks==3,"training starts with three stocks");
             for(int remaining=2;remaining>=0;remaining--)
             {
-                sim.state.players[player].x=20; sim.Tick(dt,default,default);
+                sim.state.players[player].x=InkArenaLayout.Width*.5f+5; sim.Tick(dt,default,default);
                 Check(sim.state.players[player].stocks==remaining,"ring-out consumes exactly one stock");
                 Check(sim.state.phase==(remaining>0 ? 2 : 3),"last stock ends the match");
                 if(remaining>0) Check(sim.state.players[player].action==0 && sim.state.players[player].damage==0,"respawn clears attacks and damage");
@@ -86,7 +86,7 @@ public static class WarriorTrainingChecks
             sim.StartMatch();
             Check(sim.state.players[0].stocks==3 && sim.state.players[1].stocks==3 && sim.state.phase==1,"restart restores three stocks and countdown");
         }
-        sim=Fresh(); sim.training=false; sim.state.players[0].stocks=1; sim.state.players[0].x=20; sim.Tick(dt,default,default);
+        sim=Fresh(); sim.training=false; sim.state.players[0].stocks=1; sim.state.players[0].x=InkArenaLayout.Width*.5f+5; sim.Tick(dt,default,default);
         Check(sim.state.phase==3,"stock rules remain intact outside training");
         // Regression: the old bot attacked at 2.5 while its actual reach was only 2.1.
         sim=Fresh(2.3f); sim.state.players[0].specialCD=99;

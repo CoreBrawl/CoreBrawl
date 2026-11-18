@@ -20,7 +20,7 @@ The training renderer adds tapered ivory/orange slash arcs, movement-sampled rus
 
 ## Close-combat tuning
 
-The illustrated floor now spans 24 world units (previously 15); its four collision surfaces still align with the artwork. Fighters use 144-pixel canvases in the arena. Training knockback uses short, bounded pushes and lower launch heights, including at high accumulated damage. Normal matches retain their original launch scaling.
+The illustrated floor now spans 42 world units (previously 28); its four collision surfaces still align with the artwork. Fighters use 144-pixel canvases in the arena. Training knockback uses short, bounded pushes and lower launch heights, including at high accumulated damage. Normal matches retain their original launch scaling.
 
 The warrior bot shares the actual melee range and height constants. It approaches before attacking, predicts whether the target will leave reach during windup, faces nearby targets, and avoids rushing off the floor. The expanded arena also has updated recovery and ring-out bounds. Regression checks cover the former 2.1–2.5 dead zone, vertical separation, facing, approaching targets, high-damage knockback and platform drop-through.
 
@@ -52,6 +52,8 @@ Title paint uses separate Image_TitlePaintLeft.png and Image_TitlePaintRight.png
 
 ## Training countdown and camera
 
-Training entry, reset and COM switching start a 3-second countdown (3 / 2 / 1, then BRAWL). Player and COM cannot move or attack during it; pause and focus loss also pause the countdown. The floor is now 28 units wide, up from 24. Platform art and collision share the same projection.
+Training entry, reset and COM switching start a 3-second countdown (3 / 2 / 1, then BRAWL). Player and COM cannot move or attack during it; pause and focus loss also pause the countdown. The floor is now 42 units wide, up from 28. Platform art and collision share the same projection.
 
-The current arena renderer follows the two fighters with a bounded view transform: 1.00x to 1.22x, faster zoom-out and slower zoom-in. Horizontal and vertical separation both affect framing; the view stays inside the illustrated arena, including its recovery margin. HUD and countdown remain at a fixed scale. This is training-only; the LAN Game scene is unchanged.
+The current arena renderer follows the two fighters with a bounded view transform: 0.667x to 1.22x, faster zoom-out and slower zoom-in. Horizontal and vertical separation both affect framing; the view stays inside the illustrated arena, including its recovery margin. HUD and countdown remain at a fixed scale. This is training-only; the LAN Game scene is unchanged.
+
+The training arena now spans 42 world units (1.5× the previous 28). The existing artwork is drawn on a 1920×1080 arena canvas, and collision edges use the same projection. Fighters retain their size and movement speed. Side platforms spread outward; use double jumps to reach them, then jump to the top platform. Camera zoom ranges from 2/3 to 1.22 and clamps to the expanded arena; HUD remains at 1280×720.

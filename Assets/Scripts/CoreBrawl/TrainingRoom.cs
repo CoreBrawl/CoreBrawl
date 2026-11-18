@@ -95,7 +95,8 @@ namespace CoreBrawl
                 var p = state.players[i];
                 p.x = i == 0 ? -2 : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
-            cameraCenter = new Vector2(640,360); cameraZoom = 1;
+            cameraZoom = 1;
+            cameraCenter = TrainingArenaCamera.Center(World(0,-1.35f),cameraZoom);
             state.players[0].ultimate = true;
             ultimateCooldown = comboAge = lastDamage = hitFlash = 0;
             lastEvent = bufferedButtons = 0;
