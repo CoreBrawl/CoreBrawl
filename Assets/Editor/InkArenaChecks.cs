@@ -89,9 +89,25 @@ public static class InkArenaChecks
         var closeA=InkArenaLayout.World(-2,-1.35f); var closeB=InkArenaLayout.World(2,-1.35f);
         float closeZoom=TrainingArenaCamera.Zoom(closeA,closeB);
         float farZoom=TrainingArenaCamera.Zoom(InkArenaLayout.World(-20,-1.35f),InkArenaLayout.World(20,-1.35f));
-        Check(closeZoom>farZoom && closeZoom<=1.22f && Mathf.Approximately(farZoom,TrainingArenaCamera.MinZoom),"distance zooms in nearby and out at opposite arena edges");
+        Check(closeZoom>farZoom && closeZoom<=TrainingArenaCamera.MaxZoom && Mathf.Approximately(farZoom,TrainingArenaCamera.MinZoom),"distance zooms in nearby and out at opposite arena edges");
         Check(TrainingArenaCamera.Zoom(new Vector2(600,10),new Vector2(600,950))==TrainingArenaCamera.MinZoom,"vertical separation also zooms out");
-        foreach(float zoom in new[]{TrainingArenaCamera.MinZoom,1f,1.22f})
+        float stable=TrainingArenaCamera.Zoom(Vector2.zero,new Vector2(900,0));
+        Check(TrainingArenaCamera.TargetZoom(Vector2.zero,new Vector2(905,0),stable)==stable,"minor spacing changes keep the zoom target stable");
+        Check(TrainingArenaCamera.Zoom(Vector2.zero,new Vector2(200,200))==TrainingArenaCamera.MaxZoom,"ordinary jumps do not trigger zoom-out");
+        foreach(float dt in new[]{1f/30,1f/60,1f/120})
+        foreach(float target in new[]{TrainingArenaCamera.MinZoom,TrainingArenaCamera.MaxZoom})
+        {
+            float zoom=1,velocity=0; bool bounded=true,monotonic=true;
+            for(int frame=0;frame<Mathf.RoundToInt(8/dt);frame++)
+            {
+                float next=TrainingArenaCamera.SmoothZoom(zoom,target,ref velocity,dt);
+                bounded &= Mathf.Abs(next-zoom)<=.22f*dt+.0001f;
+                monotonic &= next>=Mathf.Min(zoom,target)-.0001f && next<=Mathf.Max(zoom,target)+.0001f;
+                zoom=next;
+            }
+            Check(bounded && monotonic && Mathf.Abs(zoom-target)<.005f,"zoom is speed-limited, monotonic and settles at "+dt+" / "+target);
+        }
+        foreach(float zoom in new[]{TrainingArenaCamera.MinZoom,1f,TrainingArenaCamera.MaxZoom})
         foreach(var point in new[]{Vector2.zero,new Vector2(640,360),new Vector2(InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight),new Vector2(-400,1500)})
         {
             var center=TrainingArenaCamera.Center(point,zoom);

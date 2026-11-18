@@ -6,12 +6,21 @@ namespace CoreBrawl
     public static class TrainingArenaCamera
     {
         public const float MinZoom = 1280 / InkArenaLayout.CanvasWidth;
+        public const float MaxZoom = 1.08f;
         public static float Zoom(Vector2 a, Vector2 b)
         {
-            float horizontal=1000/(Mathf.Abs(a.x-b.x)+240);
-            float vertical=440/(Mathf.Abs(a.y-b.y)+200);
-            return Mathf.Clamp(Mathf.Min(horizontal,vertical),MinZoom,1.22f);
+            float horizontal=1100/(Mathf.Abs(a.x-b.x)+280);
+            float vertical=560/(Mathf.Abs(a.y-b.y)+200);
+            return Mathf.Clamp(Mathf.Min(horizontal,vertical),MinZoom,MaxZoom);
         }
+        public static float TargetZoom(Vector2 a,Vector2 b,float previous)
+        {
+            float desired=Zoom(a,b);
+            // Ignore small spacing changes rather than continuously breathing with every step.
+            return Mathf.Abs(desired-previous)>.06f ? desired : previous;
+        }
+        public static float SmoothZoom(float current,float target,ref float velocity,float dt) =>
+            Mathf.SmoothDamp(current,target,ref velocity,target<current ? .95f : 1.35f,.22f,dt);
         public static Vector2 Center(Vector2 midpoint,float zoom)
         {
             // Clamp the viewport to the illustrated arena, including its recovery margin.

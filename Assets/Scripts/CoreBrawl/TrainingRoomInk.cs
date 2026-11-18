@@ -8,15 +8,17 @@ namespace CoreBrawl
         BattleHudArt battleHud;
         Vector2 cameraCenter = new Vector2(640,360);
         float cameraZoom = 1;
+        float cameraZoomTarget = 1, cameraZoomVelocity;
+        Vector2 cameraVelocity;
         void UpdateArenaCamera(float dt)
         {
             var players=Simulation.state.players;
             var a=World(players[0].x,players[0].y);
             var b=World(players[1].x,players[1].y);
-            float zoom=TrainingArenaCamera.Zoom(a,b);
-            cameraZoom=Mathf.Lerp(cameraZoom,zoom,1-Mathf.Exp(-dt*(zoom<cameraZoom ? 8 : 3)));
+            cameraZoomTarget=TrainingArenaCamera.TargetZoom(a,b,cameraZoomTarget);
+            cameraZoom=TrainingArenaCamera.SmoothZoom(cameraZoom,cameraZoomTarget,ref cameraZoomVelocity,dt);
             var center=TrainingArenaCamera.Center((a+b)*.5f,cameraZoom);
-            cameraCenter=Vector2.Lerp(cameraCenter,center,1-Mathf.Exp(-dt*5));
+            cameraCenter=Vector2.SmoothDamp(cameraCenter,center,ref cameraVelocity,.6f,Mathf.Infinity,dt);
             cameraCenter=TrainingArenaCamera.Center(cameraCenter,cameraZoom);
         }
         public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null;
