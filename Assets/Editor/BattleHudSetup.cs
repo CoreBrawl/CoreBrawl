@@ -85,6 +85,9 @@ var factories=new SpriteDataProviderFactories(); factories.Init();
         Check(Mathf.Approximately(BattleHudArt.Width("11.1%",40),BattleHudArt.Width("88.8%",40)),"Stable digit advances");
         foreach(var value in new[]{"0.0%","9999.9%","100:00","×12","∞"})
             foreach(char c in value) Check(BattleHudArt.characters.Contains(c.ToString()),"Supported glyph: "+c);
+        Check(BattleHudArt.CountdownPose(0,1).y==0 && BattleHudArt.CountdownPose(1,1).y==0,"Countdown fades at beat boundaries");
+        Check(BattleHudArt.CountdownPose(.2f,1)==Vector2.one,"Countdown settles without overshoot");
+        Check(BattleHudArt.CountdownPose(.65f,.65f).y==0,"Brawl banner clears at combat start");
         InkArenaChecks.RunChecks();
         WarriorTrainingChecks.RunChecks();
         Debug.Log("Battle HUD checks PASS");

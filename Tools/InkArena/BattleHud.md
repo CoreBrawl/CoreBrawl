@@ -11,3 +11,5 @@ The training HUD reads live damage, elapsed simulation time, and remaining stock
 P opens the training menu (COM/dummy, reset, refill, return). Existing keyboard controls remain available. Main HUD lettering uses image assets; pause/result menus retain the existing font. The top-left TRAINING label and HIT/DAMAGE popup are hidden.
 
 The plate art was recreated from the approved concept; it is not a pixel-exact extraction. The existing illustrated arena remains unchanged.
+
+Countdown uses `Image_CountdownStamp.png` behind the existing numeric sprites and `Image_BrawlBanner.png` for the final 0.65-second cue. Each beat fades in over 0.06 seconds, settles from 1.12× to 1× over 0.18 seconds, and fades out over its last 0.16 seconds. Animation reads simulation clocks, so pause/focus loss freeze it; no camera shake is added.

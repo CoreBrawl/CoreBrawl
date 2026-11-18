@@ -83,15 +83,7 @@ namespace CoreBrawl
                 if(Button("R  다시 시작",420,330,205,40)) ResetTraining();
                 if(Button("캐릭터 선택",640,330,220,40)) ReturnToSelection();
             }
-            if(state.phase==1 || state.time<.65f)
-            {
-                string message=state.phase==1 ? Mathf.CeilToInt(state.countdown).ToString() : "BRAWL!";
-                var countdownStyle=new GUIStyle(label) {fontSize=state.phase==1 ? 104 : 70, fontStyle=FontStyle.Bold, alignment=TextAnchor.MiddleCenter};
-                countdownStyle.normal.textColor=paper;
-                Box(470,195,340,160,ink); Box(470,349,340,6,orange);
-                if(state.phase==1 && battleHud.IsReady) battleHud.Number(message,new Rect(597,224,86,104),paper);
-                else GUI.Label(new Rect(470,195,340,154),message,countdownStyle);
-            }
+            battleHud?.Countdown(state.phase,state.countdown,state.time);
             if(paused || !Application.isFocused)
             {
                 Box(340,256,600,100,new Color(.045f,.04f,.035f,.9f));

@@ -11,7 +11,42 @@ namespace CoreBrawl
         readonly Sprite[] labels = Resources.LoadAll<Sprite>("CharacterSelect/Image_LabelAtlas");
         readonly Texture2D plate = Resources.Load<Texture2D>("BattleHud/Image_KainHud");
         readonly Texture2D opponentPlate = Resources.Load<Texture2D>("BattleHud/Image_KainHudCOM");
-        public bool IsReady => numbers.Length == characters.Length && plate != null && opponentPlate != null && labels.Length > 0;
+        readonly Texture2D countdownStamp = Resources.Load<Texture2D>("BattleHud/Image_CountdownStamp");
+        readonly Texture2D brawlBanner = Resources.Load<Texture2D>("BattleHud/Image_BrawlBanner");
+        public bool IsReady => numbers.Length == characters.Length && plate != null && opponentPlate != null && labels.Length > 0 && countdownStamp != null && brawlBanner != null;
+
+        public static Vector2 CountdownPose(float age,float duration)
+        {
+            float settle=1-Mathf.Clamp01(age/.18f);
+            return new Vector2(1+.12f*settle*settle*settle,
+                Mathf.Clamp01(age/.06f)*Mathf.Clamp01((duration-age)/.16f));
+        }
+        public void Countdown(int phase,float remaining,float time)
+        {
+            bool counting=phase==1;
+            if(!IsReady || (!counting && (phase!=2 || time>=.65f))) return;
+            int digit=Mathf.Clamp(Mathf.CeilToInt(remaining),1,3);
+            float age=counting ? Mathf.Ceil(remaining)-remaining : time;
+            var pose=CountdownPose(age,counting ? 1 : .65f);
+            var matrix=GUI.matrix; var color=GUI.color;
+            try
+            {
+                if(counting)
+                {
+                    GUI.color=new Color(0,0,0,.16f);
+                    GUI.DrawTexture(new Rect(0,0,1280,720),Texture2D.whiteTexture);
+                }
+                GUI.matrix=matrix*Matrix4x4.TRS(new Vector3(640,290,0),Quaternion.identity,new Vector3(pose.x,pose.x,1));
+                GUI.color=new Color(1,1,1,pose.y);
+                if(counting)
+                {
+                    GUI.DrawTexture(new Rect(-140,-140,280,280),countdownStamp,ScaleMode.ScaleToFit,true);
+                    Number(digit.ToString(CultureInfo.InvariantCulture),new Rect(-40,-68,80,136),new Color(.97f,.91f,.78f,pose.y));
+                }
+                else GUI.DrawTexture(new Rect(-320,-106,640,212),brawlBanner,ScaleMode.ScaleToFit,true);
+            }
+            finally { GUI.matrix=matrix; GUI.color=color; }
+        }
 
         public static string Damage(float value) => Mathf.Max(0,value).ToString("0.0",CultureInfo.InvariantCulture)+"%";
         public static string Clock(float value)
