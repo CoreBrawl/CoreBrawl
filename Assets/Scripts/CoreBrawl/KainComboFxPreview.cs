@@ -24,7 +24,7 @@ namespace CoreBrawl
         float verticalSpeed, horizontalInput, dashRemaining, lastTapTime = -1, dropTime;
         int lastTapDirection;
         const float Gravity = 22;
-        public static bool CanChain(int hit, bool queued) => queued && hit < 2;
+        public static bool CanChain(int hit, bool queued) => queued && hit < 3;
         public static bool IsDoubleTap(int direction, int previous, float interval)
             => direction != 0 && direction == previous && interval >= 0 && interval <= .25f;
         WarriorSprite warriorAnimation;
@@ -32,14 +32,14 @@ namespace CoreBrawl
         int selectedHit = -1;
         int facing = 1;
         bool paused;
-        public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .38f : .68f;
-        public static float HitDuration(int hit) => hit == 0 ? .38f : hit == 1 ? .30f : .52f;
-        public static int ActiveHit(float time) => time < .38f ? 0 : time < .68f ? 1 : 2;
+        public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .38f : hit == 2 ? .76f : 1.06f;
+        public static float HitDuration(int hit) => hit < 2 ? .38f : hit == 2 ? .30f : .52f;
+        public static int ActiveHit(float time) => time < .38f ? 0 : time < .76f ? 1 : time < 1.06f ? 2 : 3;
         public static int AttackFrame(int hit, float time)
         {
             // Reuse the sword poses without returning to idle between combo hits.
-            if(hit == 0) return time < .06f ? 12 : time < .15f ? 13 : time < .24f ? 14 : time < .30f ? 15 : 16;
-            if(hit == 1) return time < .06f ? 16 : time < .17f ? 15 : 14;
+            if(hit < 2) return time < .06f ? (hit == 0 ? 12 : 16) : time < .15f ? 13 : time < .24f ? 14 : time < .30f ? 15 : 16;
+            if(hit == 2) return time < .06f ? 16 : time < .17f ? 15 : 14;
             return time < .10f ? 14 : time < .19f ? 15 : time < .34f ? 16 : 17;
         }
         public const float LoopDuration = 2.4f;
@@ -88,6 +88,7 @@ namespace CoreBrawl
                 if(keys.digit1Key.wasPressedThisFrame) Replay(0);
                 if(keys.digit2Key.wasPressedThisFrame) Replay(1);
                 if(keys.digit3Key.wasPressedThisFrame) Replay(2);
+                if(keys.digit4Key.wasPressedThisFrame) Replay(3);
                 if(keys.spaceKey.wasPressedThisFrame) paused=!paused;
             }
             if(!paused) age+=Time.deltaTime*playbackSpeed;
@@ -144,16 +145,21 @@ namespace CoreBrawl
             try
             {
                 var preview=testObject.AddComponent<KainComboFxPreview>();
-                preview.attackPlaying=true; preview.selectedHit=0; preview.age=.37f; preview.queuedAttack=true;
-                preview.StepManual(null,.02f);
-                if(preview.selectedHit!=1 || !preview.attackPlaying) throw new System.Exception("Buffered second hit failed");
-                preview.age=.29f; preview.queuedAttack=true; preview.StepManual(null,.02f);
-                if(preview.selectedHit!=2) throw new System.Exception("Buffered third hit failed");
-                preview.age=.51f; preview.queuedAttack=true; preview.StepManual(null,.02f);
-                if(preview.attackPlaying) throw new System.Exception("Third hit did not finish");
-                preview.attackPlaying=true; preview.selectedHit=0; preview.age=.37f;
-                preview.StepManual(null,.02f);
-                if(preview.attackPlaying) throw new System.Exception("Unbuffered hit chained");
+                preview.attackPlaying=true; preview.selectedHit=0;
+                for(int hit=0;hit<3;hit++)
+                {
+                    preview.age=HitDuration(hit)-.01f; preview.queuedAttack=true;
+                    preview.StepManual(null,.02f);
+                    if(preview.selectedHit!=hit+1 || !preview.attackPlaying) throw new System.Exception("Buffered hit failed: "+hit);
+                }
+                preview.age=HitDuration(3)-.01f; preview.queuedAttack=true; preview.StepManual(null,.02f);
+                if(preview.attackPlaying) throw new System.Exception("Fourth hit did not finish");
+                for(int hit=0;hit<4;hit++)
+                {
+                    preview.attackPlaying=true; preview.selectedHit=hit; preview.age=HitDuration(hit)-.01f;
+                    preview.StepManual(null,.02f);
+                    if(preview.attackPlaying) throw new System.Exception("Unbuffered hit chained: "+hit);
+                }
                 preview.verticalSpeed=preview.jumpSpeed;
                 for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
                 if(Mathf.Abs(testObject.transform.position.y-1.4f)>.001f) throw new System.Exception("Jump / platform landing failed");
@@ -177,20 +183,22 @@ namespace CoreBrawl
             fighter.sprite=frames[frameIndex];
             for(int i=0;i<slashes.Length;i++)
             {
-                float start=i==0?.24f:i==1?.06f:.10f;
-                float end=i==0?.38f:i==1?.29f:.34f;
+                int effect=i<2?0:i-1;
+                float start=effect==0?.24f:effect==1?.06f:.10f;
+                float end=effect==0?.38f:effect==1?.29f:.34f;
                 var slash=slashes[i];
                 slash.enabled=attacking && i==active && local>=start && local<end;
                 if(!slash.enabled) continue;
                 float progress=Mathf.InverseLerp(start,end,local);
                 var grip=frameIndex==14?new Vector2(-.14f,1.67f):frameIndex==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
                 // Each sprite is attached at the sword grip; rotation follows the current sword pose.
-                float angle=i==0?(frameIndex==15?0:-35):i==1?(frameIndex==15?-15:15):(frameIndex==15?15:0);
+                float angle=effect==0?(frameIndex==15?0:-35):effect==1?(frameIndex==15?-15:15):(frameIndex==15?15:0);
+                if(effect==2) grip+=new Vector2(.8f,.55f);
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
                 slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
                 var bounds=slash.sprite.bounds.size;
-                float width=i==2?5.2f:4.6f;
-                float height=i==0?3.5f:4.2f;
+                float width=effect==2?3.3f:4.6f;
+                float height=effect==0?3.5f:4.2f;
                 slash.transform.localScale=new Vector3(facing*width/bounds.x,height/bounds.y,1);
                 slash.color=new Color(1,1,1,1-Mathf.InverseLerp(.65f,1,progress));
             }
@@ -199,7 +207,7 @@ namespace CoreBrawl
         void OnGUI()
         {
             GUI.Box(new Rect(16,16,570,295),"KAIN / COMBO FX LAB");
-            GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: jump  S: drop   J, J, J: combo   H: guard":"J: full combo    1 / 2 / 3: single hit    Space: pause");
+            GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: jump  S: drop   J x4: combo   H: guard":"J: full combo    1 / 2 / 3 / 4: single hit    Space: pause");
             if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
             {
                 manualControl=true; autoLoop=false; paused=false; attackPlaying=false;

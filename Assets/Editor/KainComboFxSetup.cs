@@ -51,8 +51,8 @@ public static class KainComboFxSetup
             serialized.FindProperty("fighter").objectReferenceValue=fighter;
             serialized.FindProperty("fighterAtlas").objectReferenceValue=Resources.Load<Texture2D>("TrainingInk/Sprite_InkWarrior");
             serialized.FindProperty("fighterData").objectReferenceValue=Resources.Load<TextAsset>("TrainingInk/Sprite_InkWarrior");
-            var array=serialized.FindProperty("slashes"); array.arraySize=3;
-            for(int i=0;i<3;i++)
+            var array=serialized.FindProperty("slashes"); array.arraySize=4;
+            for(int i=0;i<4;i++)
             {
                 var renderer=new GameObject($"VFX_ComboSlash{i+1}").AddComponent<SpriteRenderer>();
                 renderer.transform.SetParent(root.transform,false); renderer.sprite=slash; renderer.sharedMaterial=material;
@@ -84,8 +84,16 @@ public static class KainComboFxSetup
             if(preview==null) throw new Exception("Preview controller missing");
             var serialized=new SerializedObject(preview);
             var array=serialized.FindProperty("slashes");
-            string[] paths={ArtPath,"Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png"};
-            for(int i=0;i<3;i++)
+            if(array.arraySize==3)
+            {
+                var original=(SpriteRenderer)array.GetArrayElementAtIndex(0).objectReferenceValue;
+                var fourth=UnityEngine.Object.Instantiate(original,original.transform.parent);
+                fourth.name="VFX_ComboSlash4"; fourth.sortingOrder=5; fourth.enabled=false;
+                array.arraySize=4;
+                array.GetArrayElementAtIndex(3).objectReferenceValue=fourth;
+            }
+            string[] paths={ArtPath,ArtPath,"Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png"};
+            for(int i=0;i<4;i++)
             {
                 AssetDatabase.ImportAsset(paths[i]);
                 var importer=(TextureImporter)AssetImporter.GetAtPath(paths[i]);
@@ -99,7 +107,7 @@ public static class KainComboFxSetup
                 if(renderer.sprite==null) throw new Exception("Missing sprite: "+paths[i]);
                 EditorUtility.SetDirty(renderer);
             }
-            for(int i=1;i<3;i++)
+            for(int i=1;i<4;i++)
             {
                 float start=KainComboFxPreview.HitStart(i);
                 if(KainComboFxPreview.ActiveHit(start-.001f)!=i-1 || KainComboFxPreview.ActiveHit(start)!=i ||
@@ -107,10 +115,10 @@ public static class KainComboFxSetup
                    KainComboFxPreview.AttackFrame(i-1,KainComboFxPreview.HitDuration(i-1)-.001f)!=KainComboFxPreview.AttackFrame(i,0))
                     throw new Exception("Combo pose continuity failed: "+i);
             }
-            if(KainComboFxPreview.HitAge(0,0,1)!=-1 || KainComboFxPreview.AttackFrame(1,.1f)!=15 || KainComboFxPreview.AttackFrame(2,.25f)!=16)
+            if(KainComboFxPreview.HitAge(0,0,1)!=-1 || KainComboFxPreview.AttackFrame(1,.25f)!=15 || KainComboFxPreview.AttackFrame(2,.1f)!=15 || KainComboFxPreview.AttackFrame(3,.25f)!=16)
                 throw new Exception("Single hit / contact timing failed");
             if(!KainComboFxPreview.CanChain(0,true) || !KainComboFxPreview.CanChain(1,true) ||
-               KainComboFxPreview.CanChain(2,true) || KainComboFxPreview.CanChain(0,false) ||
+               !KainComboFxPreview.CanChain(2,true) || KainComboFxPreview.CanChain(3,true) || KainComboFxPreview.CanChain(0,false) ||
                !KainComboFxPreview.IsDoubleTap(1,1,.2f) || KainComboFxPreview.IsDoubleTap(1,-1,.2f) ||
                KainComboFxPreview.IsDoubleTap(1,1,.3f)) throw new Exception("Manual combo / dash checks failed");
             KainComboFxPreview.CheckManualSimulation();
