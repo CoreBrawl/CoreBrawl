@@ -73,12 +73,12 @@ namespace CoreBrawl
                 var slash=slashes[i]; slash.enabled=visible;
                 if(!visible) continue;
                 bool contact=frameIndex==15;
-                float size=i==2?1.12f:1;
+                float size=1+i*.06f;
                 var grip=contact?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
                 slash.transform.localRotation=Quaternion.Euler(0,0,(contact?0:-35)*facing);
                 var bounds=slash.sprite.bounds.size;
-                slash.transform.localScale=new Vector3(facing*1.95f*size/bounds.x,2.15f*size/bounds.y,1);
+                slash.transform.localScale=new Vector3(facing*2.8f*size/bounds.x,2.15f*size/bounds.y,1);
                 float fade=contact?1:1-Mathf.Clamp01((frameTime-.29f)/.08f);
                 slash.color=new Color(1,1,1,fade);
             }

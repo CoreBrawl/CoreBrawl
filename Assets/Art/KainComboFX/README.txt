@@ -11,7 +11,8 @@ with positions and angles tied to the painted sword grip on atlas frames 15 and 
 All three swings follow the existing animation, without a mismatched reverse sweep.
 Each hit starts 0.48 seconds apart and maps to the full 0.5-second Slash animation.
 Frame 15 displays the broad contact arc; frame 16 rotates it down with the sword and fades it.
-Wind-up and recovery frames have no added effect. The third hit is 12 percent larger.
+Wind-up and recovery frames have no added effect. The arc spans 2.8 by 2.15 world units before transparent margins (44 percent wider than the previous version).
+All three hits use the same thick sword-following arc; hit two is 6 percent larger and hit three is 12 percent larger.
 The editor creation command refuses to overwrite an existing scene.
 
 Art generated with built-in image_gen; no CLI or external image API.
