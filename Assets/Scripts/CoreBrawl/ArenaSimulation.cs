@@ -8,7 +8,7 @@ namespace CoreBrawl
     {
         public int job, stocks = 3, face = 1, jumps;
         public float x, y, vx, vy, damage, attackCD, specialCD, dashCD, invincible, stun, animation;
-        public bool ready, ultimate, grounded;
+        public bool ready, ultimate, grounded, respawning;
         public int previous;
         // Host-owned action clock drives both hit timing and the sprite timeline.
         public int action;
@@ -56,6 +56,7 @@ namespace CoreBrawl
     // Entire match is simulated by the host; clients only submit controls.
     public partial class ArenaSimulation
     {
+        public const float RespawnDuration = 2.2f;
         public const int Jump = 1, Attack = 2, Special = 4, Dash = 8, Ultimate = 16, Drop = 32;
         public static readonly string[] Names = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
         public static readonly string[] MapNames = { "SKYLINE", "DRIFT STATION", "FRACTURE" };
@@ -105,13 +106,16 @@ namespace CoreBrawl
         {
             var p = state.players[i]; p.x = i == 0 ? -4 : 4; p.y = 4.5f;
             p.vx = p.vy = p.damage = p.stun = p.animation = 0; p.jumps = 0;
-            p.face = i == 0 ? 1 : -1; p.invincible = 2.2f; p.ultimate = false;
+            p.respawning=training && state.phase==2;
+            if(p.respawning) p.y=8.5f;
+            p.face = i == 0 ? 1 : -1; p.invincible = RespawnDuration; p.ultimate = false;
             p.grounded = false; p.attackCD = p.specialCD = p.dashCD = 0; p.previous = 0;
             p.action = 0; p.actionAge = 0; p.actionHit = false; p.dropTimer = 0; ClearCombo(p);
         }
         public Controls Bot(int i)
         {
             var p = state.players[i]; var e = state.players[1 - i];
+            if(p.respawning) return default;
             float tx = state.coreHP > 0 ? state.coreX : e.x;
             float ty = state.coreHP > 0 ? state.coreY : e.y;
             if (p.job == 0) return WarriorBot(i, tx, ty);
@@ -205,6 +209,15 @@ namespace CoreBrawl
         void Move(int i, Controls c, float dt)
         {
             var p = state.players[i];
+            if(p.respawning)
+            {
+                p.invincible=Mathf.Max(0,p.invincible-dt);
+                float progress=Mathf.Clamp01((RespawnDuration-p.invincible)/1.5f);
+                p.y=Mathf.Lerp(8.5f,4.5f,progress*progress*(3-2*progress));
+                p.vx=p.vy=0; p.grounded=p.invincible>0; p.previous=c.buttons;
+                if(p.invincible<=0) p.respawning=false;
+                return;
+            }
             p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt; p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
             int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
             if (p.action==0 && p.comboWindow>0)
@@ -333,7 +346,7 @@ namespace CoreBrawl
         { state.shots.Add(new Shot { owner = owner, x = x, y = y, vx = vx, vy = vy, radius = radius, damage = damage, force = force, style = style, life = 2.4f }); }
         void Hit(int owner, int victim, float damage, float force, float direction)
         {
-            var p = state.players[victim]; if (p.invincible > 0) return;
+            var p = state.players[victim]; if (p.invincible > 0 || p.respawning) return;
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
             bool linking=training && state.players[owner].action==SlashAction && state.players[owner].comboStep<3;

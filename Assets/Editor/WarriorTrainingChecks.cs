@@ -129,6 +129,22 @@ public static class WarriorTrainingChecks
         float finishedTime=sim.state.time;
         Wait(sim,45);
         Check(sim.state.ringouts.Count==0 && sim.state.time==finishedTime,"knockout effect expires even after match ends");
+        sim=Fresh(); sim.state.players[0].x=30; sim.Tick(dt,default,default);
+        var returning=sim.state.players[0];
+        Check(returning.respawning && returning.y==8.5f && returning.stocks==2,"respawn starts above arena on platform");
+        float lastY=returning.y;
+        for(int f=0;f<120;f++)
+        {
+            sim.Tick(dt,new Controls(1,ArenaSimulation.Attack|ArenaSimulation.Jump|ArenaSimulation.Special),default);
+            Check(returning.y<=lastY+.001f && returning.y>=4.5f,"platform descends monotonically"); lastY=returning.y;
+        }
+        Check(returning.respawning && returning.invincible>0 && returning.x==-4 && returning.action==0 && returning.grounded,"platform locks movement and attacks throughout immunity");
+        // A projectile must not damage a protected returning fighter.
+        sim.state.shots.Add(new Shot {owner=1,x=returning.x,y=returning.y,radius=.5f,damage=20,force=10,life=.1f});
+        sim.Tick(dt,default,default); Check(returning.damage==0,"respawn immunity rejects hits");
+        for(int f=0;f<20;f++) sim.Tick(dt,default,default);
+        Check(!returning.respawning && returning.invincible<=0 && returning.y<4.5f,"platform disappears and gravity resumes when immunity ends");
+        sim.StartMatch(); Check(!sim.state.players[0].respawning,"new match has no respawn platform");
         sim=Fresh(); sim.training=false;
         sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default); Wait(sim,15);
         Check(sim.state.players[1].vx>8,"normal match knockback remains unchanged");

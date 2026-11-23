@@ -77,3 +77,10 @@ Training launch strength is capped at 55: force × (0.55 + post-hit percent / 95
 Ring-out records the departure position before respawn, including the final stock. A transparent pillar sprite appears at the corresponding screen boundary, grows over 0.12 seconds and fades out by 0.65 seconds. It renders behind the HUD and continues fading after match end; reset clears it.
 
 Sprite_RingoutPillar.png was generated with the built-in image tool: a tall narrow vertical knockout energy pillar on transparent background, ivory core, vermilion torn brush flames and black ink shards, matching the woodcut game style; no text or scenery. The earlier radial burst was discarded.
+
+
+## Respawn platform
+
+After a non-final training ring-out, the returning fighter rides a private floating platform from y=8.5 to y=4.5 over 1.5 seconds, using smooth interpolation. Movement and attacks are locked for the existing 2.2-second invulnerability period; the platform then disappears and gravity resumes. Other fighters do not collide with this private respawn platform. Initial match entry remains unchanged.
+
+Sprite_RespawnPlatform.png is the approved transparent generated art: a side-view industrial ink platform with a flat ivory/black deck, orange energy strip and central reactor. Rendering crops export padding through UV coordinates without changing the original PNG. Respawn tests cover descent, locked inputs, immunity, disappearance, falling and reset.

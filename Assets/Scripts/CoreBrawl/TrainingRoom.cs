@@ -186,7 +186,7 @@ namespace CoreBrawl
             lastDamage = target.damage; comboAge += dt; hitFlash -= dt;
             if (Simulation.state.eventId != lastEvent) lastEvent = Simulation.state.eventId;
             // The stationary target returns after knockback between hits.
-            if (!BotEnabled && target.stun <= 0 && target.grounded && Mathf.Abs(target.vx) < .1f && comboAge > 1.2f)
+            if (!BotEnabled && !target.respawning && target.stun <= 0 && target.grounded && Mathf.Abs(target.vx) < .1f && comboAge > 1.2f)
             { target.x = 2; target.y = -1.35f; target.face = -1; }
         }
 

@@ -54,6 +54,7 @@ namespace CoreBrawl
                 if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
                 Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
                 if(p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
+                if(p.respawning) DrawRespawnPlatform(pos);
                 DrawUltimateOutline(p,pos,animation,elapsed);
                 sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint);
                 DrawSwordAction(p,pos);
