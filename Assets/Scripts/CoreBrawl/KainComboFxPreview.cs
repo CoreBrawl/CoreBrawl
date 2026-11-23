@@ -20,7 +20,8 @@ namespace CoreBrawl
         [SerializeField] float moveSpeed = 4;
         [SerializeField] float jumpSpeed = 9;
         Sprite[] frames;
-        bool attackPlaying, queuedAttack, shielding;
+        bool attackPlaying, shielding;
+        int queuedAttacks;
         float verticalSpeed, horizontalInput, dashRemaining, lastTapTime = -1, dropTime;
         int lastTapDirection;
         const float Gravity = 22;
@@ -32,15 +33,16 @@ namespace CoreBrawl
         int selectedHit = -1;
         int facing = 1;
         bool paused;
-        public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .38f : hit == 2 ? .76f : 1.06f;
-        public static float HitDuration(int hit) => hit < 2 ? .38f : hit == 2 ? .30f : .52f;
-        public static int ActiveHit(float time) => time < .38f ? 0 : time < .76f ? 1 : time < 1.06f ? 2 : 3;
+        public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .34f : hit == 2 ? .60f : .84f;
+        public static float HitDuration(int hit) => hit == 0 ? .34f : hit == 1 ? .26f : hit == 2 ? .24f : .48f;
+        public static int ActiveHit(float time) => time < .34f ? 0 : time < .60f ? 1 : time < .84f ? 2 : 3;
         public static int AttackFrame(int hit, float time)
         {
             // Reuse the sword poses without returning to idle between combo hits.
-            if(hit < 2) return time < .06f ? (hit == 0 ? 12 : 16) : time < .15f ? 13 : time < .24f ? 14 : time < .30f ? 15 : 16;
-            if(hit == 2) return time < .06f ? 16 : time < .17f ? 15 : 14;
-            return time < .10f ? 14 : time < .19f ? 15 : time < .34f ? 16 : 17;
+            if(hit == 0) return time < .04f ? 12 : time < .10f ? 13 : time < .18f ? 14 : time < .25f ? 15 : 16;
+            if(hit == 1) return time < .03f ? 16 : time < .09f ? 14 : time < .17f ? 15 : 16;
+            if(hit == 2) return time < .03f ? 16 : time < .13f ? 15 : 14;
+            return time < .07f ? 14 : time < .16f ? 15 : time < .30f ? 16 : 17;
         }
         public const float LoopDuration = 2.4f;
 
@@ -96,6 +98,11 @@ namespace CoreBrawl
             Render();
         }
         void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; }
+        void QueueAttack()
+        {
+            if(!attackPlaying) { attackPlaying=true; selectedHit=0; age=0; dashRemaining=0; queuedAttacks=0; }
+            else queuedAttacks=Mathf.Min(queuedAttacks+1,3-selectedHit);
+        }
         void StepManual(Keyboard keys,float dt)
         {
             bool grounded=verticalSpeed==0;
@@ -112,17 +119,15 @@ namespace CoreBrawl
             if(keys!=null && keys.sKey.isPressed && grounded && transform.position.y>0) dropTime=.25f;
             if(keys!=null && keys.jKey.wasPressedThisFrame && !shielding)
             {
-                if(!attackPlaying) { attackPlaying=true; selectedHit=0; age=0; dashRemaining=0; }
-                else queuedAttack=true;
+                QueueAttack();
             }
             if(attackPlaying)
             {
                 age+=dt;
-                if(age>=HitDuration(selectedHit))
+                while(attackPlaying && age>=HitDuration(selectedHit))
                 {
-                    if(CanChain(selectedHit,queuedAttack)) { age-=HitDuration(selectedHit); selectedHit++; }
-                    else { attackPlaying=false; age=LoopDuration; }
-                    queuedAttack=false;
+                    if(CanChain(selectedHit,queuedAttacks>0)) { age-=HitDuration(selectedHit); selectedHit++; queuedAttacks--; }
+                    else { attackPlaying=false; age=LoopDuration; queuedAttacks=0; }
                 }
             }
             else age+=dt;
@@ -148,11 +153,11 @@ namespace CoreBrawl
                 preview.attackPlaying=true; preview.selectedHit=0;
                 for(int hit=0;hit<3;hit++)
                 {
-                    preview.age=HitDuration(hit)-.01f; preview.queuedAttack=true;
+                    preview.age=HitDuration(hit)-.01f; preview.queuedAttacks=1;
                     preview.StepManual(null,.02f);
                     if(preview.selectedHit!=hit+1 || !preview.attackPlaying) throw new System.Exception("Buffered hit failed: "+hit);
                 }
-                preview.age=HitDuration(3)-.01f; preview.queuedAttack=true; preview.StepManual(null,.02f);
+                preview.age=HitDuration(3)-.01f; preview.queuedAttacks=1; preview.StepManual(null,.02f);
                 if(preview.attackPlaying) throw new System.Exception("Fourth hit did not finish");
                 for(int hit=0;hit<4;hit++)
                 {
@@ -160,7 +165,14 @@ namespace CoreBrawl
                     preview.StepManual(null,.02f);
                     if(preview.attackPlaying) throw new System.Exception("Unbuffered hit chained: "+hit);
                 }
-                preview.verticalSpeed=preview.jumpSpeed;
+                preview.QueueAttack();
+                for(int press=0;press<8;press++) preview.QueueAttack();
+                if(preview.queuedAttacks!=3) throw new System.Exception("Rapid input was lost or overflowed");
+                preview.StepManual(null,.85f);
+                if(preview.selectedHit!=3 || !preview.attackPlaying || preview.queuedAttacks!=0) throw new System.Exception("Rapid four-hit chain failed");
+                preview.StepManual(null,.5f);
+                if(preview.attackPlaying) throw new System.Exception("Queued input repeated combo");
+                preview.transform.position=Vector3.zero; preview.verticalSpeed=preview.jumpSpeed;
                 for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
                 if(Mathf.Abs(testObject.transform.position.y-1.4f)>.001f) throw new System.Exception("Jump / platform landing failed");
                 preview.dropTime=.25f;
@@ -184,16 +196,15 @@ namespace CoreBrawl
             for(int i=0;i<slashes.Length;i++)
             {
                 int effect=i<2?0:i-1;
-                float start=effect==0?.24f:effect==1?.06f:.10f;
-                float end=effect==0?.38f:effect==1?.29f:.34f;
+                float start=i==0?.18f:i==1?.09f:i==2?.03f:.07f;
+                float end=i==0?.34f:i==1?.26f:i==2?.24f:.30f;
                 var slash=slashes[i];
                 slash.enabled=attacking && i==active && local>=start && local<end;
                 if(!slash.enabled) continue;
                 float progress=Mathf.InverseLerp(start,end,local);
-                var grip=frameIndex==14?new Vector2(-.14f,1.67f):frameIndex==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
-                // Each sprite is attached at the sword grip; rotation follows the current sword pose.
-                float angle=effect==0?(frameIndex==15?0:-35):effect==1?(frameIndex==15?-15:15):(frameIndex==15?15:0);
-                if(i==1) angle=frameIndex==15?20:0;
+                float sweep=Mathf.SmoothStep(0,1,progress);
+                var grip=Vector2.Lerp(new Vector2(.56f,1.11f),i==2?new Vector2(-.14f,1.67f):new Vector2(.28f,.54f),sweep);
+                float angle=i==0?Mathf.Lerp(0,-35,sweep):i==1?Mathf.Lerp(20,0,sweep):i==2?Mathf.Lerp(-15,15,sweep):Mathf.Lerp(15,0,sweep);
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
                 slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
                 var bounds=slash.sprite.bounds.size;
@@ -211,7 +222,7 @@ namespace CoreBrawl
             if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
             {
                 manualControl=true; autoLoop=false; paused=false; attackPlaying=false;
-                queuedAttack=false; shielding=false; age=LoopDuration;
+                queuedAttacks=0; shielding=false; age=LoopDuration;
             }
             GUI.Label(new Rect(225,250,340,24),"Double-tap A/D: dash | Space: pause");
             GUI.Label(new Rect(30,280,540,24),"K smash / I ultimate: not included in this combo test");

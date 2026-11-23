@@ -5,7 +5,7 @@ The scene is deliberately excluded from build settings and the normal game flow.
 Default mode is direct control. Click Game view after Play.
 A/D move; W jumps; hold S to drop through the raised platform.
 Double-tap A or D within 0.25 seconds to dash. H holds a tinted guard pose.
-J starts hit 1; press again during each hit to buffer hits 2, 3 and 4.
+J starts hit 1; press again to buffer hits 2, 3 and 4, including several early taps.
 Holding J does not auto-repeat. Movement/facing is locked while attacking.
 K smash and I ultimate are not implemented in this isolated combo test.
 Replay combo switches to art-preview mode: J replays all hits, 1/2/3/4 replay one.
@@ -15,7 +15,7 @@ This is an effect timing/shape preview, not a combat simulation: it has no damag
 The existing Kain sword poses are resequenced: horizontal cut -> oblique second cut -> reverse rising cut -> downward finisher.
 The baked-in sword marks in the character atlas remain visible.
 Four separate transparent PNG sprites are assigned to VFX_ComboSlash1/2/3/4.
-Hit starts: 0.00, 0.38, 0.76, 1.06 seconds. Recovery ends at 1.58 seconds.
+Hit starts: 0.00, 0.34, 0.60, 0.84 seconds. Recovery ends at 1.32 seconds.
 Pose 16 bridges hits 1/2 and 2/3; pose 14 bridges hits 3/4, without idle resets.
 Canvas footprint before transparent margins: 4.6 x 3.5, 4.6 x 3.5, 4.6 x 4.2, 5.2 x 4.2 world units.
 Each effect anchors to the current painted sword grip and fades during follow-through.
@@ -44,3 +44,5 @@ Manual checks cover buffered 2nd/3rd/4th hits, combo ending, unbuffered stopping
 The finisher uses its original broad curled silhouette again, restored from commit 53d6f70.
 Second-cut sprite prompt (built-in image_gen, transparent background):
 Use this image as a STYLE reference for a NEW distinct second-hit sword slash sprite for a 2D sword combo. Keep thick ivory energy, vermilion orange rim, black woodcut scratches, sharp rough screenprint edges and transparent background. New silhouette: a powerful oblique saber sweep, a broad asymmetric scythe blade moving from upper left to lower right, short pointed tip at far right, several shorter tapering streaks trailing upper left. The main ribbon is diagonal and nearly straight with a subtle curved cutting front, not a circular parenthesis, not a rising double ribbon and not a vertical overhead cleave. Broad solid core, fast sharp second cut, no impact explosion, no sword, no character, no words. Square transparent canvas, generous empty margins on every edge. Single isolated game-ready sprite.
+
+Flow update: shortened repeated wind-up, up to three pending presses within one combo, no automatic repeat on hold. Effect position and rotation interpolate smoothly through the swing. Checks include rapid input saturation and four-hit termination.
