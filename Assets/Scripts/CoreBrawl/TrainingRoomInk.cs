@@ -71,6 +71,7 @@ namespace CoreBrawl
             }
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             GUI.matrix=sceneMatrix;
+            DrawRingouts();
             if(battleHud != null && battleHud.IsReady)
             {
                 battleHud.Paper(new Rect(1090,12,174,55));

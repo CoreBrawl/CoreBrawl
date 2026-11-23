@@ -110,7 +110,25 @@ public static class WarriorTrainingChecks
         Check(sim.state.players[1].x<2.2f,"basic hit stays close enough for follow-up combat");
         sim=Fresh(); sim.state.players[1].damage=500;
         sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default); Wait(sim,60);
-        Check(sim.state.players[1].x<2.3f && sim.state.players[1].damage==513,"training knockback stays bounded at high damage");
+        Check(sim.state.players[1].x>2.3f && sim.state.players[1].damage==513,"high percent increases training knockback");
+        float previousSpeed=0,previousDistance=0;
+        foreach(float percent in new[]{0f,50f,100f,200f})
+        {
+            var launch=ArenaSimulation.TrainingLaunch(percent,10,1,false);
+            Check(launch.x>previousSpeed,"finisher launch grows with percent"); previousSpeed=launch.x;
+            Check(ArenaSimulation.TrainingLaunch(percent,10,-1,false).x==-launch.x,"launch direction mirrors");
+            sim=Fresh(0); sim.state.players[0].x=-10; sim.state.players[1].damage=percent;
+            sim.state.shots.Add(new Shot {owner=0,x=0,y=-1.35f,radius=.3f,damage=18,force=10,vx=1,life=1});
+            sim.Tick(dt,default,default); Wait(sim,20);
+            Check(sim.state.players[1].x>previousDistance,"actual travel distance grows with percent");
+            previousDistance=sim.state.players[1].x;
+        }
+        sim=Fresh(); sim.state.players[1].stocks=1; sim.state.players[1].y=-8;
+        sim.Tick(dt,default,default);
+        Check(sim.state.phase==3 && sim.state.ringouts.Count==1,"final stock creates a knockout burst");
+        float finishedTime=sim.state.time;
+        Wait(sim,45);
+        Check(sim.state.ringouts.Count==0 && sim.state.time==finishedTime,"knockout effect expires even after match ends");
         sim=Fresh(); sim.training=false;
         sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default); Wait(sim,15);
         Check(sim.state.players[1].vx>8,"normal match knockback remains unchanged");

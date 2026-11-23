@@ -158,7 +158,7 @@ namespace CoreBrawl
 
         public void Step(Controls input, float dt)
         {
-            if(Simulation.state.phase==3) return;
+            if(Simulation.state.phase==3) { Simulation.Tick(dt,default,default); return; }
             UpdateArenaCamera(dt);
             if(Simulation.state.phase == 1)
             {

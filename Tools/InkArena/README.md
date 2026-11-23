@@ -20,7 +20,7 @@ The training renderer adds tapered ivory/orange slash arcs, movement-sampled rus
 
 ## Close-combat tuning
 
-The illustrated floor now spans 42 world units (previously 28); its four collision surfaces still align with the artwork. Fighters use 144-pixel canvases in the arena. Training knockback uses short, bounded pushes and lower launch heights, including at high accumulated damage. Normal matches retain their original launch scaling.
+The illustrated floor now spans 42 world units (previously 28); its four collision surfaces still align with the artwork. Fighters use 144-pixel canvases in the arena. Training knockback grows with post-hit percent and attack force. The first two slash hits retain weaker combo linking; finishers, rush and ultimate launch farther and higher, with longer hitstun at high percent. Normal matches retain their original launch scaling.
 
 The warrior bot shares the actual melee range and height constants. It approaches before attacking, predicts whether the target will leave reach during windup, faces nearby targets, and avoids rushing off the floor. The expanded arena also has updated recovery and ring-out bounds. Regression checks cover the former 2.1–2.5 dead zone, vertical separation, facing, approaching targets, high-damage knockback and platform drop-through.
 
@@ -68,3 +68,12 @@ Training starts without an ultimate. After 15–25 seconds of active combat, the
 Character animation alpha and HUD plate alpha generate orange contour effects; the same animation frame is used for outline and character. The standalone silhouette shader is referenced through Resources for builds. Render textures are released when training closes. Core art lives in Resources/UltimateCore. This is the local training implementation; NGO LAN integration is separate.
 
 Run Core Brawl > Check Ultimate Core for spawn timing, hit direction, damage, arena bounds, last-hit ownership, consumption, ring-out, reset, asset loading and existing HUD/arena/combat checks.
+
+
+## Percent knockback and ring-out pillar
+
+Training launch strength is capped at 55: force × (0.55 + post-hit percent / 95). Combo-link hits use 18% horizontal strength; other hits use full strength and vertical speed 2 + strength / 2. Hitstun grows with launch speed up to 0.85 seconds. Revisit these initial tuning values through playtests.
+
+Ring-out records the departure position before respawn, including the final stock. A transparent pillar sprite appears at the corresponding screen boundary, grows over 0.12 seconds and fades out by 0.65 seconds. It renders behind the HUD and continues fading after match end; reset clears it.
+
+Sprite_RingoutPillar.png was generated with the built-in image tool: a tall narrow vertical knockout energy pillar on transparent background, ivory core, vermilion torn brush flames and black ink shards, matching the woodcut game style; no text or scenery. The earlier radial burst was discarded.

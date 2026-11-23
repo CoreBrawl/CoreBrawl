@@ -32,6 +32,7 @@ namespace CoreBrawl
         public Fighter[] players = { new Fighter(), new Fighter { face = -1 } };
         public List<Shot> shots = new List<Shot>();
         public List<Pulse> pulses = new List<Pulse>();
+        public List<RingoutBurst> ringouts = new List<RingoutBurst>();
         public int phase, map, winner = -1, eventId;
         public float time, countdown, coreTimer = 12, coreHP;
         public float coreX, coreY = 1.3f, coreVX, coreVY, coreWindup, coreHitFlash, coreBurst;
@@ -163,6 +164,7 @@ namespace CoreBrawl
         public void Tick(float dt, Controls a, Controls b)
         {
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
+            if (state.phase==2 || state.phase==3) AgeRingouts(dt);
             if (state.phase != 2) return;
             state.time += dt;
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
@@ -186,6 +188,7 @@ namespace CoreBrawl
                 if (Mathf.Abs(p.x) > (state.map == InkArenaLayout.MapId ? InkArenaLayout.Width*.5f+4 : 13.8f) || p.y < -7.5f || p.y > 11)
                 {
                     Flash(Mathf.Clamp(p.x, -12, 12), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
+                    state.ringouts.Add(new RingoutBurst {x=p.x,y=p.y});
                     p.stocks--;
                     Event("P" + (i + 1) + " RING OUT");
                     if (p.stocks <= 0) { state.winner = 1 - i; state.phase = 3; Event("P" + (2 - i) + " WINS"); return; }
@@ -333,17 +336,15 @@ namespace CoreBrawl
             var p = state.players[victim]; if (p.invincible > 0) return;
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
+            bool linking=training && state.players[owner].action==SlashAction && state.players[owner].comboStep<3;
             if (training)
             {
-                // Training favours close follow-ups over escalating platform-fighter launches.
-                float growth = 1+Mathf.Min(p.damage,150)/500;
-                float push = (damage<=13 ? 2.6f : damage<=22 ? 4.2f : 6.6f)*growth;
-                p.vx = (direction==0 ? 1 : direction)*push;
-                p.vy = damage<=13 ? 2.2f : damage<=22 ? 3.4f : 4.8f;
+                var launch=TrainingLaunch(p.damage,force,direction,linking);
+                p.vx=launch.x; p.vy=launch.y;
             }
-            bool linking=training && state.players[owner].action==SlashAction && state.players[owner].comboStep<3;
-            if(linking) { p.vx=(direction==0?1:direction)*1.0f; p.vy=.6f; }
-            p.stun = linking ? .30f : training ? .18f : Mathf.Min(.65f, .14f + p.damage / 450); p.invincible = .12f;
+            p.stun = linking ? .30f : training ? Mathf.Clamp(.14f+Mathf.Abs(p.vx)*.018f,.18f,.85f)
+                : Mathf.Min(.65f, .14f + p.damage / 450);
+            p.invincible = .12f;
             p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p);
             Flash(p.x, p.y, .9f, owner); state.eventId++;
         }
