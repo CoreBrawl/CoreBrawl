@@ -577,7 +577,7 @@ GameObject:
   - component: {fileID: 1007768885}
   - component: {fileID: 1007768884}
   m_Layer: 0
-  m_Name: VFX_Thrust
+  m_Name: VFX_SideSmash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -632,7 +632,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 6b304d7c99bde2d42b81b509cb529cd8, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e1f1aa02c5fb2e940a11ec22fc9c21eb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -759,7 +759,7 @@ GameObject:
   - component: {fileID: 1474248561}
   - component: {fileID: 1474248560}
   m_Layer: 0
-  m_Name: VFX_RisingCut
+  m_Name: VFX_UpSmash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -7,7 +7,7 @@ A/D move; W jumps; hold S to drop through the raised platform.
 Double-tap A or D within 0.25 seconds to dash. H holds a tinted guard pose.
 J starts hit 1; press again to buffer hits 2, 3 and 4, including several early taps.
 Holding J does not auto-repeat. Movement/facing is locked while attacking.
-K smash and I ultimate are not implemented in this isolated combo test.
+K side smash and W+K rising recovery are available; I ultimate is not implemented.
 Replay combo switches to art-preview mode: J replays all hits, 1/2/3/4 replay one.
 Switch to manual returns to direct control. Space pauses either mode.
 The panel provides auto loop, facing flip, fighter visibility, playback speed and timeline scrubbing.
@@ -47,12 +47,12 @@ Use this image as a STYLE reference for a NEW distinct second-hit sword slash sp
 
 Flow update: shortened repeated wind-up, up to three pending presses within one combo, no automatic repeat on hold. Effects snap to the painted sword poses at full strength, then fade briefly; no interpolated floating movement. Checks include rapid input saturation and four-hit termination.
 
-Directional attack preview:
-A/D + J starts thrust (Sprite_Thrust.png); W + J starts rising cut (Sprite_RisingCut.png).
-W has priority over horizontal attack. When W and J are pressed in the same frame,
-rising cut suppresses jump; W alone still jumps. A W press before J can already jump.
-J without a direction retains the four-hit combo. Directional attacks do not queue combos.
-Preview buttons replay each effect separately; keys 5/6 work in art-preview mode.
-Timeline scrubbing keeps the selected directional attack for inspection.
-Existing sword poses are reused; these previews have no hitbox, damage or launch effect.
-Both transparent PNG assets were generated with built-in image_gen and copied into this folder.
+Smash preview (thrust and normal rising cut temporarily disabled):
+J always uses the four-hit combo. K / A/D+K uses a heavy side smash with 0.24s wind-up.
+W+K uses rising recovery: after 0.12s, launch at 12 units/s and carry the effect with Kain.
+Up smash is usable once per airtime and resets on landing. Horizontal air steering is reduced.
+W+K in the same input frame suppresses normal jump; W alone still jumps.
+Camera follows vertical movement smoothly. Existing finisher/rising art is reused for this prototype.
+Buttons 5/6 preview the smash visuals only; direct control W+K tests the actual rising motion.
+No hitbox/damage/knockback is connected. Previous thrust PNG remains available for later use.
+Checks cover rise, airborne reuse prevention and landing reset, as well as the basic combo.

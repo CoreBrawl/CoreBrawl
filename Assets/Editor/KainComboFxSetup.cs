@@ -94,7 +94,7 @@ public static class KainComboFxSetup
                 array.arraySize=index+1;
                 array.GetArrayElementAtIndex(index).objectReferenceValue=extra;
             }
-            string[] paths={ArtPath,"Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png","Assets/Art/KainComboFX/Sprite_Thrust.png","Assets/Art/KainComboFX/Sprite_RisingCut.png"};
+            string[] paths={ArtPath,"Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png","Assets/Art/KainComboFX/Sprite_RisingCut.png"};
             for(int i=0;i<paths.Length;i++)
             {
                 AssetDatabase.ImportAsset(paths[i]);
@@ -105,6 +105,7 @@ public static class KainComboFxSetup
                 importer.maxTextureSize=4096; importer.textureCompression=TextureImporterCompression.Uncompressed;
                 importer.SaveAndReimport();
                 var renderer=(SpriteRenderer)array.GetArrayElementAtIndex(i).objectReferenceValue;
+                if(i>=4) renderer.name=i==4?"VFX_SideSmash":"VFX_UpSmash";
                 renderer.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(paths[i]);
                 if(renderer.sprite==null) throw new Exception("Missing sprite: "+paths[i]);
                 EditorUtility.SetDirty(renderer);
