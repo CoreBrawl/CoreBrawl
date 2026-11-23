@@ -2,7 +2,14 @@ Kain combo FX preview
 
 Open Assets/Scenes/Test_KainComboFX.unity and press Play.
 The scene is deliberately excluded from build settings and the normal game flow.
-J replays all three hits. 1/2/3 replay one hit. Space pauses.
+Default mode is direct control. Click Game view after Play.
+Left/right arrows move; up jumps; hold down to drop through the raised platform.
+Double-tap a direction within 0.25 seconds to dash. H holds a tinted guard pose.
+J starts hit 1; press again during each hit to buffer hit 2 then hit 3.
+Holding J does not auto-repeat. Movement/facing is locked while attacking.
+K smash and I ultimate are not implemented in this isolated combo test.
+Replay combo switches to art-preview mode: J replays all hits, 1/2/3 replay one.
+Switch to manual returns to direct control. Space pauses either mode.
 The panel provides auto loop, facing flip, fighter visibility, playback speed and timeline scrubbing.
 This is an effect timing/shape preview, not a combat simulation: it has no damage or collision.
 The existing Kain sword poses are resequenced: horizontal cut -> reverse rising cut -> downward finisher.
@@ -31,3 +38,5 @@ Game-ready isolated sword VFX sprite attack THREE finishing downward cleave of c
 Continuous-combo validation: editor checks passed for hit boundaries, pose continuity,
 single-hit timing and sprite imports. Play-mode scrubbing confirmed the separate rising
 and finishing sprites render at their contact windows. Combat hitboxes are not changed.
+
+Manual checks cover buffered 2nd/3rd hits, combo ending, unbuffered stopping, jump landing and platform drop.

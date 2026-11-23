@@ -12,11 +12,22 @@ namespace CoreBrawl
         [SerializeField] Texture2D fighterAtlas;
         [SerializeField] TextAsset fighterData;
         [Header("Playback")]
-        [SerializeField] bool autoLoop = true;
+        [SerializeField] bool autoLoop = false;
         [SerializeField, Range(.1f, 1f)] float playbackSpeed = 1;
         [SerializeField] bool showFighter = true;
+        [Header("Interactive preview")]
+        [SerializeField] bool manualControl = true;
+        [SerializeField] float moveSpeed = 4;
+        [SerializeField] float jumpSpeed = 9;
         Sprite[] frames;
-        WarriorSprite animation;
+        bool attackPlaying, queuedAttack, shielding;
+        float verticalSpeed, horizontalInput, dashRemaining, lastTapTime = -1, dropTime;
+        int lastTapDirection;
+        const float Gravity = 22;
+        public static bool CanChain(int hit, bool queued) => queued && hit < 2;
+        public static bool IsDoubleTap(int direction, int previous, float interval)
+            => direction != 0 && direction == previous && interval >= 0 && interval <= .25f;
+        WarriorSprite warriorAnimation;
         float age;
         int selectedHit = -1;
         int facing = 1;
@@ -38,7 +49,7 @@ namespace CoreBrawl
 
         void Awake()
         {
-            animation = new WarriorSprite();
+            warriorAnimation = new WarriorSprite();
             var data = JsonUtility.FromJson<WarriorSprite.Sheet>(fighterData.text);
             frames = new Sprite[data.frames.Length];
             for(int i=0;i<frames.Length;i++)
@@ -46,11 +57,31 @@ namespace CoreBrawl
                 var r=data.frames[i].frame;
                 frames[i]=Sprite.Create(fighterAtlas,new Rect(r.x,fighterAtlas.height-r.y-r.h,r.w,r.h),new Vector2(.5f,.1f),r.h/3f);
             }
+            age=LoopDuration;
+            CreateFloor("Line_TestGround",-6,6,-.04f);
+            CreateFloor("Line_TestPlatform",-2,2,1.4f);
             Render();
+        }
+        void CreateFloor(string objectName,float left,float right,float height)
+        {
+            var line=new GameObject(objectName).AddComponent<LineRenderer>();
+            line.sharedMaterial=fighter.sharedMaterial;
+            line.startColor=line.endColor=new Color(.7f,.35f,.15f);
+            line.startWidth=line.endWidth=.035f;
+            line.positionCount=2;
+            line.SetPosition(0,new Vector3(left,height,0));
+            line.SetPosition(1,new Vector3(right,height,0));
         }
         void Update()
         {
-            var keys=Keyboard.current;
+            var keys=Application.isFocused?Keyboard.current:null;
+            if(manualControl)
+            {
+                if(keys!=null && keys.spaceKey.wasPressedThisFrame) paused=!paused;
+                if(!paused) StepManual(keys,Time.deltaTime*playbackSpeed);
+                Render();
+                return;
+            }
             if(keys!=null)
             {
                 if(keys.jKey.wasPressedThisFrame) Replay(-1);
@@ -63,15 +94,86 @@ namespace CoreBrawl
             if(autoLoop && age>=LoopDuration) age=Mathf.Repeat(age,LoopDuration);
             Render();
         }
-        void Replay(int hit) { selectedHit=hit; age=0; paused=false; }
+        void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; }
+        void StepManual(Keyboard keys,float dt)
+        {
+            bool grounded=verticalSpeed==0;
+            shielding=keys!=null && keys.hKey.isPressed && grounded && !attackPlaying;
+            horizontalInput=keys==null?0:(keys.rightArrowKey.isPressed?1:0)-(keys.leftArrowKey.isPressed?1:0);
+            int tap=keys==null?0:keys.rightArrowKey.wasPressedThisFrame?1:keys.leftArrowKey.wasPressedThisFrame?-1:0;
+            if(tap!=0)
+            {
+                if(!attackPlaying && !shielding && IsDoubleTap(tap,lastTapDirection,Time.time-lastTapTime)) dashRemaining=.16f;
+                lastTapDirection=tap; lastTapTime=Time.time;
+            }
+            if(!attackPlaying && !shielding && horizontalInput!=0) facing=(int)horizontalInput;
+            if(keys!=null && keys.upArrowKey.wasPressedThisFrame && grounded && !shielding) verticalSpeed=jumpSpeed;
+            if(keys!=null && keys.downArrowKey.isPressed && grounded && transform.position.y>0) dropTime=.25f;
+            if(keys!=null && keys.jKey.wasPressedThisFrame && !shielding)
+            {
+                if(!attackPlaying) { attackPlaying=true; selectedHit=0; age=0; dashRemaining=0; }
+                else queuedAttack=true;
+            }
+            if(attackPlaying)
+            {
+                age+=dt;
+                if(age>=HitDuration(selectedHit))
+                {
+                    if(CanChain(selectedHit,queuedAttack)) { age-=HitDuration(selectedHit); selectedHit++; }
+                    else { attackPlaying=false; age=LoopDuration; }
+                    queuedAttack=false;
+                }
+            }
+            else age+=dt;
+            var position=transform.position;
+            float previousY=position.y;
+            float speed=shielding || attackPlaying?0:dashRemaining>0?facing*moveSpeed*2.5f:horizontalInput*moveSpeed;
+            position.x=Mathf.Clamp(position.x+speed*dt,-4,4);
+            verticalSpeed-=Gravity*dt;
+            position.y+=verticalSpeed*dt;
+            float floor=dropTime<=0 && Mathf.Abs(position.x)<=2 && previousY>=1.4f && verticalSpeed<=0?1.4f:0;
+            if(position.y<=floor) { position.y=floor; verticalSpeed=0; }
+            transform.position=position;
+            dashRemaining=Mathf.Max(0,dashRemaining-dt);
+            dropTime=Mathf.Max(0,dropTime-dt);
+        }
+#if UNITY_EDITOR
+        public static void CheckManualSimulation()
+        {
+            var testObject=new GameObject("Controller_ManualCheck");
+            try
+            {
+                var preview=testObject.AddComponent<KainComboFxPreview>();
+                preview.attackPlaying=true; preview.selectedHit=0; preview.age=.37f; preview.queuedAttack=true;
+                preview.StepManual(null,.02f);
+                if(preview.selectedHit!=1 || !preview.attackPlaying) throw new System.Exception("Buffered second hit failed");
+                preview.age=.29f; preview.queuedAttack=true; preview.StepManual(null,.02f);
+                if(preview.selectedHit!=2) throw new System.Exception("Buffered third hit failed");
+                preview.age=.51f; preview.queuedAttack=true; preview.StepManual(null,.02f);
+                if(preview.attackPlaying) throw new System.Exception("Third hit did not finish");
+                preview.attackPlaying=true; preview.selectedHit=0; preview.age=.37f;
+                preview.StepManual(null,.02f);
+                if(preview.attackPlaying) throw new System.Exception("Unbuffered hit chained");
+                preview.verticalSpeed=preview.jumpSpeed;
+                for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
+                if(Mathf.Abs(testObject.transform.position.y-1.4f)>.001f) throw new System.Exception("Jump / platform landing failed");
+                preview.dropTime=.25f;
+                for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
+                if(testObject.transform.position.y!=0) throw new System.Exception("Platform drop failed");
+            }
+            finally { DestroyImmediate(testObject); }
+        }
+#endif
         void Render()
         {
             int active=selectedHit<0?ActiveHit(age):selectedHit;
             float local=HitAge(age,active,selectedHit);
-            bool attacking=local>=0 && local<HitDuration(active);
+            bool attacking=(!manualControl || attackPlaying) && local>=0 && local<HitDuration(active);
             fighter.enabled=showFighter;
             fighter.flipX=facing<0;
-            int frameIndex=attacking?AttackFrame(active,local):animation.FrameAt("Idle",age,true);
+            string idleAnimation=manualControl && verticalSpeed!=0?(verticalSpeed>0?"Jump":"Fall"):manualControl && horizontalInput!=0 && !shielding?"Run":"Idle";
+            int frameIndex=attacking?AttackFrame(active,local):warriorAnimation.FrameAt(idleAnimation,age,true);
+            fighter.color=shielding?new Color(.5f,.8f,1):Color.white;
             fighter.sprite=frames[frameIndex];
             for(int i=0;i<slashes.Length;i++)
             {
@@ -96,18 +198,27 @@ namespace CoreBrawl
 
         void OnGUI()
         {
-            GUI.Box(new Rect(16,16,410,235),"KAIN / COMBO FX LAB");
-            GUI.Label(new Rect(30,45,380,24),"J: full combo    1 / 2 / 3: single hit    Space: pause");
+            GUI.Box(new Rect(16,16,570,295),"KAIN / COMBO FX LAB");
+            GUI.Label(new Rect(30,45,540,24),manualControl?"Arrows: move / jump / drop   J, J, J: combo   H: guard":"J: full combo    1 / 2 / 3: single hit    Space: pause");
+            if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
+            {
+                manualControl=true; autoLoop=false; paused=false; attackPlaying=false;
+                queuedAttack=false; shielding=false; age=LoopDuration;
+            }
+            GUI.Label(new Rect(225,250,340,24),"Double-tap left/right: dash | Space: pause");
+            GUI.Label(new Rect(30,280,540,24),"K smash / I ultimate: not included in this combo test");
             if(GUI.Button(new Rect(30,75,115,28),"Replay combo")) Replay(-1);
             if(GUI.Button(new Rect(155,75,115,28),paused?"Resume":"Pause")) paused=!paused;
             if(GUI.Button(new Rect(280,75,125,28),"Flip direction")) facing=-facing;
+            GUI.enabled=!manualControl;
             autoLoop=GUI.Toggle(new Rect(30,115,170,24),autoLoop,"Auto loop");
+            GUI.enabled=true;
             showFighter=GUI.Toggle(new Rect(210,115,180,24),showFighter,"Show Kain");
             GUI.Label(new Rect(30,146,130,24),$"Speed: {playbackSpeed:0.00}x");
             playbackSpeed=GUI.HorizontalSlider(new Rect(170,155,230,20),playbackSpeed,.1f,1);
             GUI.Label(new Rect(30,178,370,24),"Scrub timeline (pauses playback)");
             float scrub=GUI.HorizontalSlider(new Rect(30,214,370,20),Mathf.Min(age,LoopDuration),0,LoopDuration);
-            if(Mathf.Abs(scrub-Mathf.Min(age,LoopDuration))>.001f) {age=scrub; paused=true; Render();}
+            if(Mathf.Abs(scrub-Mathf.Min(age,LoopDuration))>.001f) {manualControl=false; selectedHit=-1; age=scrub; paused=true; Render();}
         }
         void OnDestroy()
         {

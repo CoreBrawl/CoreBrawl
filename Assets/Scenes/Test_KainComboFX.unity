@@ -602,9 +602,12 @@ MonoBehaviour:
   - {fileID: 636898356}
   fighterAtlas: {fileID: 2800000, guid: 62a977c059f9bf44b87ba450d737c0f3, type: 3}
   fighterData: {fileID: 4900000, guid: 27ca53eee51715349904386d45a23b7e, type: 3}
-  autoLoop: 1
+  autoLoop: 0
   playbackSpeed: 1
   showFighter: 1
+  manualControl: 1
+  moveSpeed: 4
+  jumpSpeed: 8
 --- !u!4 &1949117520
 Transform:
   m_ObjectHideFlags: 0
