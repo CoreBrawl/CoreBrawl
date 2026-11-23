@@ -202,16 +202,16 @@ namespace CoreBrawl
                 slash.enabled=attacking && i==active && local>=start && local<end;
                 if(!slash.enabled) continue;
                 float progress=Mathf.InverseLerp(start,end,local);
-                float sweep=Mathf.SmoothStep(0,1,progress);
-                var grip=Vector2.Lerp(new Vector2(.56f,1.11f),i==2?new Vector2(-.14f,1.67f):new Vector2(.28f,.54f),sweep);
-                float angle=i==0?Mathf.Lerp(0,-35,sweep):i==1?Mathf.Lerp(20,0,sweep):i==2?Mathf.Lerp(-15,15,sweep):Mathf.Lerp(15,0,sweep);
+                // A slash is an instantaneous sword trail, not a projectile drifting between poses.
+                var grip=frameIndex==14?new Vector2(-.14f,1.67f):frameIndex==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
+                float angle=i==0?(frameIndex==15?0:-35):i==1?(frameIndex==15?20:0):i==2?(frameIndex==15?-15:15):(frameIndex==15?15:0);
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
                 slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
                 var bounds=slash.sprite.bounds.size;
                 float width=effect==2?5.2f:4.6f;
                 float height=effect==0?3.5f:4.2f;
                 slash.transform.localScale=new Vector3(facing*width/bounds.x,height/bounds.y,1);
-                slash.color=new Color(1,1,1,1-Mathf.InverseLerp(.65f,1,progress));
+                slash.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress)));
             }
         }
 
