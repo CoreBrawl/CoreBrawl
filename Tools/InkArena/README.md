@@ -63,7 +63,7 @@ Camera targets ignore zoom differences up to 0.06. Zoom changes are capped at 0.
 
 ## Ultimate core
 
-Training starts without an ultimate. After 15–25 seconds of active combat, the central reactor signals for 1.5 seconds and releases a 100 HP core. It drifts within x ±18 and y -0.5..4.3, receives directional hit impulses with damping, and changes artwork at 65 and 30 HP. The final damaging hit grants one ultimate. While it exists or an ultimate is held, no second core spawns. Consumption or loss on ring-out starts a fresh 15–25 second delay. Pausing, countdown and match end freeze the simulation. Reset discards all core state.
+Training starts without an ultimate. After 15–25 seconds of active combat, the central reactor signals for 1.5 seconds and releases a 100 HP core. It travels at up to 3 world units/second toward random destinations within x ±19 and y -0.4..6.8, keeping each destination until arrival (0.7 units) or a 16–20 second timeout. Hard bounds are x ±20 and y -0.5..7.5. It receives directional hit impulses with damping, and changes artwork at 65 and 30 HP. The final damaging hit grants one ultimate. While it exists or an ultimate is held, no second core spawns. Consumption or loss on ring-out starts a fresh 15–25 second delay. Pausing, countdown and match end freeze the simulation. Reset discards all core state.
 
 Character animation alpha and HUD plate alpha generate orange contour effects; the same animation frame is used for outline and character. The standalone silhouette shader is referenced through Resources for builds. Render textures are released when training closes. Core art lives in Resources/UltimateCore. This is the local training implementation; NGO LAN integration is separate.
 
