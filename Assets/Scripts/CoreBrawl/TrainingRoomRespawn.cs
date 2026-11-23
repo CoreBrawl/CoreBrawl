@@ -11,7 +11,7 @@ namespace CoreBrawl
             if(respawnPlatform==null) return;
             // Crop the transparent export padding so the deck meets the fighter's feet.
             var uv=new Rect(49f/2172,138f/724,2071f/2172,356f/724);
-            GUI.DrawTextureWithTexCoords(new Rect(position.x-90,position.y+33.8f,180,180*356f/2071),respawnPlatform,uv,true);
+            GUI.DrawTextureWithTexCoords(new Rect(position.x-72,position.y+33.8f,144,180*356f/2071),respawnPlatform,uv,true);
         }
     }
 }
