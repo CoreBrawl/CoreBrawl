@@ -1,0 +1,108 @@
+using System;
+using System.IO;
+using CoreBrawl;
+using UnityEditor;
+using UnityEngine;
+
+[InitializeOnLoad]
+public static class UltimateCoreChecks
+{
+    static UltimateCoreChecks() { EditorApplication.update+=Poll; }
+    static void Poll()
+    {
+        if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/Core.request")) return;
+        File.Delete("Temp/Core.request");
+        try { RunChecks(); File.WriteAllText("Temp/Core.result","PASS"); }
+        catch(Exception e) { File.WriteAllText("Temp/Core.result",e.ToString()); Debug.LogException(e); }
+    }
+    static void Check(bool condition,string message) { if(!condition) throw new Exception(message); }
+    static ArenaSimulation Fresh()
+    {
+        var sim=new ArenaSimulation {training=true,floatingCore=true};
+        sim.state.map=InkArenaLayout.MapId; sim.StartMatch(); sim.state.phase=2;
+        sim.state.players[0].x=-10; sim.state.players[1].x=10;
+        return sim;
+    }
+    static void Shot(ArenaSimulation sim,int owner,float damage,float direction)
+    {
+        sim.state.shots.Add(new Shot {owner=owner,x=sim.state.coreX-direction*.1f,y=sim.state.coreY,vx=direction,radius=.2f,damage=damage,life=1});
+        sim.Tick(.01f,default,default);
+    }
+    [MenuItem("Core Brawl/Check Ultimate Core")]
+    public static void RunChecks()
+    {
+        var sim=Fresh();
+        Check(sim.state.coreTimer>=15 && sim.state.coreTimer<=25,"Initial randomized delay");
+        Check(!sim.state.players[0].ultimate && !sim.state.players[1].ultimate,"No starting ultimate");
+        sim.state.phase=1; sim.state.countdown=3; float timer=sim.state.coreTimer;
+        sim.Tick(1,default,default); Check(sim.state.coreTimer==timer,"Countdown freezes core timer");
+        sim.state.phase=2; sim.state.coreTimer=.01f; sim.Tick(.02f,default,default);
+        Check(sim.state.coreHP==0 && sim.state.coreWindup==1.5f,"Windup before spawn");
+        for(int i=0;i<151;i++) sim.Tick(.01f,default,default);
+        Check(sim.state.coreHP==100,"Core spawns after windup");
+        Shot(sim,0,13,1); Check(sim.state.coreHP==87 && sim.state.coreVX>0,"Right hit damages and pushes right");
+        sim.state.coreVX=0; Shot(sim,1,13,-1);
+        Check(sim.state.coreHP==74 && sim.state.coreVX<0,"Left hit pushes left");
+        sim.state.coreX=20; sim.state.coreY=7.5f; sim.state.coreVX=5; sim.state.coreVY=5;
+        sim.Tick(.1f,default,default);
+        Check(sim.state.coreX<=20 && sim.state.coreY<=7.5f,"Core remains reachable inside arena");
+        Check(sim.state.coreVX<5,"Hit motion decays");
+        sim.state.coreX=0; sim.state.coreY=0;
+        Shot(sim,1,100,-1);
+        Check(sim.state.coreHP==0 && sim.state.players[1].ultimate && !sim.state.players[0].ultimate,"Last hitter alone owns ultimate");
+        sim.state.coreTimer=.01f;
+        for(int i=0;i<3000;i++) sim.Tick(.01f,default,default);
+        Check(sim.state.coreHP==0 && sim.state.coreWindup==0 && sim.state.players[1].ultimate,"No core during ownership");
+        sim.state.players[1].action=0; sim.state.players[1].stun=0;
+        sim.Tick(.01f,default,new Controls(0,ArenaSimulation.Ultimate));
+        sim.Tick(.01f,default,default);
+        Check(!sim.state.players[1].ultimate && sim.state.coreOwner==-1 && sim.state.coreTimer>=15 && sim.state.coreTimer<=25,"Consumption starts a fresh random delay");
+        sim=Fresh(); sim.state.coreHP=1; sim.state.coreY=0; Shot(sim,0,2,1);
+        sim.state.players[0].x=30; sim.Tick(.01f,default,default); sim.Tick(.01f,default,default);
+        Check(!sim.state.players[0].ultimate && sim.state.coreOwner==-1 && sim.state.coreTimer>=15,"Ring-out clears ownership and restarts delay");
+        sim.StartMatch(); Check(sim.state.coreOwner==-1 && sim.state.coreHP==0 && sim.state.coreBurst==0,"Reset clears core state");
+        sim=Fresh(); sim.state.coreHP=100; sim.state.coreX=6; sim.state.coreY=0;
+        var attacker=sim.state.players[0]; attacker.x=5; attacker.y=0; attacker.face=1;
+        attacker.action=ArenaSimulation.SlashAction; attacker.comboStep=1; attacker.actionAge=.24f;
+        sim.Tick(.01f,default,default);
+        Check(sim.state.coreHP==87 && sim.state.coreVX>0,"Melee hits the moving core position, away from map center");
+        sim=Fresh(); sim.state.coreHP=5; sim.state.coreY=0;
+        for(int owner=0;owner<2;owner++)
+            sim.state.shots.Add(new Shot {owner=owner,x=0,y=0,vx=1,radius=.2f,damage=10,life=1});
+        sim.Tick(.01f,default,default);
+        Check(sim.state.coreHP==0 && (sim.state.players[0].ultimate ^ sim.state.players[1].ultimate),"Two same-tick hits cannot grant two ultimates");
+        Check(UltimateCoreArt.DamageStage(100)==0 && UltimateCoreArt.DamageStage(65)==1 && UltimateCoreArt.DamageStage(30)==2,"Damage art thresholds");
+        using(var art=new UltimateCoreArt()) Check(art.IsReady,"Core textures and silhouette shader load");
+        // Fixed destinations make wide traversal coverage independent of random target selection.
+        foreach(float side in new[] {-1f,1f})
+        {
+            sim=Fresh(); sim.state.coreHP=100;
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            typeof(ArenaSimulation).GetField("coreTargetX",flags).SetValue(sim,19f*side);
+            typeof(ArenaSimulation).GetField("coreTargetY",flags).SetValue(sim,6.8f);
+            typeof(ArenaSimulation).GetField("coreTargetAge",flags).SetValue(sim,20f);
+            for(int i=0;i<390;i++) sim.Tick(1f/60,default,default);
+            Check(sim.state.coreX*side>17 && sim.state.coreY>5.5f,"Core travels to outer upper arena before changing destination");
+            for(int i=0;i<3600;i++)
+            {
+                sim.Tick(1f/60,default,default);
+                Check(Mathf.Abs(sim.state.coreX)<=20 && sim.state.coreY>=-.5f && sim.state.coreY<=7.5f,"Wandering stays inside bounds");
+            }
+        }
+        BattleHudSetup.RunChecks();
+        Debug.Log("Ultimate core checks PASS");
+    }
+}
+
+public sealed class UltimateCoreImport : AssetPostprocessor
+{
+    void OnPreprocessTexture()
+    {
+        if(!assetPath.StartsWith("Assets/Resources/UltimateCore/")) return;
+        var importer=(TextureImporter)assetImporter;
+        importer.textureType=TextureImporterType.Sprite; importer.spriteImportMode=SpriteImportMode.Single;
+        importer.alphaIsTransparency=true; importer.mipmapEnabled=false;
+        importer.npotScale=TextureImporterNPOTScale.None; importer.maxTextureSize=2048;
+        importer.textureCompression=TextureImporterCompression.Uncompressed;
+    }
+}

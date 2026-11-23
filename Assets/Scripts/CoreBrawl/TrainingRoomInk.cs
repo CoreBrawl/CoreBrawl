@@ -44,6 +44,7 @@ namespace CoreBrawl
                 float y=(540-Mathf.Repeat(t*54,370))*1.5f;
                 Box(x,y,2,3,new Color(1,.27f,.02f,.28f+.2f*Mathf.Sin(t)));
             }
+            DrawCore();
             DrawSwordEchoes();
             foreach(var shot in state.shots) DrawSwordWave(shot);
             for(int i=0;i<2;i++)
@@ -53,6 +54,8 @@ namespace CoreBrawl
                 if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
                 Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
                 if(p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
+                if(p.respawning) DrawRespawnPlatform(pos);
+                DrawUltimateOutline(p,pos,animation,elapsed);
                 sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint);
                 DrawSwordAction(p,pos);
                 Box(pos.x-25,pos.y-82,58,20,ink);
@@ -69,10 +72,13 @@ namespace CoreBrawl
             }
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             GUI.matrix=sceneMatrix;
+            DrawRingouts();
             if(battleHud != null && battleHud.IsReady)
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
                 battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
+                DrawUltimatePanel(24,me,false);
+                DrawUltimatePanel(836,target,true);
                 battleHud.Fighter(24,me,false,false);
                 battleHud.Fighter(836,target,true,false,BotEnabled);
             }
@@ -92,7 +98,7 @@ namespace CoreBrawl
                 {
                     if(Button(BotEnabled?"T  COM → 허수아비":"T  허수아비 → COM",230,375,230,31)) SetBot(!BotEnabled);
                     if(Button("R  초기화",470,375,145,31)) ResetTraining();
-                    if(Button("O  충전",625,375,140,31)) Refill();
+                    if(Button("O  스킬 초기화",625,375,140,31)) Refill();
                     if(Button("캐릭터 선택",775,375,230,31)) ReturnToSelection();
                     Text("A D 이동 · K 점프 · S+K ↓ · J 공격 · U 돌진 · L 회피 · I 궁극기",250,424,800,16,paper);
                 }
