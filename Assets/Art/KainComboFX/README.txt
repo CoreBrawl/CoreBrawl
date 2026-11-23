@@ -46,3 +46,13 @@ Second-cut sprite prompt (built-in image_gen, transparent background):
 Use this image as a STYLE reference for a NEW distinct second-hit sword slash sprite for a 2D sword combo. Keep thick ivory energy, vermilion orange rim, black woodcut scratches, sharp rough screenprint edges and transparent background. New silhouette: a powerful oblique saber sweep, a broad asymmetric scythe blade moving from upper left to lower right, short pointed tip at far right, several shorter tapering streaks trailing upper left. The main ribbon is diagonal and nearly straight with a subtle curved cutting front, not a circular parenthesis, not a rising double ribbon and not a vertical overhead cleave. Broad solid core, fast sharp second cut, no impact explosion, no sword, no character, no words. Square transparent canvas, generous empty margins on every edge. Single isolated game-ready sprite.
 
 Flow update: shortened repeated wind-up, up to three pending presses within one combo, no automatic repeat on hold. Effects snap to the painted sword poses at full strength, then fade briefly; no interpolated floating movement. Checks include rapid input saturation and four-hit termination.
+
+Directional attack preview:
+A/D + J starts thrust (Sprite_Thrust.png); W + J starts rising cut (Sprite_RisingCut.png).
+W has priority over horizontal attack. When W and J are pressed in the same frame,
+rising cut suppresses jump; W alone still jumps. A W press before J can already jump.
+J without a direction retains the four-hit combo. Directional attacks do not queue combos.
+Preview buttons replay each effect separately; keys 5/6 work in art-preview mode.
+Timeline scrubbing keeps the selected directional attack for inspection.
+Existing sword poses are reused; these previews have no hitbox, damage or launch effect.
+Both transparent PNG assets were generated with built-in image_gen and copied into this folder.

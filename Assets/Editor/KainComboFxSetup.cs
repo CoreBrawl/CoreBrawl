@@ -84,16 +84,18 @@ public static class KainComboFxSetup
             if(preview==null) throw new Exception("Preview controller missing");
             var serialized=new SerializedObject(preview);
             var array=serialized.FindProperty("slashes");
-            if(array.arraySize==3)
+            while(array.arraySize<6)
             {
+                int index=array.arraySize;
                 var original=(SpriteRenderer)array.GetArrayElementAtIndex(0).objectReferenceValue;
-                var fourth=UnityEngine.Object.Instantiate(original,original.transform.parent);
-                fourth.name="VFX_ComboSlash4"; fourth.sortingOrder=5; fourth.enabled=false;
-                array.arraySize=4;
-                array.GetArrayElementAtIndex(3).objectReferenceValue=fourth;
+                var extra=UnityEngine.Object.Instantiate(original,original.transform.parent);
+                extra.name=index==4?"VFX_Thrust":index==5?"VFX_RisingCut":"VFX_ComboSlash4";
+                extra.sortingOrder=2+index; extra.enabled=false;
+                array.arraySize=index+1;
+                array.GetArrayElementAtIndex(index).objectReferenceValue=extra;
             }
-            string[] paths={ArtPath,"Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png"};
-            for(int i=0;i<4;i++)
+            string[] paths={ArtPath,"Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png","Assets/Art/KainComboFX/Sprite_Thrust.png","Assets/Art/KainComboFX/Sprite_RisingCut.png"};
+            for(int i=0;i<paths.Length;i++)
             {
                 AssetDatabase.ImportAsset(paths[i]);
                 var importer=(TextureImporter)AssetImporter.GetAtPath(paths[i]);
