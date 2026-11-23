@@ -22,8 +22,6 @@ namespace CoreBrawl
         int facing = 1;
         bool paused;
         public const float HitSpacing = .48f;
-        public const float ContactTime = .18f;
-        public const float EffectDuration = .24f;
         public const float LoopDuration = 2.4f;
 
         public static float HitAge(float time, int hit, int selected)
@@ -64,20 +62,25 @@ namespace CoreBrawl
             bool attacking=local>=0 && local<HitSpacing;
             fighter.enabled=showFighter;
             fighter.flipX=facing<0;
-            fighter.sprite=frames[animation.FrameAt(attacking?"Slash":"Idle",attacking?local:age,!attacking)];
+            float frameTime=local*.5f/HitSpacing;
+            int frameIndex=animation.FrameAt(attacking?"Slash":"Idle",attacking?frameTime:age,!attacking);
+            fighter.sprite=frames[frameIndex];
             for(int i=0;i<slashes.Length;i++)
             {
-                float t=(HitAge(age,i,selectedHit)-ContactTime)/EffectDuration;
-                bool visible=t>=0 && t<1;
+                // The atlas holds wind-up through frame 14, contact at 15 and follow-through at 16.
+                // Anchor to those painted sword grips; never slide an independent effect across the actor.
+                bool visible=attacking && i==active && (frameIndex==15 || frameIndex==16);
                 var slash=slashes[i]; slash.enabled=visible;
                 if(!visible) continue;
-                float sweep=1-Mathf.Pow(1-t,3);
-                float size=i==2?1.25f:1;
-                slash.transform.localPosition=new Vector3(facing*(.85f+.55f*sweep),1.35f+(i==1?.18f:0),0);
-                float angle=i==0?Mathf.Lerp(20,-12,sweep):i==1?Mathf.Lerp(-22,16,sweep):Mathf.Lerp(40,-35,sweep);
-                slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
-                slash.transform.localScale=new Vector3(facing*size*Mathf.Lerp(.55f,1.1f,sweep),(i==1?-1:1)*size,1);
-                slash.color=new Color(1,1,1,Mathf.Clamp01(t/.08f)*(1-Mathf.SmoothStep(.25f,1,t)));
+                bool contact=frameIndex==15;
+                float size=i==2?1.12f:1;
+                var grip=contact?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
+                slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
+                slash.transform.localRotation=Quaternion.Euler(0,0,(contact?0:-35)*facing);
+                var bounds=slash.sprite.bounds.size;
+                slash.transform.localScale=new Vector3(facing*1.95f*size/bounds.x,2.15f*size/bounds.y,1);
+                float fade=contact?1:1-Mathf.Clamp01((frameTime-.29f)/.08f);
+                slash.color=new Color(1,1,1,fade);
             }
         }
         void OnGUI()

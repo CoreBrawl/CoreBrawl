@@ -7,13 +7,16 @@ The panel provides auto loop, facing flip, fighter visibility, playback speed an
 This is an effect timing/shape preview, not a combat simulation: it has no damage or collision.
 The existing Kain Slash animation is reused for all three swings; its baked-in sword effects remain visible.
 The new transparent slash sprite is rendered on separate VFX_ComboSlash1/2/3 objects,
-with alternating sweep angles, vertical flip on the second hit and a larger third hit.
-Each hit starts 0.48 seconds apart; the effect begins at 0.18 seconds and lasts 0.24 seconds.
+with positions and angles tied to the painted sword grip on atlas frames 15 and 16.
+All three swings follow the existing animation, without a mismatched reverse sweep.
+Each hit starts 0.48 seconds apart and maps to the full 0.5-second Slash animation.
+Frame 15 displays the broad contact arc; frame 16 rotates it down with the sword and fades it.
+Wind-up and recovery frames have no added effect. The third hit is 12 percent larger.
 The editor creation command refuses to overwrite an existing scene.
 
 Art generated with built-in image_gen; no CLI or external image API.
 Prompt:
-Use case: stylized-concept. Create ONE isolated game VFX sprite: a thin fast horizontal sword slash crescent for Kain's BASIC combo in a 2D side-view fighting game. Wide horizontal composition 3:1, fully transparent background, no text, no sheet, no frames, no characters, no weapon, no scenery. Shape: elegant elongated shallow crescent sweeping left to right, tapering long fine brush tails to the left, crisp upturned hooked tip to the right; ivory cutting edge, narrow vivid vermilion orange outer stroke, sparse tiny black ink flecks immediately along the slash. Hand inked woodcut / distressed screenprint art, drybrush torn edges but strong coherent silhouette. Restrained energy, NOT a huge ultimate explosion, no hazy clouds, no broad glow. Include small 10 percent transparent margin all sides. This single sprite will be rotated, stretched and faded for three successive sword swings in Unity.
+One single thick sword slash game VFX sprite on truly transparent background. Square canvas. A bold RIGHT-FACING CRESCENT slash: the shape of a closing parenthesis ), concave open side on the LEFT, convex cutting edge on the RIGHT. Broad vertical semicircular arc from upper left through far right middle to lower left, with sharp tapered horns. Thick sweeping ivory white blade-energy body with vermilion orange outer rim and rough black drybrush flecks. Solid broad central ribbon, 20 percent of overall effect diameter at thickest, not a thin line. Hand inked woodcut / screenprint graphic matching a black ivory orange sword fighting game. High contrast, rough tapered trailing brush tongues to the left, no blur, no bloom cloud, no text, no characters, no actual sword, no frame, no background. Effect fills central 80 percent of canvas with transparent margin. Symmetric upper and lower tips; strong readable broad slash silhouette suitable to attach directly around a sword's forward swing.
 
 Validation: Unity compiled and generated the scene successfully; asset and timing checks passed.
-Play-mode inspection confirmed first, reverse and finishing strokes, timeline scrubbing and facing flip.
+Revised play-mode inspection confirmed the broad contact arc, downward sword-following arc and disappearance on recovery.
