@@ -55,18 +55,35 @@ namespace CoreBrawl
         void DrawUltimateOutline(Fighter p,Vector2 pos,string animation,float elapsed)
         {
             if(coreArt?.warrior==null || !p.ultimate) return;
-            float strength=.7f+.2f*Mathf.Sin(Simulation.state.time*3);
+            float time=Simulation.state.time;
+            float strength=.7f+.2f*Mathf.Sin(time*3);
+            // A broad dim aura, orange edge, and fine hot edge share the exact animation frame.
+            for(int layer=0;layer<3;layer++)
             for(int k=0;k<8;k++)
             {
                 float a=k*Mathf.PI/4;
-                sprite.Draw(pos.x+Mathf.Cos(a)*2.3f,pos.y+33.8f+Mathf.Sin(a)*2.3f,
-                    InkArenaLayout.FighterSize,p.face,animation,elapsed,Fade(orange,strength),coreArt.warrior);
+                float radius=layer==0 ? 6 : layer==1 ? 3.3f : 1.3f;
+                Color color=layer==2 ? bladeLight : orange;
+                float alpha=layer==0 ? .09f : layer==1 ? strength*.8f : .75f;
+                sprite.Draw(pos.x+Mathf.Cos(a)*radius,pos.y+33.8f+Mathf.Sin(a)*radius,
+                    InkArenaLayout.FighterSize,p.face,animation,elapsed,Fade(color,alpha),coreArt.warrior);
             }
-            for(int k=0;k<4;k++)
+            // Short tapered tongues of ink rise beside the body, behind the fighter.
+            for(int k=0;k<6;k++)
             {
-                float age=Mathf.Repeat(Simulation.state.time*.7f+k*.25f,1);
-                var spark=pos+new Vector2(Mathf.Sin(k*9+age*3)*29,28-age*105);
-                Stroke(spark,spark+new Vector2(2,-5),2,Fade(orange,(1-age)*.8f));
+                float age=Mathf.Repeat(time*.55f+k/6f,1);
+                float side=k%2==0 ? -1 : 1;
+                var root=pos+new Vector2(side*(22+Mathf.Sin(k*7+age*5)*7),30-age*78);
+                float opacity=Mathf.Sin(age*Mathf.PI)*.65f;
+                for(int n=0;n<4;n++)
+                {
+                    float t=n/4f, next=(n+1)/4f;
+                    var from=root+new Vector2(side*Mathf.Sin(t*4+time*4+k)*6,-t*30);
+                    var to=root+new Vector2(side*Mathf.Sin(next*4+time*4+k)*6,-next*30);
+                    Beam(from,to,2.5f*(1-t),opacity*(1-t));
+                }
+                var spark=root+new Vector2(side*8,-34);
+                Stroke(spark,spark+new Vector2(side*2,-4),1.5f,Fade(bladeLight,opacity));
             }
         }
         void DrawUltimatePanel(float x,Fighter p,bool opponent)
@@ -74,14 +91,42 @@ namespace CoreBrawl
             if(!p.ultimate || coreArt==null) return;
             var texture=opponent?coreArt.opponentPanel:coreArt.panel;
             if(texture==null) return;
+            float time=Simulation.state.time;
             var old=GUI.color;
-            GUI.color=Fade(orange,.65f+.25f*Mathf.Sin(Simulation.state.time*3));
-            for(int i=0;i<8;i++)
+            try
             {
-                float a=i*Mathf.PI/4;
-                GUI.DrawTexture(new Rect(x+Mathf.Cos(a)*3,550+Mathf.Sin(a)*3,420,140),texture);
+                for(int layer=0;layer<2;layer++)
+                {
+                    GUI.color=Fade(orange,layer==0 ? .12f : .7f+.18f*Mathf.Sin(time*3));
+                    for(int i=0;i<8;i++)
+                    {
+                        float a=i*Mathf.PI/4, radius=layer==0?7:3;
+                        GUI.DrawTexture(new Rect(x+Mathf.Cos(a)*radius,550+Mathf.Sin(a)*radius,420,140),texture);
+                    }
+                }
+                // Two narrow highlights sweep across the real alpha silhouette, never across the text.
+                for(int runner=0;runner<2;runner++)
+                {
+                    float progress=Mathf.Repeat(time*.28f+runner*.5f,1);
+                    float width=36, offset=progress*(420-width);
+                    GUI.color=Fade(bladeLight,.9f*Mathf.Sin(progress*Mathf.PI));
+                    for(int i=0;i<8;i++)
+                    {
+                        float a=i*Mathf.PI/4;
+                        GUI.DrawTextureWithTexCoords(new Rect(x+offset+Mathf.Cos(a)*4,550+Mathf.Sin(a)*4,width,140),
+                            texture,new Rect(offset/420,0,width/420,1),true);
+                    }
+                }
             }
-            GUI.color=old;
+            finally { GUI.color=old; }
+            // Corner embers stay outside the number/name area.
+            for(int k=0;k<6;k++)
+            {
+                float age=Mathf.Repeat(time*.65f+k/6f,1);
+                float side=k%2==0 ? 14 : 398;
+                var point=new Vector2(x+side+Mathf.Sin(k*7+age*4)*8,675-age*52);
+                Beam(point,point+new Vector2(k%2==0?-3:3,-7),1.5f,Mathf.Sin(age*Mathf.PI)*.7f);
+            }
         }
     }
 }
