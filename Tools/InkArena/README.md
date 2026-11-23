@@ -2,7 +2,7 @@
 
 The selected training art direction is the ink silhouette warrior and industrial colosseum. TRAINING opens the ink warrior selection directly. The previous pixel warrior and A/B switch have been removed; historical versions remain in Git.
 
-Select WARRIOR, then start training. Controls follow the supplied keyboard layout: A/D or left/right move, J performs Iron Slash (13 damage), K double-jumps, L evades (1.2 s cooldown), U performs Breach Rush (22 damage, 3.5 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). S+K drops through upper platforms. O refills skills for practice, T toggles the dummy/bot, R resets, P pauses, F2 displays contact bounds, and Esc returns to selection. Space no longer jumps. Training has unlimited respawns and pauses when unfocused.
+Select WARRIOR, then start training. Controls follow the supplied keyboard layout: A/D or left/right move, J performs Iron Slash (13 damage), K double-jumps, L evades (1.2 s cooldown), U performs Breach Rush (22 damage, 3.5 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). S+K drops through upper platforms. O refills skills for practice, T toggles the dummy/bot, R resets, P pauses, F2 displays contact bounds, and Esc returns to selection. Space no longer jumps. Training starts with three stocks per fighter, ends when one fighter reaches zero, and pauses when unfocused. Restart restores all three stocks.
 
 `InkArenaLayout` converts measured foreground platform edges to simulation coordinates. All four platform tops are physical. Support towers and the central reactor are scenery. Multiplayer maps remain separate from this local training room.
 
@@ -20,7 +20,7 @@ The training renderer adds tapered ivory/orange slash arcs, movement-sampled rus
 
 ## Close-combat tuning
 
-The illustrated floor now spans 24 world units (previously 15); its four collision surfaces still align with the artwork. Fighters use 144-pixel canvases in the arena. Training knockback uses short, bounded pushes and lower launch heights, including at high accumulated damage. Normal matches retain their original launch scaling.
+The illustrated floor now spans 42 world units (previously 28); its four collision surfaces still align with the artwork. Fighters use 144-pixel canvases in the arena. Training knockback uses short, bounded pushes and lower launch heights, including at high accumulated damage. Normal matches retain their original launch scaling.
 
 The warrior bot shares the actual melee range and height constants. It approaches before attacking, predicts whether the target will leave reach during windup, faces nearby targets, and avoids rushing off the floor. The expanded arena also has updated recovery and ring-out bounds. Regression checks cover the former 2.1–2.5 dead zone, vertical separation, facing, approaching targets, high-damage knockback and platform drop-through.
 
@@ -49,3 +49,13 @@ The poster layout uses tightly bounded imported sprites for the title, labels an
 Typography atlas generated with the built-in imagegen tool. Prompt: Create ONLY a transparent PNG typography sprite atlas for this game UI. No background, no panels, no decoration. Match reference tall bold condensed distressed black ink uppercase lettering. Canvas landscape 1536x1024 divided into EXACTLY 3 columns and 4 rows of equal invisible cells. Each cell contains centered text with generous empty margin. No visible grid. Row 1: KAIN, RANDOM, ?. Row 2: P1, P2, P3. Row 3: P4, SELECTING, COM. Row 4: ..., NOT IN USE, TRAINING. All text black, distressed paper-print holes transparent. Words fit their cells, no overlap. KAIN and RANDOM particularly tall compressed heavy block letterforms like STRIKER and RUNNER in reference. Exact spelling. This is an asset atlas, not a full UI mockup.
 
 Title paint uses separate Image_TitlePaintLeft.png and Image_TitlePaintRight.png transparent sprites. Generated with built-in imagegen using the supplied selection mockup as reference. Prompt: Extract only the orange stain beside SELECT FIGHTER, preserving its broad dense stamped silhouette, irregular edges, diagonal negative-space fissures and worn screenprint texture; transparent background, no text, crown, paper, black ink, shadow, glow or thin brush swipes. Left: chunky upper-right mass and low-left lobe. Right: wide squat lobes. These are regenerated approximations, not pixel-exact source cutouts.
+
+## Training countdown and camera
+
+Training entry, reset and COM switching start a 3-second countdown (3 / 2 / 1, then BRAWL). Player and COM cannot move or attack during it; pause and focus loss also pause the countdown. The floor is now 42 units wide, up from 28. Platform art and collision share the same projection.
+
+The current arena renderer follows the two fighters with a bounded view transform: 0.667x to 1.08x, damped zoom-out (0.95 s) and zoom-in (1.35 s). Horizontal and vertical separation both affect framing; the view stays inside the illustrated arena, including its recovery margin. HUD and countdown remain at a fixed scale. This is training-only; the LAN Game scene is unchanged.
+
+The training arena now spans 42 world units (1.5× the previous 28). The existing artwork is drawn on a 1920×1080 arena canvas, and collision edges use the same projection. Fighters retain their size and movement speed. Side platforms spread outward; use double jumps to reach them, then jump to the top platform. Camera zoom ranges from 2/3 to 1.08 and clamps to the expanded arena; HUD remains at 1280×720.
+
+Camera targets ignore zoom differences up to 0.06. Zoom changes are capped at 0.22 per second; midpoint tracking uses 0.6-second damping. Wider framing tolerates ordinary jumps without zooming. Reset clears both zoom and position smoothing velocities.

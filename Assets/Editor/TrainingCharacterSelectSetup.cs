@@ -274,6 +274,19 @@ public static class TrainingCharacterSelectSetup
             else page.StartTraining();
             if(!room.InArena || !room.BotEnabled || page.gameObject.activeSelf)
                 throw new Exception("Training/COM did not start with selection hidden.");
+            var combat=room.Simulation.state;
+            if(combat.phase!=1 || combat.countdown!=3) throw new Exception("Training must start with a three-second countdown.");
+            float startX=combat.players[0].x, enemyX=combat.players[1].x;
+            var heldInput=new Controls(1,ArenaSimulation.Attack | ArenaSimulation.Jump);
+            for(int tick=0;tick<5;tick++) room.Step(heldInput,.5f);
+            if(combat.phase!=1 || combat.players[0].x!=startX || combat.players[1].x!=enemyX
+                || combat.players[0].action!=0 || combat.players[1].damage!=0 || combat.time!=0)
+                throw new Exception("Countdown allowed player/COM movement or combat.");
+            room.Step(heldInput,.5f);
+            if(combat.phase!=2 || combat.players[0].x!=startX)
+                throw new Exception("Countdown did not unlock at three seconds.");
+            room.Step(new Controls(1,0),1f/60);
+            if(combat.players[0].x<=startX) throw new Exception("Player remained locked after countdown.");
             room.ReturnToSelection();
             if(room.InArena || !page.gameObject.activeInHierarchy || !room.WarriorSelected
                 || !page.readyStamp.activeSelf || !page.portraitSelected.activeSelf || !page.startButton.interactable)

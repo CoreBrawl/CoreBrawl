@@ -24,13 +24,12 @@ namespace CoreBrawl
         TrainingCharacterSelect selection;
         TitleScreen titleScreen;
         bool canvasWasEnabled, titleWasEnabled, paused, showHitboxes;
-        float oldFixedDelta, ultimateCooldown, lastDamage, comboAge, comboDamage, hitFlash;
-        int comboHits, bufferedButtons, lastEvent;
+        float oldFixedDelta, ultimateCooldown, lastDamage, comboAge, hitFlash;
+        int bufferedButtons, lastEvent;
         WarriorSprite sprite;
         GUIStyle label;
         AudioSource audioSource;
         AudioClip impact;
-        string lastAction = "READY";
 
         public static TrainingRoom Open(ModeSelectionScreen owner)
         {
@@ -57,6 +56,7 @@ namespace CoreBrawl
         {
             Instance = this;
             sprite = new WarriorSprite();
+            battleHud = new BattleHudArt();
             inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
             inkStage = Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
             oldFixedDelta = Time.fixedDeltaTime;
@@ -89,15 +89,18 @@ namespace CoreBrawl
             Simulation.state.map = InkArenaLayout.MapId;
             Simulation.StartMatch();
             var state = Simulation.state;
-            state.phase = 2; state.coreTimer = 99999; state.notice = "TRAINING";
+            state.coreTimer = 99999; state.notice = "GET READY";
             for (int i = 0; i < 2; i++)
             {
                 var p = state.players[i];
                 p.x = i == 0 ? -2 : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
+            cameraZoom = cameraZoomTarget = 1;
+            cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
+            cameraCenter = TrainingArenaCamera.Center(World(0,-1.35f),cameraZoom);
             state.players[0].ultimate = true;
-            ultimateCooldown = comboAge = comboDamage = lastDamage = hitFlash = 0;
-            comboHits = lastEvent = bufferedButtons = 0; lastAction = "READY";
+            ultimateCooldown = comboAge = lastDamage = hitFlash = 0;
+            lastEvent = bufferedButtons = 0;
         }
         public void SetBot(bool enabled) { BotEnabled = enabled; ResetTraining(); }
         public void Refill()
@@ -128,7 +131,7 @@ namespace CoreBrawl
             if (k.tKey.wasPressedThisFrame) SetBot(!BotEnabled);
             if (k.oKey.wasPressedThisFrame) Refill();
             if (k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
-            if (paused) { bufferedButtons = 0; return; }
+            if (paused || Simulation.state.phase != 2) { bufferedButtons = 0; return; }
             // Keep short key presses between render and physics ticks.
             if (k.kKey.wasPressedThisFrame) bufferedButtons |= (k.sKey.isPressed || k.downArrowKey.isPressed) ? ArenaSimulation.Drop : ArenaSimulation.Jump;
             if (k.jKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Attack;
@@ -155,9 +158,18 @@ namespace CoreBrawl
 
         public void Step(Controls input, float dt)
         {
+            if(Simulation.state.phase==3) return;
+            UpdateArenaCamera(dt);
+            if(Simulation.state.phase == 1)
+            {
+                Simulation.Tick(dt, default, default);
+                bufferedButtons = 0;
+                return;
+            }
             var p = Simulation.state.players[0];
             bool charged = p.ultimate;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
+            if(Simulation.state.phase==3) return;
             if (charged && !p.ultimate && p.action == ArenaSimulation.UltimateAction) ultimateCooldown = 8;
             if (!p.ultimate)
             {
@@ -168,15 +180,13 @@ namespace CoreBrawl
             var target = Simulation.state.players[1];
             if (target.damage > lastDamage)
             {
-                if (comboAge > 1.5f) { comboHits = 0; comboDamage = 0; }
-                comboDamage += target.damage - lastDamage; comboHits++; comboAge = 0; hitFlash = .13f;
+                comboAge = 0; hitFlash = .13f;
                 audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
                 audioSource.PlayOneShot(impact);
             }
             lastDamage = target.damage; comboAge += dt; hitFlash -= dt;
-            if (p.action != 0) lastAction = p.action == 1 ? "IRON SLASH "+p.comboStep+" / 3" : p.action == 2 ? "BREACH RUSH" : p.action == 3 ? "EVADE" : "CORE BREAKER";
             if (Simulation.state.eventId != lastEvent) lastEvent = Simulation.state.eventId;
-            // The stationary target returns after knockback; no stock limit in the training simulation.
+            // The stationary target returns after knockback between hits.
             if (!BotEnabled && target.stun <= 0 && target.grounded && Mathf.Abs(target.vx) < .1f && comboAge > 1.2f)
             { target.x = 2; target.y = -1.35f; target.face = -1; }
         }

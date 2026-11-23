@@ -22,18 +22,34 @@ public static class InkArenaChecks
         Check(stage.width==1671 && stage.height==941,"foreground dimensions match collision measurements");
         var platforms=ArenaSimulation.Platforms(InkArenaLayout.MapId,0);
         Check(platforms.Count==4,"Ink arena has four physical platforms");
-        Check(Mathf.Abs(platforms[0].y+2)<.001f && Mathf.Abs(platforms[0].w-24)<.001f,"Ink arena ground is 60 percent wider with unchanged landing height");
+        Check(Mathf.Abs(platforms[0].y+2)<.001f && Mathf.Abs(platforms[0].w-42)<.001f,"Ink arena ground spans 42 units with unchanged landing height");
         float[] expectedTop={519,323,350,255};
         for(int i=0;i<platforms.Count;i++)
         {
             var platform=platforms[i];
             var point=InkArenaLayout.World(platform.x,platform.y);
-            Check(Mathf.Abs(point.y-expectedTop[i]*720/941)<.01f,"surface "+i+" aligns with illustration");
+            Check(Mathf.Abs(point.y-expectedTop[i]*InkArenaLayout.CanvasHeight/941)<.01f,"surface "+i+" aligns with illustration");
             var sim=new ArenaSimulation { training=true }; sim.state.map=InkArenaLayout.MapId; sim.StartMatch(); sim.state.phase=2;
             var p=sim.state.players[0]; p.x=platform.x; p.y=platform.y+1; p.vy=-1; p.invincible=0;
             sim.state.players[1].x=6;
             for(int f=0;f<12;f++) sim.Tick(1f/60,default,default);
             Check(p.grounded && Mathf.Abs(p.y-.65f-platform.y)<.001f,"fighter lands on illustrated surface "+i);
+        }
+        Check(platforms[1].x < -9 && platforms[2].x > 10,"side platforms are spread across the larger arena");
+        for(int i=1;i<platforms.Count;i++)
+        {
+            var sim=new ArenaSimulation { training=true }; sim.state.map=InkArenaLayout.MapId; sim.StartMatch(); sim.state.phase=2;
+            var p=sim.state.players[0]; p.x=platforms[i].x;
+            // Reach side platforms from the floor, then the top from a side platform.
+            p.y=(i==3 ? platforms[1].y : platforms[0].y)+.65f; p.grounded=true; p.invincible=10;
+            sim.state.players[1].x=-18;
+            bool landed=false;
+            for(int f=0;f<150;f++)
+            {
+                sim.Tick(1f/60,new Controls(0,f==0 || f==26 ? ArenaSimulation.Jump : 0),default);
+                if(p.grounded && Mathf.Abs(p.y-platforms[i].y-.65f)<.001f) {landed=true;break;}
+            }
+            Check(landed,"double jump reaches enlarged platform "+i);
         }
         var a=ArenaSimulation.Platforms(0,0);
         Check(a.Count==4 && a[1].x==-4.8f && a[1].y==.5f && a[3].y==3,"Multiplayer platform layout remains unchanged");
@@ -69,6 +85,36 @@ public static class InkArenaChecks
                 }
                 Check(aligned,"effect endpoints and thickness align at "+viewport+", facing "+face+", shake "+shake);
             }
+        }
+        var closeA=InkArenaLayout.World(-2,-1.35f); var closeB=InkArenaLayout.World(2,-1.35f);
+        float closeZoom=TrainingArenaCamera.Zoom(closeA,closeB);
+        float farZoom=TrainingArenaCamera.Zoom(InkArenaLayout.World(-20,-1.35f),InkArenaLayout.World(20,-1.35f));
+        Check(closeZoom>farZoom && closeZoom<=TrainingArenaCamera.MaxZoom && Mathf.Approximately(farZoom,TrainingArenaCamera.MinZoom),"distance zooms in nearby and out at opposite arena edges");
+        Check(TrainingArenaCamera.Zoom(new Vector2(600,10),new Vector2(600,950))==TrainingArenaCamera.MinZoom,"vertical separation also zooms out");
+        float stable=TrainingArenaCamera.Zoom(Vector2.zero,new Vector2(900,0));
+        Check(TrainingArenaCamera.TargetZoom(Vector2.zero,new Vector2(905,0),stable)==stable,"minor spacing changes keep the zoom target stable");
+        Check(TrainingArenaCamera.Zoom(Vector2.zero,new Vector2(200,200))==TrainingArenaCamera.MaxZoom,"ordinary jumps do not trigger zoom-out");
+        foreach(float dt in new[]{1f/30,1f/60,1f/120})
+        foreach(float target in new[]{TrainingArenaCamera.MinZoom,TrainingArenaCamera.MaxZoom})
+        {
+            float zoom=1,velocity=0; bool bounded=true,monotonic=true;
+            for(int frame=0;frame<Mathf.RoundToInt(8/dt);frame++)
+            {
+                float next=TrainingArenaCamera.SmoothZoom(zoom,target,ref velocity,dt);
+                bounded &= Mathf.Abs(next-zoom)<=.22f*dt+.0001f;
+                monotonic &= next>=Mathf.Min(zoom,target)-.0001f && next<=Mathf.Max(zoom,target)+.0001f;
+                zoom=next;
+            }
+            Check(bounded && monotonic && Mathf.Abs(zoom-target)<.005f,"zoom is speed-limited, monotonic and settles at "+dt+" / "+target);
+        }
+        foreach(float zoom in new[]{TrainingArenaCamera.MinZoom,1f,TrainingArenaCamera.MaxZoom})
+        foreach(var point in new[]{Vector2.zero,new Vector2(640,360),new Vector2(InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight),new Vector2(-400,1500)})
+        {
+            var center=TrainingArenaCamera.Center(point,zoom);
+            var matrix=TrainingArenaCamera.Matrix(center,zoom);
+            var left=matrix.MultiplyPoint3x4(Vector3.zero);
+            var right=matrix.MultiplyPoint3x4(new Vector3(InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,0));
+            Check(left.x<=.01f && left.y<=.01f && right.x>=1279.99f && right.y>=719.99f,"camera stays inside arena at "+point+" / "+zoom);
         }
         Directory.CreateDirectory("Builds"); File.WriteAllLines("Builds/ink-arena-checks.txt",passed);
         Debug.Log("Ink arena: "+passed.Count+" checks passed.");

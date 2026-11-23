@@ -182,7 +182,7 @@ namespace CoreBrawl
                 if (Mathf.Abs(p.x) > (state.map == InkArenaLayout.MapId ? InkArenaLayout.Width*.5f+4 : 13.8f) || p.y < -7.5f || p.y > 11)
                 {
                     Flash(Mathf.Clamp(p.x, -12, 12), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
-                    if (!training) p.stocks--;
+                    p.stocks--;
                     Event("P" + (i + 1) + " RING OUT");
                     if (p.stocks <= 0) { state.winner = 1 - i; state.phase = 3; Event("P" + (2 - i) + " WINS"); return; }
                     Respawn(i);
