@@ -99,16 +99,16 @@ namespace CoreBrawl
         {
             bool grounded=verticalSpeed==0;
             shielding=keys!=null && keys.hKey.isPressed && grounded && !attackPlaying;
-            horizontalInput=keys==null?0:(keys.rightArrowKey.isPressed?1:0)-(keys.leftArrowKey.isPressed?1:0);
-            int tap=keys==null?0:keys.rightArrowKey.wasPressedThisFrame?1:keys.leftArrowKey.wasPressedThisFrame?-1:0;
+            horizontalInput=keys==null?0:(keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0);
+            int tap=keys==null?0:keys.dKey.wasPressedThisFrame?1:keys.aKey.wasPressedThisFrame?-1:0;
             if(tap!=0)
             {
                 if(!attackPlaying && !shielding && IsDoubleTap(tap,lastTapDirection,Time.time-lastTapTime)) dashRemaining=.16f;
                 lastTapDirection=tap; lastTapTime=Time.time;
             }
             if(!attackPlaying && !shielding && horizontalInput!=0) facing=(int)horizontalInput;
-            if(keys!=null && keys.upArrowKey.wasPressedThisFrame && grounded && !shielding) verticalSpeed=jumpSpeed;
-            if(keys!=null && keys.downArrowKey.isPressed && grounded && transform.position.y>0) dropTime=.25f;
+            if(keys!=null && keys.wKey.wasPressedThisFrame && grounded && !shielding) verticalSpeed=jumpSpeed;
+            if(keys!=null && keys.sKey.isPressed && grounded && transform.position.y>0) dropTime=.25f;
             if(keys!=null && keys.jKey.wasPressedThisFrame && !shielding)
             {
                 if(!attackPlaying) { attackPlaying=true; selectedHit=0; age=0; dashRemaining=0; }
@@ -199,13 +199,13 @@ namespace CoreBrawl
         void OnGUI()
         {
             GUI.Box(new Rect(16,16,570,295),"KAIN / COMBO FX LAB");
-            GUI.Label(new Rect(30,45,540,24),manualControl?"Arrows: move / jump / drop   J, J, J: combo   H: guard":"J: full combo    1 / 2 / 3: single hit    Space: pause");
+            GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: jump  S: drop   J, J, J: combo   H: guard":"J: full combo    1 / 2 / 3: single hit    Space: pause");
             if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
             {
                 manualControl=true; autoLoop=false; paused=false; attackPlaying=false;
                 queuedAttack=false; shielding=false; age=LoopDuration;
             }
-            GUI.Label(new Rect(225,250,340,24),"Double-tap left/right: dash | Space: pause");
+            GUI.Label(new Rect(225,250,340,24),"Double-tap A/D: dash | Space: pause");
             GUI.Label(new Rect(30,280,540,24),"K smash / I ultimate: not included in this combo test");
             if(GUI.Button(new Rect(30,75,115,28),"Replay combo")) Replay(-1);
             if(GUI.Button(new Rect(155,75,115,28),paused?"Resume":"Pause")) paused=!paused;

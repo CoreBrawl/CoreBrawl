@@ -3,8 +3,8 @@ Kain combo FX preview
 Open Assets/Scenes/Test_KainComboFX.unity and press Play.
 The scene is deliberately excluded from build settings and the normal game flow.
 Default mode is direct control. Click Game view after Play.
-Left/right arrows move; up jumps; hold down to drop through the raised platform.
-Double-tap a direction within 0.25 seconds to dash. H holds a tinted guard pose.
+A/D move; W jumps; hold S to drop through the raised platform.
+Double-tap A or D within 0.25 seconds to dash. H holds a tinted guard pose.
 J starts hit 1; press again during each hit to buffer hit 2 then hit 3.
 Holding J does not auto-repeat. Movement/facing is locked while attacking.
 K smash and I ultimate are not implemented in this isolated combo test.
