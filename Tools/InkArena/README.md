@@ -2,7 +2,7 @@
 
 The selected training art direction is the ink silhouette warrior and industrial colosseum. TRAINING opens the ink warrior selection directly. The previous pixel warrior and A/B switch have been removed; historical versions remain in Git.
 
-Select WARRIOR, then start training. Controls follow the supplied keyboard layout: A/D or left/right move, J performs Iron Slash (13 damage), K double-jumps, L evades (1.2 s cooldown), U performs Breach Rush (22 damage, 3.5 s cooldown), and I fires Core Breaker (42 damage, eight-second training recharge). S+K drops through upper platforms. O refills skills for practice, T toggles the dummy/bot, R resets, P pauses, F2 displays contact bounds, and Esc returns to selection. Space no longer jumps. Training starts with three stocks per fighter, ends when one fighter reaches zero, and pauses when unfocused. Restart restores all three stocks.
+Select WARRIOR, then start training. Controls follow the supplied keyboard layout: A/D or left/right move, J performs Iron Slash (13 damage), K double-jumps, L evades (1.2 s cooldown), U performs Breach Rush (22 damage, 3.5 s cooldown), and I fires Core Breaker (42 damage, requires the last hit on the floating core). S+K drops through upper platforms. O resets basic skill cooldowns for practice, T toggles the dummy/bot, R resets, P pauses, F2 displays contact bounds, and Esc returns to selection. Space no longer jumps. Training starts with three stocks per fighter, ends when one fighter reaches zero, and pauses when unfocused. Restart restores all three stocks.
 
 `InkArenaLayout` converts measured foreground platform edges to simulation coordinates. All four platform tops are physical. Support towers and the central reactor are scenery. Multiplayer maps remain separate from this local training room.
 
@@ -59,3 +59,12 @@ The current arena renderer follows the two fighters with a bounded view transfor
 The training arena now spans 42 world units (1.5× the previous 28). The existing artwork is drawn on a 1920×1080 arena canvas, and collision edges use the same projection. Fighters retain their size and movement speed. Side platforms spread outward; use double jumps to reach them, then jump to the top platform. Camera zoom ranges from 2/3 to 1.08 and clamps to the expanded arena; HUD remains at 1280×720.
 
 Camera targets ignore zoom differences up to 0.06. Zoom changes are capped at 0.22 per second; midpoint tracking uses 0.6-second damping. Wider framing tolerates ordinary jumps without zooming. Reset clears both zoom and position smoothing velocities.
+
+
+## Ultimate core
+
+Training starts without an ultimate. After 15–25 seconds of active combat, the central reactor signals for 1.5 seconds and releases a 100 HP core. It drifts within x ±18 and y -0.5..4.3, receives directional hit impulses with damping, and changes artwork at 65 and 30 HP. The final damaging hit grants one ultimate. While it exists or an ultimate is held, no second core spawns. Consumption or loss on ring-out starts a fresh 15–25 second delay. Pausing, countdown and match end freeze the simulation. Reset discards all core state.
+
+Character animation alpha and HUD plate alpha generate orange contour effects; the same animation frame is used for outline and character. The standalone silhouette shader is referenced through Resources for builds. Render textures are released when training closes. Core art lives in Resources/UltimateCore. This is the local training implementation; NGO LAN integration is separate.
+
+Run Core Brawl > Check Ultimate Core for spawn timing, hit direction, damage, arena bounds, last-hit ownership, consumption, ring-out, reset, asset loading and existing HUD/arena/combat checks.

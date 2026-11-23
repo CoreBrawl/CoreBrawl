@@ -34,6 +34,8 @@ namespace CoreBrawl
         public List<Pulse> pulses = new List<Pulse>();
         public int phase, map, winner = -1, eventId;
         public float time, countdown, coreTimer = 12, coreHP;
+        public float coreX, coreY = 1.3f, coreVX, coreVY, coreWindup, coreHitFlash, coreBurst;
+        public int coreOwner = -1;
         public string notice = "CHOOSE YOUR FIGHTER";
     }
     public struct Platform
@@ -51,7 +53,7 @@ namespace CoreBrawl
     }
 
     // Entire match is simulated by the host; clients only submit controls.
-    public class ArenaSimulation
+    public partial class ArenaSimulation
     {
         public const int Jump = 1, Attack = 2, Special = 4, Dash = 8, Ultimate = 16, Drop = 32;
         public static readonly string[] Names = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
@@ -90,6 +92,7 @@ namespace CoreBrawl
             state = new MatchState { map = map, phase = 1, countdown = 3, notice = "GET READY" };
             state.players[0].job = a; state.players[1].job = b;
             Respawn(0); Respawn(1);
+            if (floatingCore) state.coreTimer = NextCoreDelay();
         }
         public void Lobby()
         {
@@ -108,8 +111,8 @@ namespace CoreBrawl
         public Controls Bot(int i)
         {
             var p = state.players[i]; var e = state.players[1 - i];
-            float tx = state.coreHP > 0 ? 0 : e.x;
-            float ty = state.coreHP > 0 ? 1.4f : e.y;
+            float tx = state.coreHP > 0 ? state.coreX : e.x;
+            float ty = state.coreHP > 0 ? state.coreY : e.y;
             if (p.job == 0) return WarriorBot(i, tx, ty);
             float dx = tx - p.x;
             int buttons = 0;
@@ -163,7 +166,8 @@ namespace CoreBrawl
             if (state.phase != 2) return;
             state.time += dt;
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
-            if (state.coreHP <= 0) { state.coreTimer -= dt; if (state.coreTimer <= 0) { state.coreHP = 100; Event("CORE ONLINE  /  LAST HIT CLAIMS IT"); } }
+            if (floatingCore) TickCore(dt);
+            else if (state.coreHP <= 0) { state.coreTimer -= dt; if (state.coreTimer <= 0) { state.coreHP = 100; Event("CORE ONLINE  /  LAST HIT CLAIMS IT"); } }
             Move(0, a, dt); Move(1, b, dt);
             for (int n = state.shots.Count - 1; n >= 0; n--)
             {
@@ -172,8 +176,8 @@ namespace CoreBrawl
                 var target = state.players[1 - s.owner];
                 if (SegmentDistance(target.x, target.y, ox, oy, s.x, s.y) < s.radius + .6f && target.invincible <= 0)
                 { Hit(s.owner, 1 - s.owner, s.damage, s.force, s.vx == 0 ? Mathf.Sign(target.x - ox) : Mathf.Sign(s.vx)); s.life = 0; }
-                else if (state.coreHP > 0 && SegmentDistance(0, 1.3f, ox, oy, s.x, s.y) < s.radius + .65f)
-                { CoreHit(s.owner, s.damage); s.life = 0; }
+                else if (state.coreHP > 0 && SegmentDistance(state.coreX, state.coreY, ox, oy, s.x, s.y) < s.radius + .65f)
+                { CoreHit(s.owner, s.damage, new Vector2(s.vx,s.vy)); s.life = 0; }
                 if (s.life <= 0) { Flash(s.x, s.y, s.radius + .3f, s.style); state.shots.RemoveAt(n); }
             }
             for (int i = 0; i < 2; i++)
@@ -304,14 +308,14 @@ namespace CoreBrawl
             var p = state.players[i]; var t = state.players[1 - i];
             Flash(p.x + p.face * range * .55f, p.y, range * .7f, p.job + 2);
             if ((t.x - p.x) * p.face >= -.4f && Mathf.Abs(t.x - p.x) < range && Mathf.Abs(t.y - p.y) < MeleeHeight) Hit(i, 1 - i, damage, force, p.face);
-            if (state.coreHP > 0 && -p.x * p.face >= -.4f && Mathf.Abs(p.x) < range + .3f && Mathf.Abs(p.y - 1.3f) < 1.6f) CoreHit(i, damage);
+            if (state.coreHP > 0 && (state.coreX-p.x) * p.face >= -.4f && Mathf.Abs(state.coreX-p.x) < range + .3f && Mathf.Abs(p.y - state.coreY) < 1.6f) CoreHit(i, damage, new Vector2(p.face,.15f));
         }
         void Area(int i, float x, float y, float r, float damage, float force)
         {
             Flash(x, y, r, state.players[i].job + 2);
             var t = state.players[1 - i];
             if (Vector2.Distance(new Vector2(t.x, t.y), new Vector2(x, y)) < r + .5f) Hit(i, 1 - i, damage, force, t.x >= x ? 1 : -1);
-            if (state.coreHP > 0 && Vector2.Distance(new Vector2(0, 1.3f), new Vector2(x, y)) < r + .5f) CoreHit(i, damage);
+            if (state.coreHP > 0 && Vector2.Distance(new Vector2(state.coreX, state.coreY), new Vector2(x, y)) < r + .5f) CoreHit(i, damage, new Vector2(state.coreX-x,state.coreY-y));
         }
         void UltimateWith(int i)
         {
@@ -343,9 +347,16 @@ namespace CoreBrawl
             p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p);
             Flash(p.x, p.y, .9f, owner); state.eventId++;
         }
-        void CoreHit(int i, float damage)
+        void CoreHit(int i, float damage, Vector2 direction)
         {
-            state.coreHP = Mathf.Max(0, state.coreHP - damage); Flash(0, 1.3f, .9f, 4);
+            if (state.coreHP<=0) return;
+            state.coreHP = Mathf.Max(0, state.coreHP - damage); Flash(state.coreX, state.coreY, .9f, 4);
+            if (floatingCore)
+            {
+                var push=Vector2.ClampMagnitude(new Vector2(state.coreVX,state.coreVY)+direction.normalized*2.8f,5);
+                state.coreVX=push.x; state.coreVY=push.y; state.coreHitFlash=.16f;
+                if(state.coreHP==0) { state.coreOwner=i; state.coreBurst=.65f; }
+            }
             if (state.coreHP == 0) { state.players[i].ultimate = true; state.coreTimer = 22; Event("P" + (i + 1) + " CLAIMED THE CORE  /  PRESS I"); }
         }
         void Flash(float x, float y, float r, int style)

@@ -48,7 +48,7 @@ namespace CoreBrawl
             return Mathf.Abs(fighter.vx) > .4f ? "Run" : "Idle";
         }
 
-        public void Draw(float x, float feet, float size, int face, string animation, float elapsed, Color tint)
+        public void Draw(float x, float feet, float size, int face, string animation, float elapsed, Color tint, Texture silhouette = null)
         {
             if (!IsValid) return;
             int index = FrameAt(animation, elapsed, animation == "Run" || animation == "Idle");
@@ -58,7 +58,7 @@ namespace CoreBrawl
             if (face < 0) { uv.x += uv.width; uv.width = -uv.width; }
             var oldColor = GUI.color;
             GUI.color = tint;
-            GUI.DrawTextureWithTexCoords(new Rect(x - size * .5f, feet - size * .9f, size, size), texture, uv, true);
+            GUI.DrawTextureWithTexCoords(new Rect(x - size * .5f, feet - size * .9f, size, size), silhouette != null ? silhouette : texture, uv, true);
             GUI.color = oldColor;
         }
     }

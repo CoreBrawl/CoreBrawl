@@ -24,7 +24,7 @@ namespace CoreBrawl
         TrainingCharacterSelect selection;
         TitleScreen titleScreen;
         bool canvasWasEnabled, titleWasEnabled, paused, showHitboxes;
-        float oldFixedDelta, ultimateCooldown, lastDamage, comboAge, hitFlash;
+        float oldFixedDelta, lastDamage, comboAge, hitFlash;
         int bufferedButtons, lastEvent;
         WarriorSprite sprite;
         GUIStyle label;
@@ -57,6 +57,7 @@ namespace CoreBrawl
             Instance = this;
             sprite = new WarriorSprite();
             battleHud = new BattleHudArt();
+            coreArt = new UltimateCoreArt();
             inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
             inkStage = Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
             oldFixedDelta = Time.fixedDeltaTime;
@@ -85,11 +86,11 @@ namespace CoreBrawl
         public void ResetTraining()
         {
             swordEchoes.Clear(); echoClock = 0;
-            Simulation = new ArenaSimulation { training = true };
+            Simulation = new ArenaSimulation { training = true, floatingCore = true };
             Simulation.state.map = InkArenaLayout.MapId;
             Simulation.StartMatch();
             var state = Simulation.state;
-            state.coreTimer = 99999; state.notice = "GET READY";
+            state.notice = "GET READY";
             for (int i = 0; i < 2; i++)
             {
                 var p = state.players[i];
@@ -98,8 +99,7 @@ namespace CoreBrawl
             cameraZoom = cameraZoomTarget = 1;
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
             cameraCenter = TrainingArenaCamera.Center(World(0,-1.35f),cameraZoom);
-            state.players[0].ultimate = true;
-            ultimateCooldown = comboAge = lastDamage = hitFlash = 0;
+            comboAge = lastDamage = hitFlash = 0;
             lastEvent = bufferedButtons = 0;
         }
         public void SetBot(bool enabled) { BotEnabled = enabled; ResetTraining(); }
@@ -107,7 +107,7 @@ namespace CoreBrawl
         {
             if (!InArena) return;
             var p = Simulation.state.players[0];
-            p.attackCD = p.specialCD = p.dashCD = 0; p.ultimate = true; ultimateCooldown = 0;
+            p.attackCD = p.specialCD = p.dashCD = 0;
         }
         public void ReturnToSelection()
         {
@@ -167,15 +167,14 @@ namespace CoreBrawl
                 return;
             }
             var p = Simulation.state.players[0];
-            bool charged = p.ultimate;
+            float previousCoreHP=Simulation.state.coreHP;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
-            if(Simulation.state.phase==3) return;
-            if (charged && !p.ultimate && p.action == ArenaSimulation.UltimateAction) ultimateCooldown = 8;
-            if (!p.ultimate)
+            if(previousCoreHP>Simulation.state.coreHP)
             {
-                ultimateCooldown = Mathf.Max(0, ultimateCooldown - dt);
-                if (ultimateCooldown <= 0) p.ultimate = true;
+                audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
+                audioSource.PlayOneShot(impact);
             }
+            if(Simulation.state.phase==3) return;
             UpdateSwordEffects(dt);
             var target = Simulation.state.players[1];
             if (target.damage > lastDamage)
@@ -200,6 +199,7 @@ namespace CoreBrawl
                 EventSystem.current.SetSelectedGameObject(previousFocus);
             Time.fixedDeltaTime = oldFixedDelta;
             if (impact != null) Destroy(impact);
+            coreArt?.Dispose();
         }
 
         void Box(float x, float y, float w, float h, Color color)
