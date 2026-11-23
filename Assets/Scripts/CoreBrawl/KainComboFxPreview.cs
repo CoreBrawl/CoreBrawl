@@ -21,11 +21,20 @@ namespace CoreBrawl
         int selectedHit = -1;
         int facing = 1;
         bool paused;
-        public const float HitSpacing = .48f;
+        public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .38f : .68f;
+        public static float HitDuration(int hit) => hit == 0 ? .38f : hit == 1 ? .30f : .52f;
+        public static int ActiveHit(float time) => time < .38f ? 0 : time < .68f ? 1 : 2;
+        public static int AttackFrame(int hit, float time)
+        {
+            // Reuse the sword poses without returning to idle between combo hits.
+            if(hit == 0) return time < .06f ? 12 : time < .15f ? 13 : time < .24f ? 14 : time < .30f ? 15 : 16;
+            if(hit == 1) return time < .06f ? 16 : time < .17f ? 15 : 14;
+            return time < .10f ? 14 : time < .19f ? 15 : time < .34f ? 16 : 17;
+        }
         public const float LoopDuration = 2.4f;
 
         public static float HitAge(float time, int hit, int selected)
-            => selected < 0 ? time - hit * HitSpacing : hit == selected ? time : -1;
+            => selected < 0 ? time - HitStart(hit) : hit == selected ? time : -1;
 
         void Awake()
         {
@@ -57,32 +66,34 @@ namespace CoreBrawl
         void Replay(int hit) { selectedHit=hit; age=0; paused=false; }
         void Render()
         {
-            int active=selectedHit<0?Mathf.Clamp((int)(age/HitSpacing),0,2):selectedHit;
+            int active=selectedHit<0?ActiveHit(age):selectedHit;
             float local=HitAge(age,active,selectedHit);
-            bool attacking=local>=0 && local<HitSpacing;
+            bool attacking=local>=0 && local<HitDuration(active);
             fighter.enabled=showFighter;
             fighter.flipX=facing<0;
-            float frameTime=local*.5f/HitSpacing;
-            int frameIndex=animation.FrameAt(attacking?"Slash":"Idle",attacking?frameTime:age,!attacking);
+            int frameIndex=attacking?AttackFrame(active,local):animation.FrameAt("Idle",age,true);
             fighter.sprite=frames[frameIndex];
             for(int i=0;i<slashes.Length;i++)
             {
-                // The atlas holds wind-up through frame 14, contact at 15 and follow-through at 16.
-                // Anchor to those painted sword grips; never slide an independent effect across the actor.
-                bool visible=attacking && i==active && (frameIndex==15 || frameIndex==16);
-                var slash=slashes[i]; slash.enabled=visible;
-                if(!visible) continue;
-                bool contact=frameIndex==15;
-                float size=1+i*.06f;
-                var grip=contact?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
+                float start=i==0?.24f:i==1?.06f:.10f;
+                float end=i==0?.38f:i==1?.29f:.34f;
+                var slash=slashes[i];
+                slash.enabled=attacking && i==active && local>=start && local<end;
+                if(!slash.enabled) continue;
+                float progress=Mathf.InverseLerp(start,end,local);
+                var grip=frameIndex==14?new Vector2(-.14f,1.67f):frameIndex==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
+                // Each sprite is attached at the sword grip; rotation follows the current sword pose.
+                float angle=i==0?(frameIndex==15?0:-35):i==1?(frameIndex==15?-15:15):(frameIndex==15?15:0);
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
-                slash.transform.localRotation=Quaternion.Euler(0,0,(contact?0:-35)*facing);
+                slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
                 var bounds=slash.sprite.bounds.size;
-                slash.transform.localScale=new Vector3(facing*2.8f*size/bounds.x,2.15f*size/bounds.y,1);
-                float fade=contact?1:1-Mathf.Clamp01((frameTime-.29f)/.08f);
-                slash.color=new Color(1,1,1,fade);
+                float width=i==2?5.2f:4.6f;
+                float height=i==0?3.5f:4.2f;
+                slash.transform.localScale=new Vector3(facing*width/bounds.x,height/bounds.y,1);
+                slash.color=new Color(1,1,1,1-Mathf.InverseLerp(.65f,1,progress));
             }
         }
+
         void OnGUI()
         {
             GUI.Box(new Rect(16,16,410,235),"KAIN / COMBO FX LAB");
