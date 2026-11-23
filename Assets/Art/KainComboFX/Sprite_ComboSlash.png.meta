@@ -1,0 +1,1469 @@
+fileFormatVersion: 2
+guid: 2d6051e4ea1bf5649aaf1f5cc2d6f4d1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4580480258875928782
+    second: Sprite_ComboSlash_0
+  - first:
+      213: -1853217389919768239
+    second: Sprite_ComboSlash_1
+  - first:
+      213: -4663066868843981901
+    second: Sprite_ComboSlash_2
+  - first:
+      213: -8804077803120184777
+    second: Sprite_ComboSlash_3
+  - first:
+      213: -3626106103481544506
+    second: Sprite_ComboSlash_4
+  - first:
+      213: -1362984463923020906
+    second: Sprite_ComboSlash_5
+  - first:
+      213: -3942986454337288191
+    second: Sprite_ComboSlash_6
+  - first:
+      213: -3391196724901282590
+    second: Sprite_ComboSlash_7
+  - first:
+      213: 6978229493428702253
+    second: Sprite_ComboSlash_8
+  - first:
+      213: -4294207568972921361
+    second: Sprite_ComboSlash_9
+  - first:
+      213: -8664672652996361084
+    second: Sprite_ComboSlash_10
+  - first:
+      213: -8410557209884148334
+    second: Sprite_ComboSlash_11
+  - first:
+      213: -1246879533044533985
+    second: Sprite_ComboSlash_12
+  - first:
+      213: -5424908979343896108
+    second: Sprite_ComboSlash_13
+  - first:
+      213: -6192915882558917432
+    second: Sprite_ComboSlash_14
+  - first:
+      213: 938354536255678846
+    second: Sprite_ComboSlash_15
+  - first:
+      213: -5138645431109789283
+    second: Sprite_ComboSlash_16
+  - first:
+      213: -7004176010956452231
+    second: Sprite_ComboSlash_17
+  - first:
+      213: 1325197965502132362
+    second: Sprite_ComboSlash_18
+  - first:
+      213: -6281171842554818701
+    second: Sprite_ComboSlash_19
+  - first:
+      213: -6166068144609018485
+    second: Sprite_ComboSlash_20
+  - first:
+      213: 39487309569605396
+    second: Sprite_ComboSlash_21
+  - first:
+      213: -4690570330947825067
+    second: Sprite_ComboSlash_22
+  - first:
+      213: -3755759162918715213
+    second: Sprite_ComboSlash_23
+  - first:
+      213: 3915635456998921805
+    second: Sprite_ComboSlash_24
+  - first:
+      213: -7265327772850849365
+    second: Sprite_ComboSlash_25
+  - first:
+      213: 5050344199498241620
+    second: Sprite_ComboSlash_26
+  - first:
+      213: 669046480315742183
+    second: Sprite_ComboSlash_27
+  - first:
+      213: 6411933135868816497
+    second: Sprite_ComboSlash_28
+  - first:
+      213: 6389776293715279184
+    second: Sprite_ComboSlash_29
+  - first:
+      213: -6699803208346849288
+    second: Sprite_ComboSlash_30
+  - first:
+      213: -6769875376260429092
+    second: Sprite_ComboSlash_31
+  - first:
+      213: -2493566098989116785
+    second: Sprite_ComboSlash_32
+  - first:
+      213: 8679607051476918384
+    second: Sprite_ComboSlash_33
+  - first:
+      213: 5350297168153857075
+    second: Sprite_ComboSlash_34
+  - first:
+      213: 2077658368208630806
+    second: Sprite_ComboSlash_35
+  - first:
+      213: -4770496117502520204
+    second: Sprite_ComboSlash_36
+  - first:
+      213: 1377619104060833759
+    second: Sprite_ComboSlash_37
+  - first:
+      213: -8814914986504838791
+    second: Sprite_ComboSlash_38
+  - first:
+      213: 180820062233285931
+    second: Sprite_ComboSlash_39
+  - first:
+      213: 5447215701861544148
+    second: Sprite_ComboSlash_40
+  - first:
+      213: 2962982617381008061
+    second: Sprite_ComboSlash_41
+  - first:
+      213: -7558759057566791331
+    second: Sprite_ComboSlash_42
+  - first:
+      213: 6986407188116352447
+    second: Sprite_ComboSlash_43
+  - first:
+      213: -2262463135478759408
+    second: Sprite_ComboSlash_44
+  - first:
+      213: -3777290844616433097
+    second: Sprite_ComboSlash_45
+  - first:
+      213: -5064057941696055239
+    second: Sprite_ComboSlash_46
+  - first:
+      213: 1892266482435545182
+    second: Sprite_ComboSlash_47
+  - first:
+      213: -5053127503990478478
+    second: Sprite_ComboSlash_48
+  - first:
+      213: -2469939306473822010
+    second: Sprite_ComboSlash_49
+  - first:
+      213: 1480058935958365466
+    second: Sprite_ComboSlash_50
+  - first:
+      213: 1502283230385749878
+    second: Sprite_ComboSlash_51
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 600
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_0
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 0
+        width: 2117
+        height: 706
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23fc205197dde60c0800000000000000
+      internalID: -4580480258875928782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_1
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 506
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15171464a9c0846e0800000000000000
+      internalID: -1853217389919768239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_2
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 513
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b359a68365794fb0800000000000000
+      internalID: -4663066868843981901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_3
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 510
+        width: 6
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 732be1252e1a1d580800000000000000
+      internalID: -8804077803120184777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_4
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 505
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c05b18f5bb7dadc0800000000000000
+      internalID: -3626106103481544506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 272
+        width: 5
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69bfd79f9d4b51de0800000000000000
+      internalID: -1362984463923020906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_6
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 208
+        width: 13
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1088c0be5b2b749c0800000000000000
+      internalID: -3942986454337288191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_7
+      rect:
+        serializedVersion: 2
+        x: 2122
+        y: 223
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ec7ac8cb8c00f0d0800000000000000
+      internalID: -3391196724901282590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_8
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 192
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2cc8f480c6a7d060800000000000000
+      internalID: 6978229493428702253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_9
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 160
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe5439bb7f8e764c0800000000000000
+      internalID: -4294207568972921361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_10
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 143
+        width: 25
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4844c172126e0c780800000000000000
+      internalID: -8664672652996361084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_11
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 110
+        width: 22
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29d31c557c2b74b80800000000000000
+      internalID: -8410557209884148334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_12
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 150
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f15fc23cba132bee0800000000000000
+      internalID: -1246879533044533985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_13
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 144
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d15163960ad6b4b0800000000000000
+      internalID: -5424908979343896108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_14
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 128
+        width: 17
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c47338f0d75e0aa0800000000000000
+      internalID: -6192915882558917432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_15
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 138
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7965e6aa74b50d00800000000000000
+      internalID: 938354536255678846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_16
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 138
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d995404c43ddfa8b0800000000000000
+      internalID: -5138645431109789283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_17
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 147
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97ec0aa170b2cce90800000000000000
+      internalID: -7004176010956452231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_18
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 128
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8033d6478c046210800000000000000
+      internalID: 1325197965502132362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_19
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 81
+        width: 78
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37f855ffc7bc4d8a0800000000000000
+      internalID: -6281171842554818701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_20
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 134
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8d3ab311b9bd6aa0800000000000000
+      internalID: -6166068144609018485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_21
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 114
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41f3804bf794c8000800000000000000
+      internalID: 39487309569605396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_22
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 112
+        width: 16
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5525eddb22fb7eeb0800000000000000
+      internalID: -4690570330947825067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_23
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 114
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b0cf40b0fcd0ebc0800000000000000
+      internalID: -3755759162918715213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_24
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 113
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d465854c3b1275630800000000000000
+      internalID: 3915635456998921805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_25
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 110
+        width: 25
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba9f17a42ee5c2b90800000000000000
+      internalID: -7265327772850849365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_26
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 118
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4561c84aa4d661640800000000000000
+      internalID: 5050344199498241620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_27
+      rect:
+        serializedVersion: 2
+        x: 1993
+        y: 112
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e7f175aa3ee84900800000000000000
+      internalID: 669046480315742183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_28
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 87
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17c64071733cbf850800000000000000
+      internalID: 6411933135868816497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_29
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 99
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05d7c154fab0da850800000000000000
+      internalID: 6389776293715279184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_30
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 82
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ffa675aa748503a0800000000000000
+      internalID: -6699803208346849288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_31
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 79
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cda4550b6329c02a0800000000000000
+      internalID: -6769875376260429092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_32
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 73
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f821ccd28d2156dd0800000000000000
+      internalID: -2493566098989116785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_33
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 79
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 070e14570a8247870800000000000000
+      internalID: 8679607051476918384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_34
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 85
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33cc6966de2104a40800000000000000
+      internalID: 5350297168153857075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_35
+      rect:
+        serializedVersion: 2
+        x: 1317
+        y: 65
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61471b9274355dc10800000000000000
+      internalID: 2077658368208630806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_36
+      rect:
+        serializedVersion: 2
+        x: 1472
+        y: 83
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 474d1e96e0bcbcdb0800000000000000
+      internalID: -4770496117502520204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_37
+      rect:
+        serializedVersion: 2
+        x: 1561
+        y: 79
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdf7655b6494e1310800000000000000
+      internalID: 1377619104060833759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_38
+      rect:
+        serializedVersion: 2
+        x: 1567
+        y: 79
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 971ac10f5812ba580800000000000000
+      internalID: -8814914986504838791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_39
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 63
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b25dda973e6628200800000000000000
+      internalID: 180820062233285931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_40
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 65
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d0336cf1d5689b40800000000000000
+      internalID: 5447215701861544148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_41
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 55
+        width: 7
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db2f6a0fdf0ae1920800000000000000
+      internalID: 2962982617381008061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_42
+      rect:
+        serializedVersion: 2
+        x: 1251
+        y: 67
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5907f66fa4e91790800000000000000
+      internalID: -7558759057566791331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_43
+      rect:
+        serializedVersion: 2
+        x: 1327
+        y: 65
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbd29ef6254b4f060800000000000000
+      internalID: 6986407188116352447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_44
+      rect:
+        serializedVersion: 2
+        x: 1357
+        y: 65
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0104f5ce3cd1a90e0800000000000000
+      internalID: -2262463135478759408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_45
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 57
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7326d416dfd549bc0800000000000000
+      internalID: -3777290844616433097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_46
+      rect:
+        serializedVersion: 2
+        x: 1357
+        y: 47
+        width: 20
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 938f53fe12ad8b9b0800000000000000
+      internalID: -5064057941696055239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_47
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 33
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e58d2f1175ea24a10800000000000000
+      internalID: 1892266482435545182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_48
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 15
+        width: 9
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27924e7ce4fafd9b0800000000000000
+      internalID: -5053127503990478478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_49
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 38
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c86adc794309bdd0800000000000000
+      internalID: -2469939306473822010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_50
+      rect:
+        serializedVersion: 2
+        x: 1472
+        y: 29
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a15e074b2c93a8410800000000000000
+      internalID: 1480058935958365466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_ComboSlash_51
+      rect:
+        serializedVersion: 2
+        x: 1337
+        y: 17
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67f3b2b73ae29d410800000000000000
+      internalID: 1502283230385749878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_ComboSlash_0: -4580480258875928782
+      Sprite_ComboSlash_1: -1853217389919768239
+      Sprite_ComboSlash_10: -8664672652996361084
+      Sprite_ComboSlash_11: -8410557209884148334
+      Sprite_ComboSlash_12: -1246879533044533985
+      Sprite_ComboSlash_13: -5424908979343896108
+      Sprite_ComboSlash_14: -6192915882558917432
+      Sprite_ComboSlash_15: 938354536255678846
+      Sprite_ComboSlash_16: -5138645431109789283
+      Sprite_ComboSlash_17: -7004176010956452231
+      Sprite_ComboSlash_18: 1325197965502132362
+      Sprite_ComboSlash_19: -6281171842554818701
+      Sprite_ComboSlash_2: -4663066868843981901
+      Sprite_ComboSlash_20: -6166068144609018485
+      Sprite_ComboSlash_21: 39487309569605396
+      Sprite_ComboSlash_22: -4690570330947825067
+      Sprite_ComboSlash_23: -3755759162918715213
+      Sprite_ComboSlash_24: 3915635456998921805
+      Sprite_ComboSlash_25: -7265327772850849365
+      Sprite_ComboSlash_26: 5050344199498241620
+      Sprite_ComboSlash_27: 669046480315742183
+      Sprite_ComboSlash_28: 6411933135868816497
+      Sprite_ComboSlash_29: 6389776293715279184
+      Sprite_ComboSlash_3: -8804077803120184777
+      Sprite_ComboSlash_30: -6699803208346849288
+      Sprite_ComboSlash_31: -6769875376260429092
+      Sprite_ComboSlash_32: -2493566098989116785
+      Sprite_ComboSlash_33: 8679607051476918384
+      Sprite_ComboSlash_34: 5350297168153857075
+      Sprite_ComboSlash_35: 2077658368208630806
+      Sprite_ComboSlash_36: -4770496117502520204
+      Sprite_ComboSlash_37: 1377619104060833759
+      Sprite_ComboSlash_38: -8814914986504838791
+      Sprite_ComboSlash_39: 180820062233285931
+      Sprite_ComboSlash_4: -3626106103481544506
+      Sprite_ComboSlash_40: 5447215701861544148
+      Sprite_ComboSlash_41: 2962982617381008061
+      Sprite_ComboSlash_42: -7558759057566791331
+      Sprite_ComboSlash_43: 6986407188116352447
+      Sprite_ComboSlash_44: -2262463135478759408
+      Sprite_ComboSlash_45: -3777290844616433097
+      Sprite_ComboSlash_46: -5064057941696055239
+      Sprite_ComboSlash_47: 1892266482435545182
+      Sprite_ComboSlash_48: -5053127503990478478
+      Sprite_ComboSlash_49: -2469939306473822010
+      Sprite_ComboSlash_5: -1362984463923020906
+      Sprite_ComboSlash_50: 1480058935958365466
+      Sprite_ComboSlash_51: 1502283230385749878
+      Sprite_ComboSlash_6: -3942986454337288191
+      Sprite_ComboSlash_7: -3391196724901282590
+      Sprite_ComboSlash_8: 6978229493428702253
+      Sprite_ComboSlash_9: -4294207568972921361
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

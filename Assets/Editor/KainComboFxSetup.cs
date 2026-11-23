@@ -1,0 +1,77 @@
+using System;
+using System.IO;
+using CoreBrawl;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+[InitializeOnLoad]
+public static class KainComboFxSetup
+{
+    public const string ScenePath="Assets/Scenes/Test_KainComboFX.unity";
+    const string ArtPath="Assets/Art/KainComboFX/Sprite_ComboSlash.png";
+    static KainComboFxSetup() { EditorApplication.update+=Poll; }
+    static void Poll()
+    {
+        if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/KainComboFX.request")) return;
+        File.Delete("Temp/KainComboFX.request");
+        try { Build(); File.WriteAllText("Temp/KainComboFX.result","PASS"); }
+        catch(Exception e) { File.WriteAllText("Temp/KainComboFX.result",e.ToString()); Debug.LogException(e); }
+    }
+    [MenuItem("Core Brawl/FX/Create Kain Combo Test Scene")]
+    public static void Build()
+    {
+        if(File.Exists(ScenePath)) throw new InvalidOperationException("Test scene already exists; open it instead of overwriting it.");
+        AssetDatabase.ImportAsset(ArtPath);
+        var importer=(TextureImporter)AssetImporter.GetAtPath(ArtPath);
+        importer.textureType=TextureImporterType.Sprite; importer.spriteImportMode=SpriteImportMode.Single;
+        importer.spritePixelsPerUnit=600; importer.alphaIsTransparency=true;
+        importer.mipmapEnabled=false; importer.npotScale=TextureImporterNPOTScale.None;
+        importer.maxTextureSize=4096; importer.textureCompression=TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+        var slash=AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath);
+        if(slash==null) throw new Exception("Missing slash sprite");
+        var previous=SceneManager.GetActiveScene();
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);
+        try
+        {
+            SceneManager.SetActiveScene(scene);
+            var camera=new GameObject("Camera_FxPreview").AddComponent<Camera>();
+            camera.transform.position=new Vector3(.6f,2,-10); camera.orthographic=true; camera.orthographicSize=4;
+            camera.clearFlags=CameraClearFlags.SolidColor; camera.backgroundColor=new Color(.075f,.065f,.06f);
+            var root=new GameObject("Controller_KainComboPreview");
+            var preview=root.AddComponent<KainComboFxPreview>();
+            var fighter=new GameObject("Sprite_Kain").AddComponent<SpriteRenderer>();
+            fighter.transform.SetParent(root.transform,false); fighter.sortingOrder=1;
+            var material=new Material(Shader.Find("Sprites/Default"));
+            AssetDatabase.CreateAsset(material,"Assets/Art/KainComboFX/Material_ComboPreview.mat");
+            fighter.sharedMaterial=material;
+            var serialized=new SerializedObject(preview);
+            serialized.FindProperty("fighter").objectReferenceValue=fighter;
+            serialized.FindProperty("fighterAtlas").objectReferenceValue=Resources.Load<Texture2D>("TrainingInk/Sprite_InkWarrior");
+            serialized.FindProperty("fighterData").objectReferenceValue=Resources.Load<TextAsset>("TrainingInk/Sprite_InkWarrior");
+            var array=serialized.FindProperty("slashes"); array.arraySize=3;
+            for(int i=0;i<3;i++)
+            {
+                var renderer=new GameObject($"VFX_ComboSlash{i+1}").AddComponent<SpriteRenderer>();
+                renderer.transform.SetParent(root.transform,false); renderer.sprite=slash; renderer.sharedMaterial=material;
+                renderer.sortingOrder=2+i; renderer.enabled=false;
+                array.GetArrayElementAtIndex(i).objectReferenceValue=renderer;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            if(!new WarriorSprite().IsValid) throw new Exception("Missing warrior animation");
+            if(KainComboFxPreview.HitAge(.48f,1,-1)!=0 || KainComboFxPreview.HitAge(0,0,1)!=-1)
+                throw new Exception("Combo timing mismatch");
+            EditorSceneManager.SaveScene(scene,ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Kain combo FX scene created and checked: "+ScenePath);
+        }
+        finally { SceneManager.SetActiveScene(previous); EditorSceneManager.CloseScene(scene,true); }
+    }
+    [MenuItem("Core Brawl/FX/Open Kain Combo Test Scene")]
+    public static void Open()
+    {
+        if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath);
+    }
+}
