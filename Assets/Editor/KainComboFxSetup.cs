@@ -92,7 +92,7 @@ public static class KainComboFxSetup
                 array.arraySize=4;
                 array.GetArrayElementAtIndex(3).objectReferenceValue=fourth;
             }
-            string[] paths={ArtPath,ArtPath,"Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png"};
+            string[] paths={ArtPath,"Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png"};
             for(int i=0;i<4;i++)
             {
                 AssetDatabase.ImportAsset(paths[i]);

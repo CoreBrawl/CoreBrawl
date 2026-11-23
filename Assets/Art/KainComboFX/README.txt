@@ -12,12 +12,12 @@ Replay combo switches to art-preview mode: J replays all hits, 1/2/3/4 replay on
 Switch to manual returns to direct control. Space pauses either mode.
 The panel provides auto loop, facing flip, fighter visibility, playback speed and timeline scrubbing.
 This is an effect timing/shape preview, not a combat simulation: it has no damage or collision.
-The existing Kain sword poses are resequenced: horizontal cut -> repeated horizontal cut -> reverse rising cut -> downward finisher.
+The existing Kain sword poses are resequenced: horizontal cut -> oblique second cut -> reverse rising cut -> downward finisher.
 The baked-in sword marks in the character atlas remain visible.
-Three separate transparent PNG sprites are assigned to VFX_ComboSlash1/2/3/4 (hits 1 and 2 reuse the first PNG).
+Four separate transparent PNG sprites are assigned to VFX_ComboSlash1/2/3/4.
 Hit starts: 0.00, 0.38, 0.76, 1.06 seconds. Recovery ends at 1.58 seconds.
 Pose 16 bridges hits 1/2 and 2/3; pose 14 bridges hits 3/4, without idle resets.
-Canvas footprint before transparent margins: 4.6 x 3.5, 4.6 x 3.5, 4.6 x 4.2, 3.3 x 4.2 world units.
+Canvas footprint before transparent margins: 4.6 x 3.5, 4.6 x 3.5, 4.6 x 4.2, 5.2 x 4.2 world units.
 Each effect anchors to the current painted sword grip and fades during follow-through.
 Use Core Brawl/FX/Update and Check Kain Combo Test Scene to reassign art and validate timing.
 The editor creation command refuses to overwrite an existing scene.
@@ -41,5 +41,6 @@ and finishing sprites render at their contact windows. Combat hitboxes are not c
 
 Manual checks cover buffered 2nd/3rd/4th hits, combo ending, unbuffered stopping, jump landing and platform drop.
 
-Finisher edit prompt (built-in image_gen, transparent background):
-Edit this sword slash VFX sprite for a downward overhead finishing cleave. Keep the exact ivory / vermilion orange / black rough screenprint ink aesthetic, thick solid energy ribbon, transparent background and single isolated effect. Change only the trajectory and silhouette: make the sweep much steeper, starting with tapered tails near TOP CENTER and curving slightly right as it falls to a sharp heavy downward-pointing blade tip near LOWER RIGHT. Shorten the bottom sideways curling hook drastically: no long horizontal tail or upward curl at the bottom. Read unmistakably as a sword swung from above down toward the ground, not a sideways crescent. Broad ivory core and orange torn rim, subtle black scratches. No character, weapon, floor, impact explosion, text or glow. Entire sprite within canvas with transparent margins.
+The finisher uses its original broad curled silhouette again, restored from commit 53d6f70.
+Second-cut sprite prompt (built-in image_gen, transparent background):
+Use this image as a STYLE reference for a NEW distinct second-hit sword slash sprite for a 2D sword combo. Keep thick ivory energy, vermilion orange rim, black woodcut scratches, sharp rough screenprint edges and transparent background. New silhouette: a powerful oblique saber sweep, a broad asymmetric scythe blade moving from upper left to lower right, short pointed tip at far right, several shorter tapering streaks trailing upper left. The main ribbon is diagonal and nearly straight with a subtle curved cutting front, not a circular parenthesis, not a rising double ribbon and not a vertical overhead cleave. Broad solid core, fast sharp second cut, no impact explosion, no sword, no character, no words. Square transparent canvas, generous empty margins on every edge. Single isolated game-ready sprite.
