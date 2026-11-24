@@ -79,11 +79,11 @@ public static class KainComboFxSetup
             rollImporter.textureType=TextureImporterType.Default;
             rollImporter.alphaIsTransparency=true; rollImporter.mipmapEnabled=false;
             rollImporter.npotScale=TextureImporterNPOTScale.None;
-            rollImporter.maxTextureSize=2048; rollImporter.textureCompression=TextureImporterCompression.Uncompressed;
+            rollImporter.maxTextureSize=4096; rollImporter.textureCompression=TextureImporterCompression.Uncompressed;
             rollImporter.filterMode=FilterMode.Point;
             rollImporter.SaveAndReimport();
             var rollAtlas=AssetDatabase.LoadAssetAtPath<Texture2D>(rollPath);
-            if(rollAtlas==null || rollAtlas.width!=1600 || rollAtlas.height!=640) throw new Exception("Invalid double-jump atlas");
+            if(rollAtlas==null || rollAtlas.width!=2240 || rollAtlas.height!=1280) throw new Exception("Invalid double-jump atlas");
             serialized.FindProperty("doubleJumpAtlas").objectReferenceValue=rollAtlas;
     }
     [MenuItem("Core Brawl/FX/Update and Check Kain Combo Test Scene")]
