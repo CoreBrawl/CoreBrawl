@@ -61,7 +61,7 @@ public static class KainComboFxSetup
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             if(!new WarriorSprite().IsValid) throw new Exception("Missing warrior animation");
-            if(KainComboFxPreview.HitAge(.34f,1,-1)!=0 || KainComboFxPreview.HitAge(0,0,1)!=-1)
+            if(KainComboFxPreview.HitAge(.20f,1,-1)!=0 || KainComboFxPreview.HitAge(0,0,1)!=-1)
                 throw new Exception("Combo timing mismatch");
             EditorSceneManager.SaveScene(scene,ScenePath);
             AssetDatabase.SaveAssets();
@@ -118,7 +118,7 @@ public static class KainComboFxSetup
                    KainComboFxPreview.AttackFrame(i-1,KainComboFxPreview.HitDuration(i-1)-.001f)!=KainComboFxPreview.AttackFrame(i,0))
                     throw new Exception("Combo pose continuity failed: "+i);
             }
-            if(KainComboFxPreview.HitAge(0,0,1)!=-1 || KainComboFxPreview.AttackFrame(1,.12f)!=15 || KainComboFxPreview.AttackFrame(2,.1f)!=15 || KainComboFxPreview.AttackFrame(3,.25f)!=16)
+            if(KainComboFxPreview.HitAge(0,0,1)!=-1 || KainComboFxPreview.AttackFrame(1,.06f)!=15 || KainComboFxPreview.AttackFrame(2,.06f)!=15 || KainComboFxPreview.AttackFrame(3,.15f)!=16)
                 throw new Exception("Single hit / contact timing failed");
             if(!KainComboFxPreview.CanChain(0,true) || !KainComboFxPreview.CanChain(1,true) ||
                !KainComboFxPreview.CanChain(2,true) || KainComboFxPreview.CanChain(3,true) || KainComboFxPreview.CanChain(0,false) ||

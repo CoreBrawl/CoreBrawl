@@ -15,7 +15,7 @@ This is an effect timing/shape preview, not a combat simulation: it has no damag
 The existing Kain sword poses are resequenced: horizontal cut -> oblique second cut -> reverse rising cut -> downward finisher.
 The baked-in sword marks in the character atlas remain visible.
 Four separate transparent PNG sprites are assigned to VFX_ComboSlash1/2/3/4.
-Hit starts: 0.00, 0.34, 0.60, 0.84 seconds. Recovery ends at 1.32 seconds.
+Hit starts: 0.00, 0.20, 0.37, 0.54 seconds. Recovery ends at 0.79 seconds.
 Pose 16 bridges hits 1/2 and 2/3; pose 14 bridges hits 3/4, without idle resets.
 Canvas footprint before transparent margins: 4.6 x 3.5, 4.6 x 3.5, 4.6 x 4.2, 5.2 x 4.2 world units.
 Each effect anchors to the current painted sword grip and fades during follow-through.
@@ -62,3 +62,5 @@ Smash PNGs generated using built-in image_gen from concept panels 05/06; transpa
 Side smash mirrors the source PNG so its rounded cutting edge faces forward. During contact (0.07-0.33s), Kain dashes 2.66 units forward with smooth acceleration/deceleration, capped at stage bounds; wind-up/recovery have no dash. Camera follows horizontally to keep the extended sweep visible. Direction and displacement are checked for left and right.
 
 The side-smash effect is centered 0.35 units ahead of Kain so he sits near its middle. A short 26ms opacity ramp softens appearance without floating movement. Horizontal camera lead is 0.5 units.
+
+Basic combo startup: 0.07/0.04/0.02/0.03 seconds; final recovery 0.04 seconds. Fourth-hit art sits 0.55 units further forward, mirrored with facing. Smash timings are unchanged.
