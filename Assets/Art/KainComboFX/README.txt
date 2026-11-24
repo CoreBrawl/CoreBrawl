@@ -78,3 +78,5 @@ Down smash: S+K takes priority over W+K, 0.09s startup / 0.38s total on ground. 
 Down-smash footprint: 11 x 3.2 units, grounded baseline retained. No outgoing sword waves.
 
 Ultimate lab: I spends the test ultimate; R resets/recharges both blue training dummies. Forward opening checks an oriented 4.6-unit x 1.5-height window at 0.18s, captures all matching dummies, lifts them, delivers eight 4% rush hits, then a 24% finishing hit (68% including 12% opener). Miss ends after 0.5s with no rush. Finish releases capture and launches with percent-scaled velocity. Hit-stop, light camera shake, flash and generated Sprite_UltimateFinish.png are preview-local; normal attacks still have no dummy damage and production/network combat is untouched.
+
+Ultimate opening/rush use dedicated Sprite_UltimateOpening.png and Sprite_UltimateRush.png. Camera zoom begins before hit confirmation (76% of original size), focuses toward the opening sweep, follows captured targets upward, widens to 90% for the finish, and eases back after hit/miss/reset. Rush VFX pulse only on each of the eight damage beats, alternating four slash angles with a short faint echo.

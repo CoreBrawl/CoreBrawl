@@ -25,8 +25,18 @@ namespace CoreBrawl
         public bool Active { get; private set; }
         public bool Ready { get; private set; } = true;
         public string Status { get; private set; } = "READY";
-        public Vector3 CameraFocus => (Active && connected ? (origin+anchor)*.5f+Vector3.up : transform.position+Vector3.up*2)
-            + (hitStop>0 ? new Vector3(Mathf.Sin(Time.unscaledTime*95),Mathf.Cos(Time.unscaledTime*83),0)*(finished?.12f:.035f) : Vector3.zero);
+        public float CameraZoom => !Active?1:finished?.9f:.76f;
+        public Vector3 CameraFocus
+        {
+            get
+            {
+                var opening=origin+new Vector3(facing*1.6f,1.6f,0);
+                var focus=connected?Vector3.Lerp(opening,anchor+Vector3.up*.8f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.65f,time))):opening;
+                return focus+(hitStop>0?new Vector3(Mathf.Sin(Time.unscaledTime*95),Mathf.Cos(Time.unscaledTime*83),0)*(finished?.12f:.035f):Vector3.zero);
+            }
+        }
+        public static float RushAlpha(float elapsed) => elapsed<0 || elapsed>=.12f?0:1-Mathf.SmoothStep(0,1,elapsed/.12f);
+        public static float RushAngle(int hit) => hit%4==0?30:hit%4==1?-30:hit%4==2?65:-65;
         public static bool InOpeningRange(Vector3 source, int direction, Vector3 target)
         {
             float forward=(target.x-source.x)*direction;
@@ -150,7 +160,7 @@ namespace CoreBrawl
             var effect=effects[index]; effect.enabled=true; effect.transform.position=position;
             effect.transform.rotation=Quaternion.Euler(0,0,angle);
             var size=effect.sprite.bounds.size;
-            effect.transform.localScale=new Vector3((index==0?-facing:1)*width/size.x,height/size.y,1);
+            effect.transform.localScale=new Vector3((index<3?facing:1)*width/size.x,height/size.y,1);
             effect.color=new Color(1,1,1,alpha);
         }
         public void Render()
@@ -167,12 +177,21 @@ namespace CoreBrawl
             if(!Active) return;
             fighter.flipX=facing<0;
             fighter.sprite=frames[time<.18f?14:!connected?15:time<.6f?15:time<1.95f?(hits%2==0?15:16):time<2.2f?14:16];
-            if(time>=.16f && time<.36f) ShowEffect(0,origin+new Vector3(facing*2,1.2f,0),8.5f,4,0);
-            if(connected && time>=.6f && time<1.95f)
+            if(time>=.16f && time<.4f)
             {
-                float pulse=Mathf.Repeat(time-.6f,.16f)/.16f;
-                ShowEffect(1,anchor+Vector3.up,6,3,hits%2==0?35:-35,1-pulse*.7f);
-                ShowEffect(2,anchor+Vector3.up,5,2.5f,hits%2==0?-45:45,(1-pulse)*.75f);
+                float sweep=Mathf.InverseLerp(.16f,.4f,time);
+                ShowEffect(0,origin+new Vector3(facing*2,1.25f,0),8.5f,3.8f,Mathf.Lerp(-10,8,sweep)*facing,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,sweep)));
+            }
+            if(connected && hits>0 && time>=.65f && time<1.95f)
+            {
+                int hit=hits-1;
+                float elapsed=time-(.65f+hit*.16f);
+                float alpha=RushAlpha(elapsed);
+                float angle=RushAngle(hit)*facing;
+                var center=anchor+new Vector3(.2f,.9f+(hit%2==0?.12f:-.12f),0);
+                if(alpha>0) ShowEffect(1,center,6.4f,2.2f,angle,alpha);
+                float echo=RushAlpha(elapsed-.025f)*.32f;
+                if(elapsed>=.025f && echo>0) ShowEffect(2,center+Vector3.up*.15f,5.6f,1.6f,angle-8*facing,echo);
             }
             if(finished && time<2.55f) ShowEffect(3,anchor+Vector3.up,11,6,0,1-Mathf.InverseLerp(2.35f,2.55f,time));
         }
@@ -202,7 +221,9 @@ namespace CoreBrawl
             {
                 var lab=root.AddComponent<KainUltimatePreview>();
                 lab.targets=new[]{new Target { home=new Vector3(2,0,0),position=new Vector3(2,0,0) },new Target { home=new Vector3(3,0,0),position=new Vector3(3,0,0) },new Target { home=new Vector3(-2,0,0),position=new Vector3(-2,0,0) }};
-                lab.Begin(1); lab.Tick(.19f);
+                lab.Begin(1);
+                if(lab.CameraZoom>=1 || Mathf.Abs(lab.CameraFocus.x-1.6f)>.001f) throw new System.Exception("Opening camera did not focus before hit");
+                lab.Tick(.19f);
                 if(!lab.targets[0].captured || !lab.targets[1].captured || lab.targets[2].captured || lab.Ready) throw new System.Exception("Ultimate forward capture failed");
                 if(lab.Begin(1)) throw new System.Exception("Ultimate retriggered while active");
                 for(int i=0;i<600 && !lab.finished;i++) lab.Tick(1f/120);
@@ -214,8 +235,11 @@ namespace CoreBrawl
                 lab.ResetLab();
                 if(lab.Active || lab.targets[2].captured || lab.targets[2].percent!=0 || !lab.Ready) throw new System.Exception("Capture reset failed");
                 root.transform.position=new Vector3(0,8,0); lab.Begin(1);
+                lab.Tick(.25f);
+                if(lab.connected || lab.CameraZoom>=1 || lab.CameraFocus.y<9) throw new System.Exception("Miss camera did not retain focus");
                 for(int i=0;i<60;i++) lab.Tick(1f/60);
                 if(lab.Active || lab.connected || lab.Ready || lab.targets[0].percent!=0) throw new System.Exception("Miss incorrectly continued");
+                if(lab.CameraZoom!=1 || RushAlpha(-.01f)!=0 || RushAlpha(.13f)!=0 || RushAlpha(0)!=1 || RushAngle(0)==RushAngle(1)) throw new System.Exception("Camera restore / rush pulse failed");
                 lab.ResetLab();
                 if(!lab.Ready || lab.targets[0].captured || FinishVelocity(100,1).x<=FinishVelocity(0,1).x) throw new System.Exception("Reset / percent knockback failed");
             }

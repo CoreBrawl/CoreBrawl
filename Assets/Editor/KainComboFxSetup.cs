@@ -175,7 +175,7 @@ public static class KainComboFxSetup
             }
         }
         var effects=data.FindProperty("effects");
-        string[] paths={"Assets/Art/KainComboFX/Sprite_SideSmash.png","Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_UltimateFinish.png"};
+        string[] paths={"Assets/Art/KainComboFX/Sprite_UltimateOpening.png","Assets/Art/KainComboFX/Sprite_UltimateRush.png","Assets/Art/KainComboFX/Sprite_UltimateRush.png","Assets/Art/KainComboFX/Sprite_UltimateFinish.png"};
         effects.arraySize=4;
         for(int i=0;i<4;i++)
         {

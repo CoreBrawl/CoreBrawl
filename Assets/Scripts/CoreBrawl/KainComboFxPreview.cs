@@ -29,7 +29,7 @@ namespace CoreBrawl
         bool attackPlaying, shielding, upSmashUsed, upSmashLaunched;
         bool airJumpUsed, downSmashAirborne;
         Camera previewCamera;
-        float cameraVelocity, cameraXVelocity;
+        float cameraVelocity, cameraXVelocity, cameraZoomVelocity, normalCameraSize;
         int queuedAttacks;
         float comboGraceRemaining;
         const float ComboGrace = .25f;
@@ -78,6 +78,7 @@ namespace CoreBrawl
                 frames[i]=Sprite.Create(fighterAtlas,new Rect(r.x,fighterAtlas.height-r.y-r.h,r.w,r.h),new Vector2(.5f,.1f),r.h/3f);
             }
             previewCamera=FindFirstObjectByType<Camera>();
+            if(previewCamera!=null) normalCameraSize=previewCamera.orthographicSize;
             if(doubleJumpAtlas!=null)
             {
                 doubleJumpFrames=new Sprite[6];
@@ -354,6 +355,8 @@ namespace CoreBrawl
         void LateUpdate()
         {
             if(previewCamera==null || paused) return;
+            float zoom=ultimate!=null?ultimate.CameraZoom:1;
+            previewCamera.orthographicSize=Mathf.SmoothDamp(previewCamera.orthographicSize,normalCameraSize*zoom,ref cameraZoomVelocity,zoom<1?.1f:.28f);
             var position=previewCamera.transform.position;
             if(ultimate!=null && ultimate.Active)
             {
