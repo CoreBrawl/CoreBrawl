@@ -83,13 +83,12 @@ namespace CoreBrawl
                 float y=(540-Mathf.Repeat(t*54,370))*1.5f;
                 Box(x,y,2,3,new Color(1,.27f,.02f,.28f+.2f*Mathf.Sin(t)));
             }
+            // Dim the complete map before drawing combat objects, fighters and HUD.
+            Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();
             DrawSwordEchoes();
             foreach(var shot in state.shots) DrawSwordWave(shot);
-            // Draw the holder above the dim layer so the existing silhouette and aura stay bright.
-            for(int i=0;i<2;i++) if(!state.players[i].ultimate) DrawInkFighter(i);
-            Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
-            for(int i=0;i<2;i++) if(state.players[i].ultimate) DrawInkFighter(i);
+            for(int i=0;i<2;i++) DrawInkFighter(i);
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             GUI.matrix=sceneMatrix;
             DrawRingouts();
