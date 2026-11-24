@@ -57,4 +57,6 @@ Buttons 5/6 preview the smash visuals only; direct control W+K tests the actual 
 No hitbox/damage/knockback is connected. Previous thrust PNG remains available for later use.
 Checks cover rise, airborne reuse prevention and landing reset, as well as the basic combo.
 
-Smash PNGs generated using built-in image_gen from concept panels 05/06; transparent originals copied into this folder. Side smash uses a 5.8 x 2.9 canvas footprint; up smash 4.2 x 4.8 and follows the rising actor.
+Smash PNGs generated using built-in image_gen from concept panels 05/06; transparent originals copied into this folder. Side smash uses an 8.5 x 3.8 canvas footprint; up smash 4.2 x 4.8 and follows the rising actor.
+
+Side smash mirrors the source PNG so its rounded cutting edge faces forward. During contact (0.24-0.43s), Kain dashes 2.66 units forward, capped at stage bounds; wind-up/recovery have no dash. Camera follows horizontally to keep the extended sweep visible. Direction and displacement are checked for left and right.
