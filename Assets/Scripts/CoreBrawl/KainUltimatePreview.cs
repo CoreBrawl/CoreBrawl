@@ -32,8 +32,7 @@ namespace CoreBrawl
         {
             get
             {
-                var opening=origin+new Vector3(facing*1.6f,1.6f,0);
-                var focus=connected?Vector3.Lerp(opening,anchor+Vector3.up*.8f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.65f,time))):opening;
+                Vector3 focus=KainVfxTimeline.UltimateFocus(origin,anchor,facing,time,connected);
                 return focus+(hitStop>0?new Vector3(Mathf.Sin(Time.unscaledTime*95),Mathf.Cos(Time.unscaledTime*83),0)*(finished?.12f:.035f):Vector3.zero);
             }
         }
@@ -57,12 +56,6 @@ namespace CoreBrawl
             bool contact=beatAge>=0 && beatAge<.125f;
             int pose=AttackPose(contact?rushHit:Mathf.Min(rushHit+1,7),contact);
             return time<.18f?14:!connected?15:time<.6f?15:time<2.15f?pose:time<2.4f?14:16;
-        }
-        static Vector3 RushPosition(Vector3 center,int direction,float age)
-        {
-            float beat=Mathf.Repeat(age-rushStart,rushInterval);
-            float thrust=1-Mathf.SmoothStep(0,1,beat/.13f);
-            return center+new Vector3(direction*(-1.55f+.28f*thrust),0,0);
         }
         public static bool InOpeningRange(Vector3 source, int direction, Vector3 target)
         {
@@ -143,17 +136,8 @@ namespace CoreBrawl
                     if(!target.captured) continue;
                     target.position=Vector3.Lerp(target.captureStart,anchor+Vector3.right*(capturedIndex++*.45f),Mathf.SmoothStep(0,1,Mathf.InverseLerp(.2f,.6f,time)));
                 }
-                if(time<.6f) transform.position=Vector3.Lerp(origin,anchor-new Vector3(facing*1.2f,0,0),Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.6f,time)));
-                else if(time<2.15f)
-                {
-                    transform.position=RushPosition(anchor,facing,time);
-                    Status="RUSH";
-                }
-                else
-                {
-                    transform.position=anchor+new Vector3(-facing*1.4f,1,0);
-                    Status="FINISH WINDUP";
-                }
+                transform.position=KainVfxTimeline.UltimatePosition(origin,anchor,facing,time);
+                Status=time<.6f?"CAPTURE":time<2.15f?"RUSH":"FINISH WINDUP";
                 while(hits<8 && time>=rushStart+hits*rushInterval)
                 {
                     foreach(var target in targets) if(target.captured) target.percent+=4;
@@ -169,7 +153,7 @@ namespace CoreBrawl
                     finished=true; Status="FINISH"; hitStop=.11f;
                 }
             }
-            else transform.position=Vector3.Lerp(anchor+new Vector3(-facing*1.4f,1,0),origin,Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.5f,2.9f,time)));
+            else transform.position=KainVfxTimeline.UltimatePosition(origin,anchor,facing,time);
             if(time>=2.9f) End();
         }
         void End()
@@ -210,23 +194,11 @@ namespace CoreBrawl
             if(!Active) return;
             fighter.flipX=facing<0;
             fighter.sprite=frames[FighterPose(time,connected)];
-            if(time>=.16f && time<.4f)
+            for(int layer=0;layer<4;layer++)
             {
-                float sweep=Mathf.InverseLerp(.16f,.4f,time);
-                ShowEffect(0,origin+new Vector3(facing*2,1.25f,0),8.5f,3.8f,Mathf.Lerp(-10,8,sweep)*facing,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,sweep)));
+                var fx=KainVfxTimeline.Ultimate(layer,time,hits,connected,facing);
+                if(fx.alpha>0) ShowEffect(layer,(layer==0?origin:anchor)+(Vector3)fx.offset,fx.size.x,fx.size.y,fx.angle,fx.alpha);
             }
-            if(connected && hits>0 && time>=rushStart && time<2.15f)
-            {
-                int hit=hits-1;
-                float elapsed=time-(rushStart+hit*rushInterval);
-                float alpha=RushAlpha(elapsed);
-                float angle=RushAngle(hit)*facing;
-                var center=anchor+new Vector3(.2f,.9f+(hit%2==0?.12f:-.12f),0);
-                if(alpha>0) ShowEffect(1,center,6f,2.1f,angle,alpha);
-                float echo=RushAlpha(elapsed-.025f)*.32f;
-                if(elapsed>=.025f && echo>0) ShowEffect(2,center+Vector3.up*.15f,6.4f,2f,angle-8*facing,echo);
-            }
-            if(finished && time<2.75f) ShowEffect(3,anchor+Vector3.up,11,6,0,1-Mathf.InverseLerp(2.55f,2.75f,time));
         }
         void OnGUI()
         {
@@ -239,9 +211,9 @@ namespace CoreBrawl
             string damage="";
             for(int i=0;i<targets.Length;i++) damage+=$"DUMMY {i+1}: {targets[i].percent:0}%   ";
             GUI.Label(new Rect(30,438,560,24),damage);
-            if(Active && finished && time<2.46f)
+            if(Active && KainVfxTimeline.FinishFlash(time,connected)>0)
             {
-                var old=GUI.color; GUI.color=new Color(1,.88f,.7f,.18f);
+                var old=GUI.color; GUI.color=new Color(1,.88f,.7f,KainVfxTimeline.FinishFlash(time,connected));
                 GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture); GUI.color=old;
             }
         }

@@ -20,9 +20,10 @@ namespace CoreBrawl
             foreach(var p in players) if(p.action==ArenaSimulation.UltimateAction) { ultimate=p; break; }
             if(ultimate!=null)
             {
-                cameraZoomTarget=1.28f;
+                cameraZoomTarget=ultimate.actionAge>=2.4f?1/.9f:1/.76f;
                 cameraZoom=Mathf.SmoothDamp(cameraZoom,cameraZoomTarget,ref cameraZoomVelocity,.18f,Mathf.Infinity,dt);
-                var focus=ultimate.ultimateConnected?World(ultimate.ultimateX,ultimate.ultimateY):World(ultimate.originX+ultimate.face*1.6f,ultimate.originY+1);
+                var worldFocus=KainVfxTimeline.UltimateFocus(new Vector2(ultimate.originX,ultimate.originY),new Vector2(ultimate.ultimateX,ultimate.ultimateY),ultimate.face,ultimate.actionAge,ultimate.ultimateConnected);
+                var focus=World(worldFocus.x,worldFocus.y);
                 cameraCenter=Vector2.SmoothDamp(cameraCenter,TrainingArenaCamera.Center(focus,cameraZoom),ref cameraVelocity,.18f,Mathf.Infinity,dt);
                 cameraCenter=TrainingArenaCamera.Center(cameraCenter,cameraZoom);
                 return;
@@ -93,6 +94,9 @@ namespace CoreBrawl
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             GUI.matrix=sceneMatrix;
             DrawRingouts();
+            foreach(var p in state.players)
+                if(p.action==ArenaSimulation.UltimateAction)
+                    Box(0,0,1280,720,new Color(1,.88f,.7f,KainVfxTimeline.FinishFlash(p.actionAge,p.ultimateConnected)));
             if(battleHud != null && battleHud.IsReady)
             {
                 battleHud.Paper(new Rect(1090,12,174,55));

@@ -62,6 +62,27 @@ public static class KainCombatIntegrationChecks
         art.hurt=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainUltimateHurt.png");
         EditorUtility.SetDirty(art); AssetDatabase.SaveAssets();
         Check(art.IsReady,"All ten effects and both pose sheets referenced for builds");
+        for(int hit=0;hit<4;hit++)
+        {
+            var previous=KainVfxTimeline.Slash(hit,0);
+            for(int ms=1;ms<310;ms++)
+            {
+                var current=KainVfxTimeline.Slash(hit,ms*.001f);
+                if(previous.alpha>0 && current.alpha>0)
+                {
+                    Check(Vector2.Distance(previous.offset,current.offset)<.12f,"Combo trail has no pose-boundary teleport");
+                    Check(Mathf.Abs(previous.angle-current.angle)<6,"Combo trail angle changes continuously");
+                }
+                previous=current;
+            }
+        }
+        for(int layer=0;layer<4;layer++)
+        {
+            float age=layer==0?.2f:layer==3?2.41f:.69f;
+            var right=KainVfxTimeline.Ultimate(layer,age,1,true,1);
+            var left=KainVfxTimeline.Ultimate(layer,age,1,true,-1);
+            Check(right.alpha>0 && right.size==left.size && right.angle==-left.angle,"Shared ultimate layers mirror consistently");
+        }
         var sim=Fresh(); var p=sim.state.players[0]; var t=sim.state.players[1];
         Tick(sim,ArenaSimulation.Attack); Check(t.damage==0,"No anticipation damage");
         Tick(sim,0,3); Tick(sim,ArenaSimulation.Attack); Tick(sim,0); Tick(sim,ArenaSimulation.Attack); Tick(sim,0); Tick(sim,ArenaSimulation.Attack);
@@ -83,6 +104,7 @@ public static class KainCombatIntegrationChecks
         Tick(sim,ArenaSimulation.Ultimate); Check(p.action==0,"Ultimate requires core");
         Tick(sim,0); p.ultimate=true; Tick(sim,ArenaSimulation.Ultimate);
         Check(!p.ultimate && p.action==ArenaSimulation.UltimateAction,"Core consumed on activation");
+        Check(KainVfxTimeline.KeepsArenaDim(p),"Dark map remains during ultimate after core consumption");
         Tick(sim,0,16); Check(t.capturedBy==0 && t.damage==12,"First hit captures");
         string snapshot=JsonUtility.ToJson(sim.state);
         Check(JsonUtility.FromJson<MatchState>(snapshot).players[1].capturedBy==0,"Capture survives snapshot serialization");
@@ -90,6 +112,7 @@ public static class KainCombatIntegrationChecks
         sim=Fresh(8); p=sim.state.players[0]; p.ultimate=true;
         Tick(sim,ArenaSimulation.Ultimate); Tick(sim,0,60);
         Check(!p.ultimate && p.action==0 && sim.state.players[1].damage==0,"Miss consumes core and ends without capture");
+        Check(!KainVfxTimeline.KeepsArenaDim(p),"Dark map releases after miss ends");
         sim=Fresh(-2); p=sim.state.players[0]; p.face=-1; p.ultimate=true;
         Tick(sim,ArenaSimulation.Ultimate); Tick(sim,0,190);
         Check(sim.state.players[1].damage==68 && sim.state.players[1].vx<0,"Left-facing finisher launches left");
@@ -119,6 +142,7 @@ public static class KainCombatIntegrationChecks
         }
         Check(rushPoses.Contains(14) && rushPoses.Contains(15) && rushPoses.Contains(16) && rushPoses.Contains(20),"All four rush contact silhouettes appear in live simulation");
         // Existing suites keep the legacy simulation and arena/core rules covered.
+        KainComboFxPreview.CheckManualSimulation(); KainUltimatePreview.CheckSimulation();
         WarriorTrainingChecks.RunChecks(); InkArenaChecks.RunChecks(); UltimateCoreChecks.RunChecks();
         Debug.Log("Kain combat integration PASS: controls, combo, recovery, landing, capture, serialization, shield and legacy checks");
     }

@@ -28,11 +28,9 @@ namespace CoreBrawl
             GUI.DrawTextureWithTexCoords(new Rect(center.x-w/2,center.y-h/2,w,h),texture,uv,true);
             GUI.matrix=matrix; GUI.color=color;
         }
-        void Fx(int index,Vector2 world,float width,float height,int face,float angle=0,float alpha=1)
-            => Texture(effects[index],InkArenaLayout.World(world.x,world.y),width*InkArenaLayout.ScaleX,height*InkArenaLayout.ScaleY,face,angle,alpha,new Rect(0,0,1,1));
         // Preview sprites use three world units per character cell. Keep that same aspect ratio,
         // independent of the arena's different horizontal/vertical collision projection scales.
-        void UltimateFx(int index,Vector2 anchor,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1)
+        void SpriteFx(int index,Vector2 anchor,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1)
         {
             float scale=InkArenaLayout.FighterSize/3f;
             var center=InkArenaLayout.World(anchor.x,anchor.y)+new Vector2(offset.x*scale,33.8f-offset.y*scale);
@@ -61,33 +59,19 @@ namespace CoreBrawl
             float t=p.actionAge; int face=p.face;
             if(p.action==ArenaSimulation.UltimateAction)
             {
-                if(t>=.16f && t<.4f) UltimateFx(7,new Vector2(p.originX,p.originY),new Vector2(face*2,1.25f),8.5f,3.8f,face,Mathf.Lerp(-10,8,Mathf.InverseLerp(.16f,.4f,t))*face,1-Mathf.InverseLerp(.3f,.4f,t));
-                if(p.ultimateConnected && p.ultimateHits>0 && t<2.15f)
+                for(int layer=0;layer<4;layer++)
                 {
-                    int hit=p.ultimateHits-1; float age=t-(.65f+hit*.19f);
-                    var center=new Vector2(p.ultimateX,p.ultimateY);
-                    var offset=new Vector2(.2f,.9f+(hit%2==0?.12f:-.12f));
-                    float angle=KainUltimatePreview.RushAngle(hit)*face;
-                    UltimateFx(8,center,offset,6,2.1f,face,angle,KainUltimatePreview.RushAlpha(age));
-                    UltimateFx(8,center,offset+Vector2.up*.15f,6.4f,2,face,angle-8*face,KainUltimatePreview.RushAlpha(age-.025f)*.32f);
+                    var fx=KainVfxTimeline.Ultimate(layer,t,p.ultimateHits,p.ultimateConnected,face);
+                    var origin=layer==0?new Vector2(p.originX,p.originY):new Vector2(p.ultimateX,p.ultimateY);
+                    SpriteFx(layer==0?7:layer==3?9:8,origin,fx.offset,fx.size.x,fx.size.y,layer==3?1:face,fx.angle,fx.alpha);
                 }
-                if(p.ultimateConnected && t>=2.4f && t<2.75f) UltimateFx(9,new Vector2(p.ultimateX,p.ultimateY),Vector2.up,11,6,1,0,1-Mathf.InverseLerp(2.55f,2.75f,t));
                 return;
             }
+            if(p.diving) return;
             int index=ArenaSimulation.KainAttackIndex(p);
-            float start=ArenaSimulation.KainContact(index);
-            float end=index==0?.24f:index==1 || index==2?.204f:index==3?.252f:index==4?.33f:index==5?.46f:.29f;
-            if(t<start || t>=end || p.diving) return;
-            int frame=Pose(p);
-            var grip=frame==14?new Vector2(-.14f,1.67f):frame==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
-            float angle2=index==0?(frame==15?0:-35):index==1?(frame==15?20:0):index==2?(frame==15?-15:15):(frame==15?15:0);
-            if(index==3) grip+=new Vector2(.55f,.35f);
-            if(index>=4) { grip=index==4?new Vector2(.35f,1.3f):index==5?new Vector2(.65f,2.05f):new Vector2(0,1.3f); angle2=0; }
-            float width=index==6?11:index==4?8.5f:index==5?4.2f:index==3?5.2f:4.6f;
-            float height=index==6?3.2f:index==4?3.8f:index==5?4.8f:index<2?3.5f:4.2f;
-            float progress=Mathf.InverseLerp(start,end,t);
-            float alpha=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress));
-            Fx(index,new Vector2(p.x+face*grip.x,p.y-.65f+grip.y),width,height,index==4?-face:face,angle2*face,alpha);
+            var sample=KainVfxTimeline.Slash(index,t);
+            var offset=new Vector2(face*sample.offset.x,sample.offset.y);
+            SpriteFx(index,new Vector2(p.x,p.y),offset,sample.size.x,sample.size.y,index==4?-face:face,sample.angle*face,sample.alpha);
         }
     }
 }

@@ -386,30 +386,15 @@ namespace CoreBrawl
                 fighter.sprite=doubleJumpFrames[rollFrame];
             for(int i=0;i<slashes.Length;i++)
             {
-                int effect=i<2?0:i-1;
-                float start=i==6?.09f:i==4?.07f:i==5?.12f:i==0?.07f:i==1?.04f:i==2?.02f:.03f;
-                float end=i==6?.29f:i==4?.33f:i==5?.46f:i==0?.20f:i==1?.17f:i==2?.17f:.21f;
-                if(i<4) { start*=1.2f; end*=1.2f; }
+                var sample=KainVfxTimeline.Slash(i,local);
                 var slash=slashes[i];
-                slash.enabled=attacking && i==active && local>=start && local<end && !(i==6 && downSmashAirborne);
+                slash.enabled=attacking && i==active && sample.alpha>0 && !(i==6 && downSmashAirborne);
                 if(!slash.enabled) continue;
-                float progress=Mathf.InverseLerp(start,end,local);
-                // A slash is an instantaneous sword trail, not a projectile drifting between poses.
-                var grip=frameIndex==14?new Vector2(-.14f,1.67f):frameIndex==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
-                float angle=i==0?(frameIndex==15?0:-35):i==1?(frameIndex==15?20:0):i==2?(frameIndex==15?-15:15):(frameIndex==15?15:0);
-                if(i==3) { grip.x+=.55f; grip.y+=.35f; }
-                if(i==4) { grip=new Vector2(.35f,1.3f); angle=0; }
-                if(i==5) { grip=new Vector2(.65f,2.05f); angle=0; }
-                if(i==6) { grip=new Vector2(0,1.3f); angle=0; }
-                slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
-                slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
+                slash.transform.localPosition=new Vector3(facing*sample.offset.x,sample.offset.y,0);
+                slash.transform.localRotation=Quaternion.Euler(0,0,sample.angle*facing);
                 var bounds=slash.sprite.bounds.size;
-                float width=i==6?11f:i==4?8.5f:i==5?4.2f:effect==2?5.2f:4.6f;
-                float height=i==6?3.2f:i==4?3.8f:i==5?4.8f:effect==0?3.5f:4.2f;
-                slash.transform.localScale=new Vector3((i==4?-facing:facing)*width/bounds.x,height/bounds.y,1);
-                float opacity=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress));
-                if(i==4) opacity*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.10f,progress));
-                slash.color=new Color(1,1,1,opacity);
+                slash.transform.localScale=new Vector3((i==4?-facing:facing)*sample.size.x/bounds.x,sample.size.y/bounds.y,1);
+                slash.color=new Color(1,1,1,sample.alpha);
             }
             if(ultimate!=null) ultimate.Render();
         }

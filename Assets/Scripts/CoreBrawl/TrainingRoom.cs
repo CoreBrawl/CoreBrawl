@@ -166,7 +166,7 @@ namespace CoreBrawl
 
         public void Step(Controls input, float dt)
         {
-            bool hasUltimate=Simulation.state.phase==2 && (Simulation.state.players[0].ultimate || Simulation.state.players[1].ultimate);
+            bool hasUltimate=Simulation.state.phase==2 && (KainVfxTimeline.KeepsArenaDim(Simulation.state.players[0]) || KainVfxTimeline.KeepsArenaDim(Simulation.state.players[1]));
             ultimateDim=Mathf.MoveTowards(ultimateDim,hasUltimate?.24f:0,dt*(hasUltimate?.8f:.6f));
             if(Simulation.state.phase==3) { Simulation.Tick(dt,default,default); return; }
             UpdateArenaCamera(dt);

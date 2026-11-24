@@ -113,14 +113,12 @@ namespace CoreBrawl
             }
             if(!p.ultimateConnected)
             { if(age>=.5f) { p.action=0; p.actionAge=0; p.invincible=0; } return; }
+            var position=KainVfxTimeline.UltimatePosition(new Vector2(p.originX,p.originY),new Vector2(p.ultimateX,p.ultimateY),p.face,age);
+            p.x=position.x; p.y=position.y;
             if(age<2.4f)
             {
                 float rise=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.2f,.6f,age));
                 target.x=Mathf.Lerp(target.originX,p.ultimateX,rise); target.y=Mathf.Lerp(target.originY,p.ultimateY,rise);
-                if(age<.6f) { p.x=Mathf.Lerp(p.originX,p.ultimateX-p.face*1.55f,rise); p.y=Mathf.Lerp(p.originY,p.ultimateY,rise); }
-                else if(age<2.15f)
-                { p.x=p.ultimateX+p.face*(-1.55f+.28f*(1-Mathf.SmoothStep(0,1,Mathf.Repeat(age-.65f,.19f)/.13f))); p.y=p.ultimateY; }
-                else { p.x=p.ultimateX-p.face*1.4f; p.y=p.ultimateY+1; }
                 while(p.ultimateHits<8 && age>=.65f+p.ultimateHits*.19f)
                 { target.damage+=4; p.ultimateHits++; state.eventId++; state.hitStop=p.ultimateHits%4==0?.055f:.04f; }
             }
@@ -133,8 +131,6 @@ namespace CoreBrawl
                     target.vx=launch.x; target.vy=launch.y; target.stun=.85f; target.invincible=.15f; target.grounded=false;
                     state.hitStop=.11f; state.eventId++; Flash(target.x,target.y,2,i);
                 }
-                float settle=Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.5f,2.9f,age));
-                p.x=Mathf.Lerp(p.ultimateX-p.face*1.4f,p.originX,settle); p.y=Mathf.Lerp(p.ultimateY+1,p.originY,settle);
                 if(age>=2.9f) { p.action=0; p.actionAge=0; p.invincible=0; }
             }
         }
