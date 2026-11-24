@@ -69,6 +69,6 @@ Manual basic attacks retain the next combo step for 0.25 seconds after recovery.
 
 W supports a ground jump plus one air jump, with upward velocity reset on the second press. Landing on the ground or raised platform restores the air jump; walking off a ledge leaves one air jump. W+K still triggers up smash. Checks cover second jump, blocked third/apex jumps, and landing reset.
 
-Double jump: Sprite_KainDoubleJump.png contains 28 320x320 cells (7x4), recomposed from original warrior sprite pixels using Tools/Art/build_kain_double_jump.py. Plays once for 0.45s on the air jump, mirrored by facing. Attack or landing cancels the roll immediately. The first jump and physics are unchanged.
+Double jump: Sprite_KainDoubleJump.png contains six 320x320 cells (3x2), recomposed from original warrior sprite pixels using Tools/Art/build_kain_double_jump.py. Plays once for 0.18s on the air jump, mirrored by facing. Attack or landing cancels the roll immediately. The first jump and physics are unchanged.
 
-Roll smoothing: continuous limb tuck/unfold, eased rotation, and bicubic baked transforms; 0.45s playback and jump physics unchanged.
+Fast roll: six tightly tucked silhouettes, 60 degrees per frame, no anticipation or slow unfolding. Jump physics unchanged.

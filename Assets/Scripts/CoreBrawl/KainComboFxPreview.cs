@@ -23,8 +23,8 @@ namespace CoreBrawl
         Sprite[] frames;
         Sprite[] doubleJumpFrames;
         float rollAge = -1;
-        const float RollDuration = .45f;
-        public static int DoubleJumpFrame(float time) => time<0 || time>=RollDuration ? -1 : Mathf.Min(27,(int)(time/RollDuration*28));
+        const float RollDuration = .18f;
+        public static int DoubleJumpFrame(float time) => time<0 || time>=RollDuration ? -1 : Mathf.Min(5,(int)(time/RollDuration*6));
         bool attackPlaying, shielding, upSmashUsed, upSmashLaunched;
         bool airJumpUsed;
         Camera previewCamera;
@@ -78,9 +78,9 @@ namespace CoreBrawl
             previewCamera=FindFirstObjectByType<Camera>();
             if(doubleJumpAtlas!=null)
             {
-                doubleJumpFrames=new Sprite[28];
-                for(int i=0;i<28;i++)
-                    doubleJumpFrames[i]=Sprite.Create(doubleJumpAtlas,new Rect(i%7*320,(3-i/7)*320,320,320),new Vector2(.5f,.1f),320f/3);
+                doubleJumpFrames=new Sprite[6];
+                for(int i=0;i<6;i++)
+                    doubleJumpFrames[i]=Sprite.Create(doubleJumpAtlas,new Rect(i%3*320,(1-i/3)*320,320,320),new Vector2(.5f,.1f),320f/3);
             }
             age=LoopDuration;
             CreateFloor("Line_TestGround",-6,6,-.04f);
@@ -286,7 +286,7 @@ namespace CoreBrawl
                 if(!preview.airJumpUsed || preview.verticalSpeed!=preview.jumpSpeed) throw new System.Exception("Second jump failed");
                 if(DoubleJumpFrame(preview.rollAge)!=0) throw new System.Exception("Double jump roll did not start");
                 preview.StepManual(null,.1f);
-                if(DoubleJumpFrame(preview.rollAge)!=6 || DoubleJumpFrame(RollDuration-.001f)!=27) throw new System.Exception("Double jump roll did not advance");
+                if(DoubleJumpFrame(preview.rollAge)!=3 || DoubleJumpFrame(RollDuration-.001f)!=5) throw new System.Exception("Double jump roll did not advance");
                 float beforeThirdJump=preview.verticalSpeed; preview.Jump();
                 if(preview.verticalSpeed!=beforeThirdJump) throw new System.Exception("Third jump allowed");
                 preview.verticalSpeed=0; preview.Jump();

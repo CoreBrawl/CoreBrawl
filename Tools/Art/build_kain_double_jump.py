@@ -31,28 +31,21 @@ def tuck(amount):
     def put(layer, angle, center, offset):
         out.alpha_composite(layer.rotate(angle*amount, Image.Resampling.BICUBIC, center=center),
                             (round(offset[0]*amount),round(offset[1]*amount)))
-    put(backleg, -85, (157,183), (2,-3))
-    put(leg, 24, (175,173), (0,-18))
+    put(backleg, -120, (157,183), (10,-10))
+    put(leg, 55, (175,173), (-8,-22))
     put(cloth, 20, (160,166), (0,-3))
-    put(upper, -24, (168,163), (0,-3))
-    put(arm, 100, (143,137), (3,0))
+    put(upper, -55, (168,163), (-3,8))
+    put(arm, 110, (143,137), (-25,20))
     return out
 
-def smooth(t):
-    t=max(0,min(1,t))
-    return t*t*(3-2*t)
-
-from math import sin, pi
+# Six strong tucked silhouettes: no slow anticipation or unfold frames.
 frames=[]
-for i in range(28):
-    t=i/27
-    amount=smooth(t/.25)*smooth((1-t)/.25)
-    angle=360*(t-sin(2*pi*t)/(4*pi))
-    frame=s.copy() if i in (0,27) else tuck(amount).rotate(-angle,Image.Resampling.BICUBIC,center=(160,175))
+for i in range(6):
+    frame=tuck(1).rotate(-i*60,Image.Resampling.BICUBIC,center=(160,175))
     bounds=frame.getbbox()
     assert bounds and bounds[0]>0 and bounds[1]>0 and bounds[2]<320 and bounds[3]<320
     frames.append(frame)
-sheet=Image.new('RGBA',(2240,1280))
+sheet=Image.new('RGBA',(960,640))
 for i,frame in enumerate(frames):
-    sheet.alpha_composite(frame,((i%7)*320,(i//7)*320))
+    sheet.alpha_composite(frame,((i%3)*320,(i//3)*320))
 sheet.save(ROOT/'Assets/Art/KainComboFX/Sprite_KainDoubleJump.png')

@@ -83,7 +83,7 @@ public static class KainComboFxSetup
             rollImporter.filterMode=FilterMode.Point;
             rollImporter.SaveAndReimport();
             var rollAtlas=AssetDatabase.LoadAssetAtPath<Texture2D>(rollPath);
-            if(rollAtlas==null || rollAtlas.width!=2240 || rollAtlas.height!=1280) throw new Exception("Invalid double-jump atlas");
+            if(rollAtlas==null || rollAtlas.width!=960 || rollAtlas.height!=640) throw new Exception("Invalid double-jump atlas");
             serialized.FindProperty("doubleJumpAtlas").objectReferenceValue=rollAtlas;
     }
     [MenuItem("Core Brawl/FX/Update and Check Kain Combo Test Scene")]
