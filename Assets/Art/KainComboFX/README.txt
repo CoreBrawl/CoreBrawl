@@ -48,7 +48,7 @@ Use this image as a STYLE reference for a NEW distinct second-hit sword slash sp
 Flow update: shortened repeated wind-up, up to three pending presses within one combo, no automatic repeat on hold. Effects snap to the painted sword poses at full strength, then fade briefly; no interpolated floating movement. Checks include rapid input saturation and four-hit termination.
 
 Smash preview (thrust and normal rising cut temporarily disabled):
-J always uses the four-hit combo. K / A/D+K uses a heavy side smash with 0.24s wind-up.
+J always uses the four-hit combo. K / A/D+K uses a heavy side smash with 0.07s wind-up and 0.05s recovery.
 W+K uses rising recovery: after 0.12s, launch at 12 units/s and carry the effect with Kain.
 Up smash is usable once per airtime and resets on landing. Horizontal air steering is reduced.
 W+K in the same input frame suppresses normal jump; W alone still jumps.
@@ -59,6 +59,6 @@ Checks cover rise, airborne reuse prevention and landing reset, as well as the b
 
 Smash PNGs generated using built-in image_gen from concept panels 05/06; transparent originals copied into this folder. Side smash uses an 8.5 x 3.8 canvas footprint; up smash 4.2 x 4.8 and follows the rising actor.
 
-Side smash mirrors the source PNG so its rounded cutting edge faces forward. During contact (0.24-0.50s), Kain dashes 2.66 units forward with smooth acceleration/deceleration, capped at stage bounds; wind-up/recovery have no dash. Camera follows horizontally to keep the extended sweep visible. Direction and displacement are checked for left and right.
+Side smash mirrors the source PNG so its rounded cutting edge faces forward. During contact (0.07-0.33s), Kain dashes 2.66 units forward with smooth acceleration/deceleration, capped at stage bounds; wind-up/recovery have no dash. Camera follows horizontally to keep the extended sweep visible. Direction and displacement are checked for left and right.
 
 The side-smash effect is centered 0.35 units ahead of Kain so he sits near its middle. A short 26ms opacity ramp softens appearance without floating movement. Horizontal camera lead is 0.5 units.

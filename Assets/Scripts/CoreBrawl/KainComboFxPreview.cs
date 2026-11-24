@@ -28,7 +28,7 @@ namespace CoreBrawl
         int lastTapDirection;
         const float Gravity = 22;
         public static float SideSmashTravel(float from, float to)
-            => 2.66f*(Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.50f,to))-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.50f,from)));
+            => 2.66f*(Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,to))-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,from)));
         public static int SmashAttack(bool up) => up ? 5 : 4;
         public static bool CanChain(int hit, bool queued) => queued && hit < 3;
         public static bool IsDoubleTap(int direction, int previous, float interval)
@@ -39,11 +39,11 @@ namespace CoreBrawl
         int facing = 1;
         bool paused;
         public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .34f : hit == 2 ? .60f : .84f;
-        public static float HitDuration(int hit) => hit == 4 ? .68f : hit == 5 ? .65f : hit == 0 ? .34f : hit == 1 ? .26f : hit == 2 ? .24f : .48f;
+        public static float HitDuration(int hit) => hit == 4 ? .38f : hit == 5 ? .65f : hit == 0 ? .34f : hit == 1 ? .26f : hit == 2 ? .24f : .48f;
         public static int ActiveHit(float time) => time < .34f ? 0 : time < .60f ? 1 : time < .84f ? 2 : 3;
         public static int AttackFrame(int hit, float time)
         {
-            if(hit == 4) return time < .16f ? 13 : time < .24f ? 14 : time < .33f ? 15 : time < .50f ? 16 : 17;
+            if(hit == 4) return time < .03f ? 13 : time < .07f ? 14 : time < .16f ? 15 : time < .33f ? 16 : 17;
             if(hit == 5) return time < .12f ? 16 : time < .21f ? 15 : time < .46f ? 14 : 5;
             // Reuse the sword poses without returning to idle between combo hits.
             if(hit == 0) return time < .04f ? 12 : time < .10f ? 13 : time < .18f ? 14 : time < .25f ? 15 : 16;
@@ -200,11 +200,11 @@ namespace CoreBrawl
                     preview.StepManual(null,HitDuration(skill)+.01f);
                     if(preview.attackPlaying) throw new System.Exception("Directional attack did not finish");
                 }
-                if(SideSmashTravel(0,.23f)!=0 || SideSmashTravel(.51f,.7f)!=0 ||
+                if(SideSmashTravel(0,.06f)!=0 || SideSmashTravel(.34f,.7f)!=0 ||
                    Mathf.Abs(SideSmashTravel(0,.7f)-2.66f)>.001f)
                     throw new System.Exception("Side smash movement window failed");
-                float edgeTravel=SideSmashTravel(.24f,.26f);
-                if(edgeTravel>=SideSmashTravel(.36f,.38f) || Mathf.Abs(edgeTravel-SideSmashTravel(.48f,.50f))>.001f)
+                float edgeTravel=SideSmashTravel(.07f,.09f);
+                if(edgeTravel>=SideSmashTravel(.19f,.21f) || Mathf.Abs(edgeTravel-SideSmashTravel(.31f,.33f))>.001f)
                     throw new System.Exception("Side smash easing failed");
                 foreach(int direction in new[]{-1,1})
                 {
@@ -253,8 +253,8 @@ namespace CoreBrawl
             for(int i=0;i<slashes.Length;i++)
             {
                 int effect=i<2?0:i-1;
-                float start=i==4?.24f:i==5?.12f:i==0?.18f:i==1?.09f:i==2?.03f:.07f;
-                float end=i==4?.50f:i==5?.46f:i==0?.34f:i==1?.26f:i==2?.24f:.30f;
+                float start=i==4?.07f:i==5?.12f:i==0?.18f:i==1?.09f:i==2?.03f:.07f;
+                float end=i==4?.33f:i==5?.46f:i==0?.34f:i==1?.26f:i==2?.24f:.30f;
                 var slash=slashes[i];
                 slash.enabled=attacking && i==active && local>=start && local<end;
                 if(!slash.enabled) continue;
