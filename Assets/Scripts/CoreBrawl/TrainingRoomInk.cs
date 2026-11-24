@@ -8,6 +8,7 @@ namespace CoreBrawl
         BattleHudArt battleHud;
         Vector2 cameraCenter = new Vector2(640,360);
         float cameraZoom = 1;
+        float ultimateDim;
         float cameraZoomTarget = 1, cameraZoomVelocity;
         Vector2 cameraVelocity;
         void UpdateArenaCamera(float dt)
@@ -34,6 +35,33 @@ namespace CoreBrawl
         }
         public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null && kainArt != null && kainArt.IsReady;
 
+        void DrawInkFighter(int i)
+        {
+            var state=Simulation.state; var p=state.players[i]; var pos=World(p.x,p.y); string animation=sprite.Animation(p);
+            float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
+            if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
+            Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
+            if(p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
+            if(p.respawning) DrawRespawnPlatform(pos);
+            DrawUltimateOutline(p,pos,animation,elapsed);
+            if(p.shielding) tint=new Color(.5f,.8f,1);
+            if(!kainArt.DrawSpecialPose(p,state,pos))
+                sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
+            kainArt.DrawEffects(p);
+            if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
+            Box(pos.x-25,pos.y-82,58,20,ink);
+            Text(i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
+            if(showHitboxes)
+            {
+                Box(pos.x-InkArenaLayout.ScaleX*.5f,pos.y-33.8f,InkArenaLayout.ScaleX,67.6f,new Color(.1f,.8f,1,.18f));
+                foreach(var platform in InkArenaLayout.Platforms())
+                {
+                    var edge=World(platform.x-platform.w/2,platform.y);
+                    Box(edge.x,edge.y,platform.w*InkArenaLayout.ScaleX,2,Color.cyan);
+                }
+            }
+        }
+
         void DrawInkArena()
         {
             var state=Simulation.state;
@@ -58,32 +86,10 @@ namespace CoreBrawl
             DrawCore();
             DrawSwordEchoes();
             foreach(var shot in state.shots) DrawSwordWave(shot);
-            for(int i=0;i<2;i++)
-            {
-                var p=state.players[i]; var pos=World(p.x,p.y); string animation=sprite.Animation(p);
-                float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
-                if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
-                Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
-                if(p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
-                if(p.respawning) DrawRespawnPlatform(pos);
-                DrawUltimateOutline(p,pos,animation,elapsed);
-                if(p.shielding) tint=new Color(.5f,.8f,1);
-                if(!kainArt.DrawSpecialPose(p,state,pos))
-                    sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
-                kainArt.DrawEffects(p);
-                if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
-                Box(pos.x-25,pos.y-82,58,20,ink);
-                Text(i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
-                if(showHitboxes)
-                {
-                    Box(pos.x-InkArenaLayout.ScaleX*.5f,pos.y-33.8f,InkArenaLayout.ScaleX,67.6f,new Color(.1f,.8f,1,.18f));
-                    foreach(var platform in InkArenaLayout.Platforms())
-                    {
-                        var edge=World(platform.x-platform.w/2,platform.y);
-                        Box(edge.x,edge.y,platform.w*InkArenaLayout.ScaleX,2,Color.cyan);
-                    }
-                }
-            }
+            // Draw the holder above the dim layer so the existing silhouette and aura stay bright.
+            for(int i=0;i<2;i++) if(!state.players[i].ultimate) DrawInkFighter(i);
+            Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
+            for(int i=0;i<2;i++) if(state.players[i].ultimate) DrawInkFighter(i);
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             GUI.matrix=sceneMatrix;
             DrawRingouts();

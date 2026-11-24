@@ -99,6 +99,7 @@ namespace CoreBrawl
                 var p = state.players[i];
                 p.x = i == 0 ? -2 : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
+            ultimateDim=0;
             cameraZoom = cameraZoomTarget = 1;
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
             cameraCenter = TrainingArenaCamera.Center(World(0,-1.35f),cameraZoom);
@@ -165,6 +166,8 @@ namespace CoreBrawl
 
         public void Step(Controls input, float dt)
         {
+            bool hasUltimate=Simulation.state.phase==2 && (Simulation.state.players[0].ultimate || Simulation.state.players[1].ultimate);
+            ultimateDim=Mathf.MoveTowards(ultimateDim,hasUltimate?.24f:0,dt*(hasUltimate?.8f:.6f));
             if(Simulation.state.phase==3) { Simulation.Tick(dt,default,default); return; }
             UpdateArenaCamera(dt);
             if(Simulation.state.phase == 1)
