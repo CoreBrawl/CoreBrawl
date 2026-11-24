@@ -66,3 +66,5 @@ The side-smash effect is centered 0.35 units ahead of Kain so he sits near its m
 Basic combo startup: 0.084/0.048/0.024/0.036 seconds; final recovery 0.048 seconds. Fourth-hit art sits 0.55 units further forward, mirrored with facing, and 0.35 units higher. Smash timings are unchanged.
 
 Manual basic attacks retain the next combo step for 0.25 seconds after recovery. This grace period does not lock movement; expiry, a smash, or the fourth hit resets the sequence. Spaced taps at 0.27/0.30/0.38 seconds are checked alongside rapid buffered input.
+
+W supports a ground jump plus one air jump, with upward velocity reset on the second press. Landing on the ground or raised platform restores the air jump; walking off a ledge leaves one air jump. W+K still triggers up smash. Checks cover second jump, blocked third/apex jumps, and landing reset.

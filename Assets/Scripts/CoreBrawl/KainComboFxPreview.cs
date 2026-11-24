@@ -21,6 +21,7 @@ namespace CoreBrawl
         [SerializeField] float jumpSpeed = 9;
         Sprite[] frames;
         bool attackPlaying, shielding, upSmashUsed, upSmashLaunched;
+        bool airJumpUsed;
         Camera previewCamera;
         float cameraVelocity, cameraXVelocity;
         int queuedAttacks;
@@ -122,10 +123,25 @@ namespace CoreBrawl
             }
             else if(selectedHit<4) queuedAttacks=Mathf.Min(queuedAttacks+1,3-selectedHit);
         }
+        bool IsGrounded()
+        {
+            var position=transform.position;
+            return verticalSpeed==0 && (position.y<=0 ||
+                (dropTime<=0 && Mathf.Abs(position.x)<=2 && Mathf.Abs(position.y-1.4f)<.001f));
+        }
+        void Jump()
+        {
+            if(!IsGrounded())
+            {
+                if(airJumpUsed) return;
+                airJumpUsed=true;
+            }
+            verticalSpeed=jumpSpeed;
+        }
         void StepManual(Keyboard keys,float dt)
         {
             comboGraceRemaining=Mathf.Max(0,comboGraceRemaining-dt);
-            bool grounded=verticalSpeed==0;
+            bool grounded=IsGrounded();
             shielding=keys!=null && keys.hKey.isPressed && grounded && !attackPlaying;
             horizontalInput=keys==null?0:(keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0);
             int tap=keys==null?0:keys.dKey.wasPressedThisFrame?1:keys.aKey.wasPressedThisFrame?-1:0;
@@ -135,7 +151,7 @@ namespace CoreBrawl
                 lastTapDirection=tap; lastTapTime=Time.time;
             }
             if(!attackPlaying && !shielding && horizontalInput!=0) facing=(int)horizontalInput;
-            if(keys!=null && keys.wKey.wasPressedThisFrame && !keys.kKey.wasPressedThisFrame && grounded && !shielding) verticalSpeed=jumpSpeed;
+            if(keys!=null && keys.wKey.wasPressedThisFrame && !keys.kKey.wasPressedThisFrame && !shielding) Jump();
             if(keys!=null && keys.sKey.isPressed && grounded && transform.position.y>0) dropTime=.25f;
             if(keys!=null && keys.jKey.wasPressedThisFrame && !shielding)
             {
@@ -170,7 +186,7 @@ namespace CoreBrawl
             verticalSpeed-=Gravity*dt;
             position.y+=verticalSpeed*dt;
             float floor=dropTime<=0 && Mathf.Abs(position.x)<=2 && previousY>=1.4f && verticalSpeed<=0?1.4f:0;
-            if(position.y<=floor) { position.y=floor; verticalSpeed=0; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
+            if(position.y<=floor) { position.y=floor; verticalSpeed=0; airJumpUsed=false; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
             transform.position=position;
             dashRemaining=Mathf.Max(0,dashRemaining-dt);
             dropTime=Mathf.Max(0,dropTime-dt);
@@ -249,12 +265,21 @@ namespace CoreBrawl
                 if(preview.attackPlaying) throw new System.Exception("Air recovery reused without landing");
                 for(int i=0;i<180;i++) preview.StepManual(null,1f/60);
                 if(preview.upSmashUsed) throw new System.Exception("Landing did not reset recovery");
-                preview.transform.position=Vector3.zero; preview.verticalSpeed=preview.jumpSpeed;
+                preview.transform.position=Vector3.zero; preview.verticalSpeed=0;
+                preview.Jump();
+                if(preview.airJumpUsed || preview.verticalSpeed!=preview.jumpSpeed) throw new System.Exception("Ground jump failed");
+                preview.StepManual(null,.2f); preview.Jump();
+                if(!preview.airJumpUsed || preview.verticalSpeed!=preview.jumpSpeed) throw new System.Exception("Second jump failed");
+                preview.StepManual(null,.1f);
+                float beforeThirdJump=preview.verticalSpeed; preview.Jump();
+                if(preview.verticalSpeed!=beforeThirdJump) throw new System.Exception("Third jump allowed");
+                preview.verticalSpeed=0; preview.Jump();
+                if(preview.verticalSpeed!=0) throw new System.Exception("Apex incorrectly reset jump");
                 for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
-                if(Mathf.Abs(testObject.transform.position.y-1.4f)>.001f) throw new System.Exception("Jump / platform landing failed");
+                if(Mathf.Abs(testObject.transform.position.y-1.4f)>.001f || preview.airJumpUsed) throw new System.Exception("Jump / platform landing reset failed");
                 preview.dropTime=.25f;
                 for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
-                if(testObject.transform.position.y!=0) throw new System.Exception("Platform drop failed");
+                if(testObject.transform.position.y!=0 || preview.airJumpUsed) throw new System.Exception("Platform drop / ground reset failed");
             }
             finally { DestroyImmediate(testObject); }
         }
@@ -309,7 +334,7 @@ namespace CoreBrawl
         void OnGUI()
         {
             GUI.Box(new Rect(16,16,620,360),"KAIN / COMBO FX LAB");
-            GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: jump  S: drop   J x4: combo   H: guard":"J: full combo    1 / 2 / 3 / 4: single hit    Space: pause");
+            GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: double jump  S: drop   J x4: combo   H: guard":"J: full combo    1 / 2 / 3 / 4: single hit    Space: pause");
             if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
             {
                 manualControl=true; autoLoop=false; paused=false; attackPlaying=false;
