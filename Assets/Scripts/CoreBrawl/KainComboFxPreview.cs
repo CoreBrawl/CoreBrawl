@@ -244,13 +244,13 @@ namespace CoreBrawl
                 // A slash is an instantaneous sword trail, not a projectile drifting between poses.
                 var grip=frameIndex==14?new Vector2(-.14f,1.67f):frameIndex==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
                 float angle=i==0?(frameIndex==15?0:-35):i==1?(frameIndex==15?20:0):i==2?(frameIndex==15?-15:15):(frameIndex==15?15:0);
-                if(i==4) { grip=new Vector2(.9f,1.1f); angle=frameIndex==15?15:0; }
+                if(i==4) { grip=new Vector2(1.2f,1.15f); angle=0; }
                 if(i==5) { grip=new Vector2(.65f,2.05f); angle=0; }
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
                 slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
                 var bounds=slash.sprite.bounds.size;
                 float width=i==4?5.8f:i==5?4.2f:effect==2?5.2f:4.6f;
-                float height=i==4?4.2f:i==5?4.8f:effect==0?3.5f:4.2f;
+                float height=i==4?2.9f:i==5?4.8f:effect==0?3.5f:4.2f;
                 slash.transform.localScale=new Vector3(facing*width/bounds.x,height/bounds.y,1);
                 slash.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress)));
             }

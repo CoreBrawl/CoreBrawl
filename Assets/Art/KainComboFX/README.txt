@@ -52,7 +52,9 @@ J always uses the four-hit combo. K / A/D+K uses a heavy side smash with 0.24s w
 W+K uses rising recovery: after 0.12s, launch at 12 units/s and carry the effect with Kain.
 Up smash is usable once per airtime and resets on landing. Horizontal air steering is reduced.
 W+K in the same input frame suppresses normal jump; W alone still jumps.
-Camera follows vertical movement smoothly. Existing finisher/rising art is reused for this prototype.
+Camera follows vertical movement smoothly. Dedicated Sprite_SideSmash.png and Sprite_UpSmash.png match panels 05/06 of the original nine-effect concept sheet.
 Buttons 5/6 preview the smash visuals only; direct control W+K tests the actual rising motion.
 No hitbox/damage/knockback is connected. Previous thrust PNG remains available for later use.
 Checks cover rise, airborne reuse prevention and landing reset, as well as the basic combo.
+
+Smash PNGs generated using built-in image_gen from concept panels 05/06; transparent originals copied into this folder. Side smash uses a 5.8 x 2.9 canvas footprint; up smash 4.2 x 4.8 and follows the rising actor.

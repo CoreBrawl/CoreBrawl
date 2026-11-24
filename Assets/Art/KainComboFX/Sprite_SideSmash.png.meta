@@ -1,0 +1,1053 @@
+fileFormatVersion: 2
+guid: 2253ffa89ca3b4a4da4cf1cc2cd34aa2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 447992085624240158
+    second: Sprite_SideSmash_0
+  - first:
+      213: -8081128481099807802
+    second: Sprite_SideSmash_1
+  - first:
+      213: -5317189209665929885
+    second: Sprite_SideSmash_2
+  - first:
+      213: 1372015127892648732
+    second: Sprite_SideSmash_3
+  - first:
+      213: -5266435397631398035
+    second: Sprite_SideSmash_4
+  - first:
+      213: -8232178484863654108
+    second: Sprite_SideSmash_5
+  - first:
+      213: 343105066438102287
+    second: Sprite_SideSmash_6
+  - first:
+      213: -1967773192998846314
+    second: Sprite_SideSmash_7
+  - first:
+      213: 3011580503142714028
+    second: Sprite_SideSmash_8
+  - first:
+      213: -8850501432823989197
+    second: Sprite_SideSmash_9
+  - first:
+      213: -41938933341060000
+    second: Sprite_SideSmash_10
+  - first:
+      213: -4219430728812709248
+    second: Sprite_SideSmash_11
+  - first:
+      213: -5851582130937242845
+    second: Sprite_SideSmash_12
+  - first:
+      213: -780170075899155091
+    second: Sprite_SideSmash_13
+  - first:
+      213: -3196387694790913622
+    second: Sprite_SideSmash_14
+  - first:
+      213: 3155625861584500290
+    second: Sprite_SideSmash_15
+  - first:
+      213: 8793857977877124804
+    second: Sprite_SideSmash_16
+  - first:
+      213: -8377671857133623862
+    second: Sprite_SideSmash_17
+  - first:
+      213: 6402236635703349372
+    second: Sprite_SideSmash_18
+  - first:
+      213: 8418404725619467375
+    second: Sprite_SideSmash_19
+  - first:
+      213: 6033203577157037307
+    second: Sprite_SideSmash_20
+  - first:
+      213: 7569469871272665030
+    second: Sprite_SideSmash_21
+  - first:
+      213: 1068477473881799987
+    second: Sprite_SideSmash_22
+  - first:
+      213: -2061242419194297866
+    second: Sprite_SideSmash_23
+  - first:
+      213: 4107831334953622176
+    second: Sprite_SideSmash_24
+  - first:
+      213: -1447891951672736907
+    second: Sprite_SideSmash_25
+  - first:
+      213: -7215692559323200564
+    second: Sprite_SideSmash_26
+  - first:
+      213: 1841572053725886009
+    second: Sprite_SideSmash_27
+  - first:
+      213: -657409492708183542
+    second: Sprite_SideSmash_28
+  - first:
+      213: -604302180997366293
+    second: Sprite_SideSmash_29
+  - first:
+      213: -9145598318961897411
+    second: Sprite_SideSmash_30
+  - first:
+      213: 4100174964017982787
+    second: Sprite_SideSmash_31
+  - first:
+      213: 4234201229234235116
+    second: Sprite_SideSmash_32
+  - first:
+      213: -6876227681190391502
+    second: Sprite_SideSmash_33
+  - first:
+      213: 8071204124927453912
+    second: Sprite_SideSmash_34
+  - first:
+      213: -4910686163746619613
+    second: Sprite_SideSmash_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 600
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_SideSmash_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1753
+        height: 879
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e18b1d5ad66973600800000000000000
+      internalID: 447992085624240158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_1
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 827
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c301cb46701adf80800000000000000
+      internalID: -8081128481099807802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_2
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 821
+        width: 7
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36d7252e59c8536b0800000000000000
+      internalID: -5317189209665929885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_3
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 827
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c13e0845d706a0310800000000000000
+      internalID: 1372015127892648732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_4
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 832
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6f23ab98ecd9e6b0800000000000000
+      internalID: -5266435397631398035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_5
+      rect:
+        serializedVersion: 2
+        x: 1179
+        y: 825
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 427a612b84d61cd80800000000000000
+      internalID: -8232178484863654108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_6
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 823
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0d0ea57d34f2c400800000000000000
+      internalID: 343105066438102287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_7
+      rect:
+        serializedVersion: 2
+        x: 1395
+        y: 822
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69084c8e4b011b4e0800000000000000
+      internalID: -1967773192998846314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_8
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 824
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caa4056f2884bc920800000000000000
+      internalID: 3011580503142714028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_9
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 789
+        width: 13
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33cb07cb6d3bc2580800000000000000
+      internalID: -8850501432823989197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_10
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 789
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06482f723c00b6ff0800000000000000
+      internalID: -41938933341060000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_11
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 805
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08a30ce8b129175c0800000000000000
+      internalID: -4219430728812709248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_12
+      rect:
+        serializedVersion: 2
+        x: 1217
+        y: 803
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32b567f0e010bcea0800000000000000
+      internalID: -5851582130937242845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_13
+      rect:
+        serializedVersion: 2
+        x: 1615
+        y: 789
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6d24a113774c25f0800000000000000
+      internalID: -780170075899155091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_14
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 782
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa1de87a35624a3d0800000000000000
+      internalID: -3196387694790913622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_15
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 785
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 246b7cb70090bcb20800000000000000
+      internalID: 3155625861584500290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_16
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 781
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c6d9903d3f0a0a70800000000000000
+      internalID: 8793857977877124804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_17
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 777
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac563ce25d78cbb80800000000000000
+      internalID: -8377671857133623862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_18
+      rect:
+        serializedVersion: 2
+        x: 1645
+        y: 793
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c701717bc4059d850800000000000000
+      internalID: 6402236635703349372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_19
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 783
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f64a40ece7e24d470800000000000000
+      internalID: 8418404725619467375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_20
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 733
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfcaf0a20be3ab350800000000000000
+      internalID: 6033203577157037307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_21
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 741
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cf9a3f3eb82c0960800000000000000
+      internalID: 7569469871272665030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_22
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 740
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33d3b39f99ef3de00800000000000000
+      internalID: 1068477473881799987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_23
+      rect:
+        serializedVersion: 2
+        x: 1691
+        y: 705
+        width: 20
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f105ffc0fef463e0800000000000000
+      internalID: -2061242419194297866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_24
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 136
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0aa112db5d2f10930800000000000000
+      internalID: 4107831334953622176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_25
+      rect:
+        serializedVersion: 2
+        x: 1393
+        y: 102
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5734663f0fd08ebe0800000000000000
+      internalID: -1447891951672736907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_26
+      rect:
+        serializedVersion: 2
+        x: 1207
+        y: 51
+        width: 34
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc38c1109d5bcdb90800000000000000
+      internalID: -7215692559323200564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_27
+      rect:
+        serializedVersion: 2
+        x: 1459
+        y: 67
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9363e9a96049e8910800000000000000
+      internalID: 1841572053725886009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_28
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 49
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a02b82bac8960e6f0800000000000000
+      internalID: -657409492708183542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_29
+      rect:
+        serializedVersion: 2
+        x: 1210
+        y: 51
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bed78ac3e561d97f0800000000000000
+      internalID: -604302180997366293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_30
+      rect:
+        serializedVersion: 2
+        x: 1218
+        y: 49
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d30dddbc8ce441180800000000000000
+      internalID: -9145598318961897411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_31
+      rect:
+        serializedVersion: 2
+        x: 1226
+        y: 47
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34ded37f76fb6e830800000000000000
+      internalID: 4100174964017982787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_32
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 35
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce667009597e2ca30800000000000000
+      internalID: 4234201229234235116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_33
+      rect:
+        serializedVersion: 2
+        x: 1046
+        y: 31
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23150f31b5bb290a0800000000000000
+      internalID: -6876227681190391502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_34
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 33
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dae7f7736da20070800000000000000
+      internalID: 8071204124927453912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_SideSmash_35
+      rect:
+        serializedVersion: 2
+        x: 1193
+        y: 15
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32ff476b3fcb9dbb0800000000000000
+      internalID: -4910686163746619613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_SideSmash_0: 447992085624240158
+      Sprite_SideSmash_1: -8081128481099807802
+      Sprite_SideSmash_10: -41938933341060000
+      Sprite_SideSmash_11: -4219430728812709248
+      Sprite_SideSmash_12: -5851582130937242845
+      Sprite_SideSmash_13: -780170075899155091
+      Sprite_SideSmash_14: -3196387694790913622
+      Sprite_SideSmash_15: 3155625861584500290
+      Sprite_SideSmash_16: 8793857977877124804
+      Sprite_SideSmash_17: -8377671857133623862
+      Sprite_SideSmash_18: 6402236635703349372
+      Sprite_SideSmash_19: 8418404725619467375
+      Sprite_SideSmash_2: -5317189209665929885
+      Sprite_SideSmash_20: 6033203577157037307
+      Sprite_SideSmash_21: 7569469871272665030
+      Sprite_SideSmash_22: 1068477473881799987
+      Sprite_SideSmash_23: -2061242419194297866
+      Sprite_SideSmash_24: 4107831334953622176
+      Sprite_SideSmash_25: -1447891951672736907
+      Sprite_SideSmash_26: -7215692559323200564
+      Sprite_SideSmash_27: 1841572053725886009
+      Sprite_SideSmash_28: -657409492708183542
+      Sprite_SideSmash_29: -604302180997366293
+      Sprite_SideSmash_3: 1372015127892648732
+      Sprite_SideSmash_30: -9145598318961897411
+      Sprite_SideSmash_31: 4100174964017982787
+      Sprite_SideSmash_32: 4234201229234235116
+      Sprite_SideSmash_33: -6876227681190391502
+      Sprite_SideSmash_34: 8071204124927453912
+      Sprite_SideSmash_35: -4910686163746619613
+      Sprite_SideSmash_4: -5266435397631398035
+      Sprite_SideSmash_5: -8232178484863654108
+      Sprite_SideSmash_6: 343105066438102287
+      Sprite_SideSmash_7: -1967773192998846314
+      Sprite_SideSmash_8: 3011580503142714028
+      Sprite_SideSmash_9: -8850501432823989197
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
