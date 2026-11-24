@@ -74,3 +74,5 @@ Double jump: Sprite_KainDoubleJump.png contains six 320x320 cells (3x2), recompo
 Fast roll: six tightly tucked silhouettes, 60 degrees per frame, no anticipation or slow unfolding. Jump physics unchanged.
 
 Down smash: S+K takes priority over W+K, 0.09s startup / 0.38s total on ground. Aerial use dives at 18 units/s and holds the impact pose until landing on a platform or ground, then emits the bilateral 7.5-unit shockwave. S+K suppresses platform drop-through; jumping cannot cancel the dive. Dedicated Sprite_DownSmash.png generated with image_gen. Preview-only: no hitboxes or damage. GUI [7] previews the grounded VFX.
+
+Down-smash upgrade: impact footprint 13 x 3.8 units, grounded baseline retained. Two independent sword-wave visuals reuse SideSmash art (3.8 x 3.1 each), depart the impact origin at 12 units/s, and fade/expire after 0.55s. Emit once at ground contact, never during aerial descent. Art-preview timeline also shows outgoing waves. Still visual-only with no damage collision.
