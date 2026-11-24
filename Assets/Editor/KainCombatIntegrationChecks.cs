@@ -1,0 +1,86 @@
+using System;
+using System.IO;
+using CoreBrawl;
+using UnityEditor;
+using UnityEngine;
+
+[InitializeOnLoad]
+public static class KainCombatIntegrationChecks
+{
+    static KainCombatIntegrationChecks() { EditorApplication.update+=Poll; }
+    static void Poll()
+    {
+        if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/KainCombat.request")) return;
+        File.Delete("Temp/KainCombat.request");
+        try { Run(); File.WriteAllText("Temp/KainCombat.result","PASS"); }
+        catch(Exception e) { File.WriteAllText("Temp/KainCombat.result",e.ToString()); Debug.LogException(e); }
+    }
+    [MenuItem("Core Brawl/Check Kain Combat Integration")]
+    public static void Run()
+    {
+        const string folder="Assets/Resources/KainCombat";
+        if(!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/Resources","KainCombat");
+        string path=folder+"/Art_KainCombat.asset";
+        var art=AssetDatabase.LoadAssetAtPath<KainCombatArt>(path);
+        if(art==null) { art=ScriptableObject.CreateInstance<KainCombatArt>(); AssetDatabase.CreateAsset(art,path); }
+        string[] names={"ComboSlash","ComboSecond","ComboRise","ComboFinish","SideSmash","UpSmash","DownSmash","UltimateOpening","UltimateRush","UltimateFinish"};
+        art.effects=new Texture2D[names.Length];
+        for(int i=0;i<names.Length;i++) art.effects[i]=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_"+names[i]+".png");
+        art.roll=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainDoubleJump.png");
+        art.hurt=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainUltimateHurt.png");
+        EditorUtility.SetDirty(art); AssetDatabase.SaveAssets();
+        Check(art.IsReady,"All ten effects and both pose sheets referenced for builds");
+        var sim=Fresh(); var p=sim.state.players[0]; var t=sim.state.players[1];
+        Tick(sim,ArenaSimulation.Attack); Check(t.damage==0,"No anticipation damage");
+        Tick(sim,0,3); Tick(sim,ArenaSimulation.Attack); Tick(sim,0); Tick(sim,ArenaSimulation.Attack); Tick(sim,0); Tick(sim,ArenaSimulation.Attack);
+        Tick(sim,0,90);
+        Check(t.damage==42 && p.action==0,"Four queued hits land once each and finish");
+        sim=Fresh(); p=sim.state.players[0]; t=sim.state.players[1];
+        Tick(sim,ArenaSimulation.Jump); Tick(sim,0,2); Tick(sim,ArenaSimulation.Jump);
+        Check(p.jumps==2 && p.rollAge>=0,"Second jump uses roll");
+        Tick(sim,0); Tick(sim,ArenaSimulation.Jump); Check(p.jumps==2,"Third jump rejected");
+        sim=Fresh(); p=sim.state.players[0];
+        Tick(sim,ArenaSimulation.UpSmash); Tick(sim,0,12); Check(p.vy>0 && p.recoveryUsed,"Up smash launches");
+        Tick(sim,0,28); p.specialCD=0; Tick(sim,ArenaSimulation.UpSmash);
+        Check(p.action!=ArenaSimulation.UpSmashAction,"Recovery cannot repeat before landing");
+        Tick(sim,0,180); Check(!p.recoveryUsed,"Landing restores recovery");
+        sim=Fresh(); p=sim.state.players[0]; t=sim.state.players[1]; p.y=3; p.grounded=false;
+        Tick(sim,ArenaSimulation.DownSmash); Tick(sim,0,8); Check(t.damage==0 && p.diving,"Air down smash waits for ground");
+        Tick(sim,0,80); Check(t.damage==24 && !p.diving,"Landing triggers one down smash");
+        sim=Fresh(); p=sim.state.players[0]; t=sim.state.players[1];
+        Tick(sim,ArenaSimulation.Ultimate); Check(p.action==0,"Ultimate requires core");
+        Tick(sim,0); p.ultimate=true; Tick(sim,ArenaSimulation.Ultimate);
+        Check(!p.ultimate && p.action==ArenaSimulation.UltimateAction,"Core consumed on activation");
+        Tick(sim,0,16); Check(t.capturedBy==0 && t.damage==12,"First hit captures");
+        string snapshot=JsonUtility.ToJson(sim.state);
+        Check(JsonUtility.FromJson<MatchState>(snapshot).players[1].capturedBy==0,"Capture survives snapshot serialization");
+        Tick(sim,0,230); Check(t.capturedBy<0 && t.damage==68 && p.action==0,"Eight hits finish and release target");
+        sim=Fresh(8); p=sim.state.players[0]; p.ultimate=true;
+        Tick(sim,ArenaSimulation.Ultimate); Tick(sim,0,60);
+        Check(!p.ultimate && p.action==0 && sim.state.players[1].damage==0,"Miss consumes core and ends without capture");
+        sim=Fresh(-2); p=sim.state.players[0]; p.face=-1; p.ultimate=true;
+        Tick(sim,ArenaSimulation.Ultimate); Tick(sim,0,190);
+        Check(sim.state.players[1].damage==68 && sim.state.players[1].vx<0,"Left-facing finisher launches left");
+        sim=Fresh(); p=sim.state.players[0]; t=sim.state.players[1]; t.invincible=1; p.ultimate=true;
+        Tick(sim,ArenaSimulation.Ultimate); Tick(sim,0,60); Check(t.damage==0 && t.capturedBy<0,"Invulnerable target cannot be captured");
+        sim=Fresh(); p=sim.state.players[0]; t=sim.state.players[1]; t.face=-1;
+        for(int i=0;i<20;i++) sim.Tick(1f/60,new Controls(0,i==0?ArenaSimulation.Attack:0),new Controls(0,ArenaSimulation.Shield));
+        Check(t.damage==0,"Front shield blocks melee");
+        sim=Fresh(); sim.floatingCore=true; sim.state.coreTimer=0; sim.state.players[0].ultimate=true;
+        Tick(sim,0,60); Check(sim.state.coreHP==0 && sim.state.coreWindup==0,"Held ultimate suppresses core spawn");
+        // Existing suites keep the legacy simulation and arena/core rules covered.
+        WarriorTrainingChecks.RunChecks(); InkArenaChecks.RunChecks(); UltimateCoreChecks.RunChecks();
+        Debug.Log("Kain combat integration PASS: controls, combo, recovery, landing, capture, serialization, shield and legacy checks");
+    }
+    static ArenaSimulation Fresh(float targetX=2)
+    {
+        var sim=new ArenaSimulation {training=true,kainCombat=true};
+        sim.state.phase=2; sim.state.map=InkArenaLayout.MapId; sim.state.coreTimer=999;
+        sim.state.players[0].x=0; sim.state.players[1].x=targetX;
+        foreach(var p in sim.state.players) { p.y=-1.35f; p.grounded=true; p.invincible=0; p.stocks=99; }
+        return sim;
+    }
+    static void Tick(ArenaSimulation sim,int buttons,int count=1)
+    { for(int i=0;i<count;i++) sim.Tick(1f/60,new Controls(0,buttons),default); }
+    static void Check(bool condition,string message) { if(!condition) throw new Exception("Kain integration: "+message); }
+}

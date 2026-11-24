@@ -66,7 +66,7 @@ namespace CoreBrawl
                 Color color=layer==2 ? bladeLight : orange;
                 float alpha=layer==0 ? .09f : layer==1 ? strength*.8f : .75f;
                 sprite.Draw(pos.x+Mathf.Cos(a)*radius,pos.y+33.8f+Mathf.Sin(a)*radius,
-                    InkArenaLayout.FighterSize,p.face,animation,elapsed,Fade(color,alpha),coreArt.warrior);
+                    InkArenaLayout.FighterSize,p.face,animation,elapsed,Fade(color,alpha),coreArt.warrior,KainCombatArt.Pose(p));
             }
             // Short tapered tongues of ink rise beside the body, behind the fighter.
             for(int k=0;k<6;k++)

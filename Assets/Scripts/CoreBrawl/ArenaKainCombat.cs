@@ -1,0 +1,157 @@
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    public partial class ArenaSimulation
+    {
+        public static int KainAttackIndex(Fighter p) => p.action==SlashAction?p.comboStep-1:p.action==RushAction?4:p.action==UpSmashAction?5:6;
+        public static float KainContact(int index) => index==0?.084f:index==1?.048f:index==2?.024f:index==3?.036f:index==4?.07f:index==5?.12f:.09f;
+        void StartKain(Fighter p,int action)
+        {
+            BeginWarrior(p,action); p.queuedHits=0; p.rollAge=-1; p.shielding=false;
+            if(action==SlashAction) p.comboStep=1;
+            if(action==RushAction || action==UpSmashAction || action==DownSmashAction) p.specialCD=.45f;
+            if(action==UpSmashAction) p.recoveryUsed=true;
+            if(action==DownSmashAction) { p.diving=!p.grounded; p.dropTimer=0; }
+            if(action==UltimateAction)
+            {
+                p.ultimate=false; p.ultimateConnected=false; p.ultimateHits=0;
+                p.originX=p.x; p.originY=p.y;
+                float edge=Platforms(state.map,state.time)[0].w*.5f-2;
+                p.ultimateX=Mathf.Clamp(p.x+p.face*2.3f,-edge,edge);
+                p.ultimateY=Mathf.Clamp(p.y+3,1,6);
+                p.invincible=3.2f; p.vx=p.vy=0;
+            }
+        }
+        void MoveKain(int i,Controls c,float dt)
+        {
+            var p=state.players[i];
+            int pressed=c.buttons & ~p.previous; p.previous=c.buttons;
+            p.attackCD-=dt; p.specialCD-=dt; p.dashCD-=dt; p.invincible-=dt; p.stun-=dt;
+            p.dropTimer=Mathf.Max(0,p.dropTimer-dt);
+            if(p.rollAge>=0) { p.rollAge+=dt; if(p.rollAge>=.18f) p.rollAge=-1; }
+            if(p.capturedBy>=0) { p.vx=p.vy=0; p.shielding=false; return; }
+            if(p.action==UltimateAction) { TickKainUltimate(i,dt); return; }
+            if(p.action==0 && p.comboWindow>0)
+            { p.comboWindow=Mathf.Max(0,p.comboWindow-dt); if(p.comboWindow==0) ClearCombo(p); }
+            if(p.action==SlashAction && (pressed&Attack)!=0) p.queuedHits=Mathf.Min(p.queuedHits+1,4-p.comboStep);
+            p.shielding=p.stun<=0 && p.action==0 && p.grounded && (c.buttons&Shield)!=0;
+            if(p.stun<=0 && p.action==0 && !p.shielding)
+            {
+                p.vx=Mathf.MoveTowards(p.vx,c.move*6.7f,dt*(p.grounded?55:22));
+                if(c.move!=0) p.face=c.move>0?1:-1;
+                if((pressed&Ultimate)!=0 && p.ultimate) { StartKain(p,UltimateAction); return; }
+                if((pressed&DownSmash)!=0 && p.specialCD<=0) StartKain(p,DownSmashAction);
+                else if((pressed&UpSmash)!=0 && p.specialCD<=0 && !p.recoveryUsed) StartKain(p,UpSmashAction);
+                else if((pressed&Special)!=0 && p.specialCD<=0) StartKain(p,RushAction);
+                else if((pressed&Attack)!=0)
+                {
+                    int next=p.comboWindow>0?Mathf.Min(4,p.comboStep+1):1;
+                    StartKain(p,SlashAction); p.comboStep=next;
+                }
+                else if((pressed&Dash)!=0 && p.dashCD<=0)
+                { StartKain(p,DodgeAction); p.dashCD=.4f; p.invincible=.12f; }
+                if(p.action==0 && (pressed&Jump)!=0 && p.jumps<2)
+                { if(!p.grounded) p.rollAge=0; p.jumps++; p.vy=11.8f; p.grounded=false; }
+                if(p.action==0 && (c.buttons&Drop)!=0 && p.grounded && p.y-.65f>-1.9f)
+                { p.dropTimer=.23f; p.y-=.2f; p.vy=-2; p.grounded=false; p.jumps=Mathf.Max(1,p.jumps); }
+            }
+            if(p.shielding) p.vx=Mathf.MoveTowards(p.vx,0,dt*55);
+            if(p.action!=0)
+            {
+                float old=p.actionAge; p.actionAge+=dt;
+                if(p.action==DodgeAction)
+                { p.vx=p.face*18; if(p.actionAge>=.16f) { p.action=0; p.vx*=.3f; } }
+                else
+                {
+                    int index=KainAttackIndex(p); float contact=KainContact(index);
+                    p.vx=0;
+                    if(p.action==RushAction) p.x+=p.face*KainComboFxPreview.SideSmashTravel(old,p.actionAge);
+                    if(p.action==UpSmashAction && old<contact && p.actionAge>=contact) { p.vy=13; p.grounded=false; }
+                    if(p.action==DownSmashAction && p.diving && p.actionAge>=contact)
+                    { p.actionAge=contact; p.vy=-18; }
+                    if(!p.actionHit && !p.diving && p.actionAge>=contact)
+                    {
+                        p.actionHit=true;
+                        if(p.action==DownSmashAction) Area(i,p.x,p.y,4.5f,24,12);
+                        else if(p.action==UpSmashAction) Area(i,p.x+p.face*.5f,p.y+1.4f,2.4f,20,10);
+                        else Melee(i,p.action==RushAction?4.4f:3.2f,p.action==RushAction?22:p.comboStep==4?18:8,p.action==RushAction?11:p.comboStep==4?10:4);
+                    }
+                    if(p.actionAge>=KainComboFxPreview.HitDuration(index))
+                    {
+                        if(p.action==SlashAction && p.comboStep<4 && p.queuedHits>0)
+                        { p.comboStep++; p.queuedHits--; p.actionAge=0; p.actionHit=false; }
+                        else { p.comboWindow=p.action==SlashAction && p.comboStep<4?.25f:0; p.action=0; p.actionAge=0; p.vx=0; }
+                    }
+                }
+            }
+            bool wasGrounded=p.grounded;
+            ApplyGravity(p,dt);
+            if(wasGrounded && !p.grounded && p.jumps==0) p.jumps=1;
+            if(p.grounded)
+            {
+                p.rollAge=-1;
+                if(p.action!=UpSmashAction) p.recoveryUsed=false;
+                if(p.diving) { p.diving=false; p.actionAge=.09f; }
+            }
+        }
+        void TickKainUltimate(int i,float dt)
+        {
+            var p=state.players[i]; var target=state.players[1-i];
+            p.actionAge+=dt; float age=p.actionAge; p.vx=p.vy=0;
+            if(!p.actionHit && age>=.18f)
+            {
+                p.actionHit=true;
+                if(target.invincible<=0 && !target.respawning && target.capturedBy<0 &&
+                    KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(target.x,target.y,0)))
+                {
+                    target.capturedBy=i; target.action=0; target.queuedHits=0; target.shielding=false;
+                    target.originX=target.x; target.originY=target.y;
+                    target.vx=target.vy=0; target.damage+=12; p.ultimateConnected=true;
+                    state.hitStop=.055f; state.eventId++;
+                }
+            }
+            if(!p.ultimateConnected)
+            { if(age>=.5f) { p.action=0; p.actionAge=0; p.invincible=0; } return; }
+            if(age<2.4f)
+            {
+                float rise=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.2f,.6f,age));
+                target.x=Mathf.Lerp(target.originX,p.ultimateX,rise); target.y=Mathf.Lerp(target.originY,p.ultimateY,rise);
+                if(age<.6f) { p.x=Mathf.Lerp(p.originX,p.ultimateX-p.face*1.55f,rise); p.y=Mathf.Lerp(p.originY,p.ultimateY,rise); }
+                else if(age<2.15f)
+                { p.x=p.ultimateX+p.face*(-1.55f+.28f*(1-Mathf.SmoothStep(0,1,Mathf.Repeat(age-.65f,.19f)/.13f))); p.y=p.ultimateY; }
+                else { p.x=p.ultimateX-p.face*1.4f; p.y=p.ultimateY+1; }
+                while(p.ultimateHits<8 && age>=.65f+p.ultimateHits*.19f)
+                { target.damage+=4; p.ultimateHits++; state.eventId++; state.hitStop=p.ultimateHits%4==0?.055f:.04f; }
+            }
+            else
+            {
+                if(target.capturedBy==i)
+                {
+                    target.capturedBy=-1; target.damage+=24;
+                    var launch=KainUltimatePreview.FinishVelocity(target.damage,p.face);
+                    target.vx=launch.x; target.vy=launch.y; target.stun=.85f; target.invincible=.15f; target.grounded=false;
+                    state.hitStop=.11f; state.eventId++; Flash(target.x,target.y,2,i);
+                }
+                float settle=Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.5f,2.9f,age));
+                p.x=Mathf.Lerp(p.ultimateX-p.face*1.4f,p.originX,settle); p.y=Mathf.Lerp(p.ultimateY+1,p.originY,settle);
+                if(age>=2.9f) { p.action=0; p.actionAge=0; p.invincible=0; }
+            }
+        }
+        Controls KainBot(int i,float tx,float ty)
+        {
+            var p=state.players[i]; float dx=tx-p.x,dy=ty-p.y;
+            if(p.stun>0 || p.capturedBy>=0) return default;
+            if(p.action!=0) return new Controls(0,p.action==SlashAction && p.comboStep<4 && p.actionAge>.08f && (p.previous&Attack)==0?Attack:0);
+            float move=Mathf.Abs(dx)>1.5f?Mathf.Sign(dx):0;
+            int buttons=0;
+            float edge=Platforms(state.map,state.time)[0].w*.5f-1;
+            if(Mathf.Abs(p.x)>edge || p.y<-2.5f)
+            { move=-Mathf.Sign(p.x); buttons=(int)(state.time*6)%2==0?Jump:0; if(p.jumps>=2 && !p.recoveryUsed) buttons|=UpSmash; }
+            else if(Mathf.Abs(dx)<3 && Mathf.Abs(dy)<1.4f) buttons=p.ultimate?Ultimate:((p.previous&Attack)==0?Attack:0);
+            else if(dy>1 && (int)(state.time*4)%3==0) buttons=Jump;
+            else if(Mathf.Abs(dx)<5 && Mathf.Abs(dy)<1 && p.specialCD<=0) buttons=Special;
+            return new Controls(move,buttons);
+        }
+    }
+}

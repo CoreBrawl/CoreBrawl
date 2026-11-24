@@ -26,7 +26,9 @@ namespace CoreBrawl
         bool canvasWasEnabled, titleWasEnabled, paused, showHitboxes;
         float oldFixedDelta, lastDamage, comboAge, hitFlash;
         int bufferedButtons, lastEvent;
+        float lastMoveTap=-1; int lastMoveDirection;
         WarriorSprite sprite;
+        KainCombatArt kainArt;
         GUIStyle label;
         AudioSource audioSource;
         AudioClip impact;
@@ -56,6 +58,7 @@ namespace CoreBrawl
         {
             Instance = this;
             sprite = new WarriorSprite();
+            kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
             battleHud = new BattleHudArt();
             coreArt = new UltimateCoreArt();
             inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
@@ -86,7 +89,7 @@ namespace CoreBrawl
         public void ResetTraining()
         {
             swordEchoes.Clear(); echoClock = 0;
-            Simulation = new ArenaSimulation { training = true, floatingCore = true };
+            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true };
             Simulation.state.map = InkArenaLayout.MapId;
             Simulation.StartMatch();
             var state = Simulation.state;
@@ -100,7 +103,7 @@ namespace CoreBrawl
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
             cameraCenter = TrainingArenaCamera.Center(World(0,-1.35f),cameraZoom);
             comboAge = lastDamage = hitFlash = 0;
-            lastEvent = bufferedButtons = 0;
+            lastEvent = bufferedButtons = 0; lastMoveTap=-1; lastMoveDirection=0;
         }
         public void SetBot(bool enabled) { BotEnabled = enabled; ResetTraining(); }
         public void Refill()
@@ -133,11 +136,18 @@ namespace CoreBrawl
             if (k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
             if (paused || Simulation.state.phase != 2) { bufferedButtons = 0; return; }
             // Keep short key presses between render and physics ticks.
-            if (k.kKey.wasPressedThisFrame) bufferedButtons |= (k.sKey.isPressed || k.downArrowKey.isPressed) ? ArenaSimulation.Drop : ArenaSimulation.Jump;
-            if (k.jKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Attack;
-            if (k.uKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Special;
-            if (k.lKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Dash;
-            if (k.iKey.wasPressedThisFrame) bufferedButtons |= ArenaSimulation.Ultimate;
+            bool up=k.wKey.isPressed || k.upArrowKey.isPressed;
+            bool down=k.sKey.isPressed || k.downArrowKey.isPressed;
+            if((k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) && !k.kKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Jump;
+            if(k.jKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Attack;
+            if(k.kKey.wasPressedThisFrame) bufferedButtons|=down?ArenaSimulation.DownSmash:up?ArenaSimulation.UpSmash:ArenaSimulation.Special;
+            if(k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;
+            int tap=k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame?1:k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame?-1:0;
+            if(tap!=0)
+            {
+                if(KainComboFxPreview.IsDoubleTap(tap,lastMoveDirection,Time.unscaledTime-lastMoveTap)) bufferedButtons|=ArenaSimulation.Dash;
+                lastMoveTap=Time.unscaledTime; lastMoveDirection=tap;
+            }
         }
 
         void FixedUpdate()
@@ -147,12 +157,9 @@ namespace CoreBrawl
             if (k == null) return;
             float move = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1 : 0) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1 : 0);
             int buttons = bufferedButtons;
-            if (k.kKey.isPressed) buttons |= (k.sKey.isPressed || k.downArrowKey.isPressed) ? ArenaSimulation.Drop : ArenaSimulation.Jump;
-            if (k.jKey.isPressed) buttons |= ArenaSimulation.Attack;
-            if (k.uKey.isPressed) buttons |= ArenaSimulation.Special;
-            if (k.lKey.isPressed) buttons |= ArenaSimulation.Dash;
-            if (k.iKey.isPressed) buttons |= ArenaSimulation.Ultimate;
-            bufferedButtons = 0;
+            if(k.sKey.isPressed || k.downArrowKey.isPressed) buttons|=ArenaSimulation.Drop;
+            if(k.hKey.isPressed) buttons|=ArenaSimulation.Shield;
+            if(Simulation.state.hitStop<=0) bufferedButtons=0;
             Step(new Controls(move, buttons), Time.fixedDeltaTime);
         }
 
@@ -186,7 +193,7 @@ namespace CoreBrawl
             lastDamage = target.damage; comboAge += dt; hitFlash -= dt;
             if (Simulation.state.eventId != lastEvent) lastEvent = Simulation.state.eventId;
             // The stationary target returns after knockback between hits.
-            if (!BotEnabled && !target.respawning && target.stun <= 0 && target.grounded && Mathf.Abs(target.vx) < .1f && comboAge > 1.2f)
+            if (!BotEnabled && !target.respawning && target.capturedBy<0 && target.stun <= 0 && target.grounded && Mathf.Abs(target.vx) < .1f && comboAge > 1.2f)
             { target.x = 2; target.y = -1.35f; target.face = -1; }
         }
 

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e600bd2855c5449b423552b5d26563, type: 3}
+  m_Name: Art_KainCombat
+  m_EditorClassIdentifier: Assembly-CSharp::CoreBrawl.KainCombatArt
+  effects:
+  - {fileID: 2800000, guid: 2d6051e4ea1bf5649aaf1f5cc2d6f4d1, type: 3}
+  - {fileID: 2800000, guid: e65a698ea81c4f2409a18dd96607e33a, type: 3}
+  - {fileID: 2800000, guid: 0bf86d847402a854a9a473089284c2a0, type: 3}
+  - {fileID: 2800000, guid: e1f1aa02c5fb2e940a11ec22fc9c21eb, type: 3}
+  - {fileID: 2800000, guid: 2253ffa89ca3b4a4da4cf1cc2cd34aa2, type: 3}
+  - {fileID: 2800000, guid: 59f39055925f4ab458b90edf0581d5a0, type: 3}
+  - {fileID: 2800000, guid: 4799498c90a0b2b4d9b8916e8ac944aa, type: 3}
+  - {fileID: 2800000, guid: 6894f73cbe5982448bb6ef0dd9a3f429, type: 3}
+  - {fileID: 2800000, guid: 7c8ede9ec13ad954f9e440285bdb1f92, type: 3}
+  - {fileID: 2800000, guid: 1de9eedba725e41499a92fe73160de60, type: 3}
+  roll: {fileID: 2800000, guid: 4be11308637e2ce4fb2e71f0f8d54b99, type: 3}
+  hurt: {fileID: 2800000, guid: ab18cb0073d267041877c614481ba72b, type: 3}
