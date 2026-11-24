@@ -1,0 +1,377 @@
+fileFormatVersion: 2
+guid: 4be11308637e2ce4fb2e71f0f8d54b99
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1707737281946722594
+    second: Sprite_KainDoubleJump_0
+  - first:
+      213: -640397849265572033
+    second: Sprite_KainDoubleJump_1
+  - first:
+      213: 2453852044913129372
+    second: Sprite_KainDoubleJump_2
+  - first:
+      213: -4843352902947896844
+    second: Sprite_KainDoubleJump_3
+  - first:
+      213: -5475364522395442178
+    second: Sprite_KainDoubleJump_4
+  - first:
+      213: -1025507141113525960
+    second: Sprite_KainDoubleJump_5
+  - first:
+      213: -7805623879994081259
+    second: Sprite_KainDoubleJump_6
+  - first:
+      213: 5165858682527568507
+    second: Sprite_KainDoubleJump_7
+  - first:
+      213: -4187868347311804130
+    second: Sprite_KainDoubleJump_8
+  - first:
+      213: -8208136719985947105
+    second: Sprite_KainDoubleJump_9
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_0
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 360
+        width: 132
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ededfd37df5ec48e0800000000000000
+      internalID: -1707737281946722594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_1
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 417
+        width: 164
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f37f99f8c89dc17f0800000000000000
+      internalID: -640397849265572033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_2
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 371
+        width: 149
+        height: 178
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c97b96c0f65dd0220800000000000000
+      internalID: 2453852044913129372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_3
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 326
+        width: 147
+        height: 166
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f10fe92234f8ccb0800000000000000
+      internalID: -4843352902947896844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_4
+      rect:
+        serializedVersion: 2
+        x: 1341
+        y: 363
+        width: 174
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef3e7d20af89304b0800000000000000
+      internalID: -5475364522395442178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_5
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 42
+        width: 173
+        height: 147
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8394d4340baa4c1f0800000000000000
+      internalID: -1025507141113525960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_6
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 83
+        width: 135
+        height: 176
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51085a6ef6adca390800000000000000
+      internalID: -7805623879994081259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_7
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 110
+        width: 150
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b725ce31a11d0b740800000000000000
+      internalID: 5165858682527568507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_8
+      rect:
+        serializedVersion: 2
+        x: 1038
+        y: 97
+        width: 189
+        height: 140
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e11b0682de3b1e5c0800000000000000
+      internalID: -4187868347311804130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_KainDoubleJump_9
+      rect:
+        serializedVersion: 2
+        x: 1367
+        y: 40
+        width: 132
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1ec5694427d61e80800000000000000
+      internalID: -8208136719985947105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_KainDoubleJump_0: -1707737281946722594
+      Sprite_KainDoubleJump_1: -640397849265572033
+      Sprite_KainDoubleJump_2: 2453852044913129372
+      Sprite_KainDoubleJump_3: -4843352902947896844
+      Sprite_KainDoubleJump_4: -5475364522395442178
+      Sprite_KainDoubleJump_5: -1025507141113525960
+      Sprite_KainDoubleJump_6: -7805623879994081259
+      Sprite_KainDoubleJump_7: 5165858682527568507
+      Sprite_KainDoubleJump_8: -4187868347311804130
+      Sprite_KainDoubleJump_9: -8208136719985947105
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

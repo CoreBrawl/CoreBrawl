@@ -48,6 +48,7 @@ public static class KainComboFxSetup
             AssetDatabase.CreateAsset(material,"Assets/Art/KainComboFX/Material_ComboPreview.mat");
             fighter.sharedMaterial=material;
             var serialized=new SerializedObject(preview);
+            ConfigureRoll(serialized);
             serialized.FindProperty("fighter").objectReferenceValue=fighter;
             serialized.FindProperty("fighterAtlas").objectReferenceValue=Resources.Load<Texture2D>("TrainingInk/Sprite_InkWarrior");
             serialized.FindProperty("fighterData").objectReferenceValue=Resources.Load<TextAsset>("TrainingInk/Sprite_InkWarrior");
@@ -70,6 +71,21 @@ public static class KainComboFxSetup
         finally { SceneManager.SetActiveScene(previous); EditorSceneManager.CloseScene(scene,true); }
         UpdateScene();
     }
+    static void ConfigureRoll(SerializedObject serialized)
+    {
+            const string rollPath="Assets/Art/KainComboFX/Sprite_KainDoubleJump.png";
+            AssetDatabase.ImportAsset(rollPath);
+            var rollImporter=(TextureImporter)AssetImporter.GetAtPath(rollPath);
+            rollImporter.textureType=TextureImporterType.Default;
+            rollImporter.alphaIsTransparency=true; rollImporter.mipmapEnabled=false;
+            rollImporter.npotScale=TextureImporterNPOTScale.None;
+            rollImporter.maxTextureSize=2048; rollImporter.textureCompression=TextureImporterCompression.Uncompressed;
+            rollImporter.filterMode=FilterMode.Point;
+            rollImporter.SaveAndReimport();
+            var rollAtlas=AssetDatabase.LoadAssetAtPath<Texture2D>(rollPath);
+            if(rollAtlas==null || rollAtlas.width!=1600 || rollAtlas.height!=640) throw new Exception("Invalid double-jump atlas");
+            serialized.FindProperty("doubleJumpAtlas").objectReferenceValue=rollAtlas;
+    }
     [MenuItem("Core Brawl/FX/Update and Check Kain Combo Test Scene")]
     public static void UpdateScene()
     {
@@ -83,6 +99,7 @@ public static class KainComboFxSetup
                 if(root.TryGetComponent<KainComboFxPreview>(out var found)) preview=found;
             if(preview==null) throw new Exception("Preview controller missing");
             var serialized=new SerializedObject(preview);
+            ConfigureRoll(serialized);
             var array=serialized.FindProperty("slashes");
             while(array.arraySize<6)
             {

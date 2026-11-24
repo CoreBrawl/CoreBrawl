@@ -11,6 +11,7 @@ namespace CoreBrawl
         [SerializeField] SpriteRenderer[] slashes;
         [SerializeField] Texture2D fighterAtlas;
         [SerializeField] TextAsset fighterData;
+        [SerializeField] Texture2D doubleJumpAtlas;
         [Header("Playback")]
         [SerializeField] bool autoLoop = false;
         [SerializeField, Range(.1f, 1f)] float playbackSpeed = 1;
@@ -20,6 +21,10 @@ namespace CoreBrawl
         [SerializeField] float moveSpeed = 4;
         [SerializeField] float jumpSpeed = 9;
         Sprite[] frames;
+        Sprite[] doubleJumpFrames;
+        float rollAge = -1;
+        const float RollDuration = .45f;
+        public static int DoubleJumpFrame(float time) => time<0 || time>=RollDuration ? -1 : Mathf.Min(9,(int)(time/RollDuration*10));
         bool attackPlaying, shielding, upSmashUsed, upSmashLaunched;
         bool airJumpUsed;
         Camera previewCamera;
@@ -71,6 +76,12 @@ namespace CoreBrawl
                 frames[i]=Sprite.Create(fighterAtlas,new Rect(r.x,fighterAtlas.height-r.y-r.h,r.w,r.h),new Vector2(.5f,.1f),r.h/3f);
             }
             previewCamera=FindFirstObjectByType<Camera>();
+            if(doubleJumpAtlas!=null)
+            {
+                doubleJumpFrames=new Sprite[10];
+                for(int i=0;i<10;i++)
+                    doubleJumpFrames[i]=Sprite.Create(doubleJumpAtlas,new Rect(i%5*320,(1-i/5)*320,320,320),new Vector2(.5f,.1f),320f/3);
+            }
             age=LoopDuration;
             CreateFloor("Line_TestGround",-6,6,-.04f);
             CreateFloor("Line_TestPlatform",-2,2,1.4f);
@@ -111,7 +122,7 @@ namespace CoreBrawl
             if(autoLoop && age>=LoopDuration) age=Mathf.Repeat(age,LoopDuration);
             Render();
         }
-        void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; }
+        void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; rollAge=-1; }
         void QueueAttack(int attack = 0)
         {
             if(!attackPlaying && attack==5 && upSmashUsed) return;
@@ -120,6 +131,7 @@ namespace CoreBrawl
             {
                 selectedHit=attack==0 && comboGraceRemaining>0 && selectedHit>=0 && selectedHit<3?selectedHit+1:attack;
                 attackPlaying=true; age=0; dashRemaining=0; queuedAttacks=0; comboGraceRemaining=0;
+                rollAge=-1;
             }
             else if(selectedHit<4) queuedAttacks=Mathf.Min(queuedAttacks+1,3-selectedHit);
         }
@@ -135,11 +147,13 @@ namespace CoreBrawl
             {
                 if(airJumpUsed) return;
                 airJumpUsed=true;
+                rollAge=attackPlaying?-1:0;
             }
             verticalSpeed=jumpSpeed;
         }
         void StepManual(Keyboard keys,float dt)
         {
+            if(rollAge>=0) { rollAge+=dt; if(rollAge>=RollDuration) rollAge=-1; }
             comboGraceRemaining=Mathf.Max(0,comboGraceRemaining-dt);
             bool grounded=IsGrounded();
             shielding=keys!=null && keys.hKey.isPressed && grounded && !attackPlaying;
@@ -186,7 +200,7 @@ namespace CoreBrawl
             verticalSpeed-=Gravity*dt;
             position.y+=verticalSpeed*dt;
             float floor=dropTime<=0 && Mathf.Abs(position.x)<=2 && previousY>=1.4f && verticalSpeed<=0?1.4f:0;
-            if(position.y<=floor) { position.y=floor; verticalSpeed=0; airJumpUsed=false; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
+            if(position.y<=floor) { position.y=floor; verticalSpeed=0; airJumpUsed=false; rollAge=-1; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
             transform.position=position;
             dashRemaining=Mathf.Max(0,dashRemaining-dt);
             dropTime=Mathf.Max(0,dropTime-dt);
@@ -270,7 +284,9 @@ namespace CoreBrawl
                 if(preview.airJumpUsed || preview.verticalSpeed!=preview.jumpSpeed) throw new System.Exception("Ground jump failed");
                 preview.StepManual(null,.2f); preview.Jump();
                 if(!preview.airJumpUsed || preview.verticalSpeed!=preview.jumpSpeed) throw new System.Exception("Second jump failed");
+                if(DoubleJumpFrame(preview.rollAge)!=0) throw new System.Exception("Double jump roll did not start");
                 preview.StepManual(null,.1f);
+                if(DoubleJumpFrame(preview.rollAge)!=2) throw new System.Exception("Double jump roll did not advance");
                 float beforeThirdJump=preview.verticalSpeed; preview.Jump();
                 if(preview.verticalSpeed!=beforeThirdJump) throw new System.Exception("Third jump allowed");
                 preview.verticalSpeed=0; preview.Jump();
@@ -280,6 +296,13 @@ namespace CoreBrawl
                 preview.dropTime=.25f;
                 for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
                 if(testObject.transform.position.y!=0 || preview.airJumpUsed) throw new System.Exception("Platform drop / ground reset failed");
+                if(preview.rollAge!=-1 || DoubleJumpFrame(RollDuration)!=-1) throw new System.Exception("Roll did not end");
+                preview.Jump(); preview.StepManual(null,.15f); preview.Jump(); preview.QueueAttack();
+                if(preview.rollAge!=-1 || !preview.attackPlaying) throw new System.Exception("Attack did not interrupt roll");
+                preview.attackPlaying=false; preview.rollAge=.1f;
+                preview.transform.position=new Vector3(3,.01f,0); preview.verticalSpeed=-1;
+                preview.StepManual(null,.05f);
+                if(preview.rollAge!=-1) throw new System.Exception("Landing did not interrupt roll");
             }
             finally { DestroyImmediate(testObject); }
         }
@@ -303,6 +326,9 @@ namespace CoreBrawl
             int frameIndex=attacking?AttackFrame(active,local):warriorAnimation.FrameAt(idleAnimation,age,true);
             fighter.color=shielding?new Color(.5f,.8f,1):Color.white;
             fighter.sprite=frames[frameIndex];
+            int rollFrame=DoubleJumpFrame(rollAge);
+            if(manualControl && !attacking && rollFrame>=0 && doubleJumpFrames!=null)
+                fighter.sprite=doubleJumpFrames[rollFrame];
             for(int i=0;i<slashes.Length;i++)
             {
                 int effect=i<2?0:i-1;
@@ -338,7 +364,7 @@ namespace CoreBrawl
             if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
             {
                 manualControl=true; autoLoop=false; paused=false; attackPlaying=false;
-                queuedAttacks=0; comboGraceRemaining=0; shielding=false; age=LoopDuration;
+                queuedAttacks=0; comboGraceRemaining=0; shielding=false; age=LoopDuration; rollAge=-1;
             }
             GUI.Label(new Rect(225,250,340,24),"Double-tap A/D: dash | Space: pause");
             GUI.Label(new Rect(30,280,540,24),"K or A/D+K: side smash   W+K: rising recovery   I: not available");
@@ -361,6 +387,7 @@ namespace CoreBrawl
         void OnDestroy()
         {
             if(frames!=null) foreach(var frame in frames) if(frame!=null) Destroy(frame);
+            if(doubleJumpFrames!=null) foreach(var frame in doubleJumpFrames) if(frame!=null) Destroy(frame);
         }
     }
 }

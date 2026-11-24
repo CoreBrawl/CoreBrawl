@@ -68,3 +68,5 @@ Basic combo startup: 0.084/0.048/0.024/0.036 seconds; final recovery 0.048 secon
 Manual basic attacks retain the next combo step for 0.25 seconds after recovery. This grace period does not lock movement; expiry, a smash, or the fourth hit resets the sequence. Spaced taps at 0.27/0.30/0.38 seconds are checked alongside rapid buffered input.
 
 W supports a ground jump plus one air jump, with upward velocity reset on the second press. Landing on the ground or raised platform restores the air jump; walking off a ledge leaves one air jump. W+K still triggers up smash. Checks cover second jump, blocked third/apex jumps, and landing reset.
+
+Double jump: Sprite_KainDoubleJump.png contains ten 320x320 cells (5x2), recomposed from original warrior sprite pixels using Tools/Art/build_kain_double_jump.py. Plays once for 0.45s on the air jump, mirrored by facing. Attack or landing cancels the roll immediately. The first jump and physics are unchanged.
