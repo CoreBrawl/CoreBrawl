@@ -218,9 +218,9 @@ namespace CoreBrawl
                 float alpha=RushAlpha(elapsed);
                 float angle=RushAngle(hit)*facing;
                 var center=anchor+new Vector3(.2f,.9f+(hit%2==0?.12f:-.12f),0);
-                if(alpha>0) ShowEffect(1,center,5.2f,1.65f,angle,alpha);
+                if(alpha>0) ShowEffect(1,center,6f,2.1f,angle,alpha);
                 float echo=RushAlpha(elapsed-.025f)*.32f;
-                if(elapsed>=.025f && echo>0) ShowEffect(2,center+Vector3.up*.15f,5.6f,1.6f,angle-8*facing,echo);
+                if(elapsed>=.025f && echo>0) ShowEffect(2,center+Vector3.up*.15f,6.4f,2f,angle-8*facing,echo);
             }
             if(finished && time<2.75f) ShowEffect(3,anchor+Vector3.up,11,6,0,1-Mathf.InverseLerp(2.55f,2.75f,time));
         }
