@@ -50,6 +50,14 @@ namespace CoreBrawl
                 default: return contact?20:18;
             }
         }
+        public static int FighterPose(float time,bool connected)
+        {
+            int rushHit=Mathf.Clamp(Mathf.FloorToInt((time-rushStart)/rushInterval),0,7);
+            float beatAge=time-(rushStart+rushHit*rushInterval);
+            bool contact=beatAge>=0 && beatAge<.125f;
+            int pose=AttackPose(contact?rushHit:Mathf.Min(rushHit+1,7),contact);
+            return time<.18f?14:!connected?15:time<.6f?15:time<2.15f?pose:time<2.4f?14:16;
+        }
         static Vector3 RushPosition(Vector3 center,int direction,float age)
         {
             float beat=Mathf.Repeat(age-rushStart,rushInterval);
@@ -201,11 +209,7 @@ namespace CoreBrawl
             HideEffects();
             if(!Active) return;
             fighter.flipX=facing<0;
-            int rushHit=Mathf.Clamp(Mathf.FloorToInt((time-rushStart)/rushInterval),0,7);
-            float beatAge=time-(rushStart+rushHit*rushInterval);
-            bool contact=beatAge>=0 && beatAge<.125f;
-            int pose=AttackPose(contact?rushHit:Mathf.Min(rushHit+1,7),contact);
-            fighter.sprite=frames[time<.18f?14:!connected?15:time<.6f?15:time<2.15f?pose:time<2.4f?14:16];
+            fighter.sprite=frames[FighterPose(time,connected)];
             if(time>=.16f && time<.4f)
             {
                 float sweep=Mathf.InverseLerp(.16f,.4f,time);

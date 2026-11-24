@@ -10,10 +10,42 @@ public static class KainCombatIntegrationChecks
     static KainCombatIntegrationChecks() { EditorApplication.update+=Poll; }
     static void Poll()
     {
+        if(EditorApplication.isPlaying && File.Exists("Temp/KainCombat.preview-request"))
+        {
+            string mode;
+            try { mode=File.ReadAllText("Temp/KainCombat.preview-request").Trim(); File.Delete("Temp/KainCombat.preview-request"); }
+            catch(IOException) { return; }
+            PreviewUltimate();
+            if(mode=="rush" && TrainingRoom.Instance!=null)
+            {
+                var room=TrainingRoom.Instance;
+                for(int i=0;i<90 && room.Simulation.state.players[0].actionAge<.85f;i++) room.Step(default,1f/60);
+                EditorApplication.isPaused=true;
+            }
+        }
         if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/KainCombat.request")) return;
         File.Delete("Temp/KainCombat.request");
         try { Run(); File.WriteAllText("Temp/KainCombat.result","PASS"); }
         catch(Exception e) { File.WriteAllText("Temp/KainCombat.result",e.ToString()); Debug.LogException(e); }
+    }
+    [MenuItem("Core Brawl/Preview Ultimate In Playing Training Room")]
+    public static void PreviewUltimate()
+    {
+        if(!EditorApplication.isPlaying) return;
+        var room=TrainingRoom.Instance;
+        if(room==null)
+        {
+            foreach(var owner in Resources.FindObjectsOfTypeAll<ModeSelectionScreen>())
+                if(owner.gameObject.scene.IsValid()) { room=TrainingRoom.Open(owner); break; }
+        }
+        if(room==null) return;
+        if(!room.WarriorSelected) room.ToggleWarriorSelection();
+        if(!room.InArena) room.EnterRoom();
+        room.SetBot(false);
+        var state=room.Simulation.state; state.phase=2;
+        state.players[0].x=0; state.players[1].x=2;
+        state.players[0].ultimate=true;
+        room.Step(new Controls(0,ArenaSimulation.Ultimate),1f/60);
     }
     [MenuItem("Core Brawl/Check Kain Combat Integration")]
     public static void Run()
@@ -68,6 +100,24 @@ public static class KainCombatIntegrationChecks
         Check(t.damage==0,"Front shield blocks melee");
         sim=Fresh(); sim.floatingCore=true; sim.state.coreTimer=0; sim.state.players[0].ultimate=true;
         Tick(sim,0,60); Check(sim.state.coreHP==0 && sim.state.coreWindup==0,"Held ultimate suppresses core spawn");
+        sim=Fresh(); p=sim.state.players[0]; p.ultimate=true;
+        Tick(sim,ArenaSimulation.Ultimate);
+        var rushPoses=new System.Collections.Generic.HashSet<int>();
+        for(int frame=0;frame<240;frame++)
+        {
+            float age=p.actionAge;
+            int pose=KainCombatArt.Pose(p);
+            bool frozen=sim.state.hitStop>1f/60;
+            Tick(sim,0);
+            if(frozen && p.action==ArenaSimulation.UltimateAction)
+                Check(p.actionAge==age && KainCombatArt.Pose(p)==pose,"Hit-stop holds attack pose and effect clock together");
+            if(p.action==ArenaSimulation.UltimateAction && p.actionAge>=.65f && p.actionAge<2.15f)
+            {
+                Check(p.x<p.ultimateX && sim.state.players[1].capturedBy==0,"Rush stays on one side of the captured victim");
+                rushPoses.Add(KainCombatArt.Pose(p));
+            }
+        }
+        Check(rushPoses.Contains(14) && rushPoses.Contains(15) && rushPoses.Contains(16) && rushPoses.Contains(20),"All four rush contact silhouettes appear in live simulation");
         // Existing suites keep the legacy simulation and arena/core rules covered.
         WarriorTrainingChecks.RunChecks(); InkArenaChecks.RunChecks(); UltimateCoreChecks.RunChecks();
         Debug.Log("Kain combat integration PASS: controls, combo, recovery, landing, capture, serialization, shield and legacy checks");

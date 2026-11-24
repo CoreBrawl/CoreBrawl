@@ -13,17 +13,7 @@ namespace CoreBrawl
         public static int Pose(Fighter p)
         {
             if(p.action==ArenaSimulation.UltimateAction)
-            {
-                float t=p.actionAge;
-                if(t<.18f) return 14;
-                if(!p.ultimateConnected || t<.6f) return 15;
-                if(t>=2.15f) return t<2.4f?14:16;
-                int hit=Mathf.Clamp(Mathf.FloorToInt((t-.65f)/.19f),0,7);
-                float age=t-(.65f+hit*.19f);
-                bool contact=age>=0 && age<.125f;
-                if(!contact && age>=0) hit=Mathf.Min(7,hit+1);
-                switch(hit%4) { case 0:return contact?15:13; case 1:return contact?14:16; case 2:return contact?16:14; default:return contact?20:18; }
-            }
+                return KainUltimatePreview.FighterPose(p.actionAge,p.ultimateConnected);
             if(p.action==ArenaSimulation.SlashAction || p.action==ArenaSimulation.RushAction || p.action==ArenaSimulation.UpSmashAction || p.action==ArenaSimulation.DownSmashAction)
                 return KainComboFxPreview.AttackFrame(ArenaSimulation.KainAttackIndex(p),p.actionAge);
             return -1;
@@ -40,6 +30,14 @@ namespace CoreBrawl
         }
         void Fx(int index,Vector2 world,float width,float height,int face,float angle=0,float alpha=1)
             => Texture(effects[index],InkArenaLayout.World(world.x,world.y),width*InkArenaLayout.ScaleX,height*InkArenaLayout.ScaleY,face,angle,alpha,new Rect(0,0,1,1));
+        // Preview sprites use three world units per character cell. Keep that same aspect ratio,
+        // independent of the arena's different horizontal/vertical collision projection scales.
+        void UltimateFx(int index,Vector2 anchor,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1)
+        {
+            float scale=InkArenaLayout.FighterSize/3f;
+            var center=InkArenaLayout.World(anchor.x,anchor.y)+new Vector2(offset.x*scale,33.8f-offset.y*scale);
+            Texture(effects[index],center,width*scale,height*scale,face,angle,alpha,new Rect(0,0,1,1));
+        }
         public bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos)
         {
             float size=InkArenaLayout.FighterSize;
@@ -48,7 +46,7 @@ namespace CoreBrawl
             {
                 var owner=state.players[p.capturedBy]; int hit=Mathf.Max(0,owner.ultimateHits-1);
                 float recoil=owner.ultimateHits>0?KainUltimatePreview.RushAlpha(owner.actionAge-(.65f+hit*.19f)):0;
-                center+=new Vector2(owner.face*12,hit%4==1?-15:hit%4==2?11:-3)*recoil;
+                center+=new Vector2(owner.face*.3f,hit%4==1?-.3f:hit%4==2?.22f:-.06f)*(size/3f)*recoil;
                 Texture(hurt,center,size,size,-owner.face,0,1,new Rect(hit%4*.25f,0,.25f,1));
                 return true;
             }
@@ -63,16 +61,17 @@ namespace CoreBrawl
             float t=p.actionAge; int face=p.face;
             if(p.action==ArenaSimulation.UltimateAction)
             {
-                if(t>=.16f && t<.4f) Fx(7,new Vector2(p.originX+face*2,p.originY+.6f),8.5f,3.8f,face,Mathf.Lerp(-10,8,Mathf.InverseLerp(.16f,.4f,t))*face,1-Mathf.InverseLerp(.3f,.4f,t));
+                if(t>=.16f && t<.4f) UltimateFx(7,new Vector2(p.originX,p.originY),new Vector2(face*2,1.25f),8.5f,3.8f,face,Mathf.Lerp(-10,8,Mathf.InverseLerp(.16f,.4f,t))*face,1-Mathf.InverseLerp(.3f,.4f,t));
                 if(p.ultimateConnected && p.ultimateHits>0 && t<2.15f)
                 {
                     int hit=p.ultimateHits-1; float age=t-(.65f+hit*.19f);
-                    var center=new Vector2(p.ultimateX+.2f,p.ultimateY+.25f);
+                    var center=new Vector2(p.ultimateX,p.ultimateY);
+                    var offset=new Vector2(.2f,.9f+(hit%2==0?.12f:-.12f));
                     float angle=KainUltimatePreview.RushAngle(hit)*face;
-                    Fx(8,center,6,2.1f,face,angle,KainUltimatePreview.RushAlpha(age));
-                    Fx(8,center+Vector2.up*.15f,6.4f,2,face,angle-8*face,KainUltimatePreview.RushAlpha(age-.025f)*.32f);
+                    UltimateFx(8,center,offset,6,2.1f,face,angle,KainUltimatePreview.RushAlpha(age));
+                    UltimateFx(8,center,offset+Vector2.up*.15f,6.4f,2,face,angle-8*face,KainUltimatePreview.RushAlpha(age-.025f)*.32f);
                 }
-                if(p.ultimateConnected && t>=2.4f && t<2.75f) Fx(9,new Vector2(p.ultimateX,p.ultimateY+.35f),11,6,1,0,1-Mathf.InverseLerp(2.55f,2.75f,t));
+                if(p.ultimateConnected && t>=2.4f && t<2.75f) UltimateFx(9,new Vector2(p.ultimateX,p.ultimateY),Vector2.up,11,6,1,0,1-Mathf.InverseLerp(2.55f,2.75f,t));
                 return;
             }
             int index=ArenaSimulation.KainAttackIndex(p);

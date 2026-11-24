@@ -27,7 +27,7 @@ namespace CoreBrawl
             echoClock=0;
             foreach(var p in Simulation.state.players)
                 if(p.action==ArenaSimulation.DodgeAction || p.action==ArenaSimulation.RushAction && p.actionAge>=.12f && p.actionAge<.31f
-                    || (p.action==ArenaSimulation.SlashAction || p.action==ArenaSimulation.UltimateAction) && p.actionAge>=.2f && p.actionAge<.38f)
+                    || (p.action==ArenaSimulation.SlashAction) && p.actionAge>=.2f && p.actionAge<.38f)
                     swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,frame=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.actionAge,animation=sprite.Animation(p)});
         }
 
