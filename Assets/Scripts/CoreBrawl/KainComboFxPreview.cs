@@ -24,6 +24,8 @@ namespace CoreBrawl
         Camera previewCamera;
         float cameraVelocity, cameraXVelocity;
         int queuedAttacks;
+        float comboGraceRemaining;
+        const float ComboGrace = .25f;
         float verticalSpeed, horizontalInput, dashRemaining, lastTapTime = -1, dropTime;
         int lastTapDirection;
         const float Gravity = 22;
@@ -107,16 +109,21 @@ namespace CoreBrawl
             if(autoLoop && age>=LoopDuration) age=Mathf.Repeat(age,LoopDuration);
             Render();
         }
-        void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; }
+        void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; }
         void QueueAttack(int attack = 0)
         {
             if(!attackPlaying && attack==5 && upSmashUsed) return;
             if(!attackPlaying && attack==5) { upSmashUsed=true; upSmashLaunched=false; }
-            if(!attackPlaying) { attackPlaying=true; selectedHit=attack; age=0; dashRemaining=0; queuedAttacks=0; }
+            if(!attackPlaying)
+            {
+                selectedHit=attack==0 && comboGraceRemaining>0 && selectedHit>=0 && selectedHit<3?selectedHit+1:attack;
+                attackPlaying=true; age=0; dashRemaining=0; queuedAttacks=0; comboGraceRemaining=0;
+            }
             else if(selectedHit<4) queuedAttacks=Mathf.Min(queuedAttacks+1,3-selectedHit);
         }
         void StepManual(Keyboard keys,float dt)
         {
+            comboGraceRemaining=Mathf.Max(0,comboGraceRemaining-dt);
             bool grounded=verticalSpeed==0;
             shielding=keys!=null && keys.hKey.isPressed && grounded && !attackPlaying;
             horizontalInput=keys==null?0:(keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0);
@@ -146,7 +153,12 @@ namespace CoreBrawl
                 while(attackPlaying && age>=HitDuration(selectedHit))
                 {
                     if(CanChain(selectedHit,queuedAttacks>0)) { age-=HitDuration(selectedHit); selectedHit++; queuedAttacks--; }
-                    else { attackPlaying=false; age=LoopDuration; queuedAttacks=0; }
+                    else
+                    {
+                        // Keep combo input forgiving without extending movement lock or recovery.
+                        comboGraceRemaining=selectedHit<3?Mathf.Max(0,ComboGrace-(age-HitDuration(selectedHit))):0;
+                        attackPlaying=false; age=LoopDuration; queuedAttacks=0;
+                    }
                 }
             }
             else age+=dt;
@@ -191,6 +203,21 @@ namespace CoreBrawl
                 if(preview.selectedHit!=3 || !preview.attackPlaying || preview.queuedAttacks!=0) throw new System.Exception("Rapid four-hit chain failed");
                 preview.StepManual(null,.5f);
                 if(preview.attackPlaying) throw new System.Exception("Queued input repeated combo");
+                foreach(float interval in new[]{.23f,.30f,.38f})
+                {
+                    preview.QueueAttack();
+                    for(int hit=0;hit<3;hit++)
+                    {
+                        for(int frame=0;frame<20;frame++) preview.StepManual(null,interval/20);
+                        if(preview.attackPlaying) throw new System.Exception("Combo grace extended recovery");
+                        preview.QueueAttack();
+                        if(preview.selectedHit!=hit+1) throw new System.Exception("Spaced combo input restarted: "+interval);
+                    }
+                    preview.StepManual(null,.6f);
+                }
+                preview.QueueAttack(); preview.StepManual(null,.6f); preview.QueueAttack();
+                if(preview.selectedHit!=0) throw new System.Exception("Expired combo did not reset");
+                preview.StepManual(null,.6f);
                 if(SmashAttack(true)!=5 || SmashAttack(false)!=4)
                     throw new System.Exception("Directional attack priority failed");
                 foreach(int skill in new[]{4,5})
@@ -284,7 +311,7 @@ namespace CoreBrawl
             if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
             {
                 manualControl=true; autoLoop=false; paused=false; attackPlaying=false;
-                queuedAttacks=0; shielding=false; age=LoopDuration;
+                queuedAttacks=0; comboGraceRemaining=0; shielding=false; age=LoopDuration;
             }
             GUI.Label(new Rect(225,250,340,24),"Double-tap A/D: dash | Space: pause");
             GUI.Label(new Rect(30,280,540,24),"K or A/D+K: side smash   W+K: rising recovery   I: not available");

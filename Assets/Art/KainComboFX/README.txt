@@ -64,3 +64,5 @@ Side smash mirrors the source PNG so its rounded cutting edge faces forward. Dur
 The side-smash effect is centered 0.35 units ahead of Kain so he sits near its middle. A short 26ms opacity ramp softens appearance without floating movement. Horizontal camera lead is 0.5 units.
 
 Basic combo startup: 0.07/0.04/0.02/0.03 seconds; final recovery 0.04 seconds. Fourth-hit art sits 0.55 units further forward, mirrored with facing. Smash timings are unchanged.
+
+Manual basic attacks retain the next combo step for 0.25 seconds after recovery. This grace period does not lock movement; expiry, a smash, or the fourth hit resets the sequence. Spaced taps at 0.23/0.30/0.38 seconds are checked alongside rapid buffered input.
