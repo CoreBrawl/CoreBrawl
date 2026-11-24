@@ -39,7 +39,8 @@ namespace CoreBrawl
             {
                 GUI.Label(new Rect(20 + player.Slot.Value * column, 20, column, 90), "P" + (player.Slot.Value + 1) + (player.IsOwner ? " (YOU)" : "")
                     + (teams ? "  " + TeamNames[player.Team.Value] : "")
-                    + "\n" + player.DamagePercent.Value.ToString("0") + "%   STOCK " + player.Stocks.Value, style);
+                    + "\n" + player.DamagePercent.Value.ToString("0") + "%   STOCK " + player.Stocks.Value
+                    + (player.HasUltimate.Value ? "\nULTIMATE READY" + (player.IsOwner ? " [I]" : "") : ""), style);
             }
             string center = "";
             switch (game.Phase.Value)

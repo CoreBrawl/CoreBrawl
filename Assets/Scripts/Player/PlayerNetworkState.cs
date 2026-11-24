@@ -18,12 +18,32 @@ namespace CoreBrawl
         public readonly NetworkVariable<sbyte> Facing = new NetworkVariable<sbyte>(1,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        // Owner only, in local Time.time: the owner's movement leaves the knockback alone until then.
+        public bool Stunned => Time.time < stunnedUntil;
+        float stunnedUntil;
+
+        // Face travels with the request: the owner's Facing update may reach the host after the RPC.
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        public void AttackRpc(bool ultimate, sbyte face)
+        {
+            if (GameManager.Instance != null) GameManager.Instance.ServerAttack(this, ultimate, face);
+        }
+
+        // The host judged the hit; only the owner can move this body (D2).
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+        public void KnockbackRpc(Vector2 launch, float stun)
+        {
+            GetComponent<Rigidbody2D>().linearVelocity = launch;
+            stunnedUntil = Time.time + stun;
+        }
+
         // The host decides, the owner moves: NetworkTransform.Teleport throws anywhere but on the owner.
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
         public void RespawnRpc(Vector3 position)
         {
             var body = GetComponent<Rigidbody2D>();
             body.linearVelocity = Vector2.zero;
+            stunnedUntil = 0;
             body.position = position;
             GetComponent<NetworkTransform>().Teleport(position, transform.rotation, transform.localScale);
             Facing.Value = (sbyte)(position.x > 0 ? -1 : 1);

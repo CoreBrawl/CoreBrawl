@@ -37,12 +37,17 @@ namespace CoreBrawl
         {
             if (!IsOwner || AutomatedMove.HasValue) return;
             var keyboard = Keyboard.current;
-            if (keyboard != null && Application.isFocused && keyboard.spaceKey.wasPressedThisFrame) jumpRequested = true;
+            if (keyboard == null || !Application.isFocused) return;
+            if (keyboard.spaceKey.wasPressedThisFrame) jumpRequested = true;
+            // The host checks the cooldown, the phase and the ultimate again, so these checks only save requests.
+            bool ultimate = keyboard.iKey.wasPressedThisFrame && state.HasUltimate.Value;
+            if ((ultimate || keyboard.jKey.wasPressedThisFrame) && GameManager.CanAct && !state.Stunned) state.AttackRpc(ultimate, state.Facing.Value);
         }
 
         void FixedUpdate()
         {
             if (!IsSpawned || !IsOwner) return;
+            if (state.Stunned) { jumpRequested = false; return; }
             float move = AutomatedMove ?? ReadKeyboardMove();
             if (!GameManager.CanAct) { move = 0; jumpRequested = false; }
             var velocity = body.linearVelocity;
