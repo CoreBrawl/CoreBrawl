@@ -142,6 +142,8 @@ public static class KainComboFxSetup
                !KainComboFxPreview.IsDoubleTap(1,1,.2f) || KainComboFxPreview.IsDoubleTap(1,-1,.2f) ||
                KainComboFxPreview.IsDoubleTap(1,1,.3f)) throw new Exception("Manual combo / dash checks failed");
             KainComboFxPreview.CheckManualSimulation();
+            ConfigureUltimate(preview);
+            KainUltimatePreview.CheckSimulation();
             serialized.FindProperty("autoLoop").boolValue=false;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.MarkSceneDirty(scene);
@@ -150,6 +152,52 @@ public static class KainComboFxSetup
             Debug.Log("Kain combo: distinct sprites and continuous pose/timing checks PASS");
         }
         finally { if(!alreadyLoaded) EditorSceneManager.CloseScene(scene,true); }
+    }
+    static void ConfigureUltimate(KainComboFxPreview preview)
+    {
+        var lab=preview.GetComponent<KainUltimatePreview>();
+        if(lab==null) lab=preview.gameObject.AddComponent<KainUltimatePreview>();
+        var data=new SerializedObject(lab);
+        var source=new SerializedObject(preview);
+        var fighter=(SpriteRenderer)source.FindProperty("fighter").objectReferenceValue;
+        var targets=data.FindProperty("dummies");
+        if(targets.arraySize==0)
+        {
+            targets.arraySize=2;
+            for(int i=0;i<2;i++)
+            {
+                var dummy=new GameObject("Sprite_UltimateDummy"+(i+1)).AddComponent<SpriteRenderer>();
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(dummy.gameObject,preview.gameObject.scene);
+                dummy.transform.position=new Vector3(2.2f+i*1.2f,0,0);
+                dummy.sprite=fighter.sprite; dummy.sharedMaterial=fighter.sharedMaterial;
+                dummy.color=new Color(.55f,.7f,.8f); dummy.flipX=true; dummy.sortingOrder=1;
+                targets.GetArrayElementAtIndex(i).objectReferenceValue=dummy;
+            }
+        }
+        var effects=data.FindProperty("effects");
+        string[] paths={"Assets/Art/KainComboFX/Sprite_SideSmash.png","Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_UltimateFinish.png"};
+        effects.arraySize=4;
+        for(int i=0;i<4;i++)
+        {
+            AssetDatabase.ImportAsset(paths[i]);
+            var importer=(TextureImporter)AssetImporter.GetAtPath(paths[i]);
+            importer.textureType=TextureImporterType.Sprite; importer.spriteImportMode=SpriteImportMode.Single;
+            importer.alphaIsTransparency=true; importer.mipmapEnabled=false;
+            importer.npotScale=TextureImporterNPOTScale.None; importer.maxTextureSize=4096;
+            importer.textureCompression=TextureImporterCompression.Uncompressed; importer.SaveAndReimport();
+            var renderer=(SpriteRenderer)effects.GetArrayElementAtIndex(i).objectReferenceValue;
+            if(renderer==null)
+            {
+                renderer=new GameObject("VFX_Ultimate"+i).AddComponent<SpriteRenderer>();
+                renderer.transform.SetParent(preview.transform,false);
+                effects.GetArrayElementAtIndex(i).objectReferenceValue=renderer;
+            }
+            renderer.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(paths[i]);
+            if(renderer.sprite==null) throw new Exception("Missing ultimate VFX");
+            renderer.sharedMaterial=fighter.sharedMaterial; renderer.sortingOrder=12+i; renderer.enabled=false;
+            EditorUtility.SetDirty(renderer);
+        }
+        data.ApplyModifiedPropertiesWithoutUndo();
     }
     [MenuItem("Core Brawl/FX/Open Kain Combo Test Scene")]
     public static void Open()

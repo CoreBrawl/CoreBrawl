@@ -76,3 +76,5 @@ Fast roll: six tightly tucked silhouettes, 60 degrees per frame, no anticipation
 Down smash: S+K takes priority over W+K, 0.09s startup / 0.38s total on ground. Aerial use dives at 18 units/s and holds the impact pose until landing on a platform or ground, then emits the bilateral 11-unit shockwave. S+K suppresses platform drop-through; jumping cannot cancel the dive. Dedicated Sprite_DownSmash.png generated with image_gen. Preview-only: no hitboxes or damage. GUI [7] previews the grounded VFX.
 
 Down-smash footprint: 11 x 3.2 units, grounded baseline retained. No outgoing sword waves.
+
+Ultimate lab: I spends the test ultimate; R resets/recharges both blue training dummies. Forward opening checks an oriented 4.6-unit x 1.5-height window at 0.18s, captures all matching dummies, lifts them, delivers eight 4% rush hits, then a 24% finishing hit (68% including 12% opener). Miss ends after 0.5s with no rush. Finish releases capture and launches with percent-scaled velocity. Hit-stop, light camera shake, flash and generated Sprite_UltimateFinish.png are preview-local; normal attacks still have no dummy damage and production/network combat is untouched.

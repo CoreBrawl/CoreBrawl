@@ -20,6 +20,7 @@ namespace CoreBrawl
         [SerializeField] bool manualControl = true;
         [SerializeField] float moveSpeed = 4;
         [SerializeField] float jumpSpeed = 9;
+        KainUltimatePreview ultimate;
         Sprite[] frames;
         Sprite[] doubleJumpFrames;
         float rollAge = -1;
@@ -83,6 +84,8 @@ namespace CoreBrawl
                 for(int i=0;i<6;i++)
                     doubleJumpFrames[i]=Sprite.Create(doubleJumpAtlas,new Rect(i%3*320,(1-i/3)*320,320,320),new Vector2(.5f,.1f),320f/3);
             }
+            ultimate=GetComponent<KainUltimatePreview>();
+            if(ultimate!=null) ultimate.Initialize(fighter,frames);
             age=LoopDuration;
             CreateFloor("Line_TestGround",-6,6,-.04f);
             CreateFloor("Line_TestPlatform",-2,2,1.4f);
@@ -104,7 +107,17 @@ namespace CoreBrawl
             if(manualControl)
             {
                 if(keys!=null && keys.spaceKey.wasPressedThisFrame) paused=!paused;
-                if(!paused) StepManual(keys,Time.deltaTime*playbackSpeed);
+                if(keys!=null && keys.rKey.wasPressedThisFrame && ultimate!=null)
+                {
+                    ultimate.ResetLab(); attackPlaying=false; queuedAttacks=0; comboGraceRemaining=0;
+                    rollAge=-1; verticalSpeed=0; shielding=false; paused=false;
+                }
+                if(!paused)
+                {
+                    if(keys!=null && keys.iKey.wasPressedThisFrame) StartUltimate();
+                    if(ultimate!=null) ultimate.Tick(Time.deltaTime*playbackSpeed);
+                    if(ultimate==null || !ultimate.Active) StepManual(keys,Time.deltaTime*playbackSpeed);
+                }
                 Render();
                 return;
             }
@@ -123,6 +136,11 @@ namespace CoreBrawl
             if(!paused) age+=Time.deltaTime*playbackSpeed;
             if(autoLoop && age>=LoopDuration) age=Mathf.Repeat(age,LoopDuration);
             Render();
+        }
+        public void StartUltimate()
+        {
+            if(!manualControl || paused || attackPlaying || shielding || ultimate==null || !ultimate.Begin(facing)) return;
+            verticalSpeed=0; rollAge=-1; queuedAttacks=0; comboGraceRemaining=0; dashRemaining=0;
         }
         void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; rollAge=-1; downSmashAirborne=false; }
         void QueueAttack(int attack = 0)
@@ -337,6 +355,14 @@ namespace CoreBrawl
         {
             if(previewCamera==null || paused) return;
             var position=previewCamera.transform.position;
+            if(ultimate!=null && ultimate.Active)
+            {
+                var focus=ultimate.CameraFocus;
+                position.x=Mathf.SmoothDamp(position.x,focus.x,ref cameraXVelocity,.12f);
+                position.y=Mathf.SmoothDamp(position.y,Mathf.Max(2,focus.y),ref cameraVelocity,.15f);
+                previewCamera.transform.position=position;
+                return;
+            }
             position.x=Mathf.SmoothDamp(position.x,transform.position.x+facing*.5f,ref cameraXVelocity,.12f);
             position.y=Mathf.SmoothDamp(position.y,Mathf.Max(2,transform.position.y+1),ref cameraVelocity,.15f);
             previewCamera.transform.position=position;
@@ -382,10 +408,12 @@ namespace CoreBrawl
                 if(i==4) opacity*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.10f,progress));
                 slash.color=new Color(1,1,1,opacity);
             }
+            if(ultimate!=null) ultimate.Render();
         }
 
         void OnGUI()
         {
+            GUI.enabled=ultimate==null || !ultimate.Active;
             GUI.Box(new Rect(16,16,620,360),"KAIN / COMBO FX LAB");
             GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: double jump  S: drop   J x4: combo   H: guard":"J: full combo    1 / 2 / 3 / 4: single hit    Space: pause");
             if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
@@ -402,15 +430,16 @@ namespace CoreBrawl
             if(GUI.Button(new Rect(30,75,115,28),"Replay combo")) Replay(-1);
             if(GUI.Button(new Rect(155,75,115,28),paused?"Resume":"Pause")) paused=!paused;
             if(GUI.Button(new Rect(280,75,125,28),"Flip direction")) facing=-facing;
-            GUI.enabled=!manualControl;
+            GUI.enabled=!manualControl && (ultimate==null || !ultimate.Active);
             autoLoop=GUI.Toggle(new Rect(30,115,170,24),autoLoop,"Auto loop");
-            GUI.enabled=true;
+            GUI.enabled=ultimate==null || !ultimate.Active;
             showFighter=GUI.Toggle(new Rect(210,115,180,24),showFighter,"Show Kain");
             GUI.Label(new Rect(30,146,130,24),$"Speed: {playbackSpeed:0.00}x");
             playbackSpeed=GUI.HorizontalSlider(new Rect(170,155,230,20),playbackSpeed,.1f,1);
             GUI.Label(new Rect(30,178,370,24),"Scrub timeline (pauses playback)");
             float scrub=GUI.HorizontalSlider(new Rect(30,214,370,20),Mathf.Min(age,LoopDuration),0,LoopDuration);
             if(Mathf.Abs(scrub-Mathf.Min(age,LoopDuration))>.001f) {manualControl=false; if(selectedHit<4) selectedHit=-1; age=scrub; paused=true; Render();}
+            GUI.enabled=true;
         }
         void OnDestroy()
         {
