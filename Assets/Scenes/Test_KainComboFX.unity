@@ -1571,6 +1571,7 @@ MonoBehaviour:
   - {fileID: 958096364}
   - {fileID: 647783351}
   - {fileID: 1809448578}
+  hurtAtlas: {fileID: 2800000, guid: ab18cb0073d267041877c614481ba72b, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

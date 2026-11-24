@@ -8,6 +8,8 @@ namespace CoreBrawl
         [Header("Test targets and effects")]
         [SerializeField] SpriteRenderer[] dummies;
         [SerializeField] SpriteRenderer[] effects;
+        [SerializeField] Texture2D hurtAtlas;
+        Sprite[] hurtFrames;
         sealed class Target
         {
             public Vector3 home, position, captureStart;
@@ -37,6 +39,23 @@ namespace CoreBrawl
         }
         public static float RushAlpha(float elapsed) => elapsed<0 || elapsed>=.12f?0:1-Mathf.SmoothStep(0,1,elapsed/.12f);
         public static float RushAngle(int hit) => hit%4==0?30:hit%4==1?-30:hit%4==2?65:-65;
+        const float rushStart=.65f, rushInterval=.19f;
+        static int AttackPose(int hit, bool contact)
+        {
+            switch(hit%4)
+            {
+                case 0: return contact?15:13;
+                case 1: return contact?14:16;
+                case 2: return contact?16:14;
+                default: return contact?20:18;
+            }
+        }
+        static Vector3 RushPosition(Vector3 center,int direction,float age)
+        {
+            float beat=Mathf.Repeat(age-rushStart,rushInterval);
+            float thrust=1-Mathf.SmoothStep(0,1,beat/.13f);
+            return center+new Vector3(direction*(-1.55f+.28f*thrust),0,0);
+        }
         public static bool InOpeningRange(Vector3 source, int direction, Vector3 target)
         {
             float forward=(target.x-source.x)*direction;
@@ -48,6 +67,11 @@ namespace CoreBrawl
         public void Initialize(SpriteRenderer actor, Sprite[] animationFrames)
         {
             fighter=actor; frames=animationFrames;
+            if(hurtAtlas!=null)
+            {
+                hurtFrames=new Sprite[4];
+                for(int i=0;i<4;i++) hurtFrames[i]=Sprite.Create(hurtAtlas,new Rect(i*320,0,320,320),new Vector2(.5f,.1f),320f/3);
+            }
             targets=new Target[dummies.Length];
             for(int i=0;i<targets.Length;i++)
                 targets[i]=new Target { home=dummies[i].transform.position, position=dummies[i].transform.position };
@@ -112,13 +136,9 @@ namespace CoreBrawl
                     target.position=Vector3.Lerp(target.captureStart,anchor+Vector3.right*(capturedIndex++*.45f),Mathf.SmoothStep(0,1,Mathf.InverseLerp(.2f,.6f,time)));
                 }
                 if(time<.6f) transform.position=Vector3.Lerp(origin,anchor-new Vector3(facing*1.2f,0,0),Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.6f,time)));
-                else if(time<1.95f)
+                else if(time<2.15f)
                 {
-                    float phase=(time-.6f)/.16f;
-                    int pass=Mathf.FloorToInt(phase);
-                    float side=pass%2==0?-1:1;
-                    float x=Mathf.Lerp(side,-side,Mathf.SmoothStep(0,1,phase-pass));
-                    transform.position=anchor+new Vector3(facing*x*1.5f,Mathf.Sin(phase*Mathf.PI)*.45f,0);
+                    transform.position=RushPosition(anchor,facing,time);
                     Status="RUSH";
                 }
                 else
@@ -126,12 +146,12 @@ namespace CoreBrawl
                     transform.position=anchor+new Vector3(-facing*1.4f,1,0);
                     Status="FINISH WINDUP";
                 }
-                while(hits<8 && time>=.65f+hits*.16f)
+                while(hits<8 && time>=rushStart+hits*rushInterval)
                 {
                     foreach(var target in targets) if(target.captured) target.percent+=4;
-                    hits++; hitStop=.025f;
+                    hits++; hitStop=hits%4==0?.055f:.04f;
                 }
-                if(time>=2.2f)
+                if(time>=2.4f)
                 {
                     foreach(var target in targets)
                     {
@@ -141,8 +161,8 @@ namespace CoreBrawl
                     finished=true; Status="FINISH"; hitStop=.11f;
                 }
             }
-            else transform.position=Vector3.Lerp(anchor+new Vector3(-facing*1.4f,1,0),origin,Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.3f,2.7f,time)));
-            if(time>=2.7f) End();
+            else transform.position=Vector3.Lerp(anchor+new Vector3(-facing*1.4f,1,0),origin,Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.5f,2.9f,time)));
+            if(time>=2.9f) End();
         }
         void End()
         {
@@ -169,31 +189,40 @@ namespace CoreBrawl
             for(int i=0;i<targets.Length;i++)
             {
                 var target=targets[i]; var renderer=dummies[i];
-                renderer.transform.position=target.position; renderer.flipX=true;
-                renderer.sprite=frames[target.captured?22:target.velocity!=Vector2.zero?23:0];
-                renderer.color=target.captured?new Color(1,.55f,.2f):new Color(.55f,.7f,.8f);
+                int hit=Mathf.Max(0,hits-1);
+                float elapsed=time-(rushStart+hit*rushInterval);
+                float recoil=target.captured && hits>0?RushAlpha(elapsed):0;
+                float vertical=hit%4==1?.3f:hit%4==2?-.22f:.06f;
+                renderer.transform.position=target.position+new Vector3(facing*.3f,vertical,0)*recoil;
+                renderer.flipX=facing>=0;
+                renderer.sprite=target.captured && hurtFrames!=null?hurtFrames[hit%4]:frames[target.captured?22:target.velocity!=Vector2.zero?23:0];
+                renderer.color=recoil>.75f?Color.white:new Color(.55f,.7f,.8f);
             }
             HideEffects();
             if(!Active) return;
             fighter.flipX=facing<0;
-            fighter.sprite=frames[time<.18f?14:!connected?15:time<.6f?15:time<1.95f?(hits%2==0?15:16):time<2.2f?14:16];
+            int rushHit=Mathf.Clamp(Mathf.FloorToInt((time-rushStart)/rushInterval),0,7);
+            float beatAge=time-(rushStart+rushHit*rushInterval);
+            bool contact=beatAge>=0 && beatAge<.125f;
+            int pose=AttackPose(contact?rushHit:Mathf.Min(rushHit+1,7),contact);
+            fighter.sprite=frames[time<.18f?14:!connected?15:time<.6f?15:time<2.15f?pose:time<2.4f?14:16];
             if(time>=.16f && time<.4f)
             {
                 float sweep=Mathf.InverseLerp(.16f,.4f,time);
                 ShowEffect(0,origin+new Vector3(facing*2,1.25f,0),8.5f,3.8f,Mathf.Lerp(-10,8,sweep)*facing,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,sweep)));
             }
-            if(connected && hits>0 && time>=.65f && time<1.95f)
+            if(connected && hits>0 && time>=rushStart && time<2.15f)
             {
                 int hit=hits-1;
-                float elapsed=time-(.65f+hit*.16f);
+                float elapsed=time-(rushStart+hit*rushInterval);
                 float alpha=RushAlpha(elapsed);
                 float angle=RushAngle(hit)*facing;
                 var center=anchor+new Vector3(.2f,.9f+(hit%2==0?.12f:-.12f),0);
-                if(alpha>0) ShowEffect(1,center,6.4f,2.2f,angle,alpha);
+                if(alpha>0) ShowEffect(1,center,5.2f,1.65f,angle,alpha);
                 float echo=RushAlpha(elapsed-.025f)*.32f;
                 if(elapsed>=.025f && echo>0) ShowEffect(2,center+Vector3.up*.15f,5.6f,1.6f,angle-8*facing,echo);
             }
-            if(finished && time<2.55f) ShowEffect(3,anchor+Vector3.up,11,6,0,1-Mathf.InverseLerp(2.35f,2.55f,time));
+            if(finished && time<2.75f) ShowEffect(3,anchor+Vector3.up,11,6,0,1-Mathf.InverseLerp(2.55f,2.75f,time));
         }
         void OnGUI()
         {
@@ -206,13 +235,17 @@ namespace CoreBrawl
             string damage="";
             for(int i=0;i<targets.Length;i++) damage+=$"DUMMY {i+1}: {targets[i].percent:0}%   ";
             GUI.Label(new Rect(30,438,560,24),damage);
-            if(Active && finished && time<2.26f)
+            if(Active && finished && time<2.46f)
             {
                 var old=GUI.color; GUI.color=new Color(1,.88f,.7f,.18f);
                 GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture); GUI.color=old;
             }
         }
         void OnDisable() { if(targets!=null) ResetLab(); }
+        void OnDestroy()
+        {
+            if(hurtFrames!=null) foreach(var sprite in hurtFrames) if(sprite!=null) Destroy(sprite);
+        }
 #if UNITY_EDITOR
         public static void CheckSimulation()
         {
@@ -226,7 +259,18 @@ namespace CoreBrawl
                 lab.Tick(.19f);
                 if(!lab.targets[0].captured || !lab.targets[1].captured || lab.targets[2].captured || lab.Ready) throw new System.Exception("Ultimate forward capture failed");
                 if(lab.Begin(1)) throw new System.Exception("Ultimate retriggered while active");
-                for(int i=0;i<600 && !lab.finished;i++) lab.Tick(1f/120);
+                var poses=new System.Collections.Generic.HashSet<int>();
+                for(int i=0;i<600 && !lab.finished;i++)
+                {
+                    lab.Tick(1f/120);
+                    if(lab.time>=.65f && lab.time<2.15f)
+                    {
+                        float offset=root.transform.position.x-lab.anchor.x;
+                        if(offset>=-1.2f || offset< -1.56f) throw new System.Exception("Rush crossed the victim / orbited");
+                        poses.Add(AttackPose(Mathf.Max(0,lab.hits-1),true));
+                    }
+                }
+                if(poses.Count!=4) throw new System.Exception("Rush must use four attack poses");
                 if(!lab.finished || lab.targets[0].captured || lab.targets[0].percent!=68 || lab.targets[0].velocity.x<=20 || lab.targets[2].percent!=0) throw new System.Exception("Ultimate damage/release failed");
                 for(int i=0;i<120;i++) lab.Tick(1f/120);
                 if(lab.Active || lab.Begin(1)) throw new System.Exception("Ultimate end/consumption failed");

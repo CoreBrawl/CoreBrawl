@@ -158,6 +158,17 @@ public static class KainComboFxSetup
         var lab=preview.GetComponent<KainUltimatePreview>();
         if(lab==null) lab=preview.gameObject.AddComponent<KainUltimatePreview>();
         var data=new SerializedObject(lab);
+        const string hurtPath="Assets/Art/KainComboFX/Sprite_KainUltimateHurt.png";
+        AssetDatabase.ImportAsset(hurtPath);
+        var hurtImporter=(TextureImporter)AssetImporter.GetAtPath(hurtPath);
+        hurtImporter.textureType=TextureImporterType.Default;
+        hurtImporter.alphaIsTransparency=true; hurtImporter.mipmapEnabled=false;
+        hurtImporter.npotScale=TextureImporterNPOTScale.None;
+        hurtImporter.maxTextureSize=2048; hurtImporter.textureCompression=TextureImporterCompression.Uncompressed;
+        hurtImporter.SaveAndReimport();
+        var hurtAtlas=AssetDatabase.LoadAssetAtPath<Texture2D>(hurtPath);
+        if(hurtAtlas==null || hurtAtlas.width!=1280 || hurtAtlas.height!=320) throw new Exception("Invalid ultimate hurt poses");
+        data.FindProperty("hurtAtlas").objectReferenceValue=hurtAtlas;
         var source=new SerializedObject(preview);
         var fighter=(SpriteRenderer)source.FindProperty("fighter").objectReferenceValue;
         var targets=data.FindProperty("dummies");
