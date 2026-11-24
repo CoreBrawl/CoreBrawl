@@ -40,13 +40,14 @@ namespace CoreBrawl
         int selectedHit = -1;
         int facing = 1;
         bool paused;
-        public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .20f : hit == 2 ? .37f : .54f;
-        public static float HitDuration(int hit) => hit == 4 ? .38f : hit == 5 ? .65f : hit == 0 ? .20f : hit == 1 ? .17f : hit == 2 ? .17f : .25f;
-        public static int ActiveHit(float time) => time < .20f ? 0 : time < .37f ? 1 : time < .54f ? 2 : 3;
+        public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .24f : hit == 2 ? .45f : .66f;
+        public static float HitDuration(int hit) => hit == 4 ? .38f : hit == 5 ? .65f : hit == 0 ? .24f : hit == 1 ? .21f : hit == 2 ? .21f : .30f;
+        public static int ActiveHit(float time) => time < .24f ? 0 : time < .45f ? 1 : time < .66f ? 2 : 3;
         public static int AttackFrame(int hit, float time)
         {
             if(hit == 4) return time < .03f ? 13 : time < .07f ? 14 : time < .16f ? 15 : time < .33f ? 16 : 17;
             if(hit == 5) return time < .12f ? 16 : time < .21f ? 15 : time < .46f ? 14 : 5;
+            time/=1.2f;
             // Reuse the sword poses without returning to idle between combo hits.
             if(hit == 0) return time < .02f ? 12 : time < .04f ? 13 : time < .07f ? 14 : time < .13f ? 15 : 16;
             if(hit == 1) return time < .015f ? 16 : time < .04f ? 14 : time < .10f ? 15 : 16;
@@ -203,7 +204,7 @@ namespace CoreBrawl
                 if(preview.selectedHit!=3 || !preview.attackPlaying || preview.queuedAttacks!=0) throw new System.Exception("Rapid four-hit chain failed");
                 preview.StepManual(null,.5f);
                 if(preview.attackPlaying) throw new System.Exception("Queued input repeated combo");
-                foreach(float interval in new[]{.23f,.30f,.38f})
+                foreach(float interval in new[]{.27f,.30f,.38f})
                 {
                     preview.QueueAttack();
                     for(int hit=0;hit<3;hit++)
@@ -282,6 +283,7 @@ namespace CoreBrawl
                 int effect=i<2?0:i-1;
                 float start=i==4?.07f:i==5?.12f:i==0?.07f:i==1?.04f:i==2?.02f:.03f;
                 float end=i==4?.33f:i==5?.46f:i==0?.20f:i==1?.17f:i==2?.17f:.21f;
+                if(i<4) { start*=1.2f; end*=1.2f; }
                 var slash=slashes[i];
                 slash.enabled=attacking && i==active && local>=start && local<end;
                 if(!slash.enabled) continue;
@@ -289,7 +291,7 @@ namespace CoreBrawl
                 // A slash is an instantaneous sword trail, not a projectile drifting between poses.
                 var grip=frameIndex==14?new Vector2(-.14f,1.67f):frameIndex==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
                 float angle=i==0?(frameIndex==15?0:-35):i==1?(frameIndex==15?20:0):i==2?(frameIndex==15?-15:15):(frameIndex==15?15:0);
-                if(i==3) grip.x+=.55f;
+                if(i==3) { grip.x+=.55f; grip.y+=.35f; }
                 if(i==4) { grip=new Vector2(.35f,1.3f); angle=0; }
                 if(i==5) { grip=new Vector2(.65f,2.05f); angle=0; }
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);

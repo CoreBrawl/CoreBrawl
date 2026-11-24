@@ -61,7 +61,7 @@ public static class KainComboFxSetup
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             if(!new WarriorSprite().IsValid) throw new Exception("Missing warrior animation");
-            if(KainComboFxPreview.HitAge(.20f,1,-1)!=0 || KainComboFxPreview.HitAge(0,0,1)!=-1)
+            if(KainComboFxPreview.HitAge(.24f,1,-1)!=0 || KainComboFxPreview.HitAge(0,0,1)!=-1)
                 throw new Exception("Combo timing mismatch");
             EditorSceneManager.SaveScene(scene,ScenePath);
             AssetDatabase.SaveAssets();

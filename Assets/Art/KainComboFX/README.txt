@@ -15,7 +15,7 @@ This is an effect timing/shape preview, not a combat simulation: it has no damag
 The existing Kain sword poses are resequenced: horizontal cut -> oblique second cut -> reverse rising cut -> downward finisher.
 The baked-in sword marks in the character atlas remain visible.
 Four separate transparent PNG sprites are assigned to VFX_ComboSlash1/2/3/4.
-Hit starts: 0.00, 0.20, 0.37, 0.54 seconds. Recovery ends at 0.79 seconds.
+Hit starts: 0.00, 0.24, 0.45, 0.66 seconds. Recovery ends at 0.96 seconds.
 Pose 16 bridges hits 1/2 and 2/3; pose 14 bridges hits 3/4, without idle resets.
 Canvas footprint before transparent margins: 4.6 x 3.5, 4.6 x 3.5, 4.6 x 4.2, 5.2 x 4.2 world units.
 Each effect anchors to the current painted sword grip and fades during follow-through.
@@ -63,6 +63,6 @@ Side smash mirrors the source PNG so its rounded cutting edge faces forward. Dur
 
 The side-smash effect is centered 0.35 units ahead of Kain so he sits near its middle. A short 26ms opacity ramp softens appearance without floating movement. Horizontal camera lead is 0.5 units.
 
-Basic combo startup: 0.07/0.04/0.02/0.03 seconds; final recovery 0.04 seconds. Fourth-hit art sits 0.55 units further forward, mirrored with facing. Smash timings are unchanged.
+Basic combo startup: 0.084/0.048/0.024/0.036 seconds; final recovery 0.048 seconds. Fourth-hit art sits 0.55 units further forward, mirrored with facing, and 0.35 units higher. Smash timings are unchanged.
 
-Manual basic attacks retain the next combo step for 0.25 seconds after recovery. This grace period does not lock movement; expiry, a smash, or the fourth hit resets the sequence. Spaced taps at 0.23/0.30/0.38 seconds are checked alongside rapid buffered input.
+Manual basic attacks retain the next combo step for 0.25 seconds after recovery. This grace period does not lock movement; expiry, a smash, or the fourth hit resets the sequence. Spaced taps at 0.27/0.30/0.38 seconds are checked alongside rapid buffered input.
