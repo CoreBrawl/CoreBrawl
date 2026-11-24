@@ -59,4 +59,6 @@ Checks cover rise, airborne reuse prevention and landing reset, as well as the b
 
 Smash PNGs generated using built-in image_gen from concept panels 05/06; transparent originals copied into this folder. Side smash uses an 8.5 x 3.8 canvas footprint; up smash 4.2 x 4.8 and follows the rising actor.
 
-Side smash mirrors the source PNG so its rounded cutting edge faces forward. During contact (0.24-0.43s), Kain dashes 2.66 units forward, capped at stage bounds; wind-up/recovery have no dash. Camera follows horizontally to keep the extended sweep visible. Direction and displacement are checked for left and right.
+Side smash mirrors the source PNG so its rounded cutting edge faces forward. During contact (0.24-0.50s), Kain dashes 2.66 units forward with smooth acceleration/deceleration, capped at stage bounds; wind-up/recovery have no dash. Camera follows horizontally to keep the extended sweep visible. Direction and displacement are checked for left and right.
+
+The side-smash effect is centered 0.35 units ahead of Kain so he sits near its middle. A short 26ms opacity ramp softens appearance without floating movement. Horizontal camera lead is 0.5 units.

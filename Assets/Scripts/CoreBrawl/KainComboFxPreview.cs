@@ -28,7 +28,7 @@ namespace CoreBrawl
         int lastTapDirection;
         const float Gravity = 22;
         public static float SideSmashTravel(float from, float to)
-            => Mathf.Max(0,Mathf.Min(to,.43f)-Mathf.Max(from,.24f))*14;
+            => 2.66f*(Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.50f,to))-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.50f,from)));
         public static int SmashAttack(bool up) => up ? 5 : 4;
         public static bool CanChain(int hit, bool queued) => queued && hit < 3;
         public static bool IsDoubleTap(int direction, int previous, float interval)
@@ -43,7 +43,7 @@ namespace CoreBrawl
         public static int ActiveHit(float time) => time < .34f ? 0 : time < .60f ? 1 : time < .84f ? 2 : 3;
         public static int AttackFrame(int hit, float time)
         {
-            if(hit == 4) return time < .16f ? 13 : time < .24f ? 14 : time < .33f ? 15 : time < .43f ? 16 : 17;
+            if(hit == 4) return time < .16f ? 13 : time < .24f ? 14 : time < .33f ? 15 : time < .50f ? 16 : 17;
             if(hit == 5) return time < .12f ? 16 : time < .21f ? 15 : time < .46f ? 14 : 5;
             // Reuse the sword poses without returning to idle between combo hits.
             if(hit == 0) return time < .04f ? 12 : time < .10f ? 13 : time < .18f ? 14 : time < .25f ? 15 : 16;
@@ -200,9 +200,12 @@ namespace CoreBrawl
                     preview.StepManual(null,HitDuration(skill)+.01f);
                     if(preview.attackPlaying) throw new System.Exception("Directional attack did not finish");
                 }
-                if(SideSmashTravel(0,.23f)!=0 || SideSmashTravel(.44f,.7f)!=0 ||
+                if(SideSmashTravel(0,.23f)!=0 || SideSmashTravel(.51f,.7f)!=0 ||
                    Mathf.Abs(SideSmashTravel(0,.7f)-2.66f)>.001f)
                     throw new System.Exception("Side smash movement window failed");
+                float edgeTravel=SideSmashTravel(.24f,.26f);
+                if(edgeTravel>=SideSmashTravel(.36f,.38f) || Mathf.Abs(edgeTravel-SideSmashTravel(.48f,.50f))>.001f)
+                    throw new System.Exception("Side smash easing failed");
                 foreach(int direction in new[]{-1,1})
                 {
                     preview.transform.position=Vector3.zero; preview.verticalSpeed=0; preview.facing=direction;
@@ -232,7 +235,7 @@ namespace CoreBrawl
         {
             if(previewCamera==null || paused) return;
             var position=previewCamera.transform.position;
-            position.x=Mathf.SmoothDamp(position.x,transform.position.x+facing*1.5f,ref cameraXVelocity,.12f);
+            position.x=Mathf.SmoothDamp(position.x,transform.position.x+facing*.5f,ref cameraXVelocity,.12f);
             position.y=Mathf.SmoothDamp(position.y,Mathf.Max(2,transform.position.y+1),ref cameraVelocity,.15f);
             previewCamera.transform.position=position;
         }
@@ -251,7 +254,7 @@ namespace CoreBrawl
             {
                 int effect=i<2?0:i-1;
                 float start=i==4?.24f:i==5?.12f:i==0?.18f:i==1?.09f:i==2?.03f:.07f;
-                float end=i==4?.43f:i==5?.46f:i==0?.34f:i==1?.26f:i==2?.24f:.30f;
+                float end=i==4?.50f:i==5?.46f:i==0?.34f:i==1?.26f:i==2?.24f:.30f;
                 var slash=slashes[i];
                 slash.enabled=attacking && i==active && local>=start && local<end;
                 if(!slash.enabled) continue;
@@ -259,7 +262,7 @@ namespace CoreBrawl
                 // A slash is an instantaneous sword trail, not a projectile drifting between poses.
                 var grip=frameIndex==14?new Vector2(-.14f,1.67f):frameIndex==15?new Vector2(.56f,1.11f):new Vector2(.28f,.54f);
                 float angle=i==0?(frameIndex==15?0:-35):i==1?(frameIndex==15?20:0):i==2?(frameIndex==15?-15:15):(frameIndex==15?15:0);
-                if(i==4) { grip=new Vector2(2.5f,1.3f); angle=0; }
+                if(i==4) { grip=new Vector2(.35f,1.3f); angle=0; }
                 if(i==5) { grip=new Vector2(.65f,2.05f); angle=0; }
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
                 slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
@@ -267,7 +270,9 @@ namespace CoreBrawl
                 float width=i==4?8.5f:i==5?4.2f:effect==2?5.2f:4.6f;
                 float height=i==4?3.8f:i==5?4.8f:effect==0?3.5f:4.2f;
                 slash.transform.localScale=new Vector3((i==4?-facing:facing)*width/bounds.x,height/bounds.y,1);
-                slash.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress)));
+                float opacity=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress));
+                if(i==4) opacity*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.10f,progress));
+                slash.color=new Color(1,1,1,opacity);
             }
         }
 
