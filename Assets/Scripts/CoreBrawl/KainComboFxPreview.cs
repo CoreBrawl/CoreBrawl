@@ -27,54 +27,6 @@ namespace CoreBrawl
         public static int DoubleJumpFrame(float time) => time<0 || time>=RollDuration ? -1 : Mathf.Min(5,(int)(time/RollDuration*6));
         bool attackPlaying, shielding, upSmashUsed, upSmashLaunched;
         bool airJumpUsed, downSmashAirborne;
-        bool downSmashReleased;
-        const float WaveLifetime = .55f;
-        sealed class SwordWaves
-        {
-            public Vector3 origin;
-            public float age;
-            public SpriteRenderer left, right;
-        }
-        readonly System.Collections.Generic.List<SwordWaves> swordWaves = new();
-        SwordWaves previewWaves;
-        public static float WaveDistance(float time) => .7f+12*Mathf.Clamp(time,0,WaveLifetime);
-        SwordWaves CreateSwordWaves(Vector3 origin)
-        {
-            var waves=new SwordWaves { origin=origin };
-            // Reuse the thick crescent art; its cutting edge faces left in the source.
-            if(slashes!=null && slashes.Length>4)
-            {
-                foreach(int direction in new[]{-1,1})
-                {
-                    var renderer=new GameObject(direction<0?"VFX_SwordWaveLeft":"VFX_SwordWaveRight").AddComponent<SpriteRenderer>();
-                    renderer.transform.SetParent(transform,false);
-                    renderer.sprite=slashes[4].sprite; renderer.sharedMaterial=slashes[4].sharedMaterial;
-                    renderer.sortingOrder=9; renderer.enabled=false;
-                    if(direction<0) waves.left=renderer; else waves.right=renderer;
-                }
-            }
-            return waves;
-        }
-        void ReleaseDownSmash(Vector3 origin)
-        {
-            if(downSmashReleased) return;
-            downSmashReleased=true;
-            swordWaves.Add(CreateSwordWaves(origin));
-        }
-        void DrawSwordWaves(SwordWaves waves, bool visible)
-        {
-            foreach(int direction in new[]{-1,1})
-            {
-                var renderer=direction<0?waves.left:waves.right;
-                if(renderer==null) continue;
-                renderer.enabled=visible && waves.age>=0 && waves.age<WaveLifetime;
-                if(!renderer.enabled) continue;
-                renderer.transform.position=waves.origin+new Vector3(direction*WaveDistance(waves.age),1.15f,0);
-                var size=renderer.sprite.bounds.size;
-                renderer.transform.localScale=new Vector3(-direction*3.8f/size.x,3.1f/size.y,1);
-                renderer.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.32f,WaveLifetime,waves.age)));
-            }
-        }
         Camera previewCamera;
         float cameraVelocity, cameraXVelocity;
         int queuedAttacks;
@@ -183,7 +135,6 @@ namespace CoreBrawl
                 attackPlaying=true; age=0; dashRemaining=0; queuedAttacks=0; comboGraceRemaining=0;
                 rollAge=-1;
                 downSmashAirborne=attack==6 && !IsGrounded();
-                downSmashReleased=false;
                 if(attack==6) dropTime=0;
             }
             else if(selectedHit<4) queuedAttacks=Mathf.Min(queuedAttacks+1,3-selectedHit);
@@ -207,14 +158,6 @@ namespace CoreBrawl
         }
         void StepManual(Keyboard keys,float dt)
         {
-            for(int i=swordWaves.Count-1;i>=0;i--)
-            {
-                var waves=swordWaves[i]; waves.age+=dt;
-                if(waves.age<WaveLifetime) continue;
-                if(waves.left!=null) Destroy(waves.left.gameObject);
-                if(waves.right!=null) Destroy(waves.right.gameObject);
-                swordWaves.RemoveAt(i);
-            }
             if(rollAge>=0) { rollAge+=dt; if(rollAge>=RollDuration) rollAge=-1; }
             comboGraceRemaining=Mathf.Max(0,comboGraceRemaining-dt);
             bool grounded=IsGrounded();
@@ -239,7 +182,6 @@ namespace CoreBrawl
             if(attackPlaying)
             {
                 age+=dt;
-                if(selectedHit==6 && !downSmashAirborne && age>=.09f) ReleaseDownSmash(transform.position);
                 if(selectedHit==5 && !upSmashLaunched && age>=.12f)
                 {
                     verticalSpeed=12; upSmashLaunched=true;
@@ -267,7 +209,7 @@ namespace CoreBrawl
             verticalSpeed-=Gravity*dt;
             position.y+=verticalSpeed*dt;
             float floor=dropTime<=0 && Mathf.Abs(position.x)<=2 && previousY>=1.4f && verticalSpeed<=0?1.4f:0;
-            if(position.y<=floor) { if(attackPlaying && selectedHit==6 && downSmashAirborne) { downSmashAirborne=false; age=.09f; ReleaseDownSmash(new Vector3(position.x,floor,position.z)); } position.y=floor; verticalSpeed=0; airJumpUsed=false; rollAge=-1; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
+            if(position.y<=floor) { if(attackPlaying && selectedHit==6 && downSmashAirborne) { downSmashAirborne=false; age=.09f; } position.y=floor; verticalSpeed=0; airJumpUsed=false; rollAge=-1; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
             transform.position=position;
             dashRemaining=Mathf.Max(0,dashRemaining-dt);
             dropTime=Mathf.Max(0,dropTime-dt);
@@ -331,12 +273,10 @@ namespace CoreBrawl
                     throw new System.Exception("Side smash movement window failed");
                 foreach(float x in new[]{0f,3f})
                 {
-                    preview.swordWaves.Clear();
                     preview.transform.position=new Vector3(x,5,0); preview.verticalSpeed=0;
                     preview.dropTime=.2f; preview.QueueAttack(6); preview.StepManual(null,.1f);
                     if(!preview.downSmashAirborne || preview.verticalSpeed>=-18 || preview.dropTime!=0)
                         throw new System.Exception("Down smash did not dive / clear drop-through");
-                    if(preview.swordWaves.Count!=0) throw new System.Exception("Sword waves released before landing");
                     preview.Jump();
                     if(preview.verticalSpeed>=0) throw new System.Exception("Jump cancelled down smash");
                     int steps=0;
@@ -344,8 +284,6 @@ namespace CoreBrawl
                     float expectedFloor=x==0?1.4f:0;
                     if(preview.downSmashAirborne || !preview.attackPlaying || Mathf.Abs(preview.transform.position.y-expectedFloor)>.001f || Mathf.Abs(preview.age-.09f)>.001f)
                         throw new System.Exception("Down smash landing / impact timing failed");
-                    if(preview.swordWaves.Count!=1 || preview.swordWaves[0].origin.y!=expectedFloor)
-                        throw new System.Exception("Landing sword waves missing or at wrong height");
                     preview.StepManual(null,.4f);
                     if(preview.attackPlaying) throw new System.Exception("Down smash recovery did not finish");
                 }
@@ -391,18 +329,6 @@ namespace CoreBrawl
                 preview.transform.position=new Vector3(3,.01f,0); preview.verticalSpeed=-1;
                 preview.StepManual(null,.05f);
                 if(preview.rollAge!=-1) throw new System.Exception("Landing did not interrupt roll");
-                preview.swordWaves.Clear(); preview.QueueAttack(6);
-                preview.StepManual(null,.08f);
-                if(preview.swordWaves.Count!=0) throw new System.Exception("Ground waves released during startup");
-                preview.StepManual(null,.02f);
-                if(preview.swordWaves.Count!=1) throw new System.Exception("Ground impact did not release waves");
-                var waveOrigin=preview.swordWaves[0].origin;
-                preview.transform.position+=Vector3.right;
-                preview.StepManual(null,.1f);
-                if(preview.swordWaves.Count!=1 || preview.swordWaves[0].origin!=waveOrigin || Mathf.Abs(WaveDistance(.1f)-1.9f)>.001f)
-                    throw new System.Exception("Sword waves repeated or followed character");
-                preview.StepManual(null,.6f);
-                if(preview.swordWaves.Count!=0) throw new System.Exception("Sword waves did not expire");
             }
             finally { DestroyImmediate(testObject); }
         }
@@ -445,25 +371,17 @@ namespace CoreBrawl
                 if(i==3) { grip.x+=.55f; grip.y+=.35f; }
                 if(i==4) { grip=new Vector2(.35f,1.3f); angle=0; }
                 if(i==5) { grip=new Vector2(.65f,2.05f); angle=0; }
-                if(i==6) { grip=new Vector2(0,1.55f); angle=0; }
+                if(i==6) { grip=new Vector2(0,1.3f); angle=0; }
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
                 slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
                 var bounds=slash.sprite.bounds.size;
-                float width=i==6?13f:i==4?8.5f:i==5?4.2f:effect==2?5.2f:4.6f;
-                float height=i==6?3.8f:i==4?3.8f:i==5?4.8f:effect==0?3.5f:4.2f;
+                float width=i==6?11f:i==4?8.5f:i==5?4.2f:effect==2?5.2f:4.6f;
+                float height=i==6?3.2f:i==4?3.8f:i==5?4.8f:effect==0?3.5f:4.2f;
                 slash.transform.localScale=new Vector3((i==4?-facing:facing)*width/bounds.x,height/bounds.y,1);
                 float opacity=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress));
                 if(i==4) opacity*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.10f,progress));
                 slash.color=new Color(1,1,1,opacity);
             }
-            foreach(var waves in swordWaves) DrawSwordWaves(waves,manualControl);
-            if(!manualControl && selectedHit==6)
-            {
-                previewWaves ??= CreateSwordWaves(transform.position);
-                previewWaves.origin=transform.position; previewWaves.age=age-.09f;
-                DrawSwordWaves(previewWaves,true);
-            }
-            else if(previewWaves!=null) DrawSwordWaves(previewWaves,false);
         }
 
         void OnGUI()
