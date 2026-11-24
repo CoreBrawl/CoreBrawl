@@ -101,7 +101,7 @@ public static class KainComboFxSetup
             var serialized=new SerializedObject(preview);
             ConfigureRoll(serialized);
             var array=serialized.FindProperty("slashes");
-            while(array.arraySize<6)
+            while(array.arraySize<7)
             {
                 int index=array.arraySize;
                 var original=(SpriteRenderer)array.GetArrayElementAtIndex(0).objectReferenceValue;
@@ -111,7 +111,7 @@ public static class KainComboFxSetup
                 array.arraySize=index+1;
                 array.GetArrayElementAtIndex(index).objectReferenceValue=extra;
             }
-            string[] paths={ArtPath,"Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png","Assets/Art/KainComboFX/Sprite_SideSmash.png","Assets/Art/KainComboFX/Sprite_UpSmash.png"};
+            string[] paths={ArtPath,"Assets/Art/KainComboFX/Sprite_ComboSecond.png","Assets/Art/KainComboFX/Sprite_ComboRise.png","Assets/Art/KainComboFX/Sprite_ComboFinish.png","Assets/Art/KainComboFX/Sprite_SideSmash.png","Assets/Art/KainComboFX/Sprite_UpSmash.png","Assets/Art/KainComboFX/Sprite_DownSmash.png"};
             for(int i=0;i<paths.Length;i++)
             {
                 AssetDatabase.ImportAsset(paths[i]);
@@ -122,7 +122,7 @@ public static class KainComboFxSetup
                 importer.maxTextureSize=4096; importer.textureCompression=TextureImporterCompression.Uncompressed;
                 importer.SaveAndReimport();
                 var renderer=(SpriteRenderer)array.GetArrayElementAtIndex(i).objectReferenceValue;
-                if(i>=4) renderer.name=i==4?"VFX_SideSmash":"VFX_UpSmash";
+                if(i>=4) renderer.name=i==6?"VFX_DownSmash":i==4?"VFX_SideSmash":"VFX_UpSmash";
                 renderer.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(paths[i]);
                 if(renderer.sprite==null) throw new Exception("Missing sprite: "+paths[i]);
                 EditorUtility.SetDirty(renderer);

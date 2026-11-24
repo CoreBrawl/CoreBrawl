@@ -26,7 +26,7 @@ namespace CoreBrawl
         const float RollDuration = .18f;
         public static int DoubleJumpFrame(float time) => time<0 || time>=RollDuration ? -1 : Mathf.Min(5,(int)(time/RollDuration*6));
         bool attackPlaying, shielding, upSmashUsed, upSmashLaunched;
-        bool airJumpUsed;
+        bool airJumpUsed, downSmashAirborne;
         Camera previewCamera;
         float cameraVelocity, cameraXVelocity;
         int queuedAttacks;
@@ -37,7 +37,7 @@ namespace CoreBrawl
         const float Gravity = 22;
         public static float SideSmashTravel(float from, float to)
             => 2.66f*(Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,to))-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,from)));
-        public static int SmashAttack(bool up) => up ? 5 : 4;
+        public static int SmashAttack(bool up, bool down = false) => down ? 6 : up ? 5 : 4;
         public static bool CanChain(int hit, bool queued) => queued && hit < 3;
         public static bool IsDoubleTap(int direction, int previous, float interval)
             => direction != 0 && direction == previous && interval >= 0 && interval <= .25f;
@@ -47,10 +47,11 @@ namespace CoreBrawl
         int facing = 1;
         bool paused;
         public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .24f : hit == 2 ? .45f : .66f;
-        public static float HitDuration(int hit) => hit == 4 ? .38f : hit == 5 ? .65f : hit == 0 ? .24f : hit == 1 ? .21f : hit == 2 ? .21f : .30f;
+        public static float HitDuration(int hit) => hit == 6 ? .38f : hit == 4 ? .38f : hit == 5 ? .65f : hit == 0 ? .24f : hit == 1 ? .21f : hit == 2 ? .21f : .30f;
         public static int ActiveHit(float time) => time < .24f ? 0 : time < .45f ? 1 : time < .66f ? 2 : 3;
         public static int AttackFrame(int hit, float time)
         {
+            if(hit == 6) return time < .09f ? 14 : time < .28f ? 16 : 17;
             if(hit == 4) return time < .03f ? 13 : time < .07f ? 14 : time < .16f ? 15 : time < .33f ? 16 : 17;
             if(hit == 5) return time < .12f ? 16 : time < .21f ? 15 : time < .46f ? 14 : 5;
             time/=1.2f;
@@ -116,13 +117,14 @@ namespace CoreBrawl
                 if(keys.digit4Key.wasPressedThisFrame) Replay(3);
                 if(keys.digit5Key.wasPressedThisFrame) Replay(4);
                 if(keys.digit6Key.wasPressedThisFrame) Replay(5);
+                if(keys.digit7Key.wasPressedThisFrame) Replay(6);
                 if(keys.spaceKey.wasPressedThisFrame) paused=!paused;
             }
             if(!paused) age+=Time.deltaTime*playbackSpeed;
             if(autoLoop && age>=LoopDuration) age=Mathf.Repeat(age,LoopDuration);
             Render();
         }
-        void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; rollAge=-1; }
+        void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; rollAge=-1; downSmashAirborne=false; }
         void QueueAttack(int attack = 0)
         {
             if(!attackPlaying && attack==5 && upSmashUsed) return;
@@ -132,6 +134,8 @@ namespace CoreBrawl
                 selectedHit=attack==0 && comboGraceRemaining>0 && selectedHit>=0 && selectedHit<3?selectedHit+1:attack;
                 attackPlaying=true; age=0; dashRemaining=0; queuedAttacks=0; comboGraceRemaining=0;
                 rollAge=-1;
+                downSmashAirborne=attack==6 && !IsGrounded();
+                if(attack==6) dropTime=0;
             }
             else if(selectedHit<4) queuedAttacks=Mathf.Min(queuedAttacks+1,3-selectedHit);
         }
@@ -143,6 +147,7 @@ namespace CoreBrawl
         }
         void Jump()
         {
+            if(attackPlaying && selectedHit==6) return;
             if(!IsGrounded())
             {
                 if(airJumpUsed) return;
@@ -166,13 +171,13 @@ namespace CoreBrawl
             }
             if(!attackPlaying && !shielding && horizontalInput!=0) facing=(int)horizontalInput;
             if(keys!=null && keys.wKey.wasPressedThisFrame && !keys.kKey.wasPressedThisFrame && !shielding) Jump();
-            if(keys!=null && keys.sKey.isPressed && grounded && transform.position.y>0) dropTime=.25f;
+            if(keys!=null && keys.sKey.isPressed && !keys.kKey.wasPressedThisFrame && !(attackPlaying && selectedHit==6) && grounded && transform.position.y>0) dropTime=.25f;
             if(keys!=null && keys.jKey.wasPressedThisFrame && !shielding)
             {
                 QueueAttack();
             }
             if(keys!=null && keys.kKey.wasPressedThisFrame && !shielding && !attackPlaying)
-                QueueAttack(SmashAttack(keys.wKey.isPressed));
+                QueueAttack(SmashAttack(keys.wKey.isPressed,keys.sKey.isPressed));
             float smashTravel=attackPlaying && selectedHit==4?SideSmashTravel(age,age+dt)*facing:0;
             if(attackPlaying)
             {
@@ -180,6 +185,10 @@ namespace CoreBrawl
                 if(selectedHit==5 && !upSmashLaunched && age>=.12f)
                 {
                     verticalSpeed=12; upSmashLaunched=true;
+                }
+                if(selectedHit==6 && downSmashAirborne && age>=.09f)
+                {
+                    age=.09f; verticalSpeed=Mathf.Min(verticalSpeed,-18);
                 }
                 while(attackPlaying && age>=HitDuration(selectedHit))
                 {
@@ -200,7 +209,7 @@ namespace CoreBrawl
             verticalSpeed-=Gravity*dt;
             position.y+=verticalSpeed*dt;
             float floor=dropTime<=0 && Mathf.Abs(position.x)<=2 && previousY>=1.4f && verticalSpeed<=0?1.4f:0;
-            if(position.y<=floor) { position.y=floor; verticalSpeed=0; airJumpUsed=false; rollAge=-1; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
+            if(position.y<=floor) { if(attackPlaying && selectedHit==6 && downSmashAirborne) { downSmashAirborne=false; age=.09f; } position.y=floor; verticalSpeed=0; airJumpUsed=false; rollAge=-1; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
             transform.position=position;
             dashRemaining=Mathf.Max(0,dashRemaining-dt);
             dropTime=Mathf.Max(0,dropTime-dt);
@@ -249,10 +258,11 @@ namespace CoreBrawl
                 preview.QueueAttack(); preview.StepManual(null,.6f); preview.QueueAttack();
                 if(preview.selectedHit!=0) throw new System.Exception("Expired combo did not reset");
                 preview.StepManual(null,.6f);
-                if(SmashAttack(true)!=5 || SmashAttack(false)!=4)
+                if(SmashAttack(true)!=5 || SmashAttack(false)!=4 || SmashAttack(false,true)!=6 || SmashAttack(true,true)!=6)
                     throw new System.Exception("Directional attack priority failed");
-                foreach(int skill in new[]{4,5})
+                foreach(int skill in new[]{4,5,6})
                 {
+                    if(skill==6) { preview.transform.position=Vector3.zero; preview.verticalSpeed=0; }
                     preview.QueueAttack(skill); preview.QueueAttack();
                     if(preview.selectedHit!=skill || preview.queuedAttacks!=0) throw new System.Exception("Directional attack incorrectly chained");
                     preview.StepManual(null,HitDuration(skill)+.01f);
@@ -261,6 +271,22 @@ namespace CoreBrawl
                 if(SideSmashTravel(0,.06f)!=0 || SideSmashTravel(.34f,.7f)!=0 ||
                    Mathf.Abs(SideSmashTravel(0,.7f)-2.66f)>.001f)
                     throw new System.Exception("Side smash movement window failed");
+                foreach(float x in new[]{0f,3f})
+                {
+                    preview.transform.position=new Vector3(x,5,0); preview.verticalSpeed=0;
+                    preview.dropTime=.2f; preview.QueueAttack(6); preview.StepManual(null,.1f);
+                    if(!preview.downSmashAirborne || preview.verticalSpeed>=-18 || preview.dropTime!=0)
+                        throw new System.Exception("Down smash did not dive / clear drop-through");
+                    preview.Jump();
+                    if(preview.verticalSpeed>=0) throw new System.Exception("Jump cancelled down smash");
+                    int steps=0;
+                    while(preview.downSmashAirborne && steps++<120) preview.StepManual(null,1f/60);
+                    float expectedFloor=x==0?1.4f:0;
+                    if(preview.downSmashAirborne || !preview.attackPlaying || Mathf.Abs(preview.transform.position.y-expectedFloor)>.001f || Mathf.Abs(preview.age-.09f)>.001f)
+                        throw new System.Exception("Down smash landing / impact timing failed");
+                    preview.StepManual(null,.4f);
+                    if(preview.attackPlaying) throw new System.Exception("Down smash recovery did not finish");
+                }
                 float edgeTravel=SideSmashTravel(.07f,.09f);
                 if(edgeTravel>=SideSmashTravel(.19f,.21f) || Mathf.Abs(edgeTravel-SideSmashTravel(.31f,.33f))>.001f)
                     throw new System.Exception("Side smash easing failed");
@@ -332,11 +358,11 @@ namespace CoreBrawl
             for(int i=0;i<slashes.Length;i++)
             {
                 int effect=i<2?0:i-1;
-                float start=i==4?.07f:i==5?.12f:i==0?.07f:i==1?.04f:i==2?.02f:.03f;
-                float end=i==4?.33f:i==5?.46f:i==0?.20f:i==1?.17f:i==2?.17f:.21f;
+                float start=i==6?.09f:i==4?.07f:i==5?.12f:i==0?.07f:i==1?.04f:i==2?.02f:.03f;
+                float end=i==6?.29f:i==4?.33f:i==5?.46f:i==0?.20f:i==1?.17f:i==2?.17f:.21f;
                 if(i<4) { start*=1.2f; end*=1.2f; }
                 var slash=slashes[i];
-                slash.enabled=attacking && i==active && local>=start && local<end;
+                slash.enabled=attacking && i==active && local>=start && local<end && !(i==6 && downSmashAirborne);
                 if(!slash.enabled) continue;
                 float progress=Mathf.InverseLerp(start,end,local);
                 // A slash is an instantaneous sword trail, not a projectile drifting between poses.
@@ -345,11 +371,12 @@ namespace CoreBrawl
                 if(i==3) { grip.x+=.55f; grip.y+=.35f; }
                 if(i==4) { grip=new Vector2(.35f,1.3f); angle=0; }
                 if(i==5) { grip=new Vector2(.65f,2.05f); angle=0; }
+                if(i==6) { grip=new Vector2(0,.85f); angle=0; }
                 slash.transform.localPosition=new Vector3(facing*grip.x,grip.y,0);
                 slash.transform.localRotation=Quaternion.Euler(0,0,angle*facing);
                 var bounds=slash.sprite.bounds.size;
-                float width=i==4?8.5f:i==5?4.2f:effect==2?5.2f:4.6f;
-                float height=i==4?3.8f:i==5?4.8f:effect==0?3.5f:4.2f;
+                float width=i==6?7.5f:i==4?8.5f:i==5?4.2f:effect==2?5.2f:4.6f;
+                float height=i==6?2.1f:i==4?3.8f:i==5?4.8f:effect==0?3.5f:4.2f;
                 slash.transform.localScale=new Vector3((i==4?-facing:facing)*width/bounds.x,height/bounds.y,1);
                 float opacity=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress));
                 if(i==4) opacity*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.10f,progress));
@@ -367,10 +394,11 @@ namespace CoreBrawl
                 queuedAttacks=0; comboGraceRemaining=0; shielding=false; age=LoopDuration; rollAge=-1;
             }
             GUI.Label(new Rect(225,250,340,24),"Double-tap A/D: dash | Space: pause");
-            GUI.Label(new Rect(30,280,540,24),"K or A/D+K: side smash   W+K: rising recovery   I: not available");
+            GUI.Label(new Rect(30,280,540,24),"K or A/D+K: side smash   W+K: rising recovery   S+K: down smash");
             GUI.Label(new Rect(30,306,570,24),"Up smash: once per airtime; landing resets it. J: basic combo.");
             if(GUI.Button(new Rect(30,332,160,24),"Side smash FX [5]")) Replay(4);
             if(GUI.Button(new Rect(200,332,160,24),"Up smash FX [6]")) Replay(5);
+            if(GUI.Button(new Rect(370,332,160,24),"Down smash FX [7]")) Replay(6);
             if(GUI.Button(new Rect(30,75,115,28),"Replay combo")) Replay(-1);
             if(GUI.Button(new Rect(155,75,115,28),paused?"Resume":"Pause")) paused=!paused;
             if(GUI.Button(new Rect(280,75,125,28),"Flip direction")) facing=-facing;

@@ -72,3 +72,5 @@ W supports a ground jump plus one air jump, with upward velocity reset on the se
 Double jump: Sprite_KainDoubleJump.png contains six 320x320 cells (3x2), recomposed from original warrior sprite pixels using Tools/Art/build_kain_double_jump.py. Plays once for 0.18s on the air jump, mirrored by facing. Attack or landing cancels the roll immediately. The first jump and physics are unchanged.
 
 Fast roll: six tightly tucked silhouettes, 60 degrees per frame, no anticipation or slow unfolding. Jump physics unchanged.
+
+Down smash: S+K takes priority over W+K, 0.09s startup / 0.38s total on ground. Aerial use dives at 18 units/s and holds the impact pose until landing on a platform or ground, then emits the bilateral 7.5-unit shockwave. S+K suppresses platform drop-through; jumping cannot cancel the dive. Dedicated Sprite_DownSmash.png generated with image_gen. Preview-only: no hitboxes or damage. GUI [7] previews the grounded VFX.
