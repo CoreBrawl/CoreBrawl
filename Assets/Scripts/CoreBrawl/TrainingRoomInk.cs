@@ -90,7 +90,7 @@ namespace CoreBrawl
             foreach(var shot in state.shots) DrawSwordWave(shot);
             for(int i=0;i<2;i++) DrawInkFighter(i);
             // Attack trails sit above both actors, matching the preview renderer sorting order.
-            foreach(var p in state.players) kainArt.DrawEffects(p);
+            foreach(var p in state.players) kainArt.DrawEffects(p,state);
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             GUI.matrix=sceneMatrix;
             DrawRingouts();

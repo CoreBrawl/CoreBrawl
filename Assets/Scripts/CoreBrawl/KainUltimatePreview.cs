@@ -184,8 +184,7 @@ namespace CoreBrawl
                 int hit=Mathf.Max(0,hits-1);
                 float elapsed=time-(rushStart+hit*rushInterval);
                 float recoil=target.captured && hits>0?RushAlpha(elapsed):0;
-                float vertical=hit%4==1?.3f:hit%4==2?-.22f:.06f;
-                renderer.transform.position=target.position+new Vector3(facing*.3f,vertical,0)*recoil;
+                renderer.transform.position=target.position+(target.captured?(Vector3)KainVfxTimeline.RushRecoil(time,hits,facing):Vector3.zero);
                 renderer.flipX=facing>=0;
                 renderer.sprite=target.captured && hurtFrames!=null?hurtFrames[hit%4]:frames[target.captured?22:target.velocity!=Vector2.zero?23:0];
                 renderer.color=recoil>.75f?Color.white:new Color(.55f,.7f,.8f);
@@ -197,7 +196,15 @@ namespace CoreBrawl
             for(int layer=0;layer<4;layer++)
             {
                 var fx=KainVfxTimeline.Ultimate(layer,time,hits,connected,facing);
-                if(fx.alpha>0) ShowEffect(layer,(layer==0?origin:anchor)+(Vector3)fx.offset,fx.size.x,fx.size.y,fx.angle,fx.alpha);
+                var effectOrigin=layer==0?origin:anchor;
+                if(layer==1 || layer==2)
+                {
+                    Target victim=null;
+                    foreach(var target in targets) if(target.captured) { victim=target; break; }
+                    if(victim==null) continue;
+                    effectOrigin=victim.position;
+                }
+                if(fx.alpha>0) ShowEffect(layer,effectOrigin+(Vector3)fx.offset,fx.size.x,fx.size.y,fx.angle,fx.alpha);
             }
         }
         void OnGUI()

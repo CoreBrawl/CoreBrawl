@@ -22,7 +22,8 @@ namespace CoreBrawl
         {
             if(texture==null || alpha<=0) return;
             var matrix=GUI.matrix; var color=GUI.color;
-            GUIUtility.RotateAroundPivot(-angle,center);
+            // Rotate in arena-local space before the camera/resolution transform.
+            GUI.matrix=matrix*Matrix4x4.Translate(center)*Matrix4x4.Rotate(Quaternion.Euler(0,0,-angle))*Matrix4x4.Translate(-center);
             if(face<0) { uv.x+=uv.width; uv.width=-uv.width; }
             GUI.color=new Color(1,1,1,alpha);
             GUI.DrawTextureWithTexCoords(new Rect(center.x-w/2,center.y-h/2,w,h),texture,uv,true);
@@ -43,8 +44,8 @@ namespace CoreBrawl
             if(p.capturedBy>=0)
             {
                 var owner=state.players[p.capturedBy]; int hit=Mathf.Max(0,owner.ultimateHits-1);
-                float recoil=owner.ultimateHits>0?KainUltimatePreview.RushAlpha(owner.actionAge-(.65f+hit*.19f)):0;
-                center+=new Vector2(owner.face*.3f,hit%4==1?-.3f:hit%4==2?.22f:-.06f)*(size/3f)*recoil;
+                var recoil=KainVfxTimeline.RushRecoil(owner.actionAge,owner.ultimateHits,owner.face);
+                center+=new Vector2(recoil.x,-recoil.y)*(size/3f);
                 Texture(hurt,center,size,size,-owner.face,0,1,new Rect(hit%4*.25f,0,.25f,1));
                 return true;
             }
@@ -53,7 +54,7 @@ namespace CoreBrawl
             Texture(roll,center,size,size,p.face,0,1,new Rect(frame%3/3f,(1-frame/3)/2f,1f/3,.5f));
             return true;
         }
-        public void DrawEffects(Fighter p)
+        public void DrawEffects(Fighter p,MatchState state)
         {
             if(!IsReady || p.action==0 || p.action==ArenaSimulation.DodgeAction) return;
             float t=p.actionAge; int face=p.face;
@@ -63,6 +64,15 @@ namespace CoreBrawl
                 {
                     var fx=KainVfxTimeline.Ultimate(layer,t,p.ultimateHits,p.ultimateConnected,face);
                     var origin=layer==0?new Vector2(p.originX,p.originY):new Vector2(p.ultimateX,p.ultimateY);
+                    if(layer==1 || layer==2)
+                    {
+                        // Follow the actual victim, including its rendered recoil, not the planned capture anchor.
+                        Fighter victim=null;
+                        foreach(var candidate in state.players)
+                            if(candidate.capturedBy>=0 && state.players[candidate.capturedBy]==p) { victim=candidate; break; }
+                        if(victim==null) continue;
+                        origin=new Vector2(victim.x,victim.y);
+                    }
                     SpriteFx(layer==0?7:layer==3?9:8,origin,fx.offset,fx.size.x,fx.size.y,layer==3?1:face,fx.angle,fx.alpha);
                 }
                 return;

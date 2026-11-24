@@ -44,6 +44,13 @@ namespace CoreBrawl
                 alpha=fade*Mathf.SmoothStep(0,1,Mathf.InverseLerp(start,start+.012f,age))
             };
         }
+        public static Vector2 RushRecoil(float age,int hits,int face)
+        {
+            if(hits<=0) return Vector2.zero;
+            int hit=hits-1;
+            float recoil=KainUltimatePreview.RushAlpha(age-(.65f+hit*.19f));
+            return new Vector2(face*.3f,hit%4==1?.3f:hit%4==2?-.22f:.06f)*recoil;
+        }
         public static Sample Ultimate(int layer,float age,int hits,bool connected,int face)
         {
             if(layer==0)
@@ -60,7 +67,7 @@ namespace CoreBrawl
             int hit=hits-1; float elapsed=age-(.65f+hit*.19f);
             bool echo=layer==2;
             return new Sample {
-                offset=new Vector2(.2f,.9f+(hit%2==0?.12f:-.12f)+(echo?.15f:0)),
+                offset=new Vector2(0,1.2f)+RushRecoil(age,hits,face),
                 size=echo?new Vector2(8,2.5f):new Vector2(7.5f,2.8f),
                 angle=(KainUltimatePreview.RushAngle(hit)-(echo?8:0))*face,
                 alpha=KainUltimatePreview.RushAlpha(elapsed-(echo?.025f:0))*(echo?.45f:1)

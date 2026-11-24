@@ -83,6 +83,19 @@ public static class KainCombatIntegrationChecks
             var left=KainVfxTimeline.Ultimate(layer,age,1,true,-1);
             Check(right.alpha>0 && right.size==left.size && right.angle==-left.angle,"Shared ultimate layers mirror consistently");
         }
+        for(int direction=-1;direction<=1;direction+=2)
+        for(int hit=1;hit<=8;hit++)
+        for(int ms=0;ms<=130;ms++)
+        {
+            float age=.65f+(hit-1)*.19f+ms*.001f;
+            var main=KainVfxTimeline.Ultimate(1,age,hit,true,direction);
+            var echo=KainVfxTimeline.Ultimate(2,age,hit,true,direction);
+            if(main.alpha>0 || echo.alpha>0)
+            {
+                var chest=new Vector2(0,1.2f)+KainVfxTimeline.RushRecoil(age,hit,direction);
+                Check(Vector2.Distance(main.offset,chest)<.0001f && main.offset==echo.offset,"Every rush angle and echo stays on the victim chest");
+            }
+        }
         var sim=Fresh(); var p=sim.state.players[0]; var t=sim.state.players[1];
         Tick(sim,ArenaSimulation.Attack); Check(t.damage==0,"No anticipation damage");
         Tick(sim,0,3); Tick(sim,ArenaSimulation.Attack); Tick(sim,0); Tick(sim,ArenaSimulation.Attack); Tick(sim,0); Tick(sim,ArenaSimulation.Attack);
