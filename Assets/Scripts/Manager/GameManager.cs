@@ -21,12 +21,9 @@ namespace CoreBrawl
         public readonly NetworkVariable<MatchMode> Mode = new NetworkVariable<MatchMode>();
         public readonly NetworkVariable<double> CountdownEndTime = new NetworkVariable<double>();
         public readonly NetworkVariable<int> MapId = new NetworkVariable<int>();
-        public readonly NetworkVariable<float> CoreHp = new NetworkVariable<float>();   // 0 while the core is down
 
         readonly MatchRules rules = new MatchRules();
         bool returning;
-        SpriteRenderer core;
-        static Sprite coreSprite;   // made once, so a new Game scene per match does not leak one
 
         public double CountdownRemaining => System.Math.Max(0, CountdownEndTime.Value - NetworkManager.ServerTime.Time);
 
@@ -49,22 +46,6 @@ namespace CoreBrawl
             }
             var map = Instantiate(mapPrefabs[MapId.Value]);
             SceneManager.MoveGameObjectToScene(map, gameObject.scene);
-            // shortcut: an orange diamond stands in for the core; swap in team member 3's core art with the real HUD.
-            core = new GameObject("Sprite_UltimateCore").AddComponent<SpriteRenderer>();
-            if (coreSprite == null) coreSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(.5f, .5f), 4);
-            core.sprite = coreSprite;
-            core.color = new Color(1, .45f, .1f);
-            core.sortingOrder = 2;
-            core.transform.SetPositionAndRotation(CombatRules.CorePosition, Quaternion.Euler(0, 0, 45));
-            SceneManager.MoveGameObjectToScene(core.gameObject, gameObject.scene);
-        }
-
-        // The core shrinks as it is hit, so everyone sees the damage without a HUD.
-        void Update()
-        {
-            if (core == null) return;
-            core.enabled = CoreHp.Value > 0;
-            core.transform.localScale = Vector3.one * (.5f + .5f * CoreHp.Value / CombatRules.CoreMaxHp);
         }
 
         // Host only. Fresh players already stand on their spawn points, so only a rematch moves them back.
@@ -94,37 +75,9 @@ namespace CoreBrawl
             if (player == null || !rules.RingOut(player.Slot.Value, NetworkManager.ServerTime.Time)) return;
             player.Stocks.Value = rules.Stocks[player.Slot.Value];
             player.DamagePercent.Value = 0;
-            player.HasUltimate.Value = false;   // the prototype's respawn drops an unused ultimate too
             // shortcut: a player out of stocks keeps falling off-screen; add a spectator state when the real HUD arrives.
             if (rules.Phase != MatchPhase.MatchOver && player.Stocks.Value > 0) player.RespawnRpc(SpawnPoint(player));
             Publish();
-        }
-
-        // Host only, from PlayerNetworkState.AttackRpc. Hits are judged on the host's copy of every position (D2),
-        // and each victim's owner applies the launch. Allies and players who just respawned are not hit.
-        public void ServerAttack(PlayerNetworkState attacker, bool ultimate, sbyte face)
-        {
-            if (!IsServer) return;
-            double now = NetworkManager.ServerTime.Time;
-            if (ultimate && !attacker.HasUltimate.Value || !rules.TryAttack(attacker.Slot.Value, now)) return;
-            if (ultimate) attacker.HasUltimate.Value = false;
-            int direction = face < 0 ? -1 : 1;
-            float range = ultimate ? CombatRules.UltimateRange : CombatRules.Range;
-            float damage = ultimate ? CombatRules.UltimateDamage : CombatRules.Damage;
-            float force = ultimate ? CombatRules.UltimateForce : CombatRules.Force;
-            Vector2 from = attacker.transform.position;
-            foreach (var victim in Players())
-            {
-                if (TeamOf(victim) == TeamOf(attacker) || victim.Stocks.Value <= 0 || rules.Guarded(victim.Slot.Value, now)) continue;
-                if (!CombatRules.InReach(from, direction, victim.transform.position, range, CombatRules.Height)) continue;
-                victim.DamagePercent.Value += damage;
-                var launch = ArenaSimulation.TrainingLaunch(victim.DamagePercent.Value, force, direction, false);
-                victim.KnockbackRpc(launch, CombatRules.Stun(launch));
-            }
-            // The last hit claims the core, as in the prototype.
-            if (CombatRules.InReach(from, direction, CombatRules.CorePosition, range + .3f, CombatRules.CoreHeight) && rules.HitCore(damage, now))
-                attacker.HasUltimate.Value = true;
-            CoreHp.Value = rules.CoreHp;
         }
 
         [Rpc(SendTo.Server)]
@@ -160,7 +113,6 @@ namespace CoreBrawl
             Phase.Value = rules.Phase;
             WinnerTeam.Value = rules.Winner;
             CountdownEndTime.Value = rules.CountdownEnd;
-            CoreHp.Value = rules.CoreHp;
         }
 
         public int TeamOf(PlayerNetworkState player) => Mode.Value == MatchMode.Teams ? player.Team.Value : player.Slot.Value;

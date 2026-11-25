@@ -388,30 +388,6 @@ public static class CoreBrawlNetworkSetup
         check(match.Tick(33) && match.RingOut(0, 33) && match.Stocks[0] == 2, "rematch plays like a fresh match");
         check(!new MatchRules().VoteRematch(0), "no rematch vote before a match ends");
 
-        var combat = new MatchRules();
-        combat.Start(0, duel);
-        check(!combat.TryAttack(0, 1) && combat.CoreHp == 0, "no attacks and no core during the countdown");
-        combat.Tick(3);
-        check(combat.TryAttack(0, 3) && !combat.TryAttack(0, 3.2) && combat.TryAttack(1, 3.2) && combat.TryAttack(0, 3 + CombatRules.AttackCooldown), "the attack cooldown is per player");
-        check(!combat.TryAttack(2, 4) && !combat.TryAttack(-1, 4), "empty and unknown slots cannot attack");
-        check(!combat.HitCore(50, 4) && !combat.Tick(14.9) && combat.Tick(15) && combat.CoreHp == CombatRules.CoreMaxHp, "the core comes online 12 s into the fight");
-        check(!combat.HitCore(60, 16) && combat.CoreHp == 40 && combat.HitCore(60, 17) && combat.CoreHp == 0, "only the hit that empties the core claims it");
-        check(!combat.HitCore(10, 18) && !combat.Tick(38.9) && combat.Tick(39) && combat.CoreHp == CombatRules.CoreMaxHp, "the next core forms 22 s after one breaks");
-        combat.RingOut(1, 40);
-        check(combat.Guarded(1, 40.5) && !combat.Guarded(1, 41) && !combat.Guarded(0, 40.5), "only the respawning player is guarded from hits");
-        combat.Start(50, duel);
-        check(combat.CoreHp == 0 && !combat.TryAttack(0, 51), "a rematch takes the core down again");
-        check(CombatRules.InReach(Vector2.zero, 1, new Vector2(2, 1), CombatRules.Range, CombatRules.Height), "a target in front is hit");
-        check(!CombatRules.InReach(Vector2.zero, -1, new Vector2(2, 0), CombatRules.Range, CombatRules.Height), "a target behind is missed");
-        check(!CombatRules.InReach(Vector2.zero, 1, new Vector2(2.2f, 0), CombatRules.Range, CombatRules.Height)
-            && !CombatRules.InReach(Vector2.zero, 1, new Vector2(1, 1.6f), CombatRules.Range, CombatRules.Height), "targets out of range or height are missed");
-        var standing = new Vector2(0, -1.2f);
-        check(!CombatRules.InReach(standing, 1, CombatRules.CorePosition, CombatRules.Range + .3f, CombatRules.CoreHeight)
-            && CombatRules.InReach(standing + Vector2.up * 1.5f, 1, CombatRules.CorePosition, CombatRules.Range + .3f, CombatRules.CoreHeight), "the core takes a jump to reach");
-        var weak = ArenaSimulation.TrainingLaunch(CombatRules.Damage, CombatRules.Force, 1, false);
-        var strong = ArenaSimulation.TrainingLaunch(120, CombatRules.Force, -1, false);
-        check(weak.x > 0 && strong.x < -weak.x && strong.y > weak.y && CombatRules.Stun(strong) > CombatRules.Stun(weak), "higher damage launches farther and stuns longer");
-
         // Ring-outs one second apart, past the respawn guard.
         Action<MatchRules, int, double> knockOut = (rules, slot, from) => { for (int fall = 0; fall < 3; fall++) rules.RingOut(slot, from + fall); };
         var ffa = new MatchRules();

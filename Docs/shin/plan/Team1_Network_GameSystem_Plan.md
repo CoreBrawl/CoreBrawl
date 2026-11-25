@@ -395,9 +395,8 @@ public sealed class PlayerNetworkState : NetworkBehaviour
 
 - [ ] 직업이 추가될 때마다 LAN 테스트 (§17)
 - [ ] 투사체 패턴 제공: Host가 NetworkObject로 스폰. 거너 연사가 부담되면 풀링으로 전환
-- [x] 코어 스폰과 타이머를 GameManager에 연결 (2026-11-24, 위치 고정. 부유 이동은 훈련장만)
-- [x] 궁극기 사용 요청: Host가 `HasUltimate` 확인 후 소모 (2026-11-24)
-- [x] 공격 요청과 넉백: Owner가 `AttackRpc` → Host 판정 → 피격자 Owner가 `KnockbackRpc` 적용 (2026-11-24, 전 직업 공통 근접 임시)
+- [ ] 코어 스폰과 타이머를 GameManager에 연결
+- [ ] 궁극기 사용 요청: Host가 `HasUltimate` 확인 후 소모
 - [ ] Host 판정 위치 오차 측정. 맞았는데 안 맞는 일이 잦으면 판정 여유 범위를 팀원 2와 조정
 
 **완료 기준:** 4개 직업 전체 조합을 두 PC에서 실행해도 판정 불일치와 동기화 오류 없음.
