@@ -10,11 +10,12 @@ namespace CoreBrawl
         [Header("Four player slots")]
         public GameObject[] artwork, names, ready, waiting;
         public Text[] captions;
+        public GameObject[] hostBadges, youBadges;
         [Header("Selection and match start")]
         public GameObject selected;
         public Button startButton;
         public Sprite startEnabled, startDisabled;
-        public Text address;
+        public Text address, addressTitle, playerCount;
         Canvas canvas;
         CanvasGroup inputGroup;
         bool preview;
@@ -55,14 +56,18 @@ namespace CoreBrawl
                 bool show=filled && (confirmed || mine && preview);
                 artwork[i].SetActive(show); names[i].SetActive(show);
                 ready[i].SetActive(confirmed); waiting[i].SetActive(!filled);
-                captions[i].text=!filled?"WAITING FOR CONNECTION":(i==0?"HOST":"")+(mine?" / YOU":"");
+                captions[i].text=!filled?"WAITING FOR CONNECTION":"";
+                hostBadges[i].SetActive(filled && i==0);
+                youBadges[i].SetActive(mine);
                 if(mine) mineReady=confirmed;
             }
             selected.SetActive(mineReady);
             startButton.interactable=lobby.CanStart;
             startButton.image.sprite=startButton.interactable?startEnabled:startDisabled;
-            address.text=(lobby.IsServer?"HOST IP  "+string.Join(" / ",ConnectionManager.Instance.LocalAddresses):"LAN CONNECTED")+
-                "   |   "+lobby.Slots.Count+" / 4";
+            addressTitle.text=lobby.IsServer?"HOST IP / JOIN ADDRESS":"CONNECTION";
+            address.text=lobby.IsServer?string.Join("\n",ConnectionManager.Instance.LocalAddresses):"LAN CONNECTED";
+            if(string.IsNullOrEmpty(address.text)) address.text="NO LAN ADDRESS";
+            playerCount.text=lobby.Slots.Count+" / 4";
         }
     }
 }
