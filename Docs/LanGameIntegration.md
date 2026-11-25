@@ -51,3 +51,14 @@ HOST와 YOU는 각 슬롯의 P1~P4 번호 아래에 세로로 배치하는 독�
 - YOU 프롬프트: ONE isolated transparent PNG UI badge matching a rough ink punk fighting-game poster. Exact text YOU, huge bold condensed distressed black woodcut stencil capitals on a thin horizontal burnt orange dry brush stripe. Torn ragged edges, tiny ink flecks close to edge. Compact horizontal strip, transparent margin minimal. No other words or icons, glow, shadow, bevel or mockup. Companion to charcoal HOST badge with cream letters.
 
 2026-11-25 표시 변경 검증: Unity 스크립트 컴파일, 프리팹 생성 및 기존 LAN 통합 검사 PASS. 에디터에서 타이틀 → LAN → 방 생성 → 케인 선택을 실행해 배지 위치, 숫자 IP 및 하단 빈 공간을 확인했다. 이번 UI 변경 후 별도 PC 간 네트워크 검사는 반복하지 않았다.
+
+
+## JOIN GAME 팝업 디자인
+
+찢어진 종이 패널의 JOIN GAME/ HOST IP ADDRESS는 이미지 글자다. IP 입력, 커서, 검증 안내는 실제 UI이며 기존 입력 검증과 연결 처리를 사용한다. BACK은 캐릭터 선택 화면의 먹선 이미지를 재사용한다. 두 주요 버튼은 기존 MenuHoverEffect의 확대·주황색 강조를 사용한다.
+
+내장 image_gen으로 각각 투명 배경 PNG를 생성했으며 생성 원본을 그대로 저장했다.
+- `Assets/Resources/LanDialog/Image_JoinPaper.png`: 4:3 torn aged cream paper popup, charcoal distressed woodcut JOIN GAME title, LAN MULTIPLAYER eyebrow, HOST IP ADDRESS label, vermilion brush underline, clean blank center and bottom for interactive UI, no characters/buttons/input box, transparent perimeter.
+- `Assets/Resources/LanDialog/Image_ConnectButton.png`: isolated transparent vermilion dry-brush button, bold distressed black CONNECT lettering and right arrow, punk screenprinted fighting-game aesthetic, no bevel/glow/mockup.
+
+검증: 에디터 컴파일과 실제 팝업 표시, IPv4 오류 안내, BACK 닫기·재열기, 오류 초기화, 배경 클릭 차단 및 버튼 hover를 확인했다. 이번 변경에서는 실제 LAN 연결을 재검사하지 않았으며, 자동 입력에서 Enter/ESC 반응은 확인하지 못했다.

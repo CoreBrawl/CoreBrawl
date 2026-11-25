@@ -88,8 +88,7 @@ namespace CoreBrawl
             if (IsJoinDialogOpen) return;
             if (joinDialog == null)
             {
-                var paper = lanPage.transform.Find("Image_LanBackground")?.GetComponent<Image>();
-                joinDialog = LanJoinDialog.Create(lanPage.transform, status.font, paper != null ? paper.sprite : null);
+                joinDialog = LanJoinDialog.Create(lanPage.transform, status.font);
             }
             joinDialog.Open();
         }
