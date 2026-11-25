@@ -23,7 +23,7 @@ namespace CoreBrawl
         NetworkManager network;
         UnityTransport transport;
         string stopReason, notice;
-        bool lobbyRequested;
+        bool lobbyRequested, returnToLanMenu;
 
         public static ConnectionManager Instance { get; private set; }
         public ConnectionState State { get; private set; }
@@ -84,6 +84,8 @@ namespace CoreBrawl
         public void Leave()
         {
             if (State == ConnectionState.Offline || State == ConnectionState.ShuttingDown) return;
+            string scene = SceneManager.GetActiveScene().name;
+            returnToLanMenu = scene == SceneFlow.Lobby || scene == SceneFlow.Game;
             SetState(ConnectionState.ShuttingDown);
             network.Shutdown();
         }
@@ -102,6 +104,13 @@ namespace CoreBrawl
             string text = notice;
             notice = null;
             return text;
+        }
+
+        public bool TakeLanMenuReturn()
+        {
+            bool requested = returnToLanMenu;
+            returnToLanMenu = false;
+            return requested;
         }
 
         bool EnsureOffline()
@@ -170,6 +179,7 @@ namespace CoreBrawl
             admitted.Clear();
             SetState(ConnectionState.Offline, reason);
             if (SceneFlow.ReturnToTitle()) notice = reason;
+            else returnToLanMenu = false;
         }
 
         void SetState(ConnectionState state, string reason = null)

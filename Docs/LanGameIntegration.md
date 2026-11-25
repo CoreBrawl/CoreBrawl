@@ -62,3 +62,5 @@ HOST와 YOU는 각 슬롯의 P1~P4 번호 아래에 세로로 배치하는 독�
 - `Assets/Resources/LanDialog/Image_ConnectButton.png`: isolated transparent vermilion dry-brush button, bold distressed black CONNECT lettering and right arrow, punk screenprinted fighting-game aesthetic, no bevel/glow/mockup.
 
 검증: 에디터 컴파일과 실제 팝업 표시, IPv4 오류 안내, BACK 닫기·재열기, 오류 초기화, 배경 클릭 차단 및 버튼 hover를 확인했다. 이번 변경에서는 실제 LAN 연결을 재검사하지 않았으며, 자동 입력에서 Enter/ESC 반응은 확인하지 못했다.
+
+방 나가기 복귀: Lobby/Game에서 직접 나가면 연결 종료 후 Title 씬의 LAN 메뉴를 바로 연다. 접속 취소처럼 이미 Title 씬에 있는 경우에는 메뉴 복귀 예약을 남기지 않는다. 2026-11-25 에디터에서 초기 타이틀 → LAN → CREATE ROOM → BACK → LAN → 방 재생성 → BACK 과정을 확인했다. 다른 PC 참가자의 나가기와 강제 연결 종료는 이번 변경에서 재검증하지 않았다.

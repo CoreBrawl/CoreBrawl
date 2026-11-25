@@ -54,6 +54,19 @@ namespace CoreBrawl
             fade.color = Color.black;
         }
 
+        void Start()
+        {
+            var connection = ConnectionManager.Instance;
+            if (connection == null || !connection.TakeLanMenuReturn()) return;
+            // Returning from a room skips the title reveal and paper transition.
+            age = 3;
+            modeBlend = 1;
+            IsModeSelectionVisible = true;
+            modeSelection.alpha = 1;
+            modeSelection.interactable = modeSelection.blocksRaycasts = true;
+            modeSelection.GetComponent<ModeSelectionScreen>().SelectMultiplayer();
+        }
+
         void Update()
         {
             if (TrainingRoom.Instance != null) return;
