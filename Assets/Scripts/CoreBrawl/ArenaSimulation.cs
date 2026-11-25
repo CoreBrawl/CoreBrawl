@@ -9,7 +9,7 @@ namespace CoreBrawl
         public int job, stocks = 3, face = 1, jumps;
         public float x, y, vx, vy, damage, attackCD, specialCD, dashCD, invincible, stun, animation;
         public bool ready, ultimate, grounded, respawning;
-        public int previous;
+        public int previous, motionEpoch;
         // Host-owned action clock drives both hit timing and the sprite timeline.
         public int action;
         public float actionAge, dropTimer;
@@ -57,7 +57,7 @@ namespace CoreBrawl
         public Controls(float move, int buttons) { this.move = move; this.buttons = buttons; }
     }
 
-    // Entire match is simulated by the host; clients only submit controls.
+    // Combat is simulated by the host; LAN owners may supply ordinary locomotion.
     public partial class ArenaSimulation
     {
         public const float RespawnDuration = 2.2f;
@@ -66,6 +66,8 @@ namespace CoreBrawl
         public static readonly string[] MapNames = { "SKYLINE", "DRIFT STATION", "FRACTURE" };
         public MatchState state = new MatchState();
         public bool training, kainCombat;
+        // LAN owners integrate ordinary locomotion; combat and forced movement stay on the host.
+        public bool[] ownerMovement;
         public const int SlashAction = 1, RushAction = 2, DodgeAction = 3, UltimateAction = 4, UpSmashAction = 5, DownSmashAction = 6;
         public const float SlashImpact = .24f, RushImpact = .20f, UltimateImpact = .24f;
         public const float SlashRange = 2.1f, RushRange = 3.4f, MeleeHeight = 1.5f;

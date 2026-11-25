@@ -26,6 +26,7 @@ namespace CoreBrawl
         void MoveKain(int i,Controls c,float dt)
         {
             var p=state.players[i];
+            bool remoteMotion=ownerMovement!=null && ownerMovement[i] && OwnerMotion.CanMove(p);
             int pressed=c.buttons & ~p.previous; p.previous=c.buttons;
             p.attackCD-=dt; p.specialCD-=dt; p.dashCD-=dt; p.invincible-=dt; p.stun-=dt;
             p.dropTimer=Mathf.Max(0,p.dropTimer-dt);
@@ -38,8 +39,11 @@ namespace CoreBrawl
             p.shielding=p.stun<=0 && p.action==0 && p.grounded && (c.buttons&Shield)!=0;
             if(p.stun<=0 && p.action==0 && !p.shielding)
             {
-                p.vx=Mathf.MoveTowards(p.vx,c.move*6.7f,dt*(p.grounded?55:22));
-                if(c.move!=0) p.face=c.move>0?1:-1;
+                if(!remoteMotion)
+                {
+                    p.vx=Mathf.MoveTowards(p.vx,c.move*6.7f,dt*(p.grounded?55:22));
+                    if(c.move!=0) p.face=c.move>0?1:-1;
+                }
                 if((pressed&Ultimate)!=0 && p.ultimate) { StartKain(p,UltimateAction); return; }
                 if((pressed&DownSmash)!=0 && p.specialCD<=0) StartKain(p,DownSmashAction);
                 else if((pressed&UpSmash)!=0 && p.specialCD<=0 && !p.recoveryUsed) StartKain(p,UpSmashAction);
@@ -51,9 +55,9 @@ namespace CoreBrawl
                 }
                 else if((pressed&Dash)!=0 && p.dashCD<=0)
                 { StartKain(p,DodgeAction); p.dashCD=.4f; p.invincible=.12f; }
-                if(p.action==0 && (pressed&Jump)!=0 && p.jumps<2)
+                if(!remoteMotion && p.action==0 && (pressed&Jump)!=0 && p.jumps<2)
                 { if(!p.grounded) p.rollAge=0; p.jumps++; p.vy=11.8f; p.grounded=false; }
-                if(p.action==0 && (c.buttons&Drop)!=0 && p.grounded && p.y-.65f>-1.9f)
+                if(!remoteMotion && p.action==0 && (c.buttons&Drop)!=0 && p.grounded && p.y-.65f>-1.9f)
                 { p.dropTimer=.23f; p.y-=.2f; p.vy=-2; p.grounded=false; p.jumps=Mathf.Max(1,p.jumps); }
             }
             if(p.shielding) p.vx=Mathf.MoveTowards(p.vx,0,dt*55);
@@ -85,6 +89,11 @@ namespace CoreBrawl
                     }
                 }
             }
+            if(remoteMotion && OwnerMotion.CanMove(p))
+            {
+                if(p.grounded) { p.rollAge=-1; p.recoveryUsed=false; }
+                return;
+            }
             bool wasGrounded=p.grounded;
             ApplyGravity(p,dt);
             if(wasGrounded && !p.grounded && p.jumps==0) p.jumps=1;
@@ -95,6 +104,18 @@ namespace CoreBrawl
                 if(p.diving) { p.diving=false; p.actionAge=.09f; }
             }
         }
+        public void StepOwnerMovement(int slot,Controls input,float dt)
+        {
+            var p=state.players[slot];
+            if(state.phase!=2 || state.hitStop>0 || !OwnerMotion.CanMove(p)) return;
+            p.previous&=Drop|Shield;
+            int buttons=input.buttons&(Jump|Drop|Dash|Shield);
+            bool startsAttack=(input.buttons&Attack)!=0 || ((input.buttons&Ultimate)!=0 && p.ultimate)
+                || (p.specialCD<=dt && ((input.buttons&(Special|DownSmash))!=0 || ((input.buttons&UpSmash)!=0 && !p.recoveryUsed)));
+            if(p.action==0 && startsAttack) buttons&=~(Jump|Drop|Dash);
+            MoveKain(slot,new Controls(input.move,buttons),dt);
+        }
+
         void TickKainUltimate(int i,float dt)
         {
             var p=state.players[i];

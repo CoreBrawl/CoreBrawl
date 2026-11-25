@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CoreBrawl
 {
-    // Inputs cross the network; only the host advances combat, core ownership and stocks.
+    // Owners advance free movement; the host advances attacks, forced movement, core and stocks.
     public sealed class LanArenaSession : MonoBehaviour
     {
         const int heldMask=ArenaSimulation.Drop|ArenaSimulation.Shield;
@@ -21,14 +21,17 @@ namespace CoreBrawl
         bool hasSnapshot;
         float snapshotClock, loadAge;
         bool active;
+        int sequence;
+        readonly int[] receivedSequence=new int[4];
+        readonly bool[] movable=new bool[4];
 
         public void Initialize(LobbyManager owner) { lobby=owner; Application.runInBackground=true; }
         public void Open()
         {
             if(active) return;
-            active=true; hasSnapshot=false; loaded.Clear(); loadAge=snapshotClock=0;
+            active=true; sequence=0; System.Array.Clear(receivedSequence,0,4); System.Array.Clear(movable,0,4); hasSnapshot=false; loaded.Clear(); loadAge=snapshotClock=0;
             System.Array.Clear(inputs,0,inputs.Length);
-            Simulation=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true};
+            Simulation=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true,ownerMovement=IsHost?new bool[4]:null};
             Simulation.state.map=InkArenaLayout.MapId;
             Simulation.StartMatch(4);
             for(int i=0;i<4;i++)
@@ -51,16 +54,40 @@ namespace CoreBrawl
         { if(IsHost && lobby.FindSlot(client)>=0) loaded.Add(client); }
         public static Controls Sanitize(float move,int pressed,int held)
         { return new Controls(float.IsNaN(move)||float.IsInfinity(move)?0:Mathf.Clamp(move,-1,1),(pressed&pressedMask)|(held&heldMask)); }
-        public void ReceiveInput(ulong client,float move,int pressed,int held)
+        public void ReceiveInput(ulong client,float move,int pressed,int held,string motionJson)
         {
             int slot=lobby.FindSlot(client);
             if(!IsHost || !active || slot<0 || Simulation.state.phase!=2) return;
+            if(slot!=LocalSlot && !string.IsNullOrEmpty(motionJson) && motionJson.Length<1024)
+            {
+                OwnerMotion motion;
+                try { motion=JsonUtility.FromJson<OwnerMotion>(motionJson); } catch(System.ArgumentException) { return; }
+                if(motion!=null && motion.sequence>receivedSequence[slot])
+                {
+                    receivedSequence[slot]=motion.sequence;
+                    var p=Simulation.state.players[slot];
+                    if(OwnerMotion.CanMove(Simulation.state,slot) && motion.epoch==p.motionEpoch)
+                    {
+                        if(motion.Valid(p,Time.unscaledTime-receivedAt[slot])) motion.Apply(p);
+                        else p.motionEpoch++;
+                    }
+                }
+            }
             var input=Sanitize(move,pressed,held);
             inputs[slot]=new Controls(input.move,(inputs[slot].buttons&pressedMask)|input.buttons);
             receivedAt[slot]=Time.unscaledTime;
         }
         public void Submit(Controls input)
-        { if(active) lobby.ArenaInputRpc(input.move,input.buttons&pressedMask,input.buttons&heldMask); }
+        {
+            if(!active || LocalSlot<0) return;
+            string motion="";
+            if(!IsHost && hasSnapshot && OwnerMotion.CanMove(Simulation.state,LocalSlot))
+            {
+                Simulation.StepOwnerMovement(LocalSlot,input,Time.fixedDeltaTime);
+                motion=JsonUtility.ToJson(OwnerMotion.Capture(Simulation.state.players[LocalSlot],++sequence));
+            }
+            lobby.ArenaInputRpc(input.move,input.buttons&pressedMask,input.buttons&heldMask,motion);
+        }
         public void ReceiveSnapshot(string json)
         {
             if(IsHost || !active) return;
@@ -68,8 +95,9 @@ namespace CoreBrawl
             for(int i=0;i<4;i++)
             {
                 var previous=Simulation.state.players[i]; var current=next.players[i];
+                bool preserved=i==LocalSlot && hasSnapshot && OwnerMotion.Preserve(Simulation.state,next,i);
                 to[i]=new Vector2(current.x,current.y);
-                from[i]=hasSnapshot && previous.stocks==current.stocks && previous.respawning==current.respawning
+                from[i]=i!=LocalSlot && !preserved && hasSnapshot && previous.stocks==current.stocks && previous.respawning==current.respawning
                     ?new Vector2(previous.x,previous.y):to[i];
             }
             Simulation.state=next; snapshotAt=Time.unscaledTime; hasSnapshot=true;
@@ -80,6 +108,7 @@ namespace CoreBrawl
             float t=Mathf.Clamp01((Time.unscaledTime-snapshotAt)*30);
             for(int i=0;i<4;i++)
             {
+                if(i==LocalSlot && OwnerMotion.CanMove(Simulation.state,i)) continue;
                 var position=Vector2.Lerp(from[i],to[i],t);
                 Simulation.state.players[i].x=position.x; Simulation.state.players[i].y=position.y;
             }
@@ -100,8 +129,14 @@ namespace CoreBrawl
                 if(Time.unscaledTime-receivedAt[i]>.3f) inputs[i]=default;
                 // Edge buttons are events, not held keys; consecutive taps may arrive on adjacent ticks.
                 Simulation.state.players[i].previous&=heldMask;
+                Simulation.ownerMovement[i]=i!=LocalSlot && Time.unscaledTime-receivedAt[i]<=.3f;
+                if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
+                { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
             }
             Simulation.Tick(Time.fixedDeltaTime,inputs);
+            for(int i=0;i<4;i++)
+                if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
+                { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
             if(consume) for(int i=0;i<4;i++) inputs[i]=new Controls(inputs[i].move,inputs[i].buttons&heldMask);
             snapshotClock+=Time.fixedDeltaTime;
             if(snapshotClock>=1f/30)

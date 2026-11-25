@@ -137,8 +137,8 @@ namespace CoreBrawl
         [Rpc(SendTo.Server)]
         public void ArenaLoadedRpc(RpcParams rpcParams=default) { if(starting) Arena.MarkLoaded(rpcParams.Receive.SenderClientId); }
         [Rpc(SendTo.Server)]
-        public void ArenaInputRpc(float move,int pressed,int held,RpcParams rpcParams=default)
-        { if(starting) Arena.ReceiveInput(rpcParams.Receive.SenderClientId,move,pressed,held); }
+        public void ArenaInputRpc(float move,int pressed,int held,string motionJson,RpcParams rpcParams=default)
+        { if(starting) Arena.ReceiveInput(rpcParams.Receive.SenderClientId,move,pressed,held,motionJson); }
         [Rpc(SendTo.NotServer, InvokePermission=RpcInvokePermission.Server)]
         public void ArenaSnapshotRpc(string json) { if(Arena!=null && MatchRunning.Value) Arena.ReceiveSnapshot(json); }
         [Rpc(SendTo.Server)]

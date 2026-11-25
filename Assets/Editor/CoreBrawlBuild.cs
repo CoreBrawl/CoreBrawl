@@ -18,7 +18,8 @@ public static class CoreBrawlBuild
         File.Delete("Temp/CoreBrawl.build-request"); Build();
     }
     [MenuItem("Core Brawl/Build Windows Prototype")]
-    public static void Build()
+    public static void Build() => BuildAt("Builds/Windows");
+    public static void BuildAt(string folder)
     {
         try
         {
@@ -31,10 +32,10 @@ public static class CoreBrawlBuild
             PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.runInBackground = true;
-            Directory.CreateDirectory("Builds/Windows");
+            Directory.CreateDirectory(folder);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
-                locationPathName = "Builds/Windows/CoreBrawl.exe", target = BuildTarget.StandaloneWindows64,
+                locationPathName = folder+"/CoreBrawl.exe", target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.Development
             });
             File.WriteAllText("Builds/build-result.txt", report.summary.result + "\nErrors: " + report.summary.totalErrors + "\nSize: " + report.summary.totalSize);

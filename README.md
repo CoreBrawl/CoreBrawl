@@ -127,3 +127,15 @@ NGO의 `CustomMessagingManager`로 입력과 상태를 전송합니다. NetworkO
 - 자동 점검은 `-batchmode -nographics`를 붙여 창 없이 실행하는 것을 권장한다. 창을 띄우면 다른 입력이 게임 창에 들어갈 수 있다. Host를 먼저 실행하고 몇 초 뒤 Client를 실행한다. 슬롯은 접속 순서로 정해진다.
 - `-coreReport <절대경로.json>`: `-coreSmoke`의 연결 상태 변화와 최종 상태를 파일로 기록합니다.
 - `-corePrototype`: 타이틀 대신 기존 프로토타입 씬을 실행합니다. 프로토타입 전투와 AI 연습은 이 옵션으로 실행하며, 위 옵션과 조합하면 예전처럼 AI 입력 전투를 검사합니다. 예: `-corePrototype -coreSmoke -coreHost`
+
+
+### Owner movement trial (`feature/owner-movement-trial`)
+
+This branch keeps the existing Kain combat, map, camera, effects and HUD. It adopts the teammate design's authority split within `LanArenaSession`; it does not replace the battle with the temporary `Game` scene.
+
+- Each client immediately simulates its own walk, jump, drop and dodge using the existing movement rules.
+- The host determines attacks, damage, stocks, core ownership, ultimate capture, knockback and respawn. Movement epochs reject packets from before a forced movement transition.
+- Attacks still await host confirmation. This is an owner-movement trial, not rollback or complete combat prediction. Platform contacts are trusted to the owner, with finite-value, speed and displacement guards.
+- Both peers must run this branch's build; the connection version differs from the previous LAN build.
+- `Core Brawl/Build Windows Prototype` retains the usual output. The owner trial check runner (`Temp/OwnerMovement.request` containing `build`) writes `Builds/OwnerMovementTrial/CoreBrawl.exe` separately.
+- Automated checks cover immediate movement, jump limits, stale snapshots, forced authority and unchanged host combat. `-lanSmoke -coreHost` / `-lanSmoke -coreJoin 127.0.0.1` also check owner movement, core, ultimate and return to lobby (`-corePlayers 2` or `4`, `-coreReport <path>`).

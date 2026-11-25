@@ -12,7 +12,7 @@ namespace CoreBrawl
         public static bool Active { get; private set; }
         [Serializable] public class Report
         {
-            public bool connected, fought, returned, passed, sawCoreOwner, sawUltimate;
+            public bool connected, fought, returned, passed, sawCoreOwner, sawUltimate, ownerMovement;
             public int players, maxRushHits;
             public MatchState finalMatch;
             public string error;
@@ -22,6 +22,7 @@ namespace CoreBrawl
         int expected;
         float age, nextAction, finishedAt, returnAt;
         bool fixture, eliminated;
+        int pendingButtons;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
@@ -65,25 +66,29 @@ namespace CoreBrawl
                 report.sawCoreOwner|=state.players[0].ultimate;
                 report.sawUltimate|=state.players[0].action==ArenaSimulation.UltimateAction;
                 report.maxRushHits=Math.Max(report.maxRushHits,state.players[0].ultimateHits);
-                if(lobby.IsServer && !fixture)
+                if(lobby.IsServer && state.time<.8f) report.ownerMovement|=state.players[1].x>6.1f;
+                if(lobby.IsServer && state.time>=.8f && !fixture)
                 {
                     fixture=true;
-                    foreach(var p in state.players) { p.x=2; p.y=-1.35f; p.grounded=true; p.invincible=0; }
+                    foreach(var p in state.players) { p.motionEpoch++; p.x=2; p.y=-1.35f; p.grounded=true; p.invincible=0; }
                     state.players[0].x=0; state.players[0].face=1;
                     state.coreHP=1; state.coreX=.8f; state.coreY=-1.35f;
                 }
+                // Keep the fixture in reach until the real attack claims it; random drift must not decide test coverage.
+                if(lobby.IsServer && fixture && !report.sawCoreOwner && state.coreHP>0)
+                { state.coreX=.8f;state.coreY=-1.35f;state.coreVX=state.coreVY=0; }
                 int buttons=0;
-                if(age>=nextAction)
+                if(state.time>1 && age>=nextAction)
                 {
                     nextAction=age+.35f;
                     if(arena.LocalSlot==0) buttons=state.players[0].ultimate?ArenaSimulation.Ultimate:ArenaSimulation.Attack;
                     else if(state.time>4) buttons=ArenaSimulation.Attack;
                 }
-                arena.Submit(new Controls(0,buttons));
+                pendingButtons|=buttons;
                 if(lobby.IsServer && state.time>6 && !eliminated)
                 {
                     eliminated=true;
-                    for(int i=1;i<4;i++) if(state.players[i].stocks>0) { state.players[i].stocks=1; state.players[i].respawning=false; state.players[i].capturedBy=-1; state.players[i].action=0; state.players[i].vy=0; state.players[i].y=-20; }
+                    for(int i=1;i<4;i++) if(state.players[i].stocks>0) { state.players[i].motionEpoch++; state.players[i].stocks=1; state.players[i].respawning=false; state.players[i].capturedBy=-1; state.players[i].action=0; state.players[i].vy=0; state.players[i].y=-20; }
                 }
             }
             if(state.phase==3)
@@ -93,10 +98,19 @@ namespace CoreBrawl
                 if(lobby.IsServer && age-finishedAt>1.5f) lobby.RequestLobbyRpc();
             }
         }
+        void FixedUpdate()
+        {
+            var lobby=LobbyManager.Instance;
+            if(lobby==null || !lobby.IsSpawned || !lobby.MatchRunning.Value || lobby.Arena.Simulation.state.phase!=2) return;
+            var arena=lobby.Arena;var p=arena.Simulation.state.players[arena.LocalSlot];float x=p.x;
+            bool moving=arena.Simulation.state.time<.5f;
+            arena.Submit(new Controls(moving?1:0,pendingButtons));pendingButtons=0;
+            if(!lobby.IsServer && moving && p.x>x) report.ownerMovement=true;
+        }
         void Finish(string error)
         {
             report.error=error;
-            report.passed=error==null && report.connected && report.players==expected && report.fought && report.returned && report.finalMatch!=null && report.finalMatch.winner==0 && report.sawUltimate && report.maxRushHits==8;
+            report.passed=error==null && report.ownerMovement && report.connected && report.players==expected && report.fought && report.returned && report.finalMatch!=null && report.finalMatch.winner==0 && report.sawUltimate && report.maxRushHits==8;
             if(!string.IsNullOrEmpty(path)) File.WriteAllText(path,JsonUtility.ToJson(report,true));
             Active=false; enabled=false; Application.Quit(report.passed?0:1);
         }
