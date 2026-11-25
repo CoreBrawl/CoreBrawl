@@ -1,0 +1,40 @@
+# LAN 케인 전투 통합
+
+`feature/lan-game-integration`에서 develop을 기준으로 구현했다. `feature/combat-sync`의 코드는 가져오지 않았다.
+
+## 실행
+
+- Bootstrap 또는 Title에서 실행한다. 양쪽 PC는 같은 빌드와 같은 LAN을 사용한다.
+- LAN BATTLE → CREATE ROOM: 혼자서도 4칸 로비에 진입하며 호스트 IPv4 주소를 표시한다.
+- 다른 PC에서 JOIN GAME에 호스트 IPv4를 입력한다. UDP 7777을 사용한다.
+- 케인 초상화를 클릭하면 준비 완료, 다시 클릭하면 취소한다. 2~4명이 입장하여 모두 캐릭터를 선택하면 방장에게 START MATCH가 활성화된다.
+- 3초 카운트다운 후 개인전을 시작한다. 현재 선택 가능한 캐릭터는 케인이다.
+- A/D 이동·두 번 누르면 대시, W 2단 점프, S 발판 하강, J 4타 콤보, K 옆 스매시, W/S+K 위/아래 스매시, H 실드, I 궁극기. 방향키도 지원한다.
+- 기본 목숨은 3개이며 마지막 생존자가 승리한다. 종료 화면에서 RETURN TO LOBBY로 모두 돌아가 다시 선택한다.
+- ESC는 방 나가기다. 경기 중 누군가 나가면 남은 인원은 로비로 돌아가 준비를 다시 한다. 방장이 나가면 참가자는 타이틀로 돌아간다.
+
+## 구조
+
+- `ConnectionManager`와 NGO의 기존 접속·로비 씬 동기화를 사용한다.
+- `LobbyManager`가 선택 상태, 방장 시작 권한, 경기 상태와 RPC를 관리한다.
+- `LanArenaSession`의 호스트만 `ArenaSimulation`을 60Hz로 진행한다. 클라이언트는 입력만 보내며 피해, 넉백, 목숨, 코어 생성/소유, 궁극기 포획과 승패는 호스트가 판정한다.
+- 호스트는 전체 상태를 30Hz로 전달하고 클라이언트는 위치를 보간한다. 입력이 0.3초간 오지 않으면 이동·실드를 해제한다. 모든 참가자가 준비될 때까지 카운트다운을 기다리며 15초 내 준비되지 않으면 로비로 복귀한다.
+- 로비 네트워크 오브젝트를 유지하면서 `TrainingRoom.OpenNetwork`가 기존 먹선 전투 화면을 표시한다. LAN 경기는 Lobby 씬 안에서 진행되며 기존 임시 Game 씬은 사용하지 않는다. 싱글 훈련장 진입은 기존대로다.
+- 로비는 `Canvas_LanCharacterSelect.prefab`이며 하이어라키에서 편집할 수 있다. 에디터의 Build LAN Character Selection을 실행하면 기존 훈련장 프리팹을 바탕으로 다시 생성하므로 수동 변경을 덮어쓴다.
+- 네트워크 프로토콜 식별자를 추가해 기존 임시 전투 빌드와 접속되지 않게 했다.
+
+## 검증 도구
+
+- `LanGameIntegrationSetup.RunChecks`: 기존 케인 검사와 4인 근접 공격, 탈락, 최종 생존자 판정, 입력 검증을 실행한다.
+- `Temp/LanGame.request`에 `player`를 쓰면 열린 에디터가 프리팹 생성·검사·Windows 빌드를 수행한다. 결과는 `Temp/LanGame.result`, `Builds/build-result.txt`에 남는다.
+- 빌드의 `-lanSmoke -coreHost -corePlayers 2 -coreReport <경로>`와 `-lanSmoke -coreJoin 127.0.0.1 -corePlayers 2 -coreReport <경로>`를 함께 실행하면 실제 프로세스 간 자동 검사를 수행한다. 4인 검사는 `-corePlayers 4`로 호스트 1개와 클라이언트 3개를 실행한다.
+- 자동 검사 전용 옵션은 코어/탈락 상황을 강제로 구성한다. 일반 실행에는 적용되지 않는다. 보고서는 코어 획득, 궁극기, 난격 8타, 승패, 로비 복귀를 기록한다.
+
+## 범위와 제한
+
+케인 2~4인 개인전용이다. 팀전, 호스트 이전, 경기 중 재접속, 클라이언트 입력 예측·롤백은 포함하지 않는다. 지연이 큰 환경에서는 호스트 판정을 기다리는 입력 지연이 생길 수 있다. 실제 다른 PC 사이의 LAN 및 방화벽 환경은 별도 플레이테스트가 필요하다.
+
+## 이번 검증 결과
+
+2026-11-25: Unity 케인 통합 검사 및 LAN 규칙 검사 PASS, Windows Development 빌드 성공(오류 0개). 127.0.0.1의 2인·4인 독립 프로세스 검사에서 코어 획득, 궁극기 난격 8타, 최종 승자/피해량/목숨 일치, 준비 초기화와 로비 복귀를 확인했다. 원시 보고서는 로컬 `Builds/LanValidation2b`, `Builds/LanValidation4`에 있다. 다른 PC 간 LAN과 실제 화면 조작 검증은 별도다.
+경기 중 클라이언트 프로세스를 강제 종료한 검사에서도 호스트가 전투를 종료하고 로비로 돌아오는 것을 확인했다 (`Builds/LanValidationDisconnect`). 이 검사는 강제 중단 시나리오라 정상 경기 완료용 `passed` 대신 `fought=true`, `returned=true`, `error` 없음으로 판정한다.

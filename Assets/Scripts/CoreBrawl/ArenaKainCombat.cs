@@ -15,7 +15,7 @@ namespace CoreBrawl
             if(action==DownSmashAction) { p.diving=!p.grounded; p.dropTimer=0; }
             if(action==UltimateAction)
             {
-                p.ultimate=false; p.ultimateConnected=false; p.ultimateHits=0;
+                p.ultimate=false; p.ultimateTarget=-1; p.ultimateConnected=false; p.ultimateHits=0;
                 p.originX=p.x; p.originY=p.y;
                 float edge=Platforms(state.map,state.time)[0].w*.5f-2;
                 p.ultimateX=Mathf.Clamp(p.x+p.face*2.3f,-edge,edge);
@@ -97,12 +97,22 @@ namespace CoreBrawl
         }
         void TickKainUltimate(int i,float dt)
         {
-            var p=state.players[i]; var target=state.players[1-i];
+            var p=state.players[i];
+            Fighter target=p.ultimateTarget>=0?state.players[p.ultimateTarget]:null;
             p.actionAge+=dt; float age=p.actionAge; p.vx=p.vy=0;
             if(!p.actionHit && age>=.18f)
             {
                 p.actionHit=true;
-                if(target.invincible<=0 && !target.respawning && target.capturedBy<0 &&
+                float nearest=float.MaxValue;
+                for(int victim=0;victim<state.players.Length;victim++)
+                {
+                    var candidate=state.players[victim];
+                    if(victim==i || candidate.stocks<=0 || candidate.invincible>0 || candidate.respawning || candidate.capturedBy>=0) continue;
+                    if(!KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(candidate.x,candidate.y,0))) continue;
+                    float distance=Mathf.Abs(candidate.x-p.x);
+                    if(distance<nearest) { nearest=distance; p.ultimateTarget=victim; target=candidate; }
+                }
+                if(target!=null && target.invincible<=0 && !target.respawning && target.capturedBy<0 &&
                     KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(target.x,target.y,0)))
                 {
                     target.capturedBy=i; target.action=0; target.queuedHits=0; target.shielding=false;
@@ -111,7 +121,7 @@ namespace CoreBrawl
                     state.hitStop=.055f; state.eventId++;
                 }
             }
-            if(!p.ultimateConnected)
+            if(!p.ultimateConnected || target==null)
             { if(age>=.5f) { p.action=0; p.actionAge=0; p.invincible=0; } return; }
             var position=KainVfxTimeline.UltimatePosition(new Vector2(p.originX,p.originY),new Vector2(p.ultimateX,p.ultimateY),p.face,age);
             p.x=position.x; p.y=position.y;

@@ -23,6 +23,7 @@ namespace CoreBrawl
         NetworkManager network;
         UnityTransport transport;
         string stopReason, notice;
+        bool lobbyRequested;
 
         public static ConnectionManager Instance { get; private set; }
         public ConnectionState State { get; private set; }
@@ -38,7 +39,7 @@ namespace CoreBrawl
             transport.ConnectTimeoutMS = ConnectTimeoutMS;
             transport.MaxConnectAttempts = MaxConnectAttempts;
             transport.DisconnectTimeoutMS = DisconnectTimeoutMS;
-            network.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version);
+            network.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version+"-lan-kain-1");
             network.ConnectionApprovalCallback = Approve;
             network.OnClientConnectedCallback += OnClientConnected;
             network.OnClientDisconnectCallback += OnClientDisconnected;
@@ -53,6 +54,13 @@ namespace CoreBrawl
             network.OnClientConnectedCallback -= OnClientConnected;
             network.OnClientDisconnectCallback -= OnClientDisconnected;
             network.OnClientStopped -= OnStopped;
+        }
+
+        void Update()
+        {
+            // Bootstrap loads Title after starting an automated host; wait until that load has finished.
+            if(State==ConnectionState.Hosting && !lobbyRequested && SceneManager.GetActiveScene().name==SceneFlow.Title)
+                lobbyRequested=LoadScene(SceneFlow.Lobby);
         }
 
         public void CreateRoom()
@@ -108,7 +116,7 @@ namespace CoreBrawl
         void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
             string clientVersion = Encoding.UTF8.GetString(request.Payload ?? Array.Empty<byte>());
-            string rejection = ConnectionRules.Evaluate(Application.version, clientVersion, admitted.Count, MatchInProgress);
+            string rejection = ConnectionRules.Evaluate(Application.version+"-lan-kain-1", clientVersion, admitted.Count, MatchInProgress);
             response.Approved = rejection == null;
             response.Reason = rejection;
             response.CreatePlayerObject = false;
@@ -125,7 +133,7 @@ namespace CoreBrawl
                 bool inLobby = SceneManager.GetActiveScene().name == SceneFlow.Lobby;
                 bool enough = network.ConnectedClientsIds.Count >= ConnectionRules.MinPlayers;
                 SetState(ConnectionState.Hosting, inLobby || !enough ? "새 플레이어 접속 완료" : "새 플레이어 접속 완료 · 로비로 이동합니다");
-                if (!inLobby && enough) LoadScene(SceneFlow.Lobby);
+                // Update opens the lobby even when the host is alone.
             }
             else if (clientId == network.LocalClientId) SetState(ConnectionState.Connected);
         }
@@ -139,7 +147,11 @@ namespace CoreBrawl
                 // shortcut: anyone leaving mid-match sends the whole room to the Lobby, even with three still playing;
                 // eliminate the leaver instead if 3~4 player matches need to continue.
                 // If Game is still loading this load is refused, and PlayerSpawner sends the host back once it finishes.
-                if (MatchInProgress) LoadScene(SceneFlow.Lobby);
+                if(MatchInProgress)
+                {
+                    if(LobbyManager.Instance!=null) LobbyManager.Instance.EndArena();
+                    else LoadScene(SceneFlow.Lobby);
+                }
             }
             else if (State == ConnectionState.Connecting || State == ConnectionState.Connected)
             {
@@ -153,7 +165,7 @@ namespace CoreBrawl
         {
             string reason = stopReason ?? (State == ConnectionState.ShuttingDown ? null : "네트워크 오류로 연결이 종료되었습니다");
             stopReason = null;
-            MatchInProgress = false;
+            MatchInProgress = false; lobbyRequested=false;
             MatchConfig.Clear();
             admitted.Clear();
             SetState(ConnectionState.Offline, reason);

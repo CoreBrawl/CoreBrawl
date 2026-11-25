@@ -1,0 +1,109 @@
+using System;
+using System.IO;
+using System.Linq;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    // Opt-in multi-process integration fixture; never created during normal play.
+    public sealed class LanSmokeRunner : MonoBehaviour
+    {
+        public static bool Active { get; private set; }
+        [Serializable] public class Report
+        {
+            public bool connected, fought, returned, passed, sawCoreOwner, sawUltimate;
+            public int players, maxRushHits;
+            public MatchState finalMatch;
+            public string error;
+        }
+        Report report=new Report();
+        string path;
+        int expected;
+        float age, nextAction, finishedAt, returnAt;
+        bool fixture, eliminated;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            if(!Environment.GetCommandLineArgs().Contains("-lanSmoke")) return;
+            var runner=new GameObject("Controller_LanSmoke").AddComponent<LanSmokeRunner>();
+            DontDestroyOnLoad(runner); Active=true;
+        }
+        void Awake()
+        {
+            var args=Environment.GetCommandLineArgs();
+            path=Argument(args,"-coreReport");
+            expected=int.TryParse(Argument(args,"-corePlayers"),out var count)?count:2;
+        }
+        static string Argument(string[] args,string flag) { int i=Array.IndexOf(args,flag); return i>=0 && i+1<args.Length?args[i+1]:""; }
+        void Update()
+        {
+            age+=Time.unscaledDeltaTime;
+            if(age>55) { Finish("Timed out"); return; }
+            var lobby=LobbyManager.Instance;
+            if(lobby==null || !lobby.IsSpawned) return;
+            report.connected=true; report.players=Math.Max(report.players,lobby.Slots.Count);
+            if(!lobby.MatchRunning.Value)
+            {
+                if(report.fought)
+                {
+                    report.returned=lobby.Slots.AllReadyFalse();
+                    if(returnAt==0) returnAt=age;
+                    if(age-returnAt>(lobby.IsServer?3:1)) Finish(null);
+                    return;
+                }
+                if(lobby.Slots.Count<expected) return;
+                foreach(var seat in lobby.Slots) if(seat.ClientId==NetworkManager.Singleton.LocalClientId && !seat.Ready) lobby.RequestSelectKainRpc(true);
+                if(lobby.CanStart) lobby.RequestStartRpc();
+                return;
+            }
+            var arena=lobby.Arena;
+            var state=arena.Simulation.state;
+            if(state.phase==2)
+            {
+                report.fought=true;
+                report.sawCoreOwner|=state.players[0].ultimate;
+                report.sawUltimate|=state.players[0].action==ArenaSimulation.UltimateAction;
+                report.maxRushHits=Math.Max(report.maxRushHits,state.players[0].ultimateHits);
+                if(lobby.IsServer && !fixture)
+                {
+                    fixture=true;
+                    foreach(var p in state.players) { p.x=2; p.y=-1.35f; p.grounded=true; p.invincible=0; }
+                    state.players[0].x=0; state.players[0].face=1;
+                    state.coreHP=1; state.coreX=.8f; state.coreY=-1.35f;
+                }
+                int buttons=0;
+                if(age>=nextAction)
+                {
+                    nextAction=age+.35f;
+                    if(arena.LocalSlot==0) buttons=state.players[0].ultimate?ArenaSimulation.Ultimate:ArenaSimulation.Attack;
+                    else if(state.time>4) buttons=ArenaSimulation.Attack;
+                }
+                arena.Submit(new Controls(0,buttons));
+                if(lobby.IsServer && state.time>6 && !eliminated)
+                {
+                    eliminated=true;
+                    for(int i=1;i<4;i++) if(state.players[i].stocks>0) { state.players[i].stocks=1; state.players[i].respawning=false; state.players[i].capturedBy=-1; state.players[i].action=0; state.players[i].vy=0; state.players[i].y=-20; }
+                }
+            }
+            if(state.phase==3)
+            {
+                report.finalMatch=state;
+                if(finishedAt==0) finishedAt=age;
+                if(lobby.IsServer && age-finishedAt>1.5f) lobby.RequestLobbyRpc();
+            }
+        }
+        void Finish(string error)
+        {
+            report.error=error;
+            report.passed=error==null && report.connected && report.players==expected && report.fought && report.returned && report.finalMatch!=null && report.finalMatch.winner==0 && report.sawUltimate && report.maxRushHits==8;
+            if(!string.IsNullOrEmpty(path)) File.WriteAllText(path,JsonUtility.ToJson(report,true));
+            Active=false; enabled=false; Application.Quit(report.passed?0:1);
+        }
+    }
+    static class LanSmokeSeats
+    {
+        public static bool AllReadyFalse(this NetworkList<LobbySlot> seats)
+        { foreach(var seat in seats) if(seat.Ready) return false; return true; }
+    }
+}

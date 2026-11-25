@@ -57,7 +57,7 @@ namespace CoreBrawl
             string addressText = addresses.Count > 0
                 ? "호스트 IP  " + string.Join(" / ", addresses)
                 : "이 PC의 IPv4 주소를 확인하세요";
-            return "방 생성 완료\n" + addressText + "\n상대가 접속하면 로비로 이동합니다";
+            return "방 생성 완료\n" + addressText + "\n캐릭터 선택 로비로 이동합니다";
         }
 
         public void SelectTraining()

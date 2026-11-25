@@ -39,6 +39,11 @@ namespace CoreBrawl
         readonly ulong[] clients = new ulong[MatchRules.Players];
         NetworkManager network;
         bool starting;
+        public readonly NetworkVariable<bool> MatchRunning = new NetworkVariable<bool>();
+        public LanArenaSession Arena { get; private set; }
+        public bool CanStart => IsServer && !starting && rules.AllReady;
+        public int LocalSlot => FindSlot(NetworkManager.LocalClientId);
+        public int FindSlot(ulong id) { foreach(var seat in Slots) if(seat.ClientId==id) return seat.Slot; return -1; }
 
         // A NetworkList created in OnNetworkSpawn would not synchronize.
         void Awake()
@@ -55,6 +60,10 @@ namespace CoreBrawl
 
         public override void OnNetworkSpawn()
         {
+            Arena=gameObject.AddComponent<LanArenaSession>();
+            Arena.Initialize(this);
+            MatchRunning.OnValueChanged+=OnMatchChanged;
+            if(MatchRunning.Value) Arena.Open();
             if (!IsServer) return;
             network = NetworkManager;
             // Mode first: teams are only accepted in team mode.
@@ -79,6 +88,8 @@ namespace CoreBrawl
 
         public override void OnNetworkDespawn()
         {
+            MatchRunning.OnValueChanged-=OnMatchChanged;
+            if(Arena!=null) Destroy(Arena);
             if (network == null) return;
             network.OnClientConnectedCallback -= OnConnected;
             network.OnClientDisconnectCallback -= OnDisconnected;
@@ -102,11 +113,43 @@ namespace CoreBrawl
         {
             if (starting || !rules.SetReady(SlotOf(rpcParams.Receive.SenderClientId), ready)) return;
             Publish();
-            if (!rules.AllReady) return;
-            // Two Ready requests in the same frame would otherwise load Game twice.
-            starting = true;
-            MatchConfig.Save(rules, clients);
-            if (!ConnectionManager.Instance.LoadScene(SceneFlow.Game)) starting = false;
+        }
+
+        void OnMatchChanged(bool before,bool running) { if(running) Arena.Open(); else Arena.Close(); }
+
+        [Rpc(SendTo.Server)]
+        public void RequestSelectKainRpc(bool selected,RpcParams rpcParams=default)
+        {
+            int slot=SlotOf(rpcParams.Receive.SenderClientId);
+            if(starting || !rules.SetJob(slot,0)) return;
+            rules.SetReady(slot,selected); Publish();
+        }
+
+        [Rpc(SendTo.Server)]
+        public void RequestStartRpc(RpcParams rpcParams=default)
+        {
+            if(rpcParams.Receive.SenderClientId!=NetworkManager.ServerClientId || !CanStart) return;
+            starting=true;
+            MatchConfig.Save(rules,clients);
+            ConnectionManager.Instance.MatchInProgress=true;
+            MatchRunning.Value=true;
+        }
+        [Rpc(SendTo.Server)]
+        public void ArenaLoadedRpc(RpcParams rpcParams=default) { if(starting) Arena.MarkLoaded(rpcParams.Receive.SenderClientId); }
+        [Rpc(SendTo.Server)]
+        public void ArenaInputRpc(float move,int pressed,int held,RpcParams rpcParams=default)
+        { if(starting) Arena.ReceiveInput(rpcParams.Receive.SenderClientId,move,pressed,held); }
+        [Rpc(SendTo.NotServer, InvokePermission=RpcInvokePermission.Server)]
+        public void ArenaSnapshotRpc(string json) { if(Arena!=null && MatchRunning.Value) Arena.ReceiveSnapshot(json); }
+        [Rpc(SendTo.Server)]
+        public void RequestLobbyRpc(RpcParams rpcParams=default)
+        { if(starting && Arena.Simulation.state.phase==3 && SlotOf(rpcParams.Receive.SenderClientId)>=0) EndArena(); }
+        public void EndArena()
+        {
+            if(!IsServer) return;
+            starting=false; ConnectionManager.Instance.MatchInProgress=false;
+            for(int i=0;i<MatchRules.Players;i++) rules.SetReady(i,false);
+            Publish(); MatchRunning.Value=false;
         }
 
         // Only the host picks the map and the mode.

@@ -1,0 +1,114 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    // Inputs cross the network; only the host advances combat, core ownership and stocks.
+    public sealed class LanArenaSession : MonoBehaviour
+    {
+        const int heldMask=ArenaSimulation.Drop|ArenaSimulation.Shield;
+        const int pressedMask=ArenaSimulation.Jump|ArenaSimulation.Attack|ArenaSimulation.Special|ArenaSimulation.Dash|ArenaSimulation.Ultimate|ArenaSimulation.UpSmash|ArenaSimulation.DownSmash;
+        public ArenaSimulation Simulation { get; private set; }
+        public int LocalSlot => lobby.LocalSlot;
+        public bool IsHost => lobby.IsServer;
+        LobbyManager lobby;
+        TrainingRoom view;
+        readonly HashSet<ulong> loaded=new HashSet<ulong>();
+        readonly Controls[] inputs=new Controls[4];
+        readonly float[] receivedAt=new float[4];
+        readonly Vector2[] from=new Vector2[4], to=new Vector2[4];
+        float snapshotAt;
+        bool hasSnapshot;
+        float snapshotClock, loadAge;
+        bool active;
+
+        public void Initialize(LobbyManager owner) { lobby=owner; Application.runInBackground=true; }
+        public void Open()
+        {
+            if(active) return;
+            active=true; hasSnapshot=false; loaded.Clear(); loadAge=snapshotClock=0;
+            System.Array.Clear(inputs,0,inputs.Length);
+            Simulation=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true};
+            Simulation.state.map=InkArenaLayout.MapId;
+            Simulation.StartMatch(4);
+            for(int i=0;i<4;i++)
+            {
+                bool filled=false;
+                foreach(var seat in lobby.Slots) if(seat.Slot==i) filled=true;
+                Simulation.state.players[i].stocks=filled?3:0;
+            }
+            view=TrainingRoom.OpenNetwork(this);
+            lobby.ArenaLoadedRpc();
+        }
+        public void Close()
+        {
+            active=false;
+            if(view!=null) { view.Close(); view=null; }
+            loaded.Clear();
+        }
+        void OnDestroy() { Close(); }
+        public void MarkLoaded(ulong client)
+        { if(IsHost && lobby.FindSlot(client)>=0) loaded.Add(client); }
+        public static Controls Sanitize(float move,int pressed,int held)
+        { return new Controls(float.IsNaN(move)||float.IsInfinity(move)?0:Mathf.Clamp(move,-1,1),(pressed&pressedMask)|(held&heldMask)); }
+        public void ReceiveInput(ulong client,float move,int pressed,int held)
+        {
+            int slot=lobby.FindSlot(client);
+            if(!IsHost || !active || slot<0 || Simulation.state.phase!=2) return;
+            var input=Sanitize(move,pressed,held);
+            inputs[slot]=new Controls(input.move,(inputs[slot].buttons&pressedMask)|input.buttons);
+            receivedAt[slot]=Time.unscaledTime;
+        }
+        public void Submit(Controls input)
+        { if(active) lobby.ArenaInputRpc(input.move,input.buttons&pressedMask,input.buttons&heldMask); }
+        public void ReceiveSnapshot(string json)
+        {
+            if(IsHost || !active) return;
+            var next=JsonUtility.FromJson<MatchState>(json);
+            for(int i=0;i<4;i++)
+            {
+                var previous=Simulation.state.players[i]; var current=next.players[i];
+                to[i]=new Vector2(current.x,current.y);
+                from[i]=hasSnapshot && previous.stocks==current.stocks && previous.respawning==current.respawning
+                    ?new Vector2(previous.x,previous.y):to[i];
+            }
+            Simulation.state=next; snapshotAt=Time.unscaledTime; hasSnapshot=true;
+        }
+        public void Interpolate()
+        {
+            if(IsHost || !hasSnapshot) return;
+            float t=Mathf.Clamp01((Time.unscaledTime-snapshotAt)*30);
+            for(int i=0;i<4;i++)
+            {
+                var position=Vector2.Lerp(from[i],to[i],t);
+                Simulation.state.players[i].x=position.x; Simulation.state.players[i].y=position.y;
+            }
+        }
+        public void ReturnToLobby() { lobby.RequestLobbyRpc(); }
+        void FixedUpdate()
+        {
+            if(!active || !IsHost) return;
+            if(loaded.Count<lobby.Slots.Count)
+            {
+                loadAge+=Time.fixedDeltaTime;
+                if(loadAge>15) lobby.EndArena();
+                return;
+            }
+            bool consume=Simulation.state.hitStop<=0;
+            for(int i=0;i<4;i++)
+            {
+                if(Time.unscaledTime-receivedAt[i]>.3f) inputs[i]=default;
+                // Edge buttons are events, not held keys; consecutive taps may arrive on adjacent ticks.
+                Simulation.state.players[i].previous&=heldMask;
+            }
+            Simulation.Tick(Time.fixedDeltaTime,inputs);
+            if(consume) for(int i=0;i<4;i++) inputs[i]=new Controls(inputs[i].move,inputs[i].buttons&heldMask);
+            snapshotClock+=Time.fixedDeltaTime;
+            if(snapshotClock>=1f/30)
+            {
+                snapshotClock=0;
+                lobby.ArenaSnapshotRpc(JsonUtility.ToJson(Simulation.state));
+            }
+        }
+    }
+}
