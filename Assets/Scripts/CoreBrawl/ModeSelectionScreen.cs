@@ -18,6 +18,7 @@ namespace CoreBrawl
 
         void OnEnable()
         {
+            if (lanStatus != null) lanStatus.gameObject.SetActive(false);
             var connection = ConnectionManager.Instance;
             if (connection == null) return;
             connection.StateChanged += OnConnectionChanged;
