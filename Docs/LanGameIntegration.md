@@ -42,7 +42,7 @@
 
 ## LAN 로비 표시 에셋
 
-HOST와 YOU는 슬롯 왼쪽 위 테두리에 걸치는 독립 투명 PNG다. 하단 IP 카드는 제거했으며 왕관 아래에서 기존 BattleHud 숫자 스프라이트로 IPv4만 표시한다. 호스트는 로컬 LAN 주소를, 참가자는 연결한 호스트 주소를 표시한다. 주소가 여러 개면 같은 영역 안에 줄을 나누어 표시한다.
+HOST와 YOU는 각 슬롯의 P1~P4 번호 아래에 세로로 배치하는 독립 투명 PNG다. 배지는 150×50이며 방장 본인 슬롯은 HOST 아래에 YOU가 이어진다. 하단 IP 카드는 제거했으며 왕관 아래에서 기존 BattleHud 숫자 스프라이트로 IPv4만 표시한다. 호스트는 로컬 LAN 주소를, 참가자는 연결한 호스트 주소를 표시한다. 주소가 여러 개면 같은 영역 안에 줄을 나누어 표시한다.
 
 - `Assets/Resources/CharacterSelect/Image_HostBorderBadge.png`
 - `Assets/Resources/CharacterSelect/Image_YouBorderBadge.png`

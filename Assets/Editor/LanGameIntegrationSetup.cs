@@ -62,8 +62,8 @@ public static class LanGameIntegrationSetup
                 page.waiting[i]=dots;
                 page.captions[i]=Text(slot.transform,"Text_Connection",new Vector2(120,-180),new Vector2(330,30));
                 page.captions[i].fontSize=18;
-                page.hostBadges[i]=Badge(slot.transform,"Image_HostBadge","Image_HostBorderBadge.png",new Vector2(-8,12));
-                page.youBadges[i]=Badge(slot.transform,"Image_YouBadge","Image_YouBorderBadge.png",new Vector2(i==0?96:-8,12));
+                page.hostBadges[i]=Badge(slot.transform,"Image_HostBadge","Image_HostBorderBadge.png",new Vector2(8,-74));
+                page.youBadges[i]=Badge(slot.transform,"Image_YouBadge","Image_YouBorderBadge.png",new Vector2(8,i==0?-116:-74));
                 page.hostBadges[i].SetActive(false); page.youBadges[i].SetActive(false);
                 page.artwork[i].SetActive(false); page.names[i].SetActive(false); page.ready[i].SetActive(false);
             }
@@ -101,7 +101,7 @@ public static class LanGameIntegrationSetup
     }
     static GameObject Badge(Transform parent,string name,string asset,Vector2 position)
     {
-        var plate=Plate(parent,name,position,new Vector2(106,30),Color.white);
+        var plate=Plate(parent,name,position,new Vector2(150,50),Color.white);
         var image=plate.GetComponent<Image>();
         image.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(folder+asset);
         image.preserveAspect=false;
