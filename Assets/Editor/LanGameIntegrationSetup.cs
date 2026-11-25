@@ -26,6 +26,7 @@ public static class LanGameIntegrationSetup
     [MenuItem("Core Brawl/Build LAN Character Selection")]
     public static void Build()
     {
+        ImportBadge("Image_HostBorderBadge.png"); ImportBadge("Image_YouBorderBadge.png");
         var source=AssetDatabase.LoadAssetAtPath<TrainingCharacterSelect>(folder+"Canvas_TrainingCharacterSelect.prefab");
         var root=UnityEngine.Object.Instantiate(source.gameObject);
         try
@@ -61,19 +62,15 @@ public static class LanGameIntegrationSetup
                 page.waiting[i]=dots;
                 page.captions[i]=Text(slot.transform,"Text_Connection",new Vector2(120,-180),new Vector2(330,30));
                 page.captions[i].fontSize=18;
-                page.hostBadges[i]=Badge(slot.transform,"Panel_HostBadge","HOST",new Vector2(82,-14),new Color(.07f,.065f,.055f),new Color(.98f,.91f,.77f));
-                page.youBadges[i]=Badge(slot.transform,"Panel_YouBadge","YOU",new Vector2(i==0?185:82,-14),new Color(1,.27f,.025f),new Color(.07f,.065f,.055f));
+                page.hostBadges[i]=Badge(slot.transform,"Image_HostBadge","Image_HostBorderBadge.png",new Vector2(-8,12));
+                page.youBadges[i]=Badge(slot.transform,"Image_YouBadge","Image_YouBorderBadge.png",new Vector2(i==0?96:-8,12));
                 page.hostBadges[i].SetActive(false); page.youBadges[i].SetActive(false);
                 page.artwork[i].SetActive(false); page.names[i].SetActive(false); page.ready[i].SetActive(false);
             }
-            var connection=Plate(content,"Panel_ConnectionCard",new Vector2(260,-584),new Vector2(310,105),new Color(.07f,.065f,.055f));
-            Plate(connection,"Image_Accent",Vector2.zero,new Vector2(5,105),new Color(1,.27f,.025f));
-            page.addressTitle=Text(connection,"Text_AddressTitle",new Vector2(16,-10),new Vector2(218,22));
-            page.addressTitle.text="HOST IP / JOIN ADDRESS"; page.addressTitle.fontSize=14; page.addressTitle.color=new Color(1,.38f,.1f); page.addressTitle.alignment=TextAnchor.MiddleLeft;
-            page.playerCount=Text(connection,"Text_PlayerCount",new Vector2(246,-10),new Vector2(51,22)); page.playerCount.fontSize=17; page.playerCount.color=Color.white;
-            page.address=Text(connection,"Text_HostAddress",new Vector2(16,-36),new Vector2(282,59));
-            page.address.text="192.168.0.100"; page.address.fontSize=26; page.address.color=new Color(.98f,.94f,.85f); page.address.alignment=TextAnchor.MiddleLeft;
-            page.address.resizeTextForBestFit=true; page.address.resizeTextMinSize=12; page.address.resizeTextMaxSize=26;
+            var address=new GameObject("Panel_HostAddress",typeof(RectTransform)); address.transform.SetParent(content,false);
+            page.address=(RectTransform)address.transform;
+            page.address.anchorMin=page.address.anchorMax=page.address.pivot=new Vector2(0,1);
+            page.address.anchoredPosition=new Vector2(87,-76); page.address.sizeDelta=new Vector2(211,22);
             var portrait=content.Find("Button_Kain").GetComponent<Button>();
             Wire(portrait,page.SelectKain); Wire(content.Find("Button_Back").GetComponent<Button>(),page.Back); Wire(page.startButton,page.StartMatch);
             var trigger=portrait.GetComponent<EventTrigger>(); trigger.triggers.Clear();
@@ -92,13 +89,22 @@ public static class LanGameIntegrationSetup
         var image=go.GetComponent<Image>(); image.color=color; image.raycastTarget=false;
         return go.transform;
     }
-    static GameObject Badge(Transform parent,string name,string caption,Vector2 position,Color background,Color foreground)
+    static void ImportBadge(string name)
     {
-        var plate=Plate(parent,name,position,new Vector2(94,34),background);
-        // Use the existing torn frame so the badge belongs to the printed poster artwork.
-        var frame=Plate(plate,"Image_InkEdge",Vector2.zero,new Vector2(94,34),foreground).GetComponent<Image>();
-        frame.sprite=AssetDatabase.LoadAllAssetsAtPath(folder+"Image_PlayerSlotFrame.png").OfType<Sprite>().First();
-        var label=Text(plate,"Text_Role",new Vector2(5,-2),new Vector2(84,29)); label.text=caption; label.fontSize=23; label.color=foreground;
+        string path=folder+name;
+        AssetDatabase.ImportAsset(path);
+        var importer=(TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType=TextureImporterType.Sprite; importer.spriteImportMode=SpriteImportMode.Single;
+        importer.alphaIsTransparency=true; importer.mipmapEnabled=false;
+        importer.textureCompression=TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+    }
+    static GameObject Badge(Transform parent,string name,string asset,Vector2 position)
+    {
+        var plate=Plate(parent,name,position,new Vector2(106,30),Color.white);
+        var image=plate.GetComponent<Image>();
+        image.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(folder+asset);
+        image.preserveAspect=false;
         return plate.gameObject;
     }
     static Text Text(Transform parent,string name,Vector2 position,Vector2 size)

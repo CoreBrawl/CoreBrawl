@@ -38,3 +38,16 @@
 
 2026-11-25: Unity 케인 통합 검사 및 LAN 규칙 검사 PASS, Windows Development 빌드 성공(오류 0개). 127.0.0.1의 2인·4인 독립 프로세스 검사에서 코어 획득, 궁극기 난격 8타, 최종 승자/피해량/목숨 일치, 준비 초기화와 로비 복귀를 확인했다. 원시 보고서는 로컬 `Builds/LanValidation2b`, `Builds/LanValidation4`에 있다. 다른 PC 간 LAN과 실제 화면 조작 검증은 별도다.
 경기 중 클라이언트 프로세스를 강제 종료한 검사에서도 호스트가 전투를 종료하고 로비로 돌아오는 것을 확인했다 (`Builds/LanValidationDisconnect`). 이 검사는 강제 중단 시나리오라 정상 경기 완료용 `passed` 대신 `fought=true`, `returned=true`, `error` 없음으로 판정한다.
+
+
+## LAN 로비 표시 에셋
+
+HOST와 YOU는 슬롯 왼쪽 위 테두리에 걸치는 독립 투명 PNG다. 하단 IP 카드는 제거했으며 왕관 아래에서 기존 BattleHud 숫자 스프라이트로 IPv4만 표시한다. 호스트는 로컬 LAN 주소를, 참가자는 연결한 호스트 주소를 표시한다. 주소가 여러 개면 같은 영역 안에 줄을 나누어 표시한다.
+
+- `Assets/Resources/CharacterSelect/Image_HostBorderBadge.png`
+- `Assets/Resources/CharacterSelect/Image_YouBorderBadge.png`
+- 생성 방식: 내장 image_gen, transparent_background=true. 생성 원본을 그대로 복사했고 PNG 픽셀은 후처리하지 않았다.
+- HOST 프롬프트: ONE production ready transparent PNG UI badge for CORE BRAWL. Exact text HOST, bold condensed distressed woodcut stencil capitals, cream aged-paper letters on a narrow charcoal dry-brush strip, tiny burnt-orange slash at left. Rough ink poster aesthetic, compact horizontal strip, ripped jagged edges, readable at small size. No crown, extra text, background, shadow, glow or bevel.
+- YOU 프롬프트: ONE isolated transparent PNG UI badge matching a rough ink punk fighting-game poster. Exact text YOU, huge bold condensed distressed black woodcut stencil capitals on a thin horizontal burnt orange dry brush stripe. Torn ragged edges, tiny ink flecks close to edge. Compact horizontal strip, transparent margin minimal. No other words or icons, glow, shadow, bevel or mockup. Companion to charcoal HOST badge with cream letters.
+
+2026-11-25 표시 변경 검증: Unity 스크립트 컴파일, 프리팹 생성 및 기존 LAN 통합 검사 PASS. 에디터에서 타이틀 → LAN → 방 생성 → 케인 선택을 실행해 배지 위치, 숫자 IP 및 하단 빈 공간을 확인했다. 이번 UI 변경 후 별도 PC 간 네트워크 검사는 반복하지 않았다.
