@@ -48,10 +48,10 @@ namespace CoreBrawl
             return Mathf.Abs(fighter.vx) > .4f ? "Run" : "Idle";
         }
 
-        public void Draw(float x, float feet, float size, int face, string animation, float elapsed, Color tint, Texture silhouette = null)
+        public void Draw(float x, float feet, float size, int face, string animation, float elapsed, Color tint, Texture silhouette = null, int frameOverride = -1)
         {
             if (!IsValid) return;
-            int index = FrameAt(animation, elapsed, animation == "Run" || animation == "Idle");
+            int index = frameOverride>=0?frameOverride:FrameAt(animation, elapsed, animation == "Run" || animation == "Idle");
             var frame = sheet.frames[index].frame;
             var uv = new Rect(frame.x / (float)texture.width, 1 - (frame.y + frame.h) / (float)texture.height,
                 frame.w / (float)texture.width, frame.h / (float)texture.height);

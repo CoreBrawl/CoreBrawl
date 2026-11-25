@@ -16,6 +16,9 @@ namespace CoreBrawl
         public bool actionHit, comboQueued;
         public int comboStep;
         public float comboWindow;
+        public int queuedHits, capturedBy = -1, ultimateHits;
+        public float rollAge = -1, ultimateX, ultimateY, originX, originY;
+        public bool shielding, recoveryUsed, diving, ultimateConnected;
     }
     [Serializable] public class Shot
     {
@@ -34,6 +37,7 @@ namespace CoreBrawl
         public List<Pulse> pulses = new List<Pulse>();
         public List<RingoutBurst> ringouts = new List<RingoutBurst>();
         public int phase, map, winner = -1, eventId;
+        public float hitStop;
         public float time, countdown, coreTimer = 12, coreHP;
         public float coreX, coreY = 1.3f, coreVX, coreVY, coreWindup, coreHitFlash, coreBurst;
         public int coreOwner = -1;
@@ -57,12 +61,12 @@ namespace CoreBrawl
     public partial class ArenaSimulation
     {
         public const float RespawnDuration = 2.2f;
-        public const int Jump = 1, Attack = 2, Special = 4, Dash = 8, Ultimate = 16, Drop = 32;
+        public const int Jump = 1, Attack = 2, Special = 4, Dash = 8, Ultimate = 16, Drop = 32, UpSmash = 64, DownSmash = 128, Shield = 256;
         public static readonly string[] Names = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
         public static readonly string[] MapNames = { "SKYLINE", "DRIFT STATION", "FRACTURE" };
         public MatchState state = new MatchState();
-        public bool training;
-        public const int SlashAction = 1, RushAction = 2, DodgeAction = 3, UltimateAction = 4;
+        public bool training, kainCombat;
+        public const int SlashAction = 1, RushAction = 2, DodgeAction = 3, UltimateAction = 4, UpSmashAction = 5, DownSmashAction = 6;
         public const float SlashImpact = .24f, RushImpact = .20f, UltimateImpact = .24f;
         public const float SlashRange = 2.1f, RushRange = 3.4f, MeleeHeight = 1.5f;
         public static float SlashContact(Fighter p) => p.comboStep==2 ? .16f : p.comboStep==3 ? .20f : SlashImpact;
@@ -111,6 +115,7 @@ namespace CoreBrawl
             p.face = i == 0 ? 1 : -1; p.invincible = RespawnDuration; p.ultimate = false;
             p.grounded = false; p.attackCD = p.specialCD = p.dashCD = 0; p.previous = 0;
             p.action = 0; p.actionAge = 0; p.actionHit = false; p.dropTimer = 0; ClearCombo(p);
+            p.capturedBy=-1; p.queuedHits=0; p.rollAge=-1; p.shielding=p.recoveryUsed=p.diving=p.ultimateConnected=false;
         }
         public Controls Bot(int i)
         {
@@ -118,7 +123,7 @@ namespace CoreBrawl
             if(p.respawning) return default;
             float tx = state.coreHP > 0 ? state.coreX : e.x;
             float ty = state.coreHP > 0 ? state.coreY : e.y;
-            if (p.job == 0) return WarriorBot(i, tx, ty);
+            if (p.job == 0) return kainCombat ? KainBot(i,tx,ty) : WarriorBot(i, tx, ty);
             float dx = tx - p.x;
             int buttons = 0;
             float range = p.job >= 2 ? 4 : 1.2f;
@@ -170,6 +175,7 @@ namespace CoreBrawl
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
             if (state.phase==2 || state.phase==3) AgeRingouts(dt);
             if (state.phase != 2) return;
+            if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
             if (floatingCore) TickCore(dt);
@@ -209,6 +215,7 @@ namespace CoreBrawl
         void Move(int i, Controls c, float dt)
         {
             var p = state.players[i];
+            if(kainCombat && p.job==0 && !p.respawning) { MoveKain(i,c,dt); return; }
             if(p.respawning)
             {
                 p.invincible=Mathf.Max(0,p.invincible-dt);
@@ -247,6 +254,10 @@ namespace CoreBrawl
                     if ((pressed & Ultimate) != 0 && p.ultimate) UltimateWith(i);
                 }
             }
+            ApplyGravity(p,dt);
+        }
+        void ApplyGravity(Fighter p,float dt)
+        {
             float bottom = p.y - .65f;
             p.vy -= 28 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.grounded = false;
             foreach (var platform in Platforms(state.map, state.time))
@@ -346,10 +357,12 @@ namespace CoreBrawl
         { state.shots.Add(new Shot { owner = owner, x = x, y = y, vx = vx, vy = vy, radius = radius, damage = damage, force = force, style = style, life = 2.4f }); }
         void Hit(int owner, int victim, float damage, float force, float direction)
         {
-            var p = state.players[victim]; if (p.invincible > 0 || p.respawning) return;
+            var p = state.players[victim]; if (p.invincible > 0 || p.respawning || p.capturedBy>=0) return;
+            if(p.shielding && (state.players[owner].x-p.x)*p.face>=0)
+            { p.vx=direction*2; Flash(p.x,p.y,.6f,victim); state.hitStop=.025f; return; }
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
-            bool linking=training && state.players[owner].action==SlashAction && state.players[owner].comboStep<3;
+            bool linking=training && state.players[owner].action==SlashAction && state.players[owner].comboStep<(kainCombat?4:3);
             if (training)
             {
                 var launch=TrainingLaunch(p.damage,force,direction,linking);
@@ -358,7 +371,7 @@ namespace CoreBrawl
             p.stun = linking ? .30f : training ? Mathf.Clamp(.14f+Mathf.Abs(p.vx)*.018f,.18f,.85f)
                 : Mathf.Min(.65f, .14f + p.damage / 450);
             p.invincible = .12f;
-            p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p);
+            p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
             Flash(p.x, p.y, .9f, owner); state.eventId++;
         }
         void CoreHit(int i, float damage, Vector2 direction)

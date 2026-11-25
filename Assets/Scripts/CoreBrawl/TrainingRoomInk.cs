@@ -8,6 +8,7 @@ namespace CoreBrawl
         BattleHudArt battleHud;
         Vector2 cameraCenter = new Vector2(640,360);
         float cameraZoom = 1;
+        float ultimateDim;
         float cameraZoomTarget = 1, cameraZoomVelocity;
         Vector2 cameraVelocity;
         void UpdateArenaCamera(float dt)
@@ -15,13 +16,51 @@ namespace CoreBrawl
             var players=Simulation.state.players;
             var a=World(players[0].x,players[0].y);
             var b=World(players[1].x,players[1].y);
+            Fighter ultimate=null;
+            foreach(var p in players) if(p.action==ArenaSimulation.UltimateAction) { ultimate=p; break; }
+            if(ultimate!=null)
+            {
+                cameraZoomTarget=ultimate.actionAge>=2.4f?1/.9f:1/.76f;
+                cameraZoom=Mathf.SmoothDamp(cameraZoom,cameraZoomTarget,ref cameraZoomVelocity,.18f,Mathf.Infinity,dt);
+                var worldFocus=KainVfxTimeline.UltimateFocus(new Vector2(ultimate.originX,ultimate.originY),new Vector2(ultimate.ultimateX,ultimate.ultimateY),ultimate.face,ultimate.actionAge,ultimate.ultimateConnected);
+                var focus=World(worldFocus.x,worldFocus.y);
+                cameraCenter=Vector2.SmoothDamp(cameraCenter,TrainingArenaCamera.Center(focus,cameraZoom),ref cameraVelocity,.18f,Mathf.Infinity,dt);
+                cameraCenter=TrainingArenaCamera.Center(cameraCenter,cameraZoom);
+                return;
+            }
             cameraZoomTarget=TrainingArenaCamera.TargetZoom(a,b,cameraZoomTarget);
             cameraZoom=TrainingArenaCamera.SmoothZoom(cameraZoom,cameraZoomTarget,ref cameraZoomVelocity,dt);
             var center=TrainingArenaCamera.Center((a+b)*.5f,cameraZoom);
             cameraCenter=Vector2.SmoothDamp(cameraCenter,center,ref cameraVelocity,.6f,Mathf.Infinity,dt);
             cameraCenter=TrainingArenaCamera.Center(cameraCenter,cameraZoom);
         }
-        public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null;
+        public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null && kainArt != null && kainArt.IsReady;
+
+        void DrawInkFighter(int i)
+        {
+            var state=Simulation.state; var p=state.players[i]; var pos=World(p.x,p.y); string animation=sprite.Animation(p);
+            float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
+            if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
+            Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
+            if(p.invincible>0 && p.action!=ArenaSimulation.UltimateAction && ((int)(state.time*18)%2)==0) tint.a=.55f;
+            if(p.respawning) DrawRespawnPlatform(pos);
+            DrawUltimateOutline(p,pos,animation,elapsed);
+            if(p.shielding) tint=new Color(.5f,.8f,1);
+            if(!kainArt.DrawSpecialPose(p,state,pos))
+                sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
+            if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
+            Box(pos.x-25,pos.y-82,58,20,ink);
+            Text(i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
+            if(showHitboxes)
+            {
+                Box(pos.x-InkArenaLayout.ScaleX*.5f,pos.y-33.8f,InkArenaLayout.ScaleX,67.6f,new Color(.1f,.8f,1,.18f));
+                foreach(var platform in InkArenaLayout.Platforms())
+                {
+                    var edge=World(platform.x-platform.w/2,platform.y);
+                    Box(edge.x,edge.y,platform.w*InkArenaLayout.ScaleX,2,Color.cyan);
+                }
+            }
+        }
 
         void DrawInkArena()
         {
@@ -44,35 +83,20 @@ namespace CoreBrawl
                 float y=(540-Mathf.Repeat(t*54,370))*1.5f;
                 Box(x,y,2,3,new Color(1,.27f,.02f,.28f+.2f*Mathf.Sin(t)));
             }
+            // Dim the complete map before drawing combat objects, fighters and HUD.
+            Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();
             DrawSwordEchoes();
             foreach(var shot in state.shots) DrawSwordWave(shot);
-            for(int i=0;i<2;i++)
-            {
-                var p=state.players[i]; var pos=World(p.x,p.y); string animation=sprite.Animation(p);
-                float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
-                if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
-                Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
-                if(p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
-                if(p.respawning) DrawRespawnPlatform(pos);
-                DrawUltimateOutline(p,pos,animation,elapsed);
-                sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint);
-                DrawSwordAction(p,pos);
-                Box(pos.x-25,pos.y-82,58,20,ink);
-                Text(i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
-                if(showHitboxes)
-                {
-                    Box(pos.x-InkArenaLayout.ScaleX*.5f,pos.y-33.8f,InkArenaLayout.ScaleX,67.6f,new Color(.1f,.8f,1,.18f));
-                    foreach(var platform in InkArenaLayout.Platforms())
-                    {
-                        var edge=World(platform.x-platform.w/2,platform.y);
-                        Box(edge.x,edge.y,platform.w*InkArenaLayout.ScaleX,2,Color.cyan);
-                    }
-                }
-            }
+            for(int i=0;i<2;i++) DrawInkFighter(i);
+            // Attack trails sit above both actors, matching the preview renderer sorting order.
+            foreach(var p in state.players) kainArt.DrawEffects(p,state);
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
             GUI.matrix=sceneMatrix;
             DrawRingouts();
+            foreach(var p in state.players)
+                if(p.action==ArenaSimulation.UltimateAction)
+                    Box(0,0,1280,720,new Color(1,.88f,.7f,KainVfxTimeline.FinishFlash(p.actionAge,p.ultimateConnected)));
             if(battleHud != null && battleHud.IsReady)
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
@@ -100,7 +124,7 @@ namespace CoreBrawl
                     if(Button("R  초기화",470,375,145,31)) ResetTraining();
                     if(Button("O  스킬 초기화",625,375,140,31)) Refill();
                     if(Button("캐릭터 선택",775,375,230,31)) ReturnToSelection();
-                    Text("A D 이동 · K 점프 · S+K ↓ · J 공격 · U 돌진 · L 회피 · I 궁극기",250,424,800,16,paper);
+                    Text("A D 이동/두번 대시 · W 점프 · S 하강 · J 4타 · K 스매시 · W/S+K 상/하 · H 실드 · I 궁극기",250,424,800,16,paper);
                 }
             }
         }
