@@ -18,7 +18,8 @@ public static class CoreBrawlBuild
         File.Delete("Temp/CoreBrawl.build-request"); Build();
     }
     [MenuItem("Core Brawl/Build Windows Prototype")]
-    public static void Build()
+    public static void Build() => BuildAt("Builds/Windows");
+    public static void BuildAt(string folder)
     {
         try
         {
@@ -31,10 +32,10 @@ public static class CoreBrawlBuild
             PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.runInBackground = true;
-            Directory.CreateDirectory("Builds/Windows");
+            Directory.CreateDirectory(folder);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
-                locationPathName = "Builds/Windows/CoreBrawl.exe", target = BuildTarget.StandaloneWindows64,
+                locationPathName = folder+"/CoreBrawl.exe", target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.Development
             });
             File.WriteAllText("Builds/build-result.txt", report.summary.result + "\nErrors: " + report.summary.totalErrors + "\nSize: " + report.summary.totalSize);
@@ -68,6 +69,31 @@ public static class CoreBrawlBuild
         check(!sim.state.players[0].ultimate && sim.state.shots.Count>0,"ultimate is consumed");
         sim.state.players[1].stocks=1; sim.state.players[1].x=20; sim.Tick(1f/60,default,default);
         check(sim.state.phase==3 && sim.state.winner==0,"last stock ends match");
+        check(sim.state.players[0].placement==1 && sim.state.players[1].placement==2,"duel placements");
+        var ranked = new ArenaSimulation();
+        ranked.StartMatch(4);
+        ranked.state.phase=2;
+        for(int slot=3;slot>=1;slot--)
+        {
+            ranked.state.players[slot].stocks=1;
+            ranked.state.players[slot].x=30;
+            ranked.Tick(1f/60,default,default);
+            check(ranked.state.players[slot].placement==slot+1,"four-player elimination order");
+        }
+        ranked.StartMatch(4);
+        ranked.state.phase=2;
+        ranked.state.players[2].stocks=ranked.state.players[3].stocks=0;
+        for(int slot=0;slot<2;slot++) { ranked.state.players[slot].stocks=1; ranked.state.players[slot].x=30; }
+        ranked.Tick(1f/60,default,default);
+        check(ranked.state.winner==-1 && ranked.state.players[0].placement==1 && ranked.state.players[1].placement==1
+            && ranked.state.players[2].placement==0,"draw excludes unused seats");
+        check(Resources.Load<UnityEngine.Video.VideoClip>("Victory/Clip_KainVictory")!=null
+            && Resources.Load<Texture2D>("Victory/Image_GameSet")!=null && Shader.Find("CoreBrawl/UI/PaperTear")!=null,"victory assets");
+        foreach (var part in new[] { "Hero", "TornResults", "Rule", "Winner", "Kain", "HostMark", "Return",
+            "Rank1", "Rank2", "Rank3", "Rank4", "Player1", "Player2", "Player3", "Player4", "Com", "Dummy",
+            "WinnerPlayer2", "WinnerPlayer3", "WinnerPlayer4", "WinnerCom", "WinnerDummy", "Portrait2",
+            "Portrait3", "Portrait4", "Draw", "Rematch", "Select" })
+            check(Resources.Load<Texture2D>("Victory/Poster/Image_" + part) != null, "victory poster " + part);
         sim.Lobby(); check(sim.state.phase==0 && !sim.state.players[0].ready,"rematch resets readiness");
         check(ArenaSimulation.Platforms(2,5).Count>ArenaSimulation.Platforms(2,7).Count,"fragile platforms disappear");
         check(ArenaSimulation.Platforms(1,0)[1].x!=ArenaSimulation.Platforms(1,2)[1].x,"moving platform changes position");

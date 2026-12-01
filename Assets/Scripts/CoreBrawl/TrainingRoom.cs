@@ -18,6 +18,9 @@ namespace CoreBrawl
         public bool BotEnabled { get; private set; } = true;
         public string CurrentAnimation => InArena ? sprite.Animation(Simulation.state.players[0]) : "Idle";
 
+        LanArenaSession networkSession;
+        bool IsNetwork => networkSession!=null;
+        int LocalPlayer => IsNetwork?networkSession.LocalSlot:0;
         Canvas titleCanvas;
         GameObject modePage, previousFocus;
         bool modeWasActive;
@@ -54,6 +57,26 @@ namespace CoreBrawl
             return room;
         }
 
+        public static TrainingRoom OpenNetwork(LanArenaSession session)
+        {
+            var room=new GameObject("Controller_LanArenaView").AddComponent<TrainingRoom>();
+            room.networkSession=session; room.Simulation=session.Simulation;
+            room.BotEnabled=false; room.InArena=true;
+            return room;
+        }
+        void ObserveNetwork(float dt)
+        {
+            networkSession.Interpolate();
+            Simulation=networkSession.Simulation;
+            bool ultimate=false;
+            float damage=0;
+            foreach(var p in Simulation.state.players) { ultimate|=KainVfxTimeline.KeepsArenaDim(p); damage+=p.damage; }
+            ultimateDim=Mathf.MoveTowards(ultimateDim,Simulation.state.phase==2 && ultimate?.24f:0,dt*(ultimate?.8f:.6f));
+            if(damage>lastDamage) { hitFlash=.13f; audioSource.PlayOneShot(impact); }
+            lastDamage=damage; hitFlash-=dt;
+            UpdateArenaCamera(dt); UpdateSwordEffects(dt);
+        }
+
         void Awake()
         {
             Instance = this;
@@ -88,6 +111,7 @@ namespace CoreBrawl
         }
         public void ResetTraining()
         {
+            ResetVictory();
             swordEchoes.Clear(); echoClock = 0;
             Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true };
             Simulation.state.map = InkArenaLayout.MapId;
@@ -122,19 +146,22 @@ namespace CoreBrawl
 
         void Update()
         {
+            if(IsNetwork) ObserveNetwork(Time.deltaTime);
+            if(InArena && Simulation.state.phase==3) UpdateVictory();
             var k = Keyboard.current;
             if (k == null || !Application.isFocused) return;
-            if (k.escapeKey.wasPressedThisFrame) { if (InArena) ReturnToSelection(); else Close(); return; }
+            if(IsNetwork && k.escapeKey.wasPressedThisFrame) { ConnectionManager.Instance.Leave(); return; }
+            if (!IsNetwork && k.escapeKey.wasPressedThisFrame) { if (InArena) ReturnToSelection(); else Close(); return; }
             if (!InArena)
             {
                 if (k.digit1Key.wasPressedThisFrame) ToggleWarriorSelection();
                 return;
             }
-            if (k.pKey.wasPressedThisFrame) paused = !paused;
-            if (k.rKey.wasPressedThisFrame) ResetTraining();
-            if (k.tKey.wasPressedThisFrame) SetBot(!BotEnabled);
-            if (k.oKey.wasPressedThisFrame) Refill();
-            if (k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
+            if (!IsNetwork && k.pKey.wasPressedThisFrame) paused = !paused;
+            if (!IsNetwork && k.rKey.wasPressedThisFrame) ResetTraining();
+            if (!IsNetwork && k.tKey.wasPressedThisFrame) SetBot(!BotEnabled);
+            if (!IsNetwork && k.oKey.wasPressedThisFrame) Refill();
+            if (!IsNetwork && k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
             if (paused || Simulation.state.phase != 2) { bufferedButtons = 0; return; }
             // Keep short key presses between render and physics ticks.
             bool up=k.wKey.isPressed || k.upArrowKey.isPressed;
@@ -153,13 +180,17 @@ namespace CoreBrawl
 
         void FixedUpdate()
         {
-            if (!InArena || paused || !Application.isFocused) return;
+            if (!InArena || paused || IsNetwork && LanSmokeRunner.Active) return;
+            if(IsNetwork && !Application.isFocused) { bufferedButtons=0; networkSession.Submit(default); return; }
+            if(!Application.isFocused) return;
             var k = Keyboard.current;
             if (k == null) return;
             float move = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1 : 0) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1 : 0);
             int buttons = bufferedButtons;
             if(k.sKey.isPressed || k.downArrowKey.isPressed) buttons|=ArenaSimulation.Drop;
             if(k.hKey.isPressed) buttons|=ArenaSimulation.Shield;
+            if(IsNetwork)
+            { networkSession.Submit(new Controls(move,buttons)); bufferedButtons=0; return; }
             if(Simulation.state.hitStop<=0) bufferedButtons=0;
             Step(new Controls(move, buttons), Time.fixedDeltaTime);
         }
@@ -209,6 +240,7 @@ namespace CoreBrawl
                 EventSystem.current.SetSelectedGameObject(previousFocus);
             Time.fixedDeltaTime = oldFixedDelta;
             if (impact != null) Destroy(impact);
+            ResetVictory();
             coreArt?.Dispose();
         }
 

@@ -16,6 +16,15 @@ namespace CoreBrawl
             var players=Simulation.state.players;
             var a=World(players[0].x,players[0].y);
             var b=World(players[1].x,players[1].y);
+            if(IsNetwork)
+            {
+                bool first=true;
+                foreach(var player in players) if(player.stocks>0)
+                {
+                    var point=World(player.x,player.y);
+                    if(first) { a=b=point; first=false; } else { a=Vector2.Min(a,point); b=Vector2.Max(b,point); }
+                }
+            }
             Fighter ultimate=null;
             foreach(var p in players) if(p.action==ArenaSimulation.UltimateAction) { ultimate=p; break; }
             if(ultimate!=null)
@@ -38,7 +47,7 @@ namespace CoreBrawl
 
         void DrawInkFighter(int i)
         {
-            var state=Simulation.state; var p=state.players[i]; var pos=World(p.x,p.y); string animation=sprite.Animation(p);
+            var state=Simulation.state; var p=state.players[i]; if(p.stocks<=0) return; var pos=World(p.x,p.y); string animation=sprite.Animation(p);
             float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
             if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
             Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
@@ -50,7 +59,7 @@ namespace CoreBrawl
                 sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
             if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
             Box(pos.x-25,pos.y-82,58,20,ink);
-            Text(i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
+            Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
             if(showHitboxes)
             {
                 Box(pos.x-InkArenaLayout.ScaleX*.5f,pos.y-33.8f,InkArenaLayout.ScaleX,67.6f,new Color(.1f,.8f,1,.18f));
@@ -88,7 +97,7 @@ namespace CoreBrawl
             DrawCore();
             DrawSwordEchoes();
             foreach(var shot in state.shots) DrawSwordWave(shot);
-            for(int i=0;i<2;i++) DrawInkFighter(i);
+            for(int i=0;i<state.players.Length;i++) DrawInkFighter(i);
             // Attack trails sit above both actors, matching the preview renderer sorting order.
             foreach(var p in state.players) kainArt.DrawEffects(p,state);
             foreach(var pulse in state.pulses) DrawSwordImpact(pulse);
@@ -101,20 +110,32 @@ namespace CoreBrawl
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
                 battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
+                if(IsNetwork)
+                {
+                    for(int i=0;i<state.players.Length;i++)
+                    {
+                        bool filled=false; foreach(var seat in LobbyManager.Instance.Slots) if(seat.Slot==i) filled=true;
+                        if(!filled) continue;
+                        var hudMatrix=GUI.matrix;
+                        GUI.matrix=hudMatrix*Matrix4x4.TRS(new Vector3(14+i*316,185,0),Quaternion.identity,new Vector3(.73f,.73f,1));
+                        DrawUltimatePanel(0,state.players[i],false);
+                        battleHud.Fighter(0,state.players[i],false,false);
+                        battleHud.Paper(new Rect(128,545,140,34));
+                        Text("P"+(i+1)+(i==LocalPlayer?" / YOU":""),140,547,130,20,ink,true);
+                        GUI.matrix=hudMatrix;
+                    }
+                }
+                else
+                {
                 DrawUltimatePanel(24,me,false);
                 DrawUltimatePanel(836,target,true);
                 battleHud.Fighter(24,me,false,false);
                 battleHud.Fighter(836,target,true,false,BotEnabled);
+                }
             }
-            if(state.phase==3)
-            {
-                Box(390,235,500,165,ink);
-                Text(state.winner==0 ? "훈련 종료 · P1 승리" : "훈련 종료 · COM 승리",420,260,440,26,paper,true);
-                if(Button("R  다시 시작",420,330,205,40)) ResetTraining();
-                if(Button("캐릭터 선택",640,330,220,40)) ReturnToSelection();
-            }
+            if(state.phase==3) { DrawVictory(); return; }
             battleHud?.Countdown(state.phase,state.countdown,state.time);
-            if(paused || !Application.isFocused)
+            if(!IsNetwork && (paused || !Application.isFocused))
             {
                 Box(340,256,600,100,new Color(.045f,.04f,.035f,.9f));
                 Text(paused?"PAUSED / P로 계속":"창을 클릭하면 훈련을 계속합니다",364,289,570,25,paper,true);

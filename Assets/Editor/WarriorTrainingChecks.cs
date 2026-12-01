@@ -127,7 +127,9 @@ public static class WarriorTrainingChecks
         sim.Tick(dt,default,default);
         Check(sim.state.phase==3 && sim.state.ringouts.Count==1,"final stock creates a knockout burst");
         float finishedTime=sim.state.time;
-        Wait(sim,45);
+        Wait(sim,24);
+        Check(sim.state.ringouts.Count==1 && sim.state.ringouts[0].age<.2f,"final knockout slows the burst");
+        Wait(sim,120);
         Check(sim.state.ringouts.Count==0 && sim.state.time==finishedTime,"knockout effect expires even after match ends");
         sim=Fresh(); sim.state.players[0].x=30; sim.Tick(dt,default,default);
         var returning=sim.state.players[0];

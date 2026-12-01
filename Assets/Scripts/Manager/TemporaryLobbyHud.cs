@@ -11,8 +11,17 @@ namespace CoreBrawl
         static readonly string[] MapNames = { "BASIC" };
         static readonly string[] TeamNames = { "TEAM A", "TEAM B" };
 
+        bool poster;
+        void Awake()
+        {
+            var prefab=Resources.Load<LanCharacterSelect>("CharacterSelect/Canvas_LanCharacterSelect");
+            if(prefab==null) { Debug.LogError("LAN character selection prefab missing"); return; }
+            Instantiate(prefab); poster=true;
+        }
+
         void Update()
         {
+            if(poster) return;
             var lobby = LobbyManager.Instance;
             var keyboard = Keyboard.current;
             if (lobby == null || !lobby.IsSpawned || keyboard == null || !Application.isFocused) return;
@@ -30,6 +39,7 @@ namespace CoreBrawl
 
         void OnGUI()
         {
+            if(poster) return;
             var lobby = LobbyManager.Instance;
             if (lobby == null || !lobby.IsSpawned) return;
             bool teams = lobby.Mode.Value == MatchMode.Teams;

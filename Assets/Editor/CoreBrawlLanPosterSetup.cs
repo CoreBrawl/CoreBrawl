@@ -44,6 +44,7 @@ public static class CoreBrawlLanPosterSetup
         Card(panel, "Button_JoinGame", "Image_JoinGame", new Vector2(275, -325), new Vector2(1300, 385), mode.JoinRoom);
         Card(panel, "Button_BackToModes", "Image_Back", new Vector2(-745, -450), new Vector2(320, 106), mode.ReturnToModes);
         mode.lanStatus = Label("Text_LanStatus", panel, "같은 로컬 네트워크에서 함께 플레이하세요", new Vector2(-550, -299), new Vector2(550, 160), 30);
+        mode.lanStatus.gameObject.SetActive(false);
         mode.lanStatus.color = new Color(.06f, .05f, .04f);
         mode.lanStatus.alignment = TextAnchor.MiddleLeft;
         mode.lanStatus.fontStyle = FontStyle.Bold;
