@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    public sealed partial class TrainingRoom
+    {
+        // Positions follow the 1672 x 941 printed master so the tear and headline stay registered.
+        readonly Dictionary<string, Texture2D> posterArt = new Dictionary<string, Texture2D>();
+
+        Texture2D PosterImage(string key)
+        {
+            if (!posterArt.TryGetValue(key, out var image))
+            {
+                image = Resources.Load<Texture2D>("Victory/Poster/Image_" + key);
+                posterArt.Add(key, image);
+            }
+            return image;
+        }
+
+        void Print(string key, Rect area, ScaleMode mode = ScaleMode.StretchToFill)
+        {
+            var image = PosterImage(key);
+            if (image != null) GUI.DrawTexture(area, image, mode);
+        }
+
+        string PosterPlayer(int slot)
+        {
+            if (!IsNetwork && slot == 1) return BotEnabled ? "Com" : "Dummy";
+            return "Player" + (slot + 1);
+        }
+
+        bool PosterButton(string key, Rect area)
+        {
+            var hit = area;
+            if (area.Contains(Event.current.mousePosition))
+            {
+                area.x += 5;
+                Box(area.x + 15, area.yMax - 4, area.width - 30, 3, orange);
+            }
+            Print(key, area, ScaleMode.ScaleToFit);
+            return GUI.Button(hit, GUIContent.none, GUIStyle.none);
+        }
+
+        void DrawVictoryPoster()
+        {
+            var matrix = GUI.matrix;
+            GUI.matrix = matrix * Matrix4x4.Scale(new Vector3(1280f/1672,720f/941,1));
+            try
+            {
+                var state = Simulation.state;
+                bool draw = state.winner < 0;
+                if (draw)
+                {
+                    GUI.DrawTexture(new Rect(0,0,1672,941), resultsPaper);
+                    Print("Draw",new Rect(90,275,815,350),ScaleMode.ScaleToFit);
+                }
+                else
+                {
+                    Print("Hero",new Rect(0,0,1302,941));
+                    Texture frame = startedClip && victoryPlayer != null && victoryPlayer.texture != null
+                        ? victoryPlayer.texture : openingPose;
+                    float overlay = 1;
+                    if (startedClip && victoryPlayer != null && victoryPlayer.frameCount > 1)
+                    {
+                        float remaining = (victoryPlayer.frameCount-1f-victoryPlayer.frame) / Mathf.Max(1,victoryPlayer.frameRate);
+                        overlay = victoryPlayer.isPlaying ? Mathf.Clamp01(remaining/.36f) : 0;
+                    }
+                    else if (victoryAge > tearAt+tearDuration+1) overlay = 0;
+                    if (overlay > 0 && frame != null)
+                    {
+                        var color = GUI.color;
+                        GUI.color = new Color(color.r,color.g,color.b,color.a*overlay);
+                        GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
+                        Print("Winner",new Rect(0,0,509,236));
+                        Print("Kain",new Rect(136,698,572,243));
+                        GUI.color = color;
+                    }
+                    string tag = state.winner == 0 ? "HostMark" : "Winner"+PosterPlayer(state.winner);
+                    Print(tag,new Rect(25,744,132,128),ScaleMode.ScaleToFit);
+                }
+                Print("TornResults",new Rect(900,0,772,941));
+                int row = 0;
+                int count = 0;
+                foreach (var player in state.players) if (player.placement > 0) count++;
+                float scale = draw && count == 4 ? .75f : 1;
+                for (int place = 1; place <= state.players.Length; place++)
+                    for (int slot = 0; slot < state.players.Length; slot++)
+                    {
+                        if (slot == state.winner || state.players[slot].placement != place) continue;
+                        float y = 265 + row * 175 * scale;
+                        float left = 1170 - row * 30 * scale;
+                        Print("Rank"+place,new Rect(left,y+24*scale,150,136*scale),ScaleMode.ScaleToFit);
+                        Print("Portrait"+(2+row%3),new Rect(left+124,y,266,176*scale),ScaleMode.ScaleToFit);
+                        Print(PosterPlayer(slot),new Rect(1560,y+37*scale,96,113*scale),ScaleMode.ScaleToFit);
+                        Print("Rule",new Rect(left-24,y+176*scale,1672-left-5,10));
+                        row++;
+                    }
+                if (victoryAge < tearAt + tearDuration) return;
+                if (IsNetwork)
+                {
+                    if (PosterButton("Return",new Rect(1094,818,564,107))) networkSession.ReturnToLobby();
+                }
+                else
+                {
+                    if (PosterButton("Rematch",new Rect(980,849,225,61))) ResetTraining();
+                    if (PosterButton("Select",new Rect(1241,849,379,61))) ReturnToSelection();
+                }
+            }
+            finally { GUI.matrix = matrix; }
+        }
+    }
+}

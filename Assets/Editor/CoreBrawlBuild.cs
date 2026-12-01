@@ -89,6 +89,11 @@ public static class CoreBrawlBuild
             && ranked.state.players[2].placement==0,"draw excludes unused seats");
         check(Resources.Load<UnityEngine.Video.VideoClip>("Victory/Clip_KainVictory")!=null
             && Resources.Load<Texture2D>("Victory/Image_GameSet")!=null && Shader.Find("CoreBrawl/UI/PaperTear")!=null,"victory assets");
+        foreach (var part in new[] { "Hero", "TornResults", "Rule", "Winner", "Kain", "HostMark", "Return",
+            "Rank1", "Rank2", "Rank3", "Rank4", "Player1", "Player2", "Player3", "Player4", "Com", "Dummy",
+            "WinnerPlayer2", "WinnerPlayer3", "WinnerPlayer4", "WinnerCom", "WinnerDummy", "Portrait2",
+            "Portrait3", "Portrait4", "Draw", "Rematch", "Select" })
+            check(Resources.Load<Texture2D>("Victory/Poster/Image_" + part) != null, "victory poster " + part);
         sim.Lobby(); check(sim.state.phase==0 && !sim.state.players[0].ready,"rematch resets readiness");
         check(ArenaSimulation.Platforms(2,5).Count>ArenaSimulation.Platforms(2,7).Count,"fragile platforms disappear");
         check(ArenaSimulation.Platforms(1,0)[1].x!=ArenaSimulation.Platforms(1,2)[1].x,"moving platform changes position");
