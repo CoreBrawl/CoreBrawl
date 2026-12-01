@@ -133,18 +133,7 @@ namespace CoreBrawl
                 battleHud.Fighter(836,target,true,false,BotEnabled);
                 }
             }
-            if(state.phase==3)
-            {
-                Box(390,235,500,165,ink);
-                Text(IsNetwork?(state.winner<0?"DRAW":"P"+(state.winner+1)+" WINS"):state.winner==0 ? "훈련 종료 · P1 승리" : "훈련 종료 · COM 승리",420,260,440,26,paper,true);
-                if(IsNetwork)
-                { if(Button("RETURN TO LOBBY",420,330,440,40)) networkSession.ReturnToLobby(); }
-                else
-                {
-                    if(Button("R  다시 시작",420,330,205,40)) ResetTraining();
-                    if(Button("캐릭터 선택",640,330,220,40)) ReturnToSelection();
-                }
-            }
+            if(state.phase==3) { DrawVictory(); return; }
             battleHud?.Countdown(state.phase,state.countdown,state.time);
             if(!IsNetwork && (paused || !Application.isFocused))
             {

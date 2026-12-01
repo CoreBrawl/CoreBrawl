@@ -95,7 +95,7 @@ namespace CoreBrawl
             {
                 report.finalMatch=state;
                 if(finishedAt==0) finishedAt=age;
-                if(lobby.IsServer && age-finishedAt>1.5f) lobby.RequestLobbyRpc();
+                if(lobby.IsServer && age-finishedAt>6f) lobby.RequestLobbyRpc();
             }
         }
         void FixedUpdate()

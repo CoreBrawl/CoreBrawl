@@ -111,6 +111,7 @@ namespace CoreBrawl
         }
         public void ResetTraining()
         {
+            ResetVictory();
             swordEchoes.Clear(); echoClock = 0;
             Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true };
             Simulation.state.map = InkArenaLayout.MapId;
@@ -146,6 +147,7 @@ namespace CoreBrawl
         void Update()
         {
             if(IsNetwork) ObserveNetwork(Time.deltaTime);
+            if(InArena && Simulation.state.phase==3) UpdateVictory();
             var k = Keyboard.current;
             if (k == null || !Application.isFocused) return;
             if(IsNetwork && k.escapeKey.wasPressedThisFrame) { ConnectionManager.Instance.Leave(); return; }
@@ -238,6 +240,7 @@ namespace CoreBrawl
                 EventSystem.current.SetSelectedGameObject(previousFocus);
             Time.fixedDeltaTime = oldFixedDelta;
             if (impact != null) Destroy(impact);
+            ResetVictory();
             coreArt?.Dispose();
         }
 

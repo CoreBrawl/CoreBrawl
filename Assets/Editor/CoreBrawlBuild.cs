@@ -69,6 +69,26 @@ public static class CoreBrawlBuild
         check(!sim.state.players[0].ultimate && sim.state.shots.Count>0,"ultimate is consumed");
         sim.state.players[1].stocks=1; sim.state.players[1].x=20; sim.Tick(1f/60,default,default);
         check(sim.state.phase==3 && sim.state.winner==0,"last stock ends match");
+        check(sim.state.players[0].placement==1 && sim.state.players[1].placement==2,"duel placements");
+        var ranked = new ArenaSimulation();
+        ranked.StartMatch(4);
+        ranked.state.phase=2;
+        for(int slot=3;slot>=1;slot--)
+        {
+            ranked.state.players[slot].stocks=1;
+            ranked.state.players[slot].x=30;
+            ranked.Tick(1f/60,default,default);
+            check(ranked.state.players[slot].placement==slot+1,"four-player elimination order");
+        }
+        ranked.StartMatch(4);
+        ranked.state.phase=2;
+        ranked.state.players[2].stocks=ranked.state.players[3].stocks=0;
+        for(int slot=0;slot<2;slot++) { ranked.state.players[slot].stocks=1; ranked.state.players[slot].x=30; }
+        ranked.Tick(1f/60,default,default);
+        check(ranked.state.winner==-1 && ranked.state.players[0].placement==1 && ranked.state.players[1].placement==1
+            && ranked.state.players[2].placement==0,"draw excludes unused seats");
+        check(Resources.Load<UnityEngine.Video.VideoClip>("Victory/Clip_KainVictory")!=null
+            && Resources.Load<Texture2D>("Victory/Image_GameSet")!=null && Shader.Find("CoreBrawl/UI/PaperTear")!=null,"victory assets");
         sim.Lobby(); check(sim.state.phase==0 && !sim.state.players[0].ready,"rematch resets readiness");
         check(ArenaSimulation.Platforms(2,5).Count>ArenaSimulation.Platforms(2,7).Count,"fragile platforms disappear");
         check(ArenaSimulation.Platforms(1,0)[1].x!=ArenaSimulation.Platforms(1,2)[1].x,"moving platform changes position");

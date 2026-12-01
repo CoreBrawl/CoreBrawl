@@ -6,6 +6,7 @@ namespace CoreBrawl
 {
     [Serializable] public class Fighter
     {
+        public int placement;
         public int job, stocks = 3, face = 1, jumps;
         public float x, y, vx, vy, damage, attackCD, specialCD, dashCD, invincible, stun, animation;
         public bool ready, ultimate, grounded, respawning;
@@ -180,7 +181,7 @@ namespace CoreBrawl
         public void Tick(float dt, Controls[] inputs)
         {
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
-            if (state.phase==2 || state.phase==3) AgeRingouts(dt);
+            if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
             if (state.phase != 2) return;
             if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
@@ -215,11 +216,14 @@ namespace CoreBrawl
                     p.stocks--;
                     Event("P" + (i + 1) + " RING OUT");
                     if(p.stocks>0) Respawn(i);
-                    else { p.ultimate=false; p.action=0; p.capturedBy=-1; }
+                    else { p.placement=-1; p.ultimate=false; p.action=0; p.capturedBy=-1; }
                 }
             }
             int alive=0, survivor=-1;
             for(int i=0;i<state.players.Length;i++) if(state.players[i].stocks>0) { alive++; survivor=i; }
+            foreach(var fighter in state.players)
+                if(fighter.placement==-1) fighter.placement=alive+1;
+            if(alive==1) state.players[survivor].placement=1;
             if(alive<=1) { state.winner=survivor; state.phase=3; Event(survivor<0?"DRAW":"P"+(survivor+1)+" WINS"); }
         }
         static float SegmentDistance(float x, float y, float ax, float ay, float bx, float by)
