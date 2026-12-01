@@ -13,6 +13,7 @@ namespace CoreBrawl
         [Serializable] public class Report
         {
             public bool connected, fought, returned, passed, sawCoreOwner, sawUltimate, ownerMovement;
+            public bool heldVictoryFrame;
             public int players, maxRushHits;
             public MatchState finalMatch;
             public string error;
@@ -21,7 +22,8 @@ namespace CoreBrawl
         string path;
         int expected;
         float age, nextAction, finishedAt, returnAt;
-        bool fixture, eliminated;
+        bool fixture, eliminated, verifyVictoryFrame;
+        float victoryHoldTime;
         int pendingButtons;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -34,6 +36,7 @@ namespace CoreBrawl
         {
             var args=Environment.GetCommandLineArgs();
             path=Argument(args,"-coreReport");
+            verifyVictoryFrame=args.Contains("-verifyVictoryFrame");
             expected=int.TryParse(Argument(args,"-corePlayers"),out var count)?count:2;
         }
         static string Argument(string[] args,string flag) { int i=Array.IndexOf(args,flag); return i>=0 && i+1<args.Length?args[i+1]:""; }
@@ -95,7 +98,13 @@ namespace CoreBrawl
             {
                 report.finalMatch=state;
                 if(finishedAt==0) finishedAt=age;
-                if(lobby.IsServer && age-finishedAt>6f) lobby.RequestLobbyRpc();
+                if (verifyVictoryFrame)
+                {
+                    bool held = TrainingRoom.Instance != null && TrainingRoom.Instance.HoldingVictoryFrame;
+                    victoryHoldTime = held ? victoryHoldTime + Time.unscaledDeltaTime : 0;
+                    report.heldVictoryFrame = victoryHoldTime >= .5f;
+                }
+                if(lobby.IsServer && age-finishedAt>(verifyVictoryFrame ? 9f : 6f)) lobby.RequestLobbyRpc();
             }
         }
         void FixedUpdate()
@@ -110,7 +119,7 @@ namespace CoreBrawl
         void Finish(string error)
         {
             report.error=error;
-            report.passed=error==null && report.ownerMovement && report.connected && report.players==expected && report.fought && report.returned && report.finalMatch!=null && report.finalMatch.winner==0 && report.sawUltimate && report.maxRushHits==8;
+            report.passed=error==null && (!verifyVictoryFrame || report.heldVictoryFrame) && report.ownerMovement && report.connected && report.players==expected && report.fought && report.returned && report.finalMatch!=null && report.finalMatch.winner==0 && report.sawUltimate && report.maxRushHits==8;
             if(!string.IsNullOrEmpty(path)) File.WriteAllText(path,JsonUtility.ToJson(report,true));
             Active=false; enabled=false; Application.Quit(report.passed?0:1);
         }

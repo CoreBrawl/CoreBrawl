@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace CoreBrawl
@@ -57,25 +57,13 @@ namespace CoreBrawl
                 }
                 else
                 {
-                    Print("Hero",new Rect(0,0,1302,941));
-                    Texture frame = startedClip && victoryPlayer != null && victoryPlayer.texture != null
-                        ? victoryPlayer.texture : openingPose;
-                    float overlay = 1;
-                    if (startedClip && victoryPlayer != null && victoryPlayer.frameCount > 1)
-                    {
-                        float remaining = (victoryPlayer.frameCount-1f-victoryPlayer.frame) / Mathf.Max(1,victoryPlayer.frameRate);
-                        overlay = victoryPlayer.isPlaying ? Mathf.Clamp01(remaining/.36f) : 0;
-                    }
-                    else if (victoryAge > tearAt+tearDuration+1) overlay = 0;
-                    if (overlay > 0 && frame != null)
-                    {
-                        var color = GUI.color;
-                        GUI.color = new Color(color.r,color.g,color.b,color.a*overlay);
-                        GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
-                        Print("Winner",new Rect(0,0,509,236));
-                        Print("Kain",new Rect(136,698,572,243));
-                        GUI.color = color;
-                    }
+                    Texture frame = openingPose;
+                    if (heldVictoryFrame != null) frame = heldVictoryFrame;
+                    else if (startedClip && victoryPlayer != null && victoryPlayer.texture != null)
+                        frame = victoryPlayer.texture;
+                    if (frame != null) GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
+                    Print("Winner",new Rect(0,0,509,236));
+                    Print("Kain",new Rect(136,698,572,243));
                     string tag = state.winner == 0 ? "HostMark" : "Winner"+PosterPlayer(state.winner);
                     Print(tag,new Rect(25,744,132,128),ScaleMode.ScaleToFit);
                 }

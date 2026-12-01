@@ -10,6 +10,8 @@ namespace CoreBrawl
         float victoryAge;
         Texture2D gameSet, openingPose, resultsPaper, capturedArena;
         VideoPlayer victoryPlayer;
+        RenderTexture heldVictoryFrame;
+        internal bool HoldingVictoryFrame => heldVictoryFrame != null && heldVictoryFrame.IsCreated();
         Material victoryTear;
         Coroutine capture;
         bool attemptedCapture, startedClip;
@@ -29,6 +31,9 @@ namespace CoreBrawl
                 victoryPlayer.audioOutputMode = VideoAudioOutputMode.None;
                 victoryPlayer.renderMode = VideoRenderMode.APIOnly;
                 victoryPlayer.clip = Resources.Load<VideoClip>("Victory/Clip_KainVictory");
+                victoryPlayer.skipOnDrop = false;
+                victoryPlayer.sendFrameReadyEvents = true;
+                victoryPlayer.frameReady += HoldFinalVictoryFrame;
                 victoryPlayer.Prepare();
             }
             victoryAge += Time.unscaledDeltaTime;
@@ -43,6 +48,16 @@ namespace CoreBrawl
                 victoryPlayer.Play();
             }
             if (capturedArena != null && victoryAge >= tearAt + tearDuration) ReleaseTear();
+        }
+
+        void HoldFinalVictoryFrame(VideoPlayer player, long frame)
+        {
+            if (player.frameCount == 0 || frame < (long)player.frameCount - 1 || heldVictoryFrame != null) return;
+            var source = player.texture;
+            if (source == null) return;
+            heldVictoryFrame = new RenderTexture(source.width, source.height, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(source, heldVictoryFrame);
+            player.Pause();
         }
 
         IEnumerator CaptureArena()
@@ -71,7 +86,18 @@ namespace CoreBrawl
             if (capture != null) StopCoroutine(capture);
             capture = null;
             ReleaseTear();
-            if (victoryPlayer != null) { victoryPlayer.Stop(); Destroy(victoryPlayer); }
+            if (victoryPlayer != null)
+            {
+                victoryPlayer.frameReady -= HoldFinalVictoryFrame;
+                victoryPlayer.Stop();
+                Destroy(victoryPlayer);
+            }
+            if (heldVictoryFrame != null)
+            {
+                heldVictoryFrame.Release();
+                Destroy(heldVictoryFrame);
+                heldVictoryFrame = null;
+            }
             victoryPlayer = null;
             victoryAge = 0;
             startedClip = attemptedCapture = false;
