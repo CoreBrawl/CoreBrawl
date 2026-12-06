@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 39dbddb8912cc28459c9d73b612e7273
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 9213514413194523066
+    second: Sprite_Orin_0
+  - first:
+      213: -1858649667711698050
+    second: Sprite_Orin_1
+  - first:
+      213: 1363135908961699481
+    second: Sprite_Orin_2
+  - first:
+      213: -6747026259528162872
+    second: Sprite_Orin_3
+  - first:
+      213: -6148066964798337714
+    second: Sprite_Orin_4
+  - first:
+      213: -3524136787334245617
+    second: Sprite_Orin_5
+  - first:
+      213: -7079474443368004685
+    second: Sprite_Orin_6
+  - first:
+      213: 2853784395822344346
+    second: Sprite_Orin_7
+  - first:
+      213: -2224022336085822154
+    second: Sprite_Orin_8
+  - first:
+      213: -1605535826531555740
+    second: Sprite_Orin_9
+  - first:
+      213: -1242521653949434727
+    second: Sprite_Orin_10
+  - first:
+      213: -7999792354964051414
+    second: Sprite_Orin_11
+  - first:
+      213: -546293112077985238
+    second: Sprite_Orin_12
+  - first:
+      213: 1970645909741713219
+    second: Sprite_Orin_13
+  - first:
+      213: -2455994177789969644
+    second: Sprite_Orin_14
+  - first:
+      213: 273434853722539368
+    second: Sprite_Orin_15
+  - first:
+      213: -478956528073938746
+    second: Sprite_Orin_16
+  - first:
+      213: -8045838584799507962
+    second: Sprite_Orin_17
+  - first:
+      213: -7306376499920774304
+    second: Sprite_Orin_18
+  - first:
+      213: 7140606248336567541
+    second: Sprite_Orin_19
+  - first:
+      213: -6313484744003021167
+    second: Sprite_Orin_20
+  - first:
+      213: -2239851757933299922
+    second: Sprite_Orin_21
+  - first:
+      213: -3430197670738867527
+    second: Sprite_Orin_22
+  - first:
+      213: -3531124910593192277
+    second: Sprite_Orin_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_Orin_0
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 989
+        width: 151
+        height: 231
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab1b6632b8afcdf70800000000000000
+      internalID: 9213514413194523066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_1
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 990
+        width: 150
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7b752a89ffb436e0800000000000000
+      internalID: -1858649667711698050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_2
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 989
+        width: 150
+        height: 225
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 996cd3213e4dae210800000000000000
+      internalID: 1363135908961699481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_3
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 990
+        width: 146
+        height: 224
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c1679e3d5fbd52a0800000000000000
+      internalID: -6747026259528162872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_4
+      rect:
+        serializedVersion: 2
+        x: 1339
+        y: 999
+        width: 185
+        height: 200
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4d81eb5badadaaa0800000000000000
+      internalID: -6148066964798337714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_5
+      rect:
+        serializedVersion: 2
+        x: 1665
+        y: 999
+        width: 177
+        height: 193
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f035e0b7340c71fc0800000000000000
+      internalID: -3524136787334245617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_6
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 670
+        width: 191
+        height: 204
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b3089e9087a0cd90800000000000000
+      internalID: -7079474443368004685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_7
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 670
+        width: 195
+        height: 204
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a982b8ab9cdaa9720800000000000000
+      internalID: 2853784395822344346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_8
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 679
+        width: 200
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 635f11df77fa221e0800000000000000
+      internalID: -2224022336085822154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_9
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 679
+        width: 195
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4666c691cadf7b9e0800000000000000
+      internalID: -1605535826531555740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_10
+      rect:
+        serializedVersion: 2
+        x: 1325
+        y: 670
+        width: 195
+        height: 200
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 994fc9e832da1cee0800000000000000
+      internalID: -1242521653949434727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_11
+      rect:
+        serializedVersion: 2
+        x: 1647
+        y: 669
+        width: 188
+        height: 198
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2a6b75ec370bf090800000000000000
+      internalID: -7999792354964051414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_12
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 350
+        width: 167
+        height: 224
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2a59571f4d2b68f0800000000000000
+      internalID: -546293112077985238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_13
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 350
+        width: 204
+        height: 237
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3473b349304295b10800000000000000
+      internalID: 1970645909741713219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_14
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 350
+        width: 217
+        height: 244
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41bb666ce4e8aedd0800000000000000
+      internalID: -2455994177789969644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_15
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 349
+        width: 281
+        height: 208
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 865c75dfc8f6bc300800000000000000
+      internalID: 273434853722539368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_16
+      rect:
+        serializedVersion: 2
+        x: 1327
+        y: 349
+        width: 265
+        height: 198
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c86c4943976a59f0800000000000000
+      internalID: -478956528073938746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_17
+      rect:
+        serializedVersion: 2
+        x: 1677
+        y: 349
+        width: 201
+        height: 209
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60ac4e09f60775090800000000000000
+      internalID: -8045838584799507962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_18
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 30
+        width: 197
+        height: 205
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06bd5feb8498a9a90800000000000000
+      internalID: -7306376499920774304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_19
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 30
+        width: 197
+        height: 222
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fc2901ec87881360800000000000000
+      internalID: 7140606248336567541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_20
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 30
+        width: 201
+        height: 244
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1961ada531ff168a0800000000000000
+      internalID: -6313484744003021167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_21
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 30
+        width: 266
+        height: 196
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e27f9d281b27ae0e0800000000000000
+      internalID: -2239851757933299922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_22
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 30
+        width: 170
+        height: 208
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bacc36746d7560d0800000000000000
+      internalID: -3430197670738867527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Orin_23
+      rect:
+        serializedVersion: 2
+        x: 1648
+        y: 30
+        width: 203
+        height: 183
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bae4f8e3a9ceefec0800000000000000
+      internalID: -3531124910593192277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_Orin_0: 9213514413194523066
+      Sprite_Orin_1: -1858649667711698050
+      Sprite_Orin_10: -1242521653949434727
+      Sprite_Orin_11: -7999792354964051414
+      Sprite_Orin_12: -546293112077985238
+      Sprite_Orin_13: 1970645909741713219
+      Sprite_Orin_14: -2455994177789969644
+      Sprite_Orin_15: 273434853722539368
+      Sprite_Orin_16: -478956528073938746
+      Sprite_Orin_17: -8045838584799507962
+      Sprite_Orin_18: -7306376499920774304
+      Sprite_Orin_19: 7140606248336567541
+      Sprite_Orin_2: 1363135908961699481
+      Sprite_Orin_20: -6313484744003021167
+      Sprite_Orin_21: -2239851757933299922
+      Sprite_Orin_22: -3430197670738867527
+      Sprite_Orin_23: -3531124910593192277
+      Sprite_Orin_3: -6747026259528162872
+      Sprite_Orin_4: -6148066964798337714
+      Sprite_Orin_5: -3524136787334245617
+      Sprite_Orin_6: -7079474443368004685
+      Sprite_Orin_7: 2853784395822344346
+      Sprite_Orin_8: -2224022336085822154
+      Sprite_Orin_9: -1605535826531555740
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

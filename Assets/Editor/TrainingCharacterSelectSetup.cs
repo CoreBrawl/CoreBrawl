@@ -33,6 +33,8 @@ public static class TrainingCharacterSelectSetup
         AssetDatabase.Refresh();
         foreach (var path in Directory.GetFiles(folder,"*.png"))
         {
+            // The LAN seat badges are atlases maintained by the LAN setup.
+            if (Path.GetFileName(path) is "Image_HostBorderBadge.png" or "Image_YouBorderBadge.png") continue;
             var importer = (TextureImporter)AssetImporter.GetAtPath(path.Replace('\\','/'));
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
@@ -77,10 +79,15 @@ public static class TrainingCharacterSelectSetup
             vesperArt.gameObject.AddComponent<RectMask2D>();
             page.vesperArtwork = vesperArt.gameObject;
             Image("Image_Vesper",vesperArt,"Image_VesperIllustration",-16,-8,580,290);
+            var orinArt = Rect("Panel_OrinArtwork",p1,4,4,547,218);
+            orinArt.gameObject.AddComponent<RectMask2D>();
+            page.orinArtwork = orinArt.gameObject;
+            Image("Image_Orin",orinArt,"Image_OrinIllustration",-16,-8,580,290);
             Image("Image_Frame",p1,"Image_PlayerSlotFrame",0,0,555,226,false);
             Image("Image_Player",p1,"P1",15,12,55,62);
             page.kainName = Image("Image_Name",p1,"KAIN",373,44,165,91).gameObject;
             page.vesperName = Image("Image_VesperName",p1,"Image_VesperName",350,44,185,91).gameObject;
+            page.orinName = Image("Image_OrinName",p1,"Image_OrinName",373,44,165,91).gameObject;
             page.selecting = Image("Image_Selecting",p1,"SELECTING",354,151,182,44).gameObject;
             page.readyStamp = Image("Image_Ready",p1,"Image_ReadyStamp",397,143,140,65).gameObject;
             var com = Rect("Panel_COM",content,643,110,555,226);
@@ -97,13 +104,15 @@ public static class TrainingCharacterSelectSetup
                 Image("Image_Dots",slot,"Dots",237,85,81,25);
                 Image("Image_Unused",slot,"Unused",192,131,171,36);
             }
-            page.portraitSelected = FighterPortrait(content,"Kain",520,page.SelectKain,page.PreviewKain,page.EndPreview);
-            page.vesperPortraitSelected = FighterPortrait(content,"Vesper",650,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
+            page.portraitSelected = FighterPortrait(content,"Kain",455,page.SelectKain,page.PreviewKain,page.EndPreview);
+            page.vesperPortraitSelected = FighterPortrait(content,"Vesper",585,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
+            page.orinPortraitSelected = FighterPortrait(content,"Orin",715,page.SelectOrin,page.PreviewOrin,page.EndOrinPreview);
             Button("Button_Back",content,"Image_BackButton",18,613,222,74,page.Back);
             page.startButton = Button("Button_Start",content,"Image_StartMatchButton",1010,604,250,80,page.StartTraining);
             page.startEnabled = Sprite("Image_StartMatchButton"); page.startDisabled = Sprite("Image_StartMatchDisabled");
             page.kainName.SetActive(false); page.readyStamp.SetActive(false); page.kainArtwork.SetActive(false); page.portraitSelected.SetActive(false);
             page.vesperArtwork.SetActive(false); page.vesperName.SetActive(false); page.vesperPortraitSelected.SetActive(false);
+            page.orinArtwork.SetActive(false); page.orinName.SetActive(false); page.orinPortraitSelected.SetActive(false);
             page.startButton.interactable=false; page.startButton.image.sprite=page.startDisabled;
             PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
         }
@@ -333,6 +342,17 @@ public static class TrainingCharacterSelectSetup
             if(room.SelectedJob!=ArenaSimulation.VesperJob || !page.startButton.interactable
                 || !page.vesperArtwork.activeSelf || !page.vesperPortraitSelected.activeSelf || !page.readyStamp.activeSelf)
                 throw new Exception("Returning from training dropped Vesper selection.");
+            var orinTile = page.transform.Find("Panel_Content/Button_Orin")?.GetComponent<Button>();
+            if (orinTile == null || orinTile.onClick.GetPersistentMethodName(0) != nameof(TrainingCharacterSelect.SelectOrin))
+                throw new Exception("Orin portrait is not bound to selection.");
+            if (Application.isPlaying) orinTile.onClick.Invoke();
+            else page.SelectOrin();
+            if (!room.SelectionReady || !page.orinArtwork.activeSelf || !page.orinName.activeSelf
+                || !page.orinPortraitSelected.activeSelf || page.vesperPortraitSelected.activeSelf)
+                throw new Exception("Orin did not take the selection slot from Vesper.");
+            page.StartTraining();
+            if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.OrinJob)
+                throw new Exception("Orin did not enter local training.");
             UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
             if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))
                 throw new Exception("Closing training did not restore the mode screen and its buttons.");

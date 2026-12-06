@@ -26,7 +26,7 @@ namespace CoreBrawl
             if(echoClock<.025f) return;
             echoClock=0;
             foreach(var p in Simulation.state.players)
-                if(p.job!=ArenaSimulation.VesperJob && p.action==ArenaSimulation.DodgeAction)
+                if(p.job==0 && p.action==ArenaSimulation.DodgeAction)
                     swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,frame=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.actionAge,animation=sprite.Animation(p)});
         }
 

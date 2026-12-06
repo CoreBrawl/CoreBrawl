@@ -15,9 +15,10 @@ namespace CoreBrawl
             return target.stocks > 0 && !target.respawning && target.vesperMark > 0 ? target : null;
         }
 
-        void MoveVesper(int slot, Controls input, float dt)
+        void MoveTrainingFighter(int slot, Controls input, float dt)
         {
             var p = state.players[slot];
+            bool orin = p.job == OrinJob;
             int pressed = input.buttons & ~p.previous;
             p.previous = input.buttons;
             p.attackCD -= dt;
@@ -31,42 +32,16 @@ namespace CoreBrawl
 
             if (p.action == 0 && p.stun <= 0 && !p.shielding)
             {
-                p.vx = Mathf.MoveTowards(p.vx,input.move*9,dt*(p.grounded ? 62 : 30));
+                float speed = orin ? 6.4f : 9;
+                p.vx = Mathf.MoveTowards(p.vx,input.move*speed,dt*(p.grounded ? 62 : 30));
                 if (input.move != 0) p.face = input.move > 0 ? 1 : -1;
-                var marked = MarkedOpponent(slot);
-                if ((pressed & Ultimate) != 0 && p.ultimate)
-                {
-                    BeginWarrior(p,CrossSealAction);
-                    p.ultimate = false;
-                    p.ultimateConnected = marked != null && Vector2.Distance(new Vector2(p.x,p.y),new Vector2(marked.x,marked.y)) <= StepReach;
-                    p.ultimateX = p.ultimateConnected ? marked.x : p.x+p.face*2.4f;
-                    p.ultimateY = p.ultimateConnected ? marked.y : p.y;
-                    if (p.ultimateConnected) marked.vesperMark = 0;
-                }
-                else if ((pressed & (Special | UpSmash | DownSmash)) != 0)
-                {
-                    if (marked != null && CanShadeStep(p,marked))
-                    {
-                        BeginWarrior(p,ShadeStepAction);
-                        p.invincible = Mathf.Max(p.invincible,.16f);
-                        marked.vesperMark = 0;
-                    }
-                    else if (p.specialCD <= 0)
-                    {
-                        BeginWarrior(p,MarkCastAction);
-                        p.specialCD = 4.2f;
-                    }
-                }
-                else if ((pressed & Attack) != 0 && p.attackCD <= 0)
-                {
-                    BeginWarrior(p,SlashAction);
-                    p.comboStep = 1;
-                }
-                else if ((pressed & Dash) != 0 && p.dashCD <= 0)
+                bool consumed = orin ? TryStartOrin(slot,pressed) : TryStartVesper(slot,pressed);
+                if (!consumed && (pressed & Dash) != 0 && p.dashCD <= 0)
                 {
                     BeginWarrior(p,DodgeAction);
+                    if (orin) p.vx = p.face*15;
                     p.invincible = Mathf.Max(p.invincible,.13f);
-                    p.dashCD = .75f;
+                    p.dashCD = orin ? 1 : .75f;
                 }
                 if (p.action == 0)
                 {
@@ -77,10 +52,49 @@ namespace CoreBrawl
                 }
             }
             if (p.shielding) p.vx = Mathf.MoveTowards(p.vx,0,dt*55);
-            if (p.action != 0) AdvanceVesper(slot,pressed,dt);
+            if (p.action != 0)
+            {
+                if (orin) AdvanceOrin(slot,dt);
+                else AdvanceVesper(slot,pressed,dt);
+            }
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
             if (wasGrounded && !p.grounded && p.jumps == 0) p.jumps = 1;
+        }
+
+        bool TryStartVesper(int slot,int pressed)
+        {
+            var p = state.players[slot];
+            var marked = MarkedOpponent(slot);
+            if ((pressed & Ultimate) != 0 && p.ultimate)
+            {
+                BeginWarrior(p,CrossSealAction);
+                p.ultimate = false;
+                p.ultimateConnected = marked != null && Vector2.Distance(new Vector2(p.x,p.y),new Vector2(marked.x,marked.y)) <= StepReach;
+                p.ultimateX = p.ultimateConnected ? marked.x : p.x+p.face*2.4f;
+                p.ultimateY = p.ultimateConnected ? marked.y : p.y;
+                if (p.ultimateConnected) marked.vesperMark = 0;
+                return true;
+            }
+            if ((pressed & (Special | UpSmash | DownSmash)) != 0)
+            {
+                if (marked != null && CanShadeStep(p,marked))
+                {
+                    BeginWarrior(p,ShadeStepAction);
+                    p.invincible = Mathf.Max(p.invincible,.16f);
+                    marked.vesperMark = 0;
+                }
+                else if (p.specialCD <= 0)
+                {
+                    BeginWarrior(p,MarkCastAction);
+                    p.specialCD = 4.2f;
+                }
+                return true;
+            }
+            if ((pressed & Attack) == 0 || p.attackCD > 0) return false;
+            BeginWarrior(p,SlashAction);
+            p.comboStep = 1;
+            return true;
         }
 
         static bool CanShadeStep(Fighter p,Fighter target) =>

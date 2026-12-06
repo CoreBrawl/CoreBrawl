@@ -16,9 +16,9 @@ namespace CoreBrawl
         public bool InArena { get; private set; }
         public bool WarriorSelected => SelectedJob == 0;
         public int SelectedJob { get; private set; } = -1;
-        public bool SelectionReady => InkAssetsReady && (WarriorSelected || SelectedJob == ArenaSimulation.VesperJob && VesperReady);
+        public bool SelectionReady => InkAssetsReady && (WarriorSelected || SelectedJob == ArenaSimulation.VesperJob && VesperReady || SelectedJob == ArenaSimulation.OrinJob && OrinReady);
         public bool BotEnabled { get; private set; } = true;
-        public string CurrentAnimation => InArena ? FighterSprite(Simulation.state.players[0]).Animation(Simulation.state.players[0]) : "Idle";
+        public string CurrentAnimation => InArena ? FighterAnimation(Simulation.state.players[0]) : "Idle";
 
         LanArenaSession networkSession;
         bool IsNetwork => networkSession!=null;
@@ -84,6 +84,7 @@ namespace CoreBrawl
             Instance = this;
             sprite = new WarriorSprite();
             vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
+            orinSprite = new WarriorSprite("Orin/Sprite_Orin");
             kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
             battleHud = new BattleHudArt();
             coreArt = new UltimateCoreArt();
@@ -100,6 +101,7 @@ namespace CoreBrawl
 
         public void ToggleWarriorSelection() => ToggleSelection(0);
         public void ToggleVesperSelection() { if (VesperReady) ToggleSelection(ArenaSimulation.VesperJob); }
+        public void ToggleOrinSelection() { if (OrinReady) ToggleSelection(ArenaSimulation.OrinJob); }
         void ToggleSelection(int job)
         {
             SelectedJob = SelectedJob == job ? -1 : job;
@@ -127,9 +129,9 @@ namespace CoreBrawl
             for (int i = 0; i < 2; i++)
             {
                 var p = state.players[i];
-                p.x = i == 0 ? -2 : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
+                p.x = i == 0 ? (SelectedJob == ArenaSimulation.OrinJob ? -4 : -2) : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
-            if (SelectedJob == ArenaSimulation.VesperJob) state.players[0].ultimate = true;
+            if (SelectedJob == ArenaSimulation.VesperJob || SelectedJob == ArenaSimulation.OrinJob) state.players[0].ultimate = true;
             ultimateDim=0;
             cameraZoom = cameraZoomTarget = 1;
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
@@ -143,7 +145,7 @@ namespace CoreBrawl
             if (!InArena) return;
             var p = Simulation.state.players[0];
             p.attackCD = p.specialCD = p.dashCD = 0;
-            if (!IsNetwork && p.job == ArenaSimulation.VesperJob) p.ultimate = true;
+            if (!IsNetwork && (p.job == ArenaSimulation.VesperJob || p.job == ArenaSimulation.OrinJob)) p.ultimate = true;
         }
         public void ReturnToSelection()
         {
@@ -164,6 +166,7 @@ namespace CoreBrawl
             {
                 if (k.digit1Key.wasPressedThisFrame) ToggleWarriorSelection();
                 if (k.digit2Key.wasPressedThisFrame) ToggleVesperSelection();
+                if (k.digit3Key.wasPressedThisFrame) ToggleOrinSelection();
                 return;
             }
             if (!IsNetwork && k.pKey.wasPressedThisFrame) paused = !paused;

@@ -35,6 +35,7 @@ namespace CoreBrawl
     {
         public Fighter[] players = { new Fighter(), new Fighter { face = -1 } };
         public List<Shot> shots = new List<Shot>();
+        public List<OrinZone> orinZones = new List<OrinZone>();
         public List<Pulse> pulses = new List<Pulse>();
         public List<RingoutBurst> ringouts = new List<RingoutBurst>();
         public int phase, map, winner = -1, eventId;
@@ -110,7 +111,7 @@ namespace CoreBrawl
         public void Lobby()
         {
             state.phase = 0; foreach(var player in state.players) player.ready=false;
-            state.shots.Clear(); state.pulses.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
+            state.shots.Clear(); state.pulses.Clear(); state.orinZones.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
         }
         void Event(string text) { state.notice = text; state.eventId++; }
         void Respawn(int i)
@@ -191,6 +192,7 @@ namespace CoreBrawl
             else if (state.coreHP <= 0) { state.coreTimer -= dt; if (state.coreTimer <= 0) { state.coreHP = 100; Event("CORE ONLINE  /  LAST HIT CLAIMS IT"); } }
             for(int i=0;i<state.players.Length;i++)
                 if(state.players[i].stocks>0) Move(i,i<inputs.Length?inputs[i]:default,dt);
+            if (state.orinZones.Count != 0) TickOrinZones(dt);
             for (int n = state.shots.Count - 1; n >= 0; n--)
             {
                 var s = state.shots[n]; float ox = s.x, oy = s.y;
@@ -252,7 +254,7 @@ namespace CoreBrawl
                 if(p.invincible<=0) p.respawning=false;
                 return;
             }
-            if (training && p.job == VesperJob) { MoveVesper(i,c,dt); return; }
+            if (training && (p.job == VesperJob || p.job == OrinJob)) { MoveTrainingFighter(i,c,dt); return; }
             p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt; p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
             int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
             if (p.action==0 && p.comboWindow>0)
