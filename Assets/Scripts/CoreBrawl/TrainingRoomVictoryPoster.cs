@@ -57,13 +57,22 @@ namespace CoreBrawl
                 }
                 else
                 {
-                    Texture frame = openingPose;
-                    if (heldVictoryFrame != null) frame = heldVictoryFrame;
-                    else if (startedClip && victoryPlayer != null && victoryPlayer.texture != null)
-                        frame = victoryPlayer.texture;
-                    if (frame != null) GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
+                    if (state.players[state.winner].job == ArenaSimulation.VesperJob)
+                    {
+                        GUI.DrawTexture(new Rect(0,0,1672,941),resultsPaper);
+                        vesperSprite.Draw(515,715,970,1,"Idle",0,Color.white);
+                        Text("VESPER",135,744,690,102,ink,true);
+                    }
+                    else
+                    {
+                        Texture frame = openingPose;
+                        if (heldVictoryFrame != null) frame = heldVictoryFrame;
+                        else if (startedClip && victoryPlayer != null && victoryPlayer.texture != null)
+                            frame = victoryPlayer.texture;
+                        if (frame != null) GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
+                        Print("Kain",new Rect(136,698,572,243));
+                    }
                     Print("Winner",new Rect(0,0,509,236));
-                    Print("Kain",new Rect(136,698,572,243));
                     string tag = state.winner == 0 ? "HostMark" : "Winner"+PosterPlayer(state.winner);
                     Print(tag,new Rect(25,744,132,128),ScaleMode.ScaleToFit);
                 }

@@ -1,0 +1,112 @@
+using System;
+using CoreBrawl;
+using UnityEditor;
+using UnityEngine;
+
+public static class VesperTrainingChecks
+{
+    const float Dt = 1f/60;
+    static void Check(bool passed,string context)
+    {
+        if (!passed) throw new Exception("Vesper training: "+context);
+    }
+    static ArenaSimulation Match(float distance)
+    {
+        var sim = new ArenaSimulation { training = true, kainCombat = true };
+        sim.state.map = InkArenaLayout.MapId;
+        sim.state.players[0].job = ArenaSimulation.VesperJob;
+        sim.StartMatch();
+        sim.state.phase = 2;
+        sim.state.coreTimer = 999;
+        for (int i=0;i<2;i++)
+        {
+            var fighter = sim.state.players[i];
+            fighter.x = i*distance;
+            fighter.y = -1.35f;
+            fighter.grounded = true;
+            fighter.invincible = 0;
+        }
+        return sim;
+    }
+    static void Frames(ArenaSimulation sim,int count,int player=0,int other=0)
+    {
+        for (int i=0;i<count;i++) sim.Tick(Dt,new Controls(0,player),new Controls(0,other));
+    }
+    [MenuItem("Core Brawl/Check Vesper Training")]
+    public static void RunChecks()
+    {
+        var art = new WarriorSprite("Vesper/Sprite_Vesper");
+        Check(art.IsValid && art.FrameAt("Slash",.101f,false)==14,"Aseprite export and contact frame");
+        var sim = Match(1);
+        var opponent = sim.state.players[1];
+        Frames(sim,1,ArenaSimulation.Attack);
+        Frames(sim,6);
+        Frames(sim,1,ArenaSimulation.Attack);
+        Frames(sim,28);
+        Check(opponent.damage==18,"two taps link for 7 + 11 on one opponent");
+
+        sim = Match(3);
+        var player = sim.state.players[0];
+        opponent = sim.state.players[1];
+        Frames(sim,1,ArenaSimulation.Special);
+        Frames(sim,21);
+        Check(opponent.vesperMark>0 && opponent.damage==5,"a landed dagger marks its victim");
+        Frames(sim,1,ArenaSimulation.Special);
+        Frames(sim,9);
+        Check(player.x>opponent.x && player.face==-1 && opponent.vesperMark==0 && opponent.damage==19,
+            "recast crosses behind, faces back, consumes the mark and hits once");
+
+        sim = Match(4);
+        player = sim.state.players[0];
+        opponent = sim.state.players[1];
+        player.ultimate = true;
+        opponent.vesperMark = 2;
+        Frames(sim,1,ArenaSimulation.Ultimate);
+        Frames(sim,8);
+        Check(!player.ultimate && opponent.vesperMark==0 && opponent.damage==0,"seal telegraphs before the strike");
+        Frames(sim,18);
+        Check(opponent.damage==40,"marked target takes the empowered seal once");
+
+        sim = Match(4);
+        player = sim.state.players[0];
+        opponent = sim.state.players[1];
+        player.ultimate=true;
+        opponent.vesperMark=2;
+        Frames(sim,1,ArenaSimulation.Ultimate);
+        opponent.x=8;
+        Frames(sim,35);
+        Check(opponent.damage==0,"enemy can dodge the fixed seal");
+
+        sim=Match(3);
+        opponent=sim.state.players[1];
+        Frames(sim,1,ArenaSimulation.Special,ArenaSimulation.Shield);
+        Frames(sim,30,0,ArenaSimulation.Shield);
+        Check(opponent.damage==0 && opponent.vesperMark==0,"shield blocks marking");
+
+        sim=Match(8);
+        player=sim.state.players[0];
+        opponent=sim.state.players[1];
+        opponent.vesperMark=.1f;
+        player.specialCD=3;
+        Frames(sim,1,ArenaSimulation.Special);
+        Frames(sim,8);
+        Check(opponent.vesperMark==0 && player.x==0,"distant mark cannot be used to teleport, and expires");
+        Debug.Log("Core Brawl: Vesper combat and art checks passed.");
+    }
+
+    public static void PrepareAndBuild()
+    {
+        AssetDatabase.Refresh();
+        var importer = (TextureImporter)AssetImporter.GetAtPath("Assets/Resources/Vesper/Sprite_Vesper.png");
+        importer.textureType = TextureImporterType.Default;
+        importer.npotScale = TextureImporterNPOTScale.None;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.mipmapEnabled = false;
+        importer.alphaIsTransparency = true;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.maxTextureSize = 2048;
+        importer.SaveAndReimport();
+        CoreBrawlBuild.BuildAt("Builds/Vesper");
+    }
+}

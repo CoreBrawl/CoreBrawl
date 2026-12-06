@@ -23,6 +23,14 @@ namespace CoreBrawl
             if (data != null) sheet = JsonUtility.FromJson<Sheet>(data.text);
         }
 
+        public Sprite CreatePortrait()
+        {
+            if (!IsValid) return null;
+            var frame = sheet.frames[0].frame;
+            return Sprite.Create(texture,new Rect(frame.x,texture.height-frame.y-frame.h,frame.w,frame.h),
+                new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);
+        }
+
         public int FrameAt(string animation, float elapsed, bool loop)
         {
             if (!IsValid) return 0;

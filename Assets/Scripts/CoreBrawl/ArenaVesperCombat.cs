@@ -1,0 +1,160 @@
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    public partial class ArenaSimulation
+    {
+        public const int VesperJob = 4, MarkBladeStyle = 7, ShadeTrailStyle = 8;
+        public const int MarkCastAction = 7, ShadeStepAction = 8, CrossSealAction = 9;
+        public const float MarkDuration = 3f, SealContact = .28f, BasicReach = 1.7f;
+        const float StepReach = 7f;
+
+        Fighter MarkedOpponent(int slot)
+        {
+            var target = state.players[1-slot];
+            return target.stocks > 0 && !target.respawning && target.vesperMark > 0 ? target : null;
+        }
+
+        void MoveVesper(int slot, Controls input, float dt)
+        {
+            var p = state.players[slot];
+            int pressed = input.buttons & ~p.previous;
+            p.previous = input.buttons;
+            p.attackCD -= dt;
+            p.specialCD -= dt;
+            p.dashCD -= dt;
+            p.invincible -= dt;
+            p.stun -= dt;
+            p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
+            if (p.capturedBy >= 0) { p.vx = p.vy = 0; p.shielding = false; return; }
+            p.shielding = p.action == 0 && p.stun <= 0 && p.grounded && (input.buttons & Shield) != 0;
+
+            if (p.action == 0 && p.stun <= 0 && !p.shielding)
+            {
+                p.vx = Mathf.MoveTowards(p.vx,input.move*9,dt*(p.grounded ? 62 : 30));
+                if (input.move != 0) p.face = input.move > 0 ? 1 : -1;
+                var marked = MarkedOpponent(slot);
+                if ((pressed & Ultimate) != 0 && p.ultimate)
+                {
+                    BeginWarrior(p,CrossSealAction);
+                    p.ultimate = false;
+                    p.ultimateConnected = marked != null && Vector2.Distance(new Vector2(p.x,p.y),new Vector2(marked.x,marked.y)) <= StepReach;
+                    p.ultimateX = p.ultimateConnected ? marked.x : p.x+p.face*2.4f;
+                    p.ultimateY = p.ultimateConnected ? marked.y : p.y;
+                    if (p.ultimateConnected) marked.vesperMark = 0;
+                }
+                else if ((pressed & (Special | UpSmash | DownSmash)) != 0)
+                {
+                    if (marked != null && CanShadeStep(p,marked))
+                    {
+                        BeginWarrior(p,ShadeStepAction);
+                        p.invincible = Mathf.Max(p.invincible,.16f);
+                        marked.vesperMark = 0;
+                    }
+                    else if (p.specialCD <= 0)
+                    {
+                        BeginWarrior(p,MarkCastAction);
+                        p.specialCD = 4.2f;
+                    }
+                }
+                else if ((pressed & Attack) != 0 && p.attackCD <= 0)
+                {
+                    BeginWarrior(p,SlashAction);
+                    p.comboStep = 1;
+                }
+                else if ((pressed & Dash) != 0 && p.dashCD <= 0)
+                {
+                    BeginWarrior(p,DodgeAction);
+                    p.invincible = Mathf.Max(p.invincible,.13f);
+                    p.dashCD = .75f;
+                }
+                if (p.action == 0)
+                {
+                    if ((pressed & Jump) != 0 && p.jumps < 2)
+                    { p.vy = 11.8f; p.jumps++; p.grounded = false; }
+                    else if ((input.buttons & Drop) != 0 && p.grounded && p.y-.65f > -1.9f)
+                    { p.dropTimer = .23f; p.y -= .2f; p.vy = -2; p.grounded = false; p.jumps = 1; }
+                }
+            }
+            if (p.shielding) p.vx = Mathf.MoveTowards(p.vx,0,dt*55);
+            if (p.action != 0) AdvanceVesper(slot,pressed,dt);
+            bool wasGrounded = p.grounded;
+            ApplyGravity(p,dt);
+            if (wasGrounded && !p.grounded && p.jumps == 0) p.jumps = 1;
+        }
+
+        static bool CanShadeStep(Fighter p,Fighter target) =>
+            Mathf.Abs(target.x-p.x) <= StepReach && Mathf.Abs(target.y-p.y) < 1.25f;
+
+        void AdvanceVesper(int slot,int pressed,float dt)
+        {
+            var p = state.players[slot];
+            var opponent = state.players[1-slot];
+            p.actionAge += dt;
+            float duration;
+            switch (p.action)
+            {
+                case SlashAction:
+                    duration = p.comboStep == 1 ? .25f : .34f;
+                    if ((pressed & Attack) != 0 && p.comboStep == 1 && p.actionAge > .055f) p.comboQueued = true;
+                    if (!p.actionHit && p.actionAge >= .1f)
+                    {
+                        p.actionHit = true;
+                        Melee(slot,BasicReach,p.comboStep == 1 ? 7 : 11,p.comboStep == 1 ? 3 : 5);
+                    }
+                    if (p.actionAge >= duration && p.comboQueued)
+                    {
+                        p.comboStep = 2;
+                        p.comboQueued = p.actionHit = false;
+                        p.actionAge = 0;
+                        return;
+                    }
+                    break;
+                case MarkCastAction:
+                    duration = .29f;
+                    if (!p.actionHit && p.actionAge >= .10f)
+                    {
+                        p.actionHit = true;
+                        Projectile(slot,p.x+p.face*.65f,p.y,p.face*18,0,.22f,5,2,MarkBladeStyle);
+                        state.shots[state.shots.Count-1].life = .42f;
+                    }
+                    break;
+                case ShadeStepAction:
+                    duration = .26f;
+                    if (!p.actionHit && p.actionAge >= .08f)
+                    {
+                        p.actionHit = true;
+                        if (opponent.stocks <= 0 || opponent.respawning || !CanShadeStep(p,opponent)) break;
+                        float edge = Platforms(state.map,state.time)[0].w*.5f-.15f;
+                        int direction = opponent.x >= p.x ? 1 : -1;
+                        Flash(p.x,p.y,1,ShadeTrailStyle);
+                        p.x = Mathf.Clamp(opponent.x+direction*.9f,-edge,edge);
+                        p.face = opponent.x >= p.x ? 1 : -1;
+                        Flash(p.x,p.y,1,ShadeTrailStyle);
+                        Hit(slot,1-slot,14,5,p.face);
+                    }
+                    break;
+                case CrossSealAction:
+                    duration = .56f;
+                    if (!p.actionHit && p.actionAge >= SealContact)
+                    {
+                        p.actionHit = true;
+                        float radius = p.ultimateConnected ? 2.6f : 2.15f;
+                        float distance = Vector2.Distance(new Vector2(p.ultimateX,p.ultimateY),new Vector2(opponent.x,opponent.y));
+                        if (distance <= radius) Hit(slot,1-slot,p.ultimateConnected ? 40 : 32,10,p.face);
+                        Flash(p.ultimateX,p.ultimateY,radius,ShadeTrailStyle);
+                    }
+                    break;
+                default:
+                    duration = .14f;
+                    break;
+            }
+            if (p.actionAge < duration) return;
+            if (p.action == SlashAction) p.attackCD = .07f;
+            p.action = 0;
+            p.actionAge = 0;
+            p.vx *= .3f;
+            ClearCombo(p);
+        }
+    }
+}

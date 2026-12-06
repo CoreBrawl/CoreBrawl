@@ -14,9 +14,11 @@ namespace CoreBrawl
         public static TrainingRoom Instance { get; private set; }
         public ArenaSimulation Simulation { get; private set; }
         public bool InArena { get; private set; }
-        public bool WarriorSelected { get; private set; }
+        public bool WarriorSelected => SelectedJob == 0;
+        public int SelectedJob { get; private set; } = -1;
+        public bool SelectionReady => InkAssetsReady && (WarriorSelected || SelectedJob == ArenaSimulation.VesperJob && VesperReady);
         public bool BotEnabled { get; private set; } = true;
-        public string CurrentAnimation => InArena ? sprite.Animation(Simulation.state.players[0]) : "Idle";
+        public string CurrentAnimation => InArena ? FighterSprite(Simulation.state.players[0]).Animation(Simulation.state.players[0]) : "Idle";
 
         LanArenaSession networkSession;
         bool IsNetwork => networkSession!=null;
@@ -81,6 +83,7 @@ namespace CoreBrawl
         {
             Instance = this;
             sprite = new WarriorSprite();
+            vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
             kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
             battleHud = new BattleHudArt();
             coreArt = new UltimateCoreArt();
@@ -95,17 +98,19 @@ namespace CoreBrawl
             impact.SetData(samples, 0);
         }
 
-        public void ToggleWarriorSelection()
+        public void ToggleWarriorSelection() => ToggleSelection(0);
+        public void ToggleVesperSelection() { if (VesperReady) ToggleSelection(ArenaSimulation.VesperJob); }
+        void ToggleSelection(int job)
         {
-            WarriorSelected = !WarriorSelected;
+            SelectedJob = SelectedJob == job ? -1 : job;
             if (selection == null) return;
             selection.Refresh();
             // Submit must target START MATCH after confirmation, not toggle the portrait again.
-            if (WarriorSelected) selection.startButton.Select();
+            if (SelectionReady) selection.startButton.Select();
         }
         public void EnterRoom()
         {
-            if (!WarriorSelected || !InkAssetsReady) return;
+            if (!SelectionReady) return;
             InArena = true; paused = false; ResetTraining();
             if (selection != null) selection.gameObject.SetActive(false);
         }
@@ -115,6 +120,7 @@ namespace CoreBrawl
             swordEchoes.Clear(); echoClock = 0;
             Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true };
             Simulation.state.map = InkArenaLayout.MapId;
+            Simulation.state.players[0].job = SelectedJob < 0 ? 0 : SelectedJob;
             Simulation.StartMatch();
             var state = Simulation.state;
             state.notice = "GET READY";
@@ -123,6 +129,7 @@ namespace CoreBrawl
                 var p = state.players[i];
                 p.x = i == 0 ? -2 : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
+            if (SelectedJob == ArenaSimulation.VesperJob) state.players[0].ultimate = true;
             ultimateDim=0;
             cameraZoom = cameraZoomTarget = 1;
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
@@ -136,11 +143,12 @@ namespace CoreBrawl
             if (!InArena) return;
             var p = Simulation.state.players[0];
             p.attackCD = p.specialCD = p.dashCD = 0;
+            if (!IsNetwork && p.job == ArenaSimulation.VesperJob) p.ultimate = true;
         }
         public void ReturnToSelection()
         {
             InArena = false; paused = false; bufferedButtons = 0;
-            if (selection != null) { selection.gameObject.SetActive(true); selection.Refresh(); if (WarriorSelected) selection.startButton.Select(); }
+            if (selection != null) { selection.gameObject.SetActive(true); selection.Refresh(); if (SelectionReady) selection.startButton.Select(); }
         }
         public void Close() { if (Instance == this) Instance = null; Destroy(gameObject); }
 
@@ -155,6 +163,7 @@ namespace CoreBrawl
             if (!InArena)
             {
                 if (k.digit1Key.wasPressedThisFrame) ToggleWarriorSelection();
+                if (k.digit2Key.wasPressedThisFrame) ToggleVesperSelection();
                 return;
             }
             if (!IsNetwork && k.pKey.wasPressedThisFrame) paused = !paused;

@@ -293,6 +293,18 @@ public static class TrainingCharacterSelectSetup
                 throw new Exception("Return did not restore the selection screen and readiness.");
             if(Application.isPlaying && eventSystem.currentSelectedGameObject!=page.startButton.gameObject)
                 throw new Exception("Return did not restore START MATCH keyboard focus.");
+            var vesperTile = page.transform.Find("Panel_Content/Button_Vesper")?.GetComponent<Button>();
+            if(vesperTile==null) throw new Exception("Vesper is missing from the training roster.");
+            vesperTile.onClick.Invoke();
+            if(!room.SelectionReady || room.WarriorSelected || !page.startButton.interactable)
+                throw new Exception("Vesper selection did not replace Kain.");
+            page.StartTraining();
+            if(!room.InArena || room.Simulation.state.players[0].job!=ArenaSimulation.VesperJob
+                || room.Simulation.state.players[1].job!=0)
+                throw new Exception("Training did not start with Vesper versus Kain.");
+            room.ReturnToSelection();
+            if(room.SelectedJob!=ArenaSimulation.VesperJob || !page.startButton.interactable)
+                throw new Exception("Returning from training dropped Vesper selection.");
             UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
             if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))
                 throw new Exception("Closing training did not restore the mode screen and its buttons.");
