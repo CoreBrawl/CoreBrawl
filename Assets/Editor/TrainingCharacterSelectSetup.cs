@@ -73,9 +73,14 @@ public static class TrainingCharacterSelectSetup
             page.kainArtwork = art.gameObject;
             // Cover the panel at the original 2:1 ratio; clip the printed source border.
             Image("Image_Kain",art,"Image_KainIllustration",-16,-24,580,290);
+            var vesperArt = Rect("Panel_VesperArtwork",p1,4,4,547,218);
+            vesperArt.gameObject.AddComponent<RectMask2D>();
+            page.vesperArtwork = vesperArt.gameObject;
+            Image("Image_Vesper",vesperArt,"Image_VesperIllustration",-16,-8,580,290);
             Image("Image_Frame",p1,"Image_PlayerSlotFrame",0,0,555,226,false);
             Image("Image_Player",p1,"P1",15,12,55,62);
             page.kainName = Image("Image_Name",p1,"KAIN",373,44,165,91).gameObject;
+            page.vesperName = Image("Image_VesperName",p1,"Image_VesperName",350,44,185,91).gameObject;
             page.selecting = Image("Image_Selecting",p1,"SELECTING",354,151,182,44).gameObject;
             page.readyStamp = Image("Image_Ready",p1,"Image_ReadyStamp",397,143,140,65).gameObject;
             var com = Rect("Panel_COM",content,643,110,555,226);
@@ -92,18 +97,13 @@ public static class TrainingCharacterSelectSetup
                 Image("Image_Dots",slot,"Dots",237,85,81,25);
                 Image("Image_Unused",slot,"Unused",192,131,171,36);
             }
-            var portrait = Button("Button_Kain",content,"Image_KainPortrait",585,570,110,110,page.SelectKain);
-            Image("Image_PortraitFrame",portrait.transform,"Image_PortraitFrame",0,0,110,110);
-            page.portraitSelected = Image("Image_Selected",portrait.transform,"Image_PortraitSelected",-4,-4,118,134).gameObject;
-            var trigger = portrait.gameObject.AddComponent<EventTrigger>();
-            AddTrigger(trigger,EventTriggerType.PointerEnter,page.PreviewKain);
-            AddTrigger(trigger,EventTriggerType.PointerExit,page.EndPreview);
-            AddTrigger(trigger,EventTriggerType.Select,page.PreviewKain);
-            AddTrigger(trigger,EventTriggerType.Deselect,page.EndPreview);
+            page.portraitSelected = FighterPortrait(content,"Kain",520,page.SelectKain,page.PreviewKain,page.EndPreview);
+            page.vesperPortraitSelected = FighterPortrait(content,"Vesper",650,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
             Button("Button_Back",content,"Image_BackButton",18,613,222,74,page.Back);
             page.startButton = Button("Button_Start",content,"Image_StartMatchButton",1010,604,250,80,page.StartTraining);
             page.startEnabled = Sprite("Image_StartMatchButton"); page.startDisabled = Sprite("Image_StartMatchDisabled");
             page.kainName.SetActive(false); page.readyStamp.SetActive(false); page.kainArtwork.SetActive(false); page.portraitSelected.SetActive(false);
+            page.vesperArtwork.SetActive(false); page.vesperName.SetActive(false); page.vesperPortraitSelected.SetActive(false);
             page.startButton.interactable=false; page.startButton.image.sprite=page.startDisabled;
             PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
         }
@@ -111,6 +111,19 @@ public static class TrainingCharacterSelectSetup
         RunChecks();
         AssetDatabase.SaveAssets();
     }
+    static GameObject FighterPortrait(Transform content,string fighter,float x,UnityAction select,UnityAction preview,UnityAction endPreview)
+    {
+        var portrait = Button("Button_"+fighter,content,"Image_"+fighter+"Portrait",x,570,110,110,select);
+        Image("Image_PortraitFrame",portrait.transform,"Image_PortraitFrame",0,0,110,110);
+        var border = Image("Image_Selected",portrait.transform,"Image_PortraitSelected",-4,-4,118,134);
+        var trigger = portrait.gameObject.AddComponent<EventTrigger>();
+        AddTrigger(trigger,EventTriggerType.PointerEnter,preview);
+        AddTrigger(trigger,EventTriggerType.PointerExit,endPreview);
+        AddTrigger(trigger,EventTriggerType.Select,preview);
+        AddTrigger(trigger,EventTriggerType.Deselect,endPreview);
+        return border.gameObject;
+    }
+
     static void AddTrigger(EventTrigger trigger, EventTriggerType type, UnityAction action)
     {
         var entry=new EventTrigger.Entry {eventID=type};
@@ -193,6 +206,8 @@ public static class TrainingCharacterSelectSetup
             throw new Exception("Title aspect ratio must be preserved.");
         if(prefab.kainArtwork.activeSelf || prefab.readyStamp.activeSelf || prefab.portraitSelected.activeSelf)
             throw new Exception("Selection must begin unconfirmed.");
+        if(prefab.vesperArtwork.activeSelf || prefab.vesperName.activeSelf || prefab.vesperPortraitSelected.activeSelf)
+            throw new Exception("Vesper must begin unconfirmed.");
         // Play-mode checks use the real title buttons, so hidden-screen navigation is covered.
         var owner=Application.isPlaying ? UnityEngine.Object.FindFirstObjectByType<ModeSelectionScreen>(FindObjectsInactive.Include) : null;
         GameObject root=null;
@@ -237,6 +252,13 @@ public static class TrainingCharacterSelectSetup
             page.StartTraining(); if(room.InArena) throw new Exception("Unselected player started training.");
             page.PreviewKain(); if(!page.kainArtwork.activeSelf || !page.kainName.activeSelf || page.readyStamp.activeSelf || page.selecting.activeSelf) throw new Exception("Hover state is invalid.");
             page.EndPreview(); if(page.kainArtwork.activeSelf || page.kainName.activeSelf || !page.selecting.activeSelf) throw new Exception("Preview did not clear.");
+            page.PreviewVesper();
+            if(!page.vesperArtwork.activeSelf || !page.vesperName.activeSelf || page.kainArtwork.activeSelf
+                || page.readyStamp.activeSelf || page.vesperPortraitSelected.activeSelf || page.selecting.activeSelf)
+                throw new Exception("Vesper hover must show the poster without confirming.");
+            page.EndVesperPreview();
+            if(page.vesperArtwork.activeSelf || page.vesperName.activeSelf || !page.selecting.activeSelf)
+                throw new Exception("Vesper hover did not clear.");
             page.SelectKain();
             if(!page.startButton.interactable || !page.readyStamp.activeSelf || !page.kainName.activeSelf || page.selecting.activeSelf) throw new Exception("Confirmed selection did not become ready.");
             page.PreviewKain(); page.SelectKain();
@@ -295,15 +317,21 @@ public static class TrainingCharacterSelectSetup
                 throw new Exception("Return did not restore START MATCH keyboard focus.");
             var vesperTile = page.transform.Find("Panel_Content/Button_Vesper")?.GetComponent<Button>();
             if(vesperTile==null) throw new Exception("Vesper is missing from the training roster.");
-            vesperTile.onClick.Invoke();
-            if(!room.SelectionReady || room.WarriorSelected || !page.startButton.interactable)
+            if (vesperTile.onClick.GetPersistentMethodName(0) != nameof(TrainingCharacterSelect.SelectVesper))
+                throw new Exception("Vesper portrait is not bound to selection.");
+            if (Application.isPlaying) vesperTile.onClick.Invoke();
+            else page.SelectVesper();
+            if(!room.SelectionReady || room.WarriorSelected || !page.startButton.interactable
+                || !page.vesperArtwork.activeSelf || !page.vesperName.activeSelf || !page.vesperPortraitSelected.activeSelf
+                || !page.readyStamp.activeSelf || page.kainArtwork.activeSelf || page.portraitSelected.activeSelf)
                 throw new Exception("Vesper selection did not replace Kain.");
             page.StartTraining();
             if(!room.InArena || room.Simulation.state.players[0].job!=ArenaSimulation.VesperJob
                 || room.Simulation.state.players[1].job!=0)
                 throw new Exception("Training did not start with Vesper versus Kain.");
             room.ReturnToSelection();
-            if(room.SelectedJob!=ArenaSimulation.VesperJob || !page.startButton.interactable)
+            if(room.SelectedJob!=ArenaSimulation.VesperJob || !page.startButton.interactable
+                || !page.vesperArtwork.activeSelf || !page.vesperPortraitSelected.activeSelf || !page.readyStamp.activeSelf)
                 throw new Exception("Returning from training dropped Vesper selection.");
             UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
             if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))

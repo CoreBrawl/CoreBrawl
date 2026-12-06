@@ -7,7 +7,6 @@ namespace CoreBrawl
         WarriorSprite vesperSprite;
         static readonly Color jade = new Color(.22f,.92f,.7f);
         public bool VesperReady => vesperSprite != null && vesperSprite.IsValid;
-        public Sprite CreateVesperPortrait() => vesperSprite.CreatePortrait();
         WarriorSprite FighterSprite(Fighter p) => p.job == ArenaSimulation.VesperJob ? vesperSprite : sprite;
 
         void DrawVesperFighter(Fighter p,Vector2 pos,Color tint)
