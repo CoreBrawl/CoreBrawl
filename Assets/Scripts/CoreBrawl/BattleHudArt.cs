@@ -11,9 +11,13 @@ namespace CoreBrawl
         readonly Sprite[] labels = Resources.LoadAll<Sprite>("CharacterSelect/Image_LabelAtlas");
         readonly Texture2D plate = Resources.Load<Texture2D>("BattleHud/Image_KainHud");
         readonly Texture2D opponentPlate = Resources.Load<Texture2D>("BattleHud/Image_KainHudCOM");
+        readonly Texture2D vesperPlate = Resources.Load<Texture2D>("BattleHud/Image_VesperHud");
+        readonly Sprite vesperName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_VesperName"),"Image_VesperName");
         readonly Texture2D countdownStamp = Resources.Load<Texture2D>("BattleHud/Image_CountdownStamp");
         readonly Texture2D brawlBanner = Resources.Load<Texture2D>("BattleHud/Image_BrawlBanner");
         public bool IsReady => numbers.Length == characters.Length && plate != null && opponentPlate != null && labels.Length > 0 && countdownStamp != null && brawlBanner != null;
+
+        public bool VesperReady => vesperPlate != null && vesperName != null;
 
         public static Vector2 CountdownPose(float age,float duration)
         {
@@ -94,6 +98,17 @@ namespace CoreBrawl
                 Draw(glyph,new Rect(x+(advance-w)*.5f,y,w,h),tint); x+=advance;
             }
         }
+        public void VesperFighter(float x,Fighter fighter)
+        {
+            if (!VesperReady) return;
+            GUI.DrawTexture(new Rect(x,550,420,140),vesperPlate,ScaleMode.StretchToFill,true);
+            Paper(new Rect(x+130,545,66,33));
+            Label("P1",new Rect(x+140,549,24,25));
+            Number(Damage(fighter.damage),new Rect(x+142,597,128,36),new Color(.34f,1f,.78f));
+            Draw(vesperName,new Rect(x+142,650,60,19),Color.white);
+            Number(Lives(fighter.stocks,false),new Rect(x+282,648,65,20),new Color(.08f,.07f,.06f));
+        }
+
         public void Fighter(float x,Fighter fighter,bool opponent,bool unlimited,bool botActive=true)
         {
             GUI.DrawTexture(new Rect(x,550,420,140),opponent ? opponentPlate : plate,ScaleMode.StretchToFill,true);

@@ -122,16 +122,17 @@ namespace CoreBrawl
             }
         }
 
-        void DrawVesperHud(Fighter p,Fighter target)
+        void DrawVesperHud(float x,Fighter p,Fighter target)
         {
-            Box(24,556,352,144,new Color(.05f,.11f,.10f,.96f));
-            Box(24,556,5,144,jade);
-            vesperSprite.Draw(81,688,150,1,"Idle",0,Color.white);
-            Text("VESPER",130,570,210,27,jade,true);
-            string mark=target.vesperMark>0 ? "표식 " + target.vesperMark.ToString("0.0") + "초" :
-                p.specialCD>0 ? "K " + p.specialCD.ToString("0.0") + "초" : "K 투척 준비";
-            Text(mark+"   ·   "+(p.ultimate?"I 준비":"I 코어 필요"),132,615,234,15,paper,true);
-            Text(p.damage.ToString("0")+"%   ·   STOCK "+p.stocks,132,650,230,20,paper,true);
+            if (!battleHud.VesperReady) return;
+            battleHud.VesperFighter(x,p);
+            string bladeState = target.vesperMark > 0
+                ? "K  표식 " + target.vesperMark.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture) + "초"
+                : p.specialCD > 0
+                    ? "K  " + p.specialCD.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture) + "초"
+                    : "K  투척 준비";
+            Text(bladeState,x+284,591,106,13,target.vesperMark>0 || p.specialCD<=0 ? jade : paper,true);
+            Text(p.ultimate ? "I  궁극기 준비" : "I  코어 필요",x+284,614,104,13,p.ultimate ? jade : paper,true);
         }
     }
 }

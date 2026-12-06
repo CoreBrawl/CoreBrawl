@@ -134,7 +134,7 @@ namespace CoreBrawl
                 }
                 else
                 {
-                if (me.job == ArenaSimulation.VesperJob) DrawVesperHud(me,target);
+                if (me.job == ArenaSimulation.VesperJob) DrawVesperHud(24,me,target);
                 else
                 {
                     DrawUltimatePanel(24,me,false);

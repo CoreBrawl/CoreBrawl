@@ -35,6 +35,7 @@ public static class VesperTrainingChecks
     [MenuItem("Core Brawl/Check Vesper Training")]
     public static void RunChecks()
     {
+        Check(new BattleHudArt().VesperReady,"Vesper HUD plate and printed name load");
         var art = new WarriorSprite("Vesper/Sprite_Vesper");
         Check(art.IsValid && art.FrameAt("Slash",.101f,false)==14,"Aseprite export and contact frame");
         var sim = Match(1);
