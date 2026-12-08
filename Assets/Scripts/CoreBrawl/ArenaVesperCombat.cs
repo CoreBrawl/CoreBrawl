@@ -19,6 +19,7 @@ namespace CoreBrawl
         {
             var p = state.players[slot];
             bool orin = p.job == OrinJob;
+            bool ruan = p.job == RuanJob;
             int pressed = input.buttons & ~p.previous;
             p.previous = input.buttons;
             p.attackCD -= dt;
@@ -32,14 +33,19 @@ namespace CoreBrawl
 
             if (p.action == 0 && p.stun <= 0 && !p.shielding)
             {
-                float speed = orin ? 6.4f : 9;
+                float speed = orin ? 6.4f : ruan ? 7.8f : 9;
                 p.vx = Mathf.MoveTowards(p.vx,input.move*speed,dt*(p.grounded ? 62 : 30));
                 if (input.move != 0) p.face = input.move > 0 ? 1 : -1;
-                bool consumed = orin ? TryStartOrin(slot,pressed) : TryStartVesper(slot,pressed);
+                bool consumed = p.job switch
+                {
+                    OrinJob => TryStartOrin(slot,pressed),
+                    RuanJob => TryStartRuan(slot,pressed),
+                    _ => TryStartVesper(slot,pressed)
+                };
                 if (!consumed && (pressed & Dash) != 0 && p.dashCD <= 0)
                 {
                     BeginWarrior(p,DodgeAction);
-                    if (orin) p.vx = p.face*15;
+                    if (orin || ruan) p.vx = p.face*(orin ? 15 : 18);
                     p.invincible = Mathf.Max(p.invincible,.13f);
                     p.dashCD = orin ? 1 : .75f;
                 }
@@ -55,6 +61,7 @@ namespace CoreBrawl
             if (p.action != 0)
             {
                 if (orin) AdvanceOrin(slot,dt);
+                else if (ruan) AdvanceRuan(slot,pressed,dt);
                 else AdvanceVesper(slot,pressed,dt);
             }
             bool wasGrounded = p.grounded;

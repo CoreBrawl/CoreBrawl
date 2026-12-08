@@ -83,11 +83,16 @@ public static class TrainingCharacterSelectSetup
             orinArt.gameObject.AddComponent<RectMask2D>();
             page.orinArtwork = orinArt.gameObject;
             Image("Image_Orin",orinArt,"Image_OrinIllustration",-16,-8,580,290);
+            var ruanArt = Rect("Panel_RuanArtwork",p1,4,4,547,218);
+            ruanArt.gameObject.AddComponent<RectMask2D>();
+            page.ruanArtwork = ruanArt.gameObject;
+            Image("Image_Ruan",ruanArt,"Image_RuanIllustration",-16,-8,580,290);
             Image("Image_Frame",p1,"Image_PlayerSlotFrame",0,0,555,226,false);
             Image("Image_Player",p1,"P1",15,12,55,62);
             page.kainName = Image("Image_Name",p1,"KAIN",373,44,165,91).gameObject;
             page.vesperName = Image("Image_VesperName",p1,"Image_VesperName",350,44,185,91).gameObject;
             page.orinName = Image("Image_OrinName",p1,"Image_OrinName",373,44,165,91).gameObject;
+            page.ruanName = Image("Image_RuanName",p1,"Image_RuanName",373,44,165,91).gameObject;
             page.selecting = Image("Image_Selecting",p1,"SELECTING",354,151,182,44).gameObject;
             page.readyStamp = Image("Image_Ready",p1,"Image_ReadyStamp",397,143,140,65).gameObject;
             var com = Rect("Panel_COM",content,643,110,555,226);
@@ -104,15 +109,17 @@ public static class TrainingCharacterSelectSetup
                 Image("Image_Dots",slot,"Dots",237,85,81,25);
                 Image("Image_Unused",slot,"Unused",192,131,171,36);
             }
-            page.portraitSelected = FighterPortrait(content,"Kain",455,page.SelectKain,page.PreviewKain,page.EndPreview);
-            page.vesperPortraitSelected = FighterPortrait(content,"Vesper",585,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
-            page.orinPortraitSelected = FighterPortrait(content,"Orin",715,page.SelectOrin,page.PreviewOrin,page.EndOrinPreview);
+            page.portraitSelected = FighterPortrait(content,"Kain",390,page.SelectKain,page.PreviewKain,page.EndPreview);
+            page.vesperPortraitSelected = FighterPortrait(content,"Vesper",520,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
+            page.orinPortraitSelected = FighterPortrait(content,"Orin",650,page.SelectOrin,page.PreviewOrin,page.EndOrinPreview);
+            page.ruanPortraitSelected = FighterPortrait(content,"Ruan",780,page.SelectRuan,page.PreviewRuan,page.EndRuanPreview);
             Button("Button_Back",content,"Image_BackButton",18,613,222,74,page.Back);
             page.startButton = Button("Button_Start",content,"Image_StartMatchButton",1010,604,250,80,page.StartTraining);
             page.startEnabled = Sprite("Image_StartMatchButton"); page.startDisabled = Sprite("Image_StartMatchDisabled");
             page.kainName.SetActive(false); page.readyStamp.SetActive(false); page.kainArtwork.SetActive(false); page.portraitSelected.SetActive(false);
             page.vesperArtwork.SetActive(false); page.vesperName.SetActive(false); page.vesperPortraitSelected.SetActive(false);
             page.orinArtwork.SetActive(false); page.orinName.SetActive(false); page.orinPortraitSelected.SetActive(false);
+            page.ruanArtwork.SetActive(false); page.ruanName.SetActive(false); page.ruanPortraitSelected.SetActive(false);
             page.startButton.interactable=false; page.startButton.image.sprite=page.startDisabled;
             PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
         }
@@ -353,6 +360,23 @@ public static class TrainingCharacterSelectSetup
             page.StartTraining();
             if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.OrinJob)
                 throw new Exception("Orin did not enter local training.");
+            room.ReturnToSelection();
+            page.SelectOrin();
+            page.PreviewRuan();
+            if(!page.ruanArtwork.activeSelf || page.ruanPortraitSelected.activeSelf || page.startButton.interactable)
+                throw new Exception("Ruan hover must preview the portrait without confirming.");
+            page.EndRuanPreview();
+            var ruanTile = page.transform.Find("Panel_Content/Button_Ruan")?.GetComponent<Button>();
+            if (ruanTile == null || ruanTile.onClick.GetPersistentMethodName(0) != nameof(TrainingCharacterSelect.SelectRuan))
+                throw new Exception("Ruan portrait is not bound to selection.");
+            if (Application.isPlaying) ruanTile.onClick.Invoke();
+            else page.SelectRuan();
+            if (!room.SelectionReady || !page.ruanArtwork.activeSelf || !page.ruanName.activeSelf
+                || !page.ruanPortraitSelected.activeSelf || page.orinPortraitSelected.activeSelf)
+                throw new Exception("Ruan selection did not show the poster, title and border.");
+            page.StartTraining();
+            if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.RuanJob)
+                throw new Exception("Ruan did not enter local training.");
             UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
             if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))
                 throw new Exception("Closing training did not restore the mode screen and its buttons.");

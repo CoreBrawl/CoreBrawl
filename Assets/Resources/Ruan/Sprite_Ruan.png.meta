@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: ac13af9d63ac6fb48803f321b4509f74
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4436341383607385513
+    second: Sprite_Ruan_0
+  - first:
+      213: -7824132477127039631
+    second: Sprite_Ruan_1
+  - first:
+      213: -2551476313256315539
+    second: Sprite_Ruan_2
+  - first:
+      213: 8409560868577309119
+    second: Sprite_Ruan_3
+  - first:
+      213: -5940602746916144479
+    second: Sprite_Ruan_4
+  - first:
+      213: -4816128752524486167
+    second: Sprite_Ruan_5
+  - first:
+      213: 429793971238568275
+    second: Sprite_Ruan_6
+  - first:
+      213: -963985454603409706
+    second: Sprite_Ruan_7
+  - first:
+      213: 3306236590140849948
+    second: Sprite_Ruan_8
+  - first:
+      213: 8589917793463988439
+    second: Sprite_Ruan_9
+  - first:
+      213: -8753665219195738283
+    second: Sprite_Ruan_10
+  - first:
+      213: 2994266831151554281
+    second: Sprite_Ruan_11
+  - first:
+      213: -1744456670297591320
+    second: Sprite_Ruan_12
+  - first:
+      213: -191888626191546640
+    second: Sprite_Ruan_13
+  - first:
+      213: 7363996415730824504
+    second: Sprite_Ruan_14
+  - first:
+      213: -406774742537634744
+    second: Sprite_Ruan_15
+  - first:
+      213: -1238638674286241049
+    second: Sprite_Ruan_16
+  - first:
+      213: 2123947441539207899
+    second: Sprite_Ruan_17
+  - first:
+      213: 2837218417889670138
+    second: Sprite_Ruan_18
+  - first:
+      213: 4183083822584420431
+    second: Sprite_Ruan_19
+  - first:
+      213: -7928085635681087568
+    second: Sprite_Ruan_20
+  - first:
+      213: -2583909233373081023
+    second: Sprite_Ruan_21
+  - first:
+      213: 6969862532904855464
+    second: Sprite_Ruan_22
+  - first:
+      213: 6297996078725732572
+    second: Sprite_Ruan_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_Ruan_0
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 990
+        width: 196
+        height: 237
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75287bf2403fe62c0800000000000000
+      internalID: -4436341383607385513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_1
+      rect:
+        serializedVersion: 2
+        x: 381
+        y: 990
+        width: 190
+        height: 224
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 175ee3157f81b6390800000000000000
+      internalID: -7824132477127039631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_2
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 990
+        width: 186
+        height: 205
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d65b887bfc5579cd0800000000000000
+      internalID: -2551476313256315539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_3
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 990
+        width: 183
+        height: 212
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb17390ed03c4b470800000000000000
+      internalID: 8409560868577309119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_4
+      rect:
+        serializedVersion: 2
+        x: 1335
+        y: 999
+        width: 184
+        height: 227
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1aa7a5eb64dbe8da0800000000000000
+      internalID: -5940602746916144479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_5
+      rect:
+        serializedVersion: 2
+        x: 1648
+        y: 998
+        width: 210
+        height: 237
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e99b31aa6ca92db0800000000000000
+      internalID: -4816128752524486167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_6
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 670
+        width: 208
+        height: 222
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3518746f65fe6f500800000000000000
+      internalID: 429793971238568275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_7
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 670
+        width: 212
+        height: 223
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d668b1265c3f92f0800000000000000
+      internalID: -963985454603409706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_8
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 679
+        width: 248
+        height: 213
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1f7eba59ac12ed20800000000000000
+      internalID: 3306236590140849948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_9
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 670
+        width: 198
+        height: 223
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d07a39c8b4853770800000000000000
+      internalID: 8589917793463988439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_10
+      rect:
+        serializedVersion: 2
+        x: 1329
+        y: 670
+        width: 184
+        height: 222
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 557652facdbb48680800000000000000
+      internalID: -8753665219195738283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_11
+      rect:
+        serializedVersion: 2
+        x: 1649
+        y: 670
+        width: 187
+        height: 226
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9eed58191d5cd8920800000000000000
+      internalID: 2994266831151554281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_12
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 350
+        width: 192
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e1f9d0a6e17ac7e0800000000000000
+      internalID: -1744456670297591320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_13
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 349
+        width: 229
+        height: 234
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f64a67af46465df0800000000000000
+      internalID: -191888626191546640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_14
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 349
+        width: 242
+        height: 230
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 835b2e659bb223660800000000000000
+      internalID: 7363996415730824504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_15
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 350
+        width: 249
+        height: 223
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84c717fd688da5af0800000000000000
+      internalID: -406774742537634744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_16
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 350
+        width: 218
+        height: 239
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ea9b1630b87fcee0800000000000000
+      internalID: -1238638674286241049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_17
+      rect:
+        serializedVersion: 2
+        x: 1657
+        y: 350
+        width: 208
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd25b86e1f6c97d10800000000000000
+      internalID: 2123947441539207899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_18
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 30
+        width: 201
+        height: 233
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af3728c6e13df5720800000000000000
+      internalID: 2837218417889670138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_19
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 30
+        width: 205
+        height: 233
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f48d3ded29c4d0a30800000000000000
+      internalID: 4183083822584420431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_20
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 30
+        width: 223
+        height: 229
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bf0a508e18c9f190800000000000000
+      internalID: -7928085635681087568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_21
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 30
+        width: 203
+        height: 236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14212fc0e3c142cd0800000000000000
+      internalID: -2583909233373081023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_22
+      rect:
+        serializedVersion: 2
+        x: 1340
+        y: 30
+        width: 198
+        height: 231
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a72917bb0de9b060800000000000000
+      internalID: 6969862532904855464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Ruan_23
+      rect:
+        serializedVersion: 2
+        x: 1657
+        y: 30
+        width: 200
+        height: 223
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd8104db01af66750800000000000000
+      internalID: 6297996078725732572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_Ruan_0: -4436341383607385513
+      Sprite_Ruan_1: -7824132477127039631
+      Sprite_Ruan_10: -8753665219195738283
+      Sprite_Ruan_11: 2994266831151554281
+      Sprite_Ruan_12: -1744456670297591320
+      Sprite_Ruan_13: -191888626191546640
+      Sprite_Ruan_14: 7363996415730824504
+      Sprite_Ruan_15: -406774742537634744
+      Sprite_Ruan_16: -1238638674286241049
+      Sprite_Ruan_17: 2123947441539207899
+      Sprite_Ruan_18: 2837218417889670138
+      Sprite_Ruan_19: 4183083822584420431
+      Sprite_Ruan_2: -2551476313256315539
+      Sprite_Ruan_20: -7928085635681087568
+      Sprite_Ruan_21: -2583909233373081023
+      Sprite_Ruan_22: 6969862532904855464
+      Sprite_Ruan_23: 6297996078725732572
+      Sprite_Ruan_3: 8409560868577309119
+      Sprite_Ruan_4: -5940602746916144479
+      Sprite_Ruan_5: -4816128752524486167
+      Sprite_Ruan_6: 429793971238568275
+      Sprite_Ruan_7: -963985454603409706
+      Sprite_Ruan_8: 3306236590140849948
+      Sprite_Ruan_9: 8589917793463988439
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

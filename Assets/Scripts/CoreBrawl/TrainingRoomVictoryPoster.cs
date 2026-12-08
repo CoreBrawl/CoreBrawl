@@ -58,12 +58,13 @@ namespace CoreBrawl
                 else
                 {
                     int job = state.players[state.winner].job;
-                    if (job == ArenaSimulation.VesperJob || job == ArenaSimulation.OrinJob)
+                    if (job == ArenaSimulation.VesperJob || job == ArenaSimulation.OrinJob || job == ArenaSimulation.RuanJob)
                     {
                         GUI.DrawTexture(new Rect(0,0,1672,941),resultsPaper);
-                        bool orin = job == ArenaSimulation.OrinJob;
-                        (orin ? orinSprite : vesperSprite).Draw(515,715,970,1,"Idle",0,Color.white);
-                        Text(orin ? "ORIN" : "VESPER",135,744,690,102,ink,true);
+                        var fighter = job == ArenaSimulation.RuanJob ? ruanSprite : job == ArenaSimulation.OrinJob ? orinSprite : vesperSprite;
+                        string name = job == ArenaSimulation.RuanJob ? "RUAN" : job == ArenaSimulation.OrinJob ? "ORIN" : "VESPER";
+                        fighter.Draw(515,715,970,1,"Idle",0,Color.white);
+                        Text(name,135,744,690,102,ink,true);
                     }
                     else
                     {

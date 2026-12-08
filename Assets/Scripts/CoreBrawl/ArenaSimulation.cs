@@ -254,7 +254,7 @@ namespace CoreBrawl
                 if(p.invincible<=0) p.respawning=false;
                 return;
             }
-            if (training && (p.job == VesperJob || p.job == OrinJob)) { MoveTrainingFighter(i,c,dt); return; }
+            if (training && (p.job == VesperJob || p.job == OrinJob || p.job == RuanJob)) { MoveTrainingFighter(i,c,dt); return; }
             p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt; p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
             int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
             if (p.action==0 && p.comboWindow>0)
@@ -363,7 +363,7 @@ namespace CoreBrawl
         void Melee(int i, float range, float damage, float force)
         {
             var p = state.players[i];
-            Flash(p.x + p.face * range * .55f, p.y, range * .7f, p.job + 2);
+            Flash(p.x + p.face * range * .55f, p.y, range * .7f, p.job == RuanJob ? RuanSwingStyle : p.job + 2);
             for(int victim=0;victim<state.players.Length;victim++)
             {
                 if(victim==i) continue;
@@ -399,9 +399,13 @@ namespace CoreBrawl
             var p = state.players[victim]; if (p.stocks<=0 || p.invincible > 0 || p.respawning || p.capturedBy>=0) return;
             if(p.shielding && (state.players[owner].x-p.x)*p.face>=0)
             { p.vx=direction*2; Flash(p.x,p.y,.6f,victim); state.hitStop=.025f; return; }
+            if (p.job == RuanJob && TryRuanCounter(owner,p)) return;
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
-            bool linking=training && state.players[owner].action==SlashAction && state.players[owner].comboStep<(state.players[owner].job==VesperJob?2:kainCombat?4:3);
+            var attacking = state.players[owner];
+            bool linking = training && (
+                attacking.action == SlashAction && attacking.comboStep < (attacking.job == VesperJob ? 2 : kainCombat ? 4 : 3)
+                || attacking.action == RuanComboAction && attacking.comboStep < 3);
             if (training)
             {
                 var launch=TrainingLaunch(p.damage,force,direction,linking);

@@ -10,6 +10,7 @@ namespace CoreBrawl
         string FighterAnimation(Fighter p)
         {
             if (p.job == ArenaSimulation.OrinJob) return OrinPose(p);
+            if (p.job == ArenaSimulation.RuanJob) return RuanPose(p);
             return (p.job == ArenaSimulation.VesperJob ? vesperSprite : sprite).Animation(p);
         }
 
