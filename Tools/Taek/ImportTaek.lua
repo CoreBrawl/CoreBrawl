@@ -6,7 +6,29 @@ local function loadImage(path)
   return image
 end
 
+-- Use the generated dye only inside the original artwork, preserving its alpha and registration.
+local function transferDye(base, revision)
+  assert(base.width == revision.width and base.height == revision.height, "Color edit must match the original canvas")
+  for y = 0, base.height-1 do
+    for x = 0, base.width-1 do
+      local original = base:getPixel(x,y)
+      local r, g, b, a = pc.rgbaR(original), pc.rgbaG(original), pc.rgbaB(original), pc.rgbaA(original)
+      if a > 0 and r >= g+12 and g >= b+5 then
+        local edited = revision:getPixel(x,y)
+        local nr, ng, nb = pc.rgbaR(edited), pc.rgbaG(edited), pc.rgbaB(edited)
+        if pc.rgbaA(edited) > 48 and nb > nr+12 and nb > ng+12 then
+          base:drawPixel(x,y,pc.rgba(nr,ng,nb,a))
+        elseif r >= 84 and g <= r*.59 and b <= r*.43 then
+          -- Keep small saturated fringes from carrying the previous dye.
+          base:drawPixel(x,y,pc.rgba(math.floor(r*.28),math.floor(r*.44),math.floor(r*.81),a))
+        end
+      end
+    end
+  end
+end
+
 local raw = loadImage(app.params.sheet)
+transferDye(raw, loadImage(app.params.sheetDye))
 assert(raw.width == 1536 and raw.height == 1024, "Expected the 4 by 4 pose sheet")
 local size = 384
 local sprite = Sprite(size, size, ColorMode.RGB)
@@ -61,11 +83,29 @@ local function save(image, destination)
 end
 
 local poster = loadImage(app.params.poster)
+transferDye(poster, loadImage(app.params.posterDye))
 local name = loadImage(app.params.name)
 local selectRoot = "Assets/Resources/CharacterSelect/"
 local paper = loadImage(selectRoot.."Image_LobbyBackground.png")
 local accent = loadImage(selectRoot.."Image_OrangeInkAccent.png")
 local hudBase = loadImage("Assets/Resources/BattleHud/Image_KainHud.png")
+
+-- Reuse the printed brush and plate texture in Taek's own blue palette.
+local function dyeOrange(image, top, bottom)
+  for y = top, bottom do
+    for x = 0, image.width-1 do
+      local c = image:getPixel(x,y)
+      local r, g, b, a = pc.rgbaR(c), pc.rgbaG(c), pc.rgbaB(c), pc.rgbaA(c)
+      if a > 0 and r-g >= 39 and r-b >= 68 then
+        local strength = r/255
+        image:drawPixel(x,y,pc.rgba(math.floor(75*strength), math.floor(125*strength), math.floor(220*strength), a))
+      end
+    end
+  end
+end
+
+dyeOrange(accent, 0, accent.height-1)
+dyeOrange(hudBase, 459, 499)
 
 local illustration = Image(1160,580,ColorMode.RGB)
 place(illustration,paper,255,70,1160,580,0,0,1160,580)

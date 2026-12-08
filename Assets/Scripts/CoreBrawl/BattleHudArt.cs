@@ -26,6 +26,7 @@ namespace CoreBrawl
         public bool VesperReady => vesperPlate != null && vesperName != null;
         public bool OrinReady => orinPlate != null && orinName != null;
         public bool RuanReady => ruanPlate != null && ruanName != null;
+        internal static readonly Color TaekAccent = new Color(.41f,.60f,.93f);
         public bool TaekReady => taekPlate != null && taekName != null;
 
         public static Vector2 CountdownPose(float age,float duration)
@@ -116,7 +117,7 @@ namespace CoreBrawl
             => FighterPoster(x,fighter,ruanPlate,ruanName,new Color(1,.39f,.43f));
 
         public void TaekFighter(float x,Fighter fighter)
-            => FighterPoster(x,fighter,taekPlate,taekName,new Color(1,.57f,.26f));
+            => FighterPoster(x,fighter,taekPlate,taekName,TaekAccent);
 
         void FighterPoster(float x,Fighter fighter,Texture2D background,Sprite name,Color color)
         {
