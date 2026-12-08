@@ -12,8 +12,8 @@ local size = 384
 local sprite = Sprite(size, size, ColorMode.RGB)
 sprite.layers[1].name = "Sprite_Taek"
 -- Anchor each cel on the fighter's hips and feet, independently of the staff.
-local hips = {177,173,162,185,180,166,167,166,180,163,181,184,125,152,176,169}
-local feet = {244,245,243,244,200,240,239,240,238,238,238,237,239,239,239,239}
+local hips = {183,153,173,151,166,153,170,158,159,163,149,173,126,130,159,135}
+local feet = {247,246,238,237,234,243,241,242,239,239,239,240,239,239,238,237}
 local durations = {.22,.24,.09,.09,.14,.12,.12,.14,.14,.12,.19,.12,.22,.14,.39,.20}
 for i = 1, #hips do
   if i > 1 then sprite:newEmptyFrame() end
@@ -25,7 +25,7 @@ for i = 1, #hips do
       local c = raw:getPixel(col*384+x, row*256+y)
       local a = pc.rgbaA(c)
       if a > 48 then
-        local px, py = x-hips[i]+171, y-feet[i]+baseline
+        local px, py = x-hips[i]+184, y-feet[i]+baseline
         assert(px >= 1 and px < size-1 and py >= 1 and py < size-1, "Pose crosses its frame bounds: "..i)
         image:drawPixel(px, py, pc.rgba(pc.rgbaR(c), pc.rgbaG(c), pc.rgbaB(c), math.min(255, math.floor((a-48)*255/199))))
       end
@@ -69,14 +69,14 @@ local hudBase = loadImage("Assets/Resources/BattleHud/Image_KainHud.png")
 
 local illustration = Image(1160,580,ColorMode.RGB)
 place(illustration,paper,255,70,1160,580,0,0,1160,580)
-place(illustration,accent,0,0,accent.width,accent.height,-85,5,830,580,160)
-place(illustration,poster,0,0,poster.width,poster.height,52,-25,620,775)
+place(illustration,accent,0,0,accent.width,accent.height,-82,-15,920,640,219)
+place(illustration,poster,0,0,poster.width,poster.height,30,-45,697,870)
 save(illustration,selectRoot.."Image_TaekIllustration.png")
 
 local portrait = Image(512,512,ColorMode.RGB)
 place(portrait,paper,300,235,512,512,0,0,512,512)
-place(portrait,accent,0,0,accent.width,accent.height,-75,64,600,426,130)
-place(portrait,poster,260,44,640,640,0,0,512,512)
+place(portrait,accent,0,0,accent.width,accent.height,-119,-7,688,560,185)
+place(portrait,poster,320,64,577,577,0,0,512,512)
 save(portrait,selectRoot.."Image_TaekPortrait.png")
 
 local nameplate = Image(768,256,ColorMode.RGB)
@@ -85,5 +85,5 @@ save(nameplate,selectRoot.."Image_TaekName.png")
 
 local hud = Image(1086,362,ColorMode.RGB)
 place(hud,hudBase,660,0,1512,724,187,0,899,362)
-place(hud,poster,240,48,655,725,1,0,324,358)
+place(hud,poster,276,51,621,690,1,0,324,358)
 save(hud,"Assets/Resources/BattleHud/Image_TaekHud.png")

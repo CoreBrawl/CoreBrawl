@@ -6,7 +6,6 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         WarriorSprite taekSprite;
-        static readonly Color taekAmber = new Color(1,.49f,.15f);
         public bool TaekReady => taekSprite != null && taekSprite.IsValid && battleHud != null && battleHud.TaekReady;
 
         string TaekPose(Fighter fighter) => fighter.action switch
@@ -27,7 +26,7 @@ namespace CoreBrawl
                 ArenaSimulation.DodgeAction => 7,
                 _ => -1
             };
-            taekSprite.Draw(position.x,position.y+33.8f,178,fighter.face,TaekPose(fighter),age,tint,null,frame);
+            taekSprite.Draw(position.x,position.y+33.8f,158,fighter.face,TaekPose(fighter),age,tint,null,frame);
         }
 
         static int TaekThrustFrame(Fighter fighter)
@@ -72,7 +71,7 @@ namespace CoreBrawl
                     if (!fighter.actionHit)
                     {
                         float warning = Mathf.InverseLerp(.12f,ArenaSimulation.TaekOverheadContact,fighter.actionAge);
-                        Stroke(stance+new Vector2(fighter.face*14,30),tip,3,Fade(taekAmber,warning*.65f));
+                        Stroke(stance+new Vector2(fighter.face*14,30),tip,3,Fade(orange,warning*.65f));
                         break;
                     }
                     float opacity = 1-Mathf.Clamp01((fighter.actionAge-ArenaSimulation.TaekOverheadContact)/.25f);
@@ -91,7 +90,7 @@ namespace CoreBrawl
         {
             if (opacity <= 0) return;
             Stroke(from,to,width*3.2f,Fade(ink,opacity*.84f));
-            Stroke(from,to,width*1.85f,Fade(taekAmber,opacity*.88f));
+            Stroke(from,to,width*1.85f,Fade(orange,opacity*.88f));
             Stroke(from,to,width*.55f,Fade(paper,opacity));
         }
 
@@ -101,8 +100,8 @@ namespace CoreBrawl
             string sweep = fighter.specialCD > 0
                 ? "K  "+fighter.specialCD.ToString("0.0",CultureInfo.InvariantCulture)+"초"
                 : "K  하단 쓸기 준비";
-            Text(sweep,x+280,591,115,13,fighter.specialCD <= 0 ? taekAmber : paper,true);
-            Text(fighter.ultimate ? "I  내려찍기 준비" : "I  코어 필요",x+280,614,118,13,fighter.ultimate ? taekAmber : paper,true);
+            Text(sweep,x+280,591,115,13,fighter.specialCD <= 0 ? orange : paper,true);
+            Text(fighter.ultimate ? "I  내려찍기 준비" : "I  코어 필요",x+280,614,118,13,fighter.ultimate ? orange : paper,true);
         }
     }
 }
