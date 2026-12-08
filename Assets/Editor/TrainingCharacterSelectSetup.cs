@@ -87,12 +87,17 @@ public static class TrainingCharacterSelectSetup
             ruanArt.gameObject.AddComponent<RectMask2D>();
             page.ruanArtwork = ruanArt.gameObject;
             Image("Image_Ruan",ruanArt,"Image_RuanIllustration",-16,-8,580,290);
+            var taekArt = Rect("Panel_TaekArtwork",p1,4,4,547,218);
+            taekArt.gameObject.AddComponent<RectMask2D>();
+            page.taekArtwork = taekArt.gameObject;
+            Image("Image_Taek",taekArt,"Image_TaekIllustration",-16,-8,580,290);
             Image("Image_Frame",p1,"Image_PlayerSlotFrame",0,0,555,226,false);
             Image("Image_Player",p1,"P1",15,12,55,62);
             page.kainName = Image("Image_Name",p1,"KAIN",373,44,165,91).gameObject;
             page.vesperName = Image("Image_VesperName",p1,"Image_VesperName",350,44,185,91).gameObject;
             page.orinName = Image("Image_OrinName",p1,"Image_OrinName",373,44,165,91).gameObject;
             page.ruanName = Image("Image_RuanName",p1,"Image_RuanName",373,44,165,91).gameObject;
+            page.taekName = Image("Image_TaekName",p1,"Image_TaekName",373,52,165,64).gameObject;
             page.selecting = Image("Image_Selecting",p1,"SELECTING",354,151,182,44).gameObject;
             page.readyStamp = Image("Image_Ready",p1,"Image_ReadyStamp",397,143,140,65).gameObject;
             var com = Rect("Panel_COM",content,643,110,555,226);
@@ -109,10 +114,11 @@ public static class TrainingCharacterSelectSetup
                 Image("Image_Dots",slot,"Dots",237,85,81,25);
                 Image("Image_Unused",slot,"Unused",192,131,171,36);
             }
-            page.portraitSelected = FighterPortrait(content,"Kain",390,page.SelectKain,page.PreviewKain,page.EndPreview);
-            page.vesperPortraitSelected = FighterPortrait(content,"Vesper",520,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
-            page.orinPortraitSelected = FighterPortrait(content,"Orin",650,page.SelectOrin,page.PreviewOrin,page.EndOrinPreview);
-            page.ruanPortraitSelected = FighterPortrait(content,"Ruan",780,page.SelectRuan,page.PreviewRuan,page.EndRuanPreview);
+            page.portraitSelected = FighterPortrait(content,"Kain",325,page.SelectKain,page.PreviewKain,page.EndPreview);
+            page.vesperPortraitSelected = FighterPortrait(content,"Vesper",455,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
+            page.orinPortraitSelected = FighterPortrait(content,"Orin",585,page.SelectOrin,page.PreviewOrin,page.EndOrinPreview);
+            page.ruanPortraitSelected = FighterPortrait(content,"Ruan",715,page.SelectRuan,page.PreviewRuan,page.EndRuanPreview);
+            page.taekPortraitSelected = FighterPortrait(content,"Taek",845,page.SelectTaek,page.PreviewTaek,page.EndTaekPreview);
             Button("Button_Back",content,"Image_BackButton",18,613,222,74,page.Back);
             page.startButton = Button("Button_Start",content,"Image_StartMatchButton",1010,604,250,80,page.StartTraining);
             page.startEnabled = Sprite("Image_StartMatchButton"); page.startDisabled = Sprite("Image_StartMatchDisabled");
@@ -120,6 +126,7 @@ public static class TrainingCharacterSelectSetup
             page.vesperArtwork.SetActive(false); page.vesperName.SetActive(false); page.vesperPortraitSelected.SetActive(false);
             page.orinArtwork.SetActive(false); page.orinName.SetActive(false); page.orinPortraitSelected.SetActive(false);
             page.ruanArtwork.SetActive(false); page.ruanName.SetActive(false); page.ruanPortraitSelected.SetActive(false);
+            page.taekArtwork.SetActive(false); page.taekName.SetActive(false); page.taekPortraitSelected.SetActive(false);
             page.startButton.interactable=false; page.startButton.image.sprite=page.startDisabled;
             PrefabUtility.SaveAsPrefabAsset(root,prefabPath);
         }
@@ -377,6 +384,22 @@ public static class TrainingCharacterSelectSetup
             page.StartTraining();
             if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.RuanJob)
                 throw new Exception("Ruan did not enter local training.");
+            room.ReturnToSelection();
+            page.SelectRuan();
+            page.PreviewTaek();
+            if (!page.taekArtwork.activeSelf || !page.taekName.activeSelf || page.taekPortraitSelected.activeSelf || page.startButton.interactable)
+                throw new Exception("Taek hover must preview the poster without confirming.");
+            page.EndTaekPreview();
+            var taekTile = page.transform.Find("Panel_Content/Button_Taek")?.GetComponent<Button>();
+            if (taekTile == null || taekTile.onClick.GetPersistentMethodName(0) != nameof(TrainingCharacterSelect.SelectTaek))
+                throw new Exception("Taek portrait is not bound to selection.");
+            if (Application.isPlaying) taekTile.onClick.Invoke();
+            else page.SelectTaek();
+            if (!room.SelectionReady || !page.taekArtwork.activeSelf || !page.taekPortraitSelected.activeSelf)
+                throw new Exception("Taek selection must confirm the featured artwork and portrait.");
+            page.StartTraining();
+            if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.TaekJob)
+                throw new Exception("Taek did not enter local training.");
             UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
             if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))
                 throw new Exception("Closing training did not restore the mode screen and its buttons.");

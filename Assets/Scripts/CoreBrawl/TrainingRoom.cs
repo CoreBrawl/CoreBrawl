@@ -16,7 +16,7 @@ namespace CoreBrawl
         public bool InArena { get; private set; }
         public bool WarriorSelected => SelectedJob == 0;
         public int SelectedJob { get; private set; } = -1;
-        public bool SelectionReady => InkAssetsReady && (WarriorSelected || SelectedJob == ArenaSimulation.VesperJob && VesperReady || SelectedJob == ArenaSimulation.OrinJob && OrinReady || SelectedJob == ArenaSimulation.RuanJob && RuanReady);
+        public bool SelectionReady => InkAssetsReady && (WarriorSelected || SelectedJob == ArenaSimulation.VesperJob && VesperReady || SelectedJob == ArenaSimulation.OrinJob && OrinReady || SelectedJob == ArenaSimulation.RuanJob && RuanReady || SelectedJob == ArenaSimulation.TaekJob && TaekReady);
         public bool BotEnabled { get; private set; } = true;
         public string CurrentAnimation => InArena ? FighterAnimation(Simulation.state.players[0]) : "Idle";
 
@@ -86,6 +86,7 @@ namespace CoreBrawl
             vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
             orinSprite = new WarriorSprite("Orin/Sprite_Orin");
             ruanSprite = new WarriorSprite("Ruan/Sprite_Ruan");
+            taekSprite = new WarriorSprite("Taek/Sprite_Taek",16);
             kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
             battleHud = new BattleHudArt();
             coreArt = new UltimateCoreArt();
@@ -104,6 +105,7 @@ namespace CoreBrawl
         public void ToggleVesperSelection() { if (VesperReady) ToggleSelection(ArenaSimulation.VesperJob); }
         public void ToggleOrinSelection() { if (OrinReady) ToggleSelection(ArenaSimulation.OrinJob); }
         public void ToggleRuanSelection() { if (RuanReady) ToggleSelection(ArenaSimulation.RuanJob); }
+        public void ToggleTaekSelection() { if (TaekReady) ToggleSelection(ArenaSimulation.TaekJob); }
         void ToggleSelection(int job)
         {
             SelectedJob = SelectedJob == job ? -1 : job;
@@ -170,6 +172,7 @@ namespace CoreBrawl
                 if (k.digit2Key.wasPressedThisFrame) ToggleVesperSelection();
                 if (k.digit3Key.wasPressedThisFrame) ToggleOrinSelection();
                 if (k.digit4Key.wasPressedThisFrame) ToggleRuanSelection();
+                if (k.digit5Key.wasPressedThisFrame) ToggleTaekSelection();
                 return;
             }
             if (!IsNetwork && k.pKey.wasPressedThisFrame) paused = !paused;

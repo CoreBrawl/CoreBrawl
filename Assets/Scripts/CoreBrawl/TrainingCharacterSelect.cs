@@ -10,15 +10,18 @@ namespace CoreBrawl
         public GameObject vesperArtwork;
         public GameObject orinArtwork;
         public GameObject ruanArtwork;
+        public GameObject taekArtwork;
         public GameObject readyStamp;
         public GameObject portraitSelected;
         public GameObject vesperPortraitSelected;
         public GameObject orinPortraitSelected;
         public GameObject ruanPortraitSelected;
+        public GameObject taekPortraitSelected;
         public GameObject kainName;
         public GameObject vesperName;
         public GameObject orinName;
         public GameObject ruanName;
+        public GameObject taekName;
         public GameObject selecting;
 
         [Header("Start button")]
@@ -36,6 +39,8 @@ namespace CoreBrawl
         public void EndOrinPreview() { if (previewJob == ArenaSimulation.OrinJob) ClearPreview(); }
         public void PreviewRuan() { previewJob = ArenaSimulation.RuanJob; Refresh(); }
         public void EndRuanPreview() { if (previewJob == ArenaSimulation.RuanJob) ClearPreview(); }
+        public void PreviewTaek() { previewJob = ArenaSimulation.TaekJob; Refresh(); }
+        public void EndTaekPreview() { if (previewJob == ArenaSimulation.TaekJob) ClearPreview(); }
         public void EndPreview() { if (previewJob == 0) ClearPreview(); }
         public void EndVesperPreview() { if (previewJob == ArenaSimulation.VesperJob) ClearPreview(); }
         void ClearPreview() { previewJob = -1; Refresh(); }
@@ -45,6 +50,7 @@ namespace CoreBrawl
         public void SelectVesper() { if (room != null) room.ToggleVesperSelection(); }
         public void SelectOrin() { if (room != null) room.ToggleOrinSelection(); }
         public void SelectRuan() { if (room != null) room.ToggleRuanSelection(); }
+        public void SelectTaek() { if (room != null) room.ToggleTaekSelection(); }
         public void Back() { if (room != null) room.Close(); }
         public void StartTraining()
         {
@@ -61,6 +67,7 @@ namespace CoreBrawl
             bool showVesper = shown == ArenaSimulation.VesperJob && room.VesperReady;
             bool showOrin = shown == ArenaSimulation.OrinJob && room.OrinReady;
             bool showRuan = shown == ArenaSimulation.RuanJob && room.RuanReady;
+            bool showTaek = shown == ArenaSimulation.TaekJob && room.TaekReady;
             kainArtwork.SetActive(showKain);
             kainName.SetActive(showKain);
             vesperArtwork.SetActive(showVesper);
@@ -69,12 +76,15 @@ namespace CoreBrawl
             orinName.SetActive(showOrin);
             ruanArtwork.SetActive(showRuan);
             ruanName.SetActive(showRuan);
+            taekArtwork.SetActive(showTaek);
+            taekName.SetActive(showTaek);
             portraitSelected.SetActive(selected == 0);
             vesperPortraitSelected.SetActive(selected == ArenaSimulation.VesperJob);
             orinPortraitSelected.SetActive(selected == ArenaSimulation.OrinJob);
             ruanPortraitSelected.SetActive(selected == ArenaSimulation.RuanJob);
+            taekPortraitSelected.SetActive(selected == ArenaSimulation.TaekJob);
             readyStamp.SetActive(room.SelectionReady);
-            selecting.SetActive(!showKain && !showVesper && !showOrin && !showRuan);
+            selecting.SetActive(!showKain && !showVesper && !showOrin && !showRuan && !showTaek);
             startButton.interactable = room.SelectionReady;
             startButton.image.sprite = startButton.interactable ? startEnabled : startDisabled;
         }

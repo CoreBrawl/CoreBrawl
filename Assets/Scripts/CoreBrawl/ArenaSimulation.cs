@@ -254,7 +254,7 @@ namespace CoreBrawl
                 if(p.invincible<=0) p.respawning=false;
                 return;
             }
-            if (training && (p.job == VesperJob || p.job == OrinJob || p.job == RuanJob)) { MoveTrainingFighter(i,c,dt); return; }
+            if (training && (p.job == VesperJob || p.job == OrinJob || p.job == RuanJob || p.job == TaekJob)) { MoveTrainingFighter(i,c,dt); return; }
             p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt; p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
             int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
             if (p.action==0 && p.comboWindow>0)
@@ -405,7 +405,8 @@ namespace CoreBrawl
             var attacking = state.players[owner];
             bool linking = training && (
                 attacking.action == SlashAction && attacking.comboStep < (attacking.job == VesperJob ? 2 : kainCombat ? 4 : 3)
-                || attacking.action == RuanComboAction && attacking.comboStep < 3);
+                || attacking.action == RuanComboAction && attacking.comboStep < 3
+                || attacking.action == TaekThrustAction && attacking.comboStep == 1);
             if (training)
             {
                 var launch=TrainingLaunch(p.damage,force,direction,linking);

@@ -51,17 +51,19 @@ namespace CoreBrawl
             bool vesper=p.job==ArenaSimulation.VesperJob;
             bool orin=p.job==ArenaSimulation.OrinJob;
             bool ruan=p.job==ArenaSimulation.RuanJob;
+            bool taek=p.job==ArenaSimulation.TaekJob;
             string animation=sprite.Animation(p);
             float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
             if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
             Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
             if(p.invincible>0 && p.action!=ArenaSimulation.UltimateAction && ((int)(state.time*18)%2)==0) tint.a=.55f;
             if(p.respawning) DrawRespawnPlatform(pos);
-            if (!vesper && !orin && !ruan) DrawUltimateOutline(p,pos,animation,elapsed);
+            if (!vesper && !orin && !ruan && !taek) DrawUltimateOutline(p,pos,animation,elapsed);
             if(p.shielding) tint=new Color(.5f,.8f,1);
             if (vesper) DrawVesperFighter(p,pos,tint);
             else if (orin) DrawOrinFighter(p,pos,tint);
             else if (ruan) DrawRuanFighter(p,pos,tint);
+            else if (taek) DrawTaekFighter(p,pos,tint);
             else if(!kainArt.DrawSpecialPose(p,state,pos))
                 sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
             if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
@@ -118,6 +120,7 @@ namespace CoreBrawl
                 if (p.job == ArenaSimulation.VesperJob) DrawVesperEffects(p);
                 else if (p.job == ArenaSimulation.OrinJob) DrawOrinCasting(p);
                 else if (p.job == ArenaSimulation.RuanJob) DrawRuanEffects(p);
+                else if (p.job == ArenaSimulation.TaekJob) DrawTaekEffects(p);
                 else kainArt.DrawEffects(p,state);
             }
             foreach(var pulse in state.pulses)
@@ -156,6 +159,7 @@ namespace CoreBrawl
                 if (me.job == ArenaSimulation.VesperJob) DrawVesperHud(24,me,target);
                 else if (me.job == ArenaSimulation.OrinJob) DrawOrinHud(24,me);
                 else if (me.job == ArenaSimulation.RuanJob) DrawRuanHud(24,me);
+                else if (me.job == ArenaSimulation.TaekJob) DrawTaekHud(24,me);
                 else
                 {
                     DrawUltimatePanel(24,me,false);
@@ -179,6 +183,7 @@ namespace CoreBrawl
                     if(Button("캐릭터 선택",775,375,230,31)) ReturnToSelection();
                     string attacks = me.job switch
                     {
+                        ArenaSimulation.TaekJob => "J 봉 2연격 · K 하단 쓸기 · I 내려찍기",
                         ArenaSimulation.RuanJob => "J 맨손 3연격 · K 받아치기 · I 진각 파동 (지상)",
                         ArenaSimulation.OrinJob => "J 마력탄 · K 룬 함정 · W/S+K 룬 높이 · I 중력장",
                         ArenaSimulation.VesperJob => "J 2타 · K 표식/침투 · I 교차 봉인",

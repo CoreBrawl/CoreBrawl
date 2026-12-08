@@ -17,6 +17,8 @@ namespace CoreBrawl
         readonly Sprite orinName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_OrinName"),"Image_OrinName");
         readonly Texture2D ruanPlate = Resources.Load<Texture2D>("BattleHud/Image_RuanHud");
         readonly Sprite ruanName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_RuanName"),"Image_RuanName");
+        readonly Texture2D taekPlate = Resources.Load<Texture2D>("BattleHud/Image_TaekHud");
+        readonly Sprite taekName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_TaekName"),"Image_TaekName");
         readonly Texture2D countdownStamp = Resources.Load<Texture2D>("BattleHud/Image_CountdownStamp");
         readonly Texture2D brawlBanner = Resources.Load<Texture2D>("BattleHud/Image_BrawlBanner");
         public bool IsReady => numbers.Length == characters.Length && plate != null && opponentPlate != null && labels.Length > 0 && countdownStamp != null && brawlBanner != null;
@@ -24,6 +26,7 @@ namespace CoreBrawl
         public bool VesperReady => vesperPlate != null && vesperName != null;
         public bool OrinReady => orinPlate != null && orinName != null;
         public bool RuanReady => ruanPlate != null && ruanName != null;
+        public bool TaekReady => taekPlate != null && taekName != null;
 
         public static Vector2 CountdownPose(float age,float duration)
         {
@@ -111,6 +114,9 @@ namespace CoreBrawl
 
         public void RuanFighter(float x,Fighter fighter)
             => FighterPoster(x,fighter,ruanPlate,ruanName,new Color(1,.39f,.43f));
+
+        public void TaekFighter(float x,Fighter fighter)
+            => FighterPoster(x,fighter,taekPlate,taekName,new Color(1,.57f,.26f));
 
         void FighterPoster(float x,Fighter fighter,Texture2D background,Sprite name,Color color)
         {

@@ -1,0 +1,89 @@
+local pc = app.pixelColor
+local function loadImage(path)
+  local source = assert(app.open(path), path)
+  local image = Image(source.width, source.height, ColorMode.RGB)
+  image:drawSprite(source, 1)
+  return image
+end
+
+local raw = loadImage(app.params.sheet)
+assert(raw.width == 1536 and raw.height == 1024, "Expected the 4 by 4 pose sheet")
+local size = 384
+local sprite = Sprite(size, size, ColorMode.RGB)
+sprite.layers[1].name = "Sprite_Taek"
+-- Anchor each cel on the fighter's hips and feet, independently of the staff.
+local hips = {177,173,162,185,180,166,167,166,180,163,181,184,125,152,176,169}
+local feet = {244,245,243,244,200,240,239,240,238,238,238,237,239,239,239,239}
+local durations = {.22,.24,.09,.09,.14,.12,.12,.14,.14,.12,.19,.12,.22,.14,.39,.20}
+for i = 1, #hips do
+  if i > 1 then sprite:newEmptyFrame() end
+  local image = Image(size, size, ColorMode.RGB)
+  local col, row = (i-1)%4, math.floor((i-1)/4)
+  local baseline = i == 5 and 321 or 345
+  for y = 0, 255 do
+    for x = 0, 383 do
+      local c = raw:getPixel(col*384+x, row*256+y)
+      local a = pc.rgbaA(c)
+      if a > 48 then
+        local px, py = x-hips[i]+171, y-feet[i]+baseline
+        assert(px >= 1 and px < size-1 and py >= 1 and py < size-1, "Pose crosses its frame bounds: "..i)
+        image:drawPixel(px, py, pc.rgba(pc.rgbaR(c), pc.rgbaG(c), pc.rgbaB(c), math.min(255, math.floor((a-48)*255/199))))
+      end
+    end
+  end
+  sprite:newCel(sprite.layers[1], i, image, Point(0,0))
+  sprite.frames[i].duration = durations[i]
+end
+local tags = {
+  {"Idle",1,2},{"Run",3,4},{"Jump",5,5},{"Fall",6,6},
+  {"Hurt",7,8},{"Slash",9,12},{"DashSlash",13,16}
+}
+for _, tag in ipairs(tags) do
+  sprite:newTag(tag[2], tag[3]).name = tag[1]
+end
+sprite:saveAs("Assets/Art/Taek/Sprite_Taek.aseprite")
+
+local function place(canvas, source, sx, sy, sw, sh, dx, dy, dw, dh, opacity)
+  local layer = Image(dw, dh, ColorMode.RGB)
+  for y = 0, dh-1 do
+    for x = 0, dw-1 do
+      local c = source:getPixel(sx+math.floor(x*sw/dw), sy+math.floor(y*sh/dh))
+      layer:drawPixel(x, y, c)
+    end
+  end
+  canvas:drawImage(layer, Point(dx,dy), opacity or 255, BlendMode.NORMAL)
+end
+
+local function save(image, destination)
+  local output = Sprite(image.width, image.height, ColorMode.RGB)
+  output:newCel(output.layers[1], 1, image, Point(0,0))
+  output:saveAs(destination)
+end
+
+local poster = loadImage(app.params.poster)
+local name = loadImage(app.params.name)
+local selectRoot = "Assets/Resources/CharacterSelect/"
+local paper = loadImage(selectRoot.."Image_LobbyBackground.png")
+local accent = loadImage(selectRoot.."Image_OrangeInkAccent.png")
+local hudBase = loadImage("Assets/Resources/BattleHud/Image_KainHud.png")
+
+local illustration = Image(1160,580,ColorMode.RGB)
+place(illustration,paper,255,70,1160,580,0,0,1160,580)
+place(illustration,accent,0,0,accent.width,accent.height,-85,5,830,580,160)
+place(illustration,poster,0,0,poster.width,poster.height,52,-25,620,775)
+save(illustration,selectRoot.."Image_TaekIllustration.png")
+
+local portrait = Image(512,512,ColorMode.RGB)
+place(portrait,paper,300,235,512,512,0,0,512,512)
+place(portrait,accent,0,0,accent.width,accent.height,-75,64,600,426,130)
+place(portrait,poster,260,44,640,640,0,0,512,512)
+save(portrait,selectRoot.."Image_TaekPortrait.png")
+
+local nameplate = Image(768,256,ColorMode.RGB)
+place(nameplate,name,0,0,name.width,name.height,0,0,768,256)
+save(nameplate,selectRoot.."Image_TaekName.png")
+
+local hud = Image(1086,362,ColorMode.RGB)
+place(hud,hudBase,660,0,1512,724,187,0,899,362)
+place(hud,poster,240,48,655,725,1,0,324,358)
+save(hud,"Assets/Resources/BattleHud/Image_TaekHud.png")

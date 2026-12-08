@@ -11,6 +11,7 @@ namespace CoreBrawl
         {
             if (p.job == ArenaSimulation.OrinJob) return OrinPose(p);
             if (p.job == ArenaSimulation.RuanJob) return RuanPose(p);
+            if (p.job == ArenaSimulation.TaekJob) return TaekPose(p);
             return (p.job == ArenaSimulation.VesperJob ? vesperSprite : sprite).Animation(p);
         }
 
