@@ -73,7 +73,9 @@ namespace CoreBrawl
             var matrix = GUI.matrix;
             var player = Simulation.state.players[0];
             var origin = World(labReplay ? 0 : player.x, labReplay ? -1.35f : Mathf.Max(-1.35f,player.y));
-            var cameraFocus = origin + Vector2.up*77;
+            // GUI coordinates grow downward. Leave space above the fighter for jumps.
+            var framing = new Vector2(0,-77);
+            var cameraFocus = origin + framing;
             bool casting = !labReplay && player.action == ArenaSimulation.CrossSealAction;
             bool sealedTarget = casting && player.ultimateConnected;
             float focus = 0;
@@ -81,8 +83,8 @@ namespace CoreBrawl
             {
                 float age = player.actionAge;
                 focus = Mathf.SmoothStep(0,1,age/ArenaSimulation.EclipseBlink)
-                    * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArenaSimulation.EclipseFinish+.24f,ArenaSimulation.EclipseEnd,age)));
-                var source = World(player.originX,player.originY) + Vector2.up*77;
+                    * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArenaSimulation.EclipseFinish+.10f,ArenaSimulation.EclipseEnd,age)));
+                var source = World(player.originX,Mathf.Max(-1.35f,player.originY)) + framing;
                 var center = EclipseCenter(player.ultimateX,player.ultimateY);
                 cameraFocus = Vector2.Lerp(age < ArenaSimulation.EclipseBlink ? source : cameraFocus,center,focus);
             }
