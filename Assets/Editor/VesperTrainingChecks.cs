@@ -51,6 +51,7 @@ public static class VesperTrainingChecks
             bool lands = distance < 3;
             var preview = Match(distance);
             preview.vesperFourHitPreview = true;
+            preview.state.map = ArenaSimulation.VesperLabMap;
             var attacker = preview.state.players[0];
             var victim = preview.state.players[1];
             Frames(preview,1,ArenaSimulation.Attack);

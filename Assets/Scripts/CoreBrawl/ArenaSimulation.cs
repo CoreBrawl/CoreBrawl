@@ -83,6 +83,7 @@ namespace CoreBrawl
 
         public static List<Platform> Platforms(int map, float time)
         {
+            if (map == VesperLabMap) return new List<Platform> { new Platform(0,-2,12), new Platform(0,-.6f,4) };
             if (map == InkArenaLayout.MapId) return InkArenaLayout.Platforms();
             var p = new List<Platform> { new Platform(0, -2, map == 2 ? 11 : 15) };
             if (map == 0) { p.Add(new Platform(-4.8f, .5f, 4)); p.Add(new Platform(4.8f, .5f, 4)); p.Add(new Platform(0, 3, 3.5f)); }

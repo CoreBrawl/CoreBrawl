@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace CoreBrawl
 {
@@ -15,12 +16,114 @@ namespace CoreBrawl
             EnterRoom();
         }
 
+        bool labReplay, labLoop, labShowFighter = true;
+        int labHit;
+        float labTime, labSpeed = 1f;
+        readonly Fighter labPose = new Fighter { job = ArenaSimulation.VesperJob, grounded = true };
+
+        float LabDuration => labHit == 0 ? 1.09f : labHit == 4 ? .34f : .25f;
+
+        void ReplayVesper(int hit)
+        {
+            labPose.face = Simulation.state.players[0].face;
+            labHit = hit;
+            labTime = 0;
+            bufferedButtons = 0;
+            paused = false;
+            labReplay = true;
+        }
+
+        bool UpdateVesperLab(Keyboard keys)
+        {
+            if (keys.escapeKey.wasPressedThisFrame || keys.rKey.wasPressedThisFrame)
+            {
+                labReplay = paused = false;
+                ResetTraining();
+                return true;
+            }
+            if (keys.spaceKey.wasPressedThisFrame) paused = !paused;
+            if (keys.digit1Key.wasPressedThisFrame) ReplayVesper(1);
+            if (keys.digit2Key.wasPressedThisFrame) ReplayVesper(2);
+            if (keys.digit3Key.wasPressedThisFrame) ReplayVesper(3);
+            if (keys.digit4Key.wasPressedThisFrame) ReplayVesper(4);
+            if (!labReplay) return false;
+            if (keys.jKey.wasPressedThisFrame) ReplayVesper(0);
+            if (!paused)
+            {
+                labTime += Time.deltaTime * labSpeed;
+                if (labLoop && labTime >= LabDuration + .25f) labTime = 0;
+                else if (!labLoop) labTime = Mathf.Min(labTime,LabDuration);
+            }
+            return true;
+        }
+
+        void DrawVesperLab()
+        {
+            Box(0,0,1280,720,new Color(.075f,.065f,.06f));
+            var matrix = GUI.matrix;
+            var player = Simulation.state.players[0];
+            var origin = World(labReplay ? 0 : player.x, labReplay ? -1.35f : Mathf.Max(-1.35f,player.y));
+            GUI.matrix = matrix * TrainingArenaCamera.Matrix(origin + new Vector2(0,-77),1.65f);
+            foreach (var platform in ArenaSimulation.Platforms(ArenaSimulation.VesperLabMap,0))
+            {
+                var left = World(platform.x-platform.w*.5f,platform.y);
+                Box(left.x,left.y,platform.w*InkArenaLayout.ScaleX,2,new Color(.7f,.35f,.15f));
+            }
+            if (labReplay)
+            {
+                labPose.comboStep = labHit == 0 ? Mathf.Min(4,1+(int)(labTime/.25f)) : labHit;
+                labPose.actionAge = labHit == 0 ? labTime-(labPose.comboStep-1)*.25f : labTime;
+                labPose.action = labTime < LabDuration ? ArenaSimulation.SlashAction : 0;
+                if (labShowFighter) DrawVesperFighter(labPose,origin,Color.white);
+                if (labPose.action != 0) DrawVesperComboPreview(labPose,origin);
+            }
+            else
+            {
+                if (labShowFighter) DrawInkFighter(0);
+                DrawInkFighter(1);
+                DrawVesperEffects(player);
+                foreach (var shot in Simulation.state.shots) DrawVesperBlade(shot);
+                foreach (var pulse in Simulation.state.pulses)
+                    if (pulse.style == ArenaSimulation.ShadeTrailStyle) DrawShadeBurst(pulse);
+                    else DrawSwordImpact(pulse);
+            }
+            GUI.matrix = matrix;
+            GUILayout.BeginArea(new Rect(16,16,450,225),GUI.skin.box);
+            GUILayout.Label("VESPER / COMBO FX LAB");
+            GUILayout.Label(labReplay ? "1-4  Single hit     J  Full combo     Space  Pause" : "A/D  Move     W  Jump     S  Drop     J  Combo     R  Reset");
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Manual + dummy")) { labReplay = paused = false; bufferedButtons = 0; }
+            if (GUILayout.Button("Replay combo")) ReplayVesper(0);
+            if (GUILayout.Button(paused ? "Resume" : "Pause")) paused = !paused;
+            if (GUILayout.Button("Flip")) { if (labReplay) labPose.face *= -1; else player.face *= -1; }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            for (int i=1;i<=4;i++) if (GUILayout.Button("Hit "+i)) ReplayVesper(i);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            labLoop = GUILayout.Toggle(labLoop,"Auto loop");
+            labShowFighter = GUILayout.Toggle(labShowFighter,"Show Vesper");
+            GUILayout.EndHorizontal();
+            GUILayout.Label($"Speed  {labSpeed:0.00}x");
+            labSpeed = GUILayout.HorizontalSlider(labSpeed,.1f,1f);
+            GUILayout.Label("Timeline");
+            float cursor = labReplay ? Mathf.Min(labTime,LabDuration) : 0;
+            float scrub = GUILayout.HorizontalSlider(cursor,0,labReplay ? LabDuration : 1.09f);
+            if (Mathf.Abs(scrub-cursor) > .001f)
+            {
+                if (!labReplay) ReplayVesper(0);
+                labTime = scrub;
+                paused = true;
+            }
+            GUILayout.EndArea();
+        }
+
         void DrawVesperComboPreview(Fighter p, Vector2 pos)
         {
             var texture = vesperComboPreview[p.comboStep - 1];
-            // Stamp on the contact pose. Peel off the trailing edge in the last tick.
+            // Stamp on the contact pose. Peel off the trailing edge over the last two ticks.
             float age = p.actionAge - ArenaSimulation.VesperPreviewContact;
-            float duration = (p.comboStep == 4 ? 4f : 3f) / 60f;
+            float duration = (p.comboStep == 4 ? 9f : 7f) / 60f;
             if (texture == null || age < 0 || age >= duration) return;
             bool rising = p.comboStep == 2;
             float width = rising ? 230 : p.comboStep == 4 ? 325 : 295;
@@ -30,7 +133,7 @@ namespace CoreBrawl
             var center = pos + new Vector2(p.face * forward, -lift);
             var rect = new Rect(center.x - width / 2, center.y - height / 2, width, height);
             var uv = p.face > 0 ? new Rect(0, 0, 1, 1) : new Rect(1, 0, -1, 1);
-            bool breaking = age >= duration - 1f / 60f;
+            bool breaking = age >= duration - 2f / 60f;
             if (breaking && rising)
             {
                 rect.height *= .55f;
