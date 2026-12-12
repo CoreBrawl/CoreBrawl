@@ -160,6 +160,7 @@ namespace CoreBrawl
         }
         public void ReturnToSelection()
         {
+            ResetVictory();
             InArena = false; paused = false; bufferedButtons = 0;
             if (selection != null) { selection.gameObject.SetActive(true); selection.Refresh(); if (SelectionReady) selection.startButton.Select(); }
         }

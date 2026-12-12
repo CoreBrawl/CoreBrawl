@@ -15,26 +15,25 @@ namespace CoreBrawl
         Material victoryTear;
         Coroutine capture;
         bool attemptedCapture, startedClip;
+        string victoryHero;
 
         void UpdateVictory()
         {
             if (gameSet == null)
             {
                 gameSet = Resources.Load<Texture2D>("Victory/Image_GameSet");
-                openingPose = Resources.Load<Texture2D>("Victory/Image_KainOpening");
                 resultsPaper = Resources.Load<Texture2D>("CharacterSelect/Image_LobbyBackground");
             }
-            if (Simulation.state.winner >= 0 && Simulation.state.players[Simulation.state.winner].job == 0 && victoryPlayer == null)
+            var state = Simulation.state;
+            if (state.winner >= 0 && victoryHero == null)
             {
-                victoryPlayer = gameObject.AddComponent<VideoPlayer>();
-                victoryPlayer.playOnAwake = false;
-                victoryPlayer.audioOutputMode = VideoAudioOutputMode.None;
-                victoryPlayer.renderMode = VideoRenderMode.APIOnly;
-                victoryPlayer.clip = Resources.Load<VideoClip>("Victory/Clip_KainVictory");
-                victoryPlayer.skipOnDrop = false;
-                victoryPlayer.sendFrameReadyEvents = true;
-                victoryPlayer.frameReady += HoldFinalVictoryFrame;
-                victoryPlayer.Prepare();
+                victoryHero = state.players[state.winner].job switch
+                {
+                    0 => "Kain",
+                    ArenaSimulation.VesperJob => "Vesper",
+                    _ => string.Empty
+                };
+                if (victoryHero.Length > 0) PrepareVictoryClip();
             }
             victoryAge += Time.unscaledDeltaTime;
             if (!attemptedCapture && victoryAge >= tearAt - .12f)
@@ -48,6 +47,34 @@ namespace CoreBrawl
                 victoryPlayer.Play();
             }
             if (capturedArena != null && victoryAge >= tearAt + tearDuration) ReleaseTear();
+        }
+
+        void PrepareVictoryClip()
+        {
+            openingPose = Resources.Load<Texture2D>($"Victory/Image_{victoryHero}Opening");
+            var clip = Resources.Load<VideoClip>($"Victory/Clip_{victoryHero}Victory");
+            if (clip == null)
+            {
+                VictoryClipFailed(null, "Missing victory clip");
+                return;
+            }
+            victoryPlayer = gameObject.AddComponent<VideoPlayer>();
+            victoryPlayer.playOnAwake = false;
+            victoryPlayer.audioOutputMode = VideoAudioOutputMode.None;
+            victoryPlayer.renderMode = VideoRenderMode.APIOnly;
+            victoryPlayer.clip = clip;
+            victoryPlayer.skipOnDrop = false;
+            victoryPlayer.sendFrameReadyEvents = true;
+            victoryPlayer.frameReady += HoldFinalVictoryFrame;
+            victoryPlayer.errorReceived += VictoryClipFailed;
+            victoryPlayer.Prepare();
+        }
+
+        void VictoryClipFailed(VideoPlayer player, string message)
+        {
+            Debug.LogWarning($"{victoryHero} victory video: {message}");
+            openingPose = Resources.Load<Texture2D>($"Victory/Image_{victoryHero}Final");
+            ReleaseVictoryPlayer();
         }
 
         void HoldFinalVictoryFrame(VideoPlayer player, long frame)
@@ -81,24 +108,30 @@ namespace CoreBrawl
             victoryTear = null;
         }
 
+        void ReleaseVictoryPlayer()
+        {
+            if (victoryPlayer == null) return;
+            victoryPlayer.frameReady -= HoldFinalVictoryFrame;
+            victoryPlayer.errorReceived -= VictoryClipFailed;
+            victoryPlayer.Stop();
+            Destroy(victoryPlayer);
+            victoryPlayer = null;
+        }
+
         void ResetVictory()
         {
             if (capture != null) StopCoroutine(capture);
             capture = null;
             ReleaseTear();
-            if (victoryPlayer != null)
-            {
-                victoryPlayer.frameReady -= HoldFinalVictoryFrame;
-                victoryPlayer.Stop();
-                Destroy(victoryPlayer);
-            }
+            ReleaseVictoryPlayer();
             if (heldVictoryFrame != null)
             {
                 heldVictoryFrame.Release();
                 Destroy(heldVictoryFrame);
                 heldVictoryFrame = null;
             }
-            victoryPlayer = null;
+            victoryHero = null;
+            openingPose = null;
             victoryAge = 0;
             startedClip = attemptedCapture = false;
         }
