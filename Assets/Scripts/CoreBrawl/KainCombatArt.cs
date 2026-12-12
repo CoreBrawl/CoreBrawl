@@ -31,11 +31,11 @@ namespace CoreBrawl
         }
         // Preview sprites use three world units per character cell. Keep that same aspect ratio,
         // independent of the arena's different horizontal/vertical collision projection scales.
-        void SpriteFx(int index,Vector2 anchor,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1)
+        static void SpriteFx(Texture2D texture,Vector2 position,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1)
         {
             float scale=InkArenaLayout.FighterSize/3f;
-            var center=InkArenaLayout.World(anchor.x,anchor.y)+new Vector2(offset.x*scale,33.8f-offset.y*scale);
-            Texture(effects[index],center,width*scale,height*scale,face,angle,alpha,new Rect(0,0,1,1));
+            var center=position+new Vector2(offset.x*scale,33.8f-offset.y*scale);
+            Texture(texture,center,width*scale,height*scale,face,angle,alpha,new Rect(0,0,1,1));
         }
         public bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos)
         {
@@ -73,15 +73,20 @@ namespace CoreBrawl
                         if(victim==null) continue;
                         origin=new Vector2(victim.x,victim.y);
                     }
-                    SpriteFx(layer==0?7:layer==3?9:8,origin,fx.offset,fx.size.x,fx.size.y,layer==3?1:face,fx.angle,fx.alpha);
+                    SpriteFx(effects[layer==0?7:layer==3?9:8],InkArenaLayout.World(origin.x,origin.y),fx.offset,fx.size.x,fx.size.y,layer==3?1:face,fx.angle,fx.alpha);
                 }
                 return;
             }
             if(p.diving) return;
             int index=ArenaSimulation.KainAttackIndex(p);
-            var sample=KainVfxTimeline.Slash(index,t);
+            DrawSlash(effects[index],InkArenaLayout.World(p.x,p.y),index,t,face);
+        }
+
+        internal static void DrawSlash(Texture2D texture,Vector2 position,int index,float age,int face)
+        {
+            var sample=KainVfxTimeline.Slash(index,age);
             var offset=new Vector2(face*sample.offset.x,sample.offset.y);
-            SpriteFx(index,new Vector2(p.x,p.y),offset,sample.size.x,sample.size.y,index==4?-face:face,sample.angle*face,sample.alpha);
+            SpriteFx(texture,position,offset,sample.size.x,sample.size.y,index==4?-face:face,sample.angle*face,sample.alpha);
         }
     }
 }

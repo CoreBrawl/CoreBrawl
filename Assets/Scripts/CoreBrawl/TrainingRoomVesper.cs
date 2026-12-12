@@ -121,40 +121,8 @@ namespace CoreBrawl
 
         void DrawVesperComboPreview(Fighter p, Vector2 pos)
         {
-            var texture = vesperComboPreview[p.comboStep - 1];
-            // Stamp on the contact pose. Peel off the trailing edge over the last two ticks.
-            float age = p.actionAge - ArenaSimulation.KainContact(p.comboStep-1);
-            float duration = (p.comboStep == 4 ? 9f : 7f) / 60f;
-            if (texture == null || age < 0 || age >= duration) return;
-            bool rising = p.comboStep == 2;
-            float width = rising ? 230 : p.comboStep == 4 ? 325 : 295;
-            float height = rising ? 255 : p.comboStep == 4 ? 250 : 205;
-            float forward = rising ? 45 : 55;
-            float lift = rising ? 46 : 29;
-            var center = pos + new Vector2(p.face * forward, -lift);
-            var rect = new Rect(center.x - width / 2, center.y - height / 2, width, height);
-            var uv = p.face > 0 ? new Rect(0, 0, 1, 1) : new Rect(1, 0, -1, 1);
-            bool breaking = age >= duration - 2f / 60f;
-            if (breaking && rising)
-            {
-                rect.height *= .55f;
-                uv.y = .45f;
-                uv.height = .55f;
-            }
-            else if (breaking && p.comboStep != 4)
-            {
-                if (p.face > 0) rect.x += width * .45f;
-                rect.width *= .55f;
-                uv.x += uv.width * .45f;
-                uv.width *= .55f;
-            }
-            Color previous = GUI.color;
-            GUI.color = new Color(1, 1, 1, breaking ? .5f : 1f);
-            // Offset the underlying ink impressions by one canvas pixel to keep thin bristles legible.
-            GUI.DrawTextureWithTexCoords(new Rect(rect.x - 1, rect.y - 1, rect.width, rect.height), texture, uv);
-            GUI.DrawTextureWithTexCoords(new Rect(rect.x + 1, rect.y + 1, rect.width, rect.height), texture, uv);
-            GUI.DrawTextureWithTexCoords(rect, texture, uv);
-            GUI.color = previous;
+            int hit = p.comboStep - 1;
+            KainCombatArt.DrawSlash(vesperComboPreview[hit],pos,hit,p.actionAge,p.face);
         }
 
         WarriorSprite vesperSprite;
@@ -186,11 +154,9 @@ namespace CoreBrawl
             int frame = -1;
             if (HasVesperComboPreview && p.action == ArenaSimulation.SlashAction)
             {
-                int contactPose = p.comboStep switch { 2 => 13, 3 => 20, 4 => 15, _ => 14 };
-                float t = p.actionAge - ArenaSimulation.KainContact(p.comboStep-1);
-                frame = t < -.033f ? (p.comboStep == 3 ? 18 : 12)
-                    : t < 0 ? (p.comboStep == 3 ? 19 : 13)
-                    : t < .075f ? contactPose : p.comboStep == 3 ? 21 : 16;
+                frame = KainCombatArt.Pose(p);
+                // The third attack uses the extended dagger thrust from Vesper's dash row.
+                if (p.comboStep == 3) frame += 5;
             }
             vesperSprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,pose,age,tint,null,frame);
         }
