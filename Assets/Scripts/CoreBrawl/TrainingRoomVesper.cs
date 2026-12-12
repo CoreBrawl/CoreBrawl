@@ -121,6 +121,7 @@ namespace CoreBrawl
             }
             else
             {
+                DrawSwordEchoes();
                 if (sealedTarget) DrawEclipseSeal(player);
                 DrawInkFighter(1);
                 if (labShowFighter) DrawInkFighter(0);
@@ -139,7 +140,7 @@ namespace CoreBrawl
             GUILayout.BeginArea(new Rect(16,16,450,290),GUI.skin.box);
             GUILayout.Label("VESPER / COMBO FX LAB");
             GUILayout.Label(casting ? "ECLIPSE BREAK" : player.ultimate ? "I  Eclipse Break   /   READY" : "O  Refill ultimate     R  Reset");
-            GUILayout.Label(labReplay ? "1-4  Single hit     J  Full combo     Space  Pause" : "A/D  Move     W  Jump     S  Drop     J  Combo     R  Reset");
+            GUILayout.Label(labReplay ? "1-4  Single hit     J  Full combo     Space  Pause" : "A/D Move   W Jump   S Drop   J Combo   L Dash   R Reset");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Manual + dummy")) { labReplay = paused = false; bufferedButtons = 0; }
             if (GUILayout.Button("Replay combo")) ReplayVesper(0);
@@ -436,12 +437,6 @@ namespace CoreBrawl
                     var to=pos+new Vector2(p.face*(12+Mathf.Cos(b)*reach*.8f),Mathf.Sin(b)*43);
                     JadeStroke(from,to,5*Mathf.Sin(Mathf.PI*(i+.5f)/18),Mathf.Sin(t*Mathf.PI));
                 }
-            }
-            else if (p.action == ArenaSimulation.DodgeAction)
-            {
-                float fade=1-Mathf.Clamp01(p.actionAge/.14f);
-                for (int i=0;i<3;i++)
-                    JadeStroke(pos+new Vector2(-p.face*(60+i*13),i*15-15),pos+new Vector2(-p.face*12,i*15-15),2,fade);
             }
         }
 

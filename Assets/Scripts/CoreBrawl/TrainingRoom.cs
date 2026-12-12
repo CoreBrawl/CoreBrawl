@@ -83,6 +83,7 @@ namespace CoreBrawl
         {
             Instance = this;
             sprite = new WarriorSprite();
+            dashTrail = Resources.Load<Texture2D>("TrainingInk/Sprite_DashTrail");
             vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
             orinSprite = new WarriorSprite("Orin/Sprite_Orin");
             ruanSprite = new WarriorSprite("Ruan/Sprite_Ruan");
@@ -193,6 +194,11 @@ namespace CoreBrawl
             bool up=k.wKey.isPressed || k.upArrowKey.isPressed;
             bool down=k.sKey.isPressed || k.downArrowKey.isPressed;
             if((k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) && !k.kKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Jump;
+            if (k.lKey.wasPressedThisFrame && LocalPlayer >= 0 && LocalPlayer < Simulation.state.players.Length)
+            {
+                int job = Simulation.state.players[LocalPlayer].job;
+                if (job == 0 || job == ArenaSimulation.VesperJob) bufferedButtons |= ArenaSimulation.Dash;
+            }
             if(k.jKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Attack;
             if(k.kKey.wasPressedThisFrame) bufferedButtons|=down?ArenaSimulation.DownSmash:up?ArenaSimulation.UpSmash:ArenaSimulation.Special;
             if(k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;

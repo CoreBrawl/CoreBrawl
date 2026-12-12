@@ -61,6 +61,7 @@ namespace CoreBrawl
             if(p.respawning) DrawRespawnPlatform(pos);
             if (!vesper && !orin && !ruan && !taek) DrawUltimateOutline(p,pos,animation,elapsed);
             if(p.shielding) tint=new Color(.5f,.8f,1);
+            if ((vesper || p.job == 0) && p.action == ArenaSimulation.DodgeAction) DrawDashTrail(p,pos);
             if (vesper) DrawVesperFighter(p,pos,tint);
             else if (orin) DrawOrinFighter(p,pos,tint);
             else if (ruan) DrawRuanFighter(p,pos,tint);
@@ -192,7 +193,8 @@ namespace CoreBrawl
                         ArenaSimulation.VesperJob => "J 2타 · K 표식/침투 · I 교차 봉인",
                         _ => "J 4타 · K 스매시 · W/S+K 상/하 · I 궁극기"
                     };
-                    Text("A D 이동/두번 대시 · W 점프 · S 하강 · H 실드 "+attacks,250,424,800,16,paper);
+                    string dash = me.job == 0 || me.job == ArenaSimulation.VesperJob ? "L 또는 A/D 두 번" : "A/D 두 번";
+                    Text("A D 이동 · "+dash+" 대시 · W 점프 · S 하강 · H 실드 "+attacks,250,424,800,16,paper);
                 }
             }
         }

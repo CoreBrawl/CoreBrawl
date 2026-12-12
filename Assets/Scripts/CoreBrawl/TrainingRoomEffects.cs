@@ -5,11 +5,28 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
+        Texture2D dashTrail;
+
+        void DrawDashTrail(Fighter p, Vector2 pos)
+        {
+            if (dashTrail == null) return;
+            bool vesper = p.job == ArenaSimulation.VesperJob;
+            float progress = p.actionAge / (vesper ? .14f : .16f);
+            var trail = KainVfxTimeline.Dash(progress);
+            float scale = InkArenaLayout.FighterSize / 3f;
+            var center = pos + new Vector2(p.face * trail.offset.x * scale,-10);
+            var size = trail.size * scale;
+            var previous = GUI.color;
+            GUI.color = Fade(vesper ? jade : orange,trail.alpha);
+            var uv = p.face > 0 ? new Rect(0,0,1,1) : new Rect(1,0,-1,1);
+            GUI.DrawTextureWithTexCoords(new Rect(center-size*.5f,size),dashTrail,uv);
+            GUI.color = previous;
+        }
+
         struct SwordEcho
         {
             public float x, y, age, frame;
-            public int face;
-            public string animation;
+            public int face, job;
         }
         readonly List<SwordEcho> swordEchoes = new List<SwordEcho>(24);
         float echoClock;
@@ -26,8 +43,8 @@ namespace CoreBrawl
             if(echoClock<.025f) return;
             echoClock=0;
             foreach(var p in Simulation.state.players)
-                if(p.job==0 && p.action==ArenaSimulation.DodgeAction)
-                    swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,frame=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.actionAge,animation=sprite.Animation(p)});
+                if ((p.job==0 || p.job==ArenaSimulation.VesperJob) && p.action==ArenaSimulation.DodgeAction)
+                    swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,job=p.job,frame=p.job==0 ? .12f : p.actionAge});
         }
 
         void Stroke(Vector2 from, Vector2 to, float width, Color color)
@@ -68,7 +85,9 @@ namespace CoreBrawl
             foreach(var echo in swordEchoes)
             {
                 var pos=World(echo.x,echo.y);
-                sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,echo.face,echo.animation,echo.frame,Fade(orange,(1-echo.age/.25f)*.4f));
+                bool vesper = echo.job == ArenaSimulation.VesperJob;
+                var actor = vesper ? vesperSprite : sprite;
+                actor.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,echo.face,"DashSlash",echo.frame,Fade(vesper ? jade : orange,(1-echo.age/.25f)*.4f));
             }
         }
         void DrawSwordAction(Fighter p,Vector2 pos)

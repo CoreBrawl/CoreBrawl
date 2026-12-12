@@ -21,6 +21,8 @@ namespace CoreBrawl
         [SerializeField] float moveSpeed = 4;
         [SerializeField] float jumpSpeed = 9;
         KainUltimatePreview ultimate;
+        SpriteRenderer dashTrail;
+        Sprite dashSprite;
         Sprite[] frames;
         Sprite[] doubleJumpFrames;
         float rollAge = -1;
@@ -85,6 +87,16 @@ namespace CoreBrawl
                 for(int i=0;i<6;i++)
                     doubleJumpFrames[i]=Sprite.Create(doubleJumpAtlas,new Rect(i%3*320,(1-i/3)*320,320,320),new Vector2(.5f,.1f),320f/3);
             }
+            var ink = Resources.Load<Texture2D>("TrainingInk/Sprite_DashTrail");
+            if (ink != null)
+            {
+                dashSprite = Sprite.Create(ink,new Rect(0,0,ink.width,ink.height),Vector2.one*.5f,ink.height,0,SpriteMeshType.FullRect);
+                dashTrail = new GameObject("VFX_DashTrail").AddComponent<SpriteRenderer>();
+                dashTrail.transform.SetParent(transform,false);
+                dashTrail.sharedMaterial = fighter.sharedMaterial;
+                dashTrail.sortingOrder = fighter.sortingOrder-1;
+                dashTrail.sprite = dashSprite;
+            }
             ultimate=GetComponent<KainUltimatePreview>();
             if(ultimate!=null) ultimate.Initialize(fighter,frames);
             age=LoopDuration;
@@ -110,7 +122,7 @@ namespace CoreBrawl
                 if(keys!=null && keys.spaceKey.wasPressedThisFrame) paused=!paused;
                 if(keys!=null && keys.rKey.wasPressedThisFrame && ultimate!=null)
                 {
-                    ultimate.ResetLab(); attackPlaying=false; queuedAttacks=0; comboGraceRemaining=0;
+                    ultimate.ResetLab(); dashRemaining=0; attackPlaying=false; queuedAttacks=0; comboGraceRemaining=0;
                     rollAge=-1; verticalSpeed=0; shielding=false; paused=false;
                 }
                 if(!paused)
@@ -143,7 +155,7 @@ namespace CoreBrawl
             if(!manualControl || paused || attackPlaying || shielding || ultimate==null || !ultimate.Begin(facing)) return;
             verticalSpeed=0; rollAge=-1; queuedAttacks=0; comboGraceRemaining=0; dashRemaining=0;
         }
-        void Replay(int hit) { manualControl=false; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; rollAge=-1; downSmashAirborne=false; }
+        void Replay(int hit) { manualControl=false; dashRemaining=0; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; rollAge=-1; downSmashAirborne=false; }
         void QueueAttack(int attack = 0)
         {
             if(!attackPlaying && attack==5 && upSmashUsed) return;
@@ -183,12 +195,14 @@ namespace CoreBrawl
             shielding=keys!=null && keys.hKey.isPressed && grounded && !attackPlaying;
             horizontalInput=keys==null?0:(keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0);
             int tap=keys==null?0:keys.dKey.wasPressedThisFrame?1:keys.aKey.wasPressedThisFrame?-1:0;
+            bool dash = keys != null && keys.lKey.wasPressedThisFrame;
             if(tap!=0)
             {
-                if(!attackPlaying && !shielding && IsDoubleTap(tap,lastTapDirection,Time.time-lastTapTime)) dashRemaining=.16f;
+                dash |= IsDoubleTap(tap,lastTapDirection,Time.time-lastTapTime);
                 lastTapDirection=tap; lastTapTime=Time.time;
             }
             if(!attackPlaying && !shielding && horizontalInput!=0) facing=(int)horizontalInput;
+            if (dash && !attackPlaying && !shielding) { dashRemaining=.16f; rollAge=-1; }
             if(keys!=null && keys.wKey.wasPressedThisFrame && !keys.kKey.wasPressedThisFrame && !shielding) Jump();
             if(keys!=null && keys.sKey.isPressed && !keys.kKey.wasPressedThisFrame && !(attackPlaying && selectedHit==6) && grounded && transform.position.y>0) dropTime=.25f;
             if(keys!=null && keys.jKey.wasPressedThisFrame && !shielding)
@@ -379,6 +393,20 @@ namespace CoreBrawl
             fighter.flipX=facing<0;
             string idleAnimation=manualControl && verticalSpeed!=0?(verticalSpeed>0?"Jump":"Fall"):manualControl && horizontalInput!=0 && !shielding?"Run":"Idle";
             int frameIndex=attacking?AttackFrame(active,local):warriorAnimation.FrameAt(idleAnimation,age,true);
+            bool dashing = manualControl && !attackPlaying && !shielding && dashRemaining>0;
+            if (dashing) frameIndex = warriorAnimation.FrameAt("DashSlash",.12f,false);
+            if (dashTrail != null)
+            {
+                dashTrail.enabled = dashing;
+                if (dashing)
+                {
+                    var trail = KainVfxTimeline.Dash(1-dashRemaining/.16f);
+                    dashTrail.transform.localPosition = new Vector3(facing*trail.offset.x,trail.offset.y,0);
+                    dashTrail.transform.localScale = new Vector3(trail.size.x/dashSprite.bounds.size.x,trail.size.y,1);
+                    dashTrail.flipX = facing<0;
+                    dashTrail.color = new Color(1,.27f,.025f,trail.alpha);
+                }
+            }
             fighter.color=shielding?new Color(.5f,.8f,1):Color.white;
             fighter.sprite=frames[frameIndex];
             int rollFrame=DoubleJumpFrame(rollAge);
@@ -406,10 +434,10 @@ namespace CoreBrawl
             GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: double jump  S: drop   J x4: combo   H: guard":"J: full combo    1 / 2 / 3 / 4: single hit    Space: pause");
             if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
             {
-                manualControl=true; autoLoop=false; paused=false; attackPlaying=false;
+                manualControl=true; dashRemaining=0; autoLoop=false; paused=false; attackPlaying=false;
                 queuedAttacks=0; comboGraceRemaining=0; shielding=false; age=LoopDuration; rollAge=-1;
             }
-            GUI.Label(new Rect(225,250,340,24),"Double-tap A/D: dash | Space: pause");
+            GUI.Label(new Rect(225,250,340,24),"L or double-tap A/D: dash | Space: pause");
             GUI.Label(new Rect(30,280,540,24),"K or A/D+K: side smash   W+K: rising recovery   S+K: down smash");
             GUI.Label(new Rect(30,306,570,24),"Up smash: once per airtime; landing resets it. J: basic combo.");
             if(GUI.Button(new Rect(30,332,160,24),"Side smash FX [5]")) Replay(4);
@@ -431,6 +459,7 @@ namespace CoreBrawl
         }
         void OnDestroy()
         {
+            if(dashSprite!=null) Destroy(dashSprite);
             if(frames!=null) foreach(var frame in frames) if(frame!=null) Destroy(frame);
             if(doubleJumpFrames!=null) foreach(var frame in doubleJumpFrames) if(frame!=null) Destroy(frame);
         }

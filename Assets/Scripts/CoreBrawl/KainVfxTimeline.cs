@@ -10,6 +10,17 @@ namespace CoreBrawl
             public Vector2 offset, size;
             public float angle, alpha;
         }
+        public static Sample Dash(float progress)
+        {
+            float length = Mathf.SmoothStep(1.4f,4.3f,progress/.55f);
+            return new Sample
+            {
+                offset = new Vector2(-length*.5f,.92f),
+                size = new Vector2(length,1.42f),
+                alpha = .92f * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,progress)))
+            };
+        }
+
         static readonly float[][] poseChanges={
             new[]{.024f,.048f,.084f,.156f}, new[]{.018f,.048f,.12f},
             new[]{.024f,.108f}, new[]{.036f,.12f,.252f}
