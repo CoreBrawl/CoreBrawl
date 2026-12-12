@@ -118,6 +118,7 @@ namespace CoreBrawl
                 DrawOrinSky(player);
                 GUI.matrix = arena;
             }
+            DrawSwordEchoes();
             if (casting) DrawOrinWell(player);
             else DrawOrinSmash(player);
             if (casting && player.ultimateTarget==1) DrawOrinCaptive(player,dummy);

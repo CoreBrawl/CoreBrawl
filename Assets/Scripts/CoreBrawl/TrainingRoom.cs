@@ -88,6 +88,7 @@ namespace CoreBrawl
             vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
             vesperRoll = Resources.Load<Texture2D>("Vesper/Sprite_VesperDoubleJump");
             orinSprite = new WarriorSprite("Orin/Sprite_Orin");
+            orinDash = Resources.Load<Texture2D>("TrainingInk/Sprite_OrinDash");
             orinRoll = Resources.Load<Texture2D>("Orin/Sprite_OrinDoubleJump");
             orinHurt = Resources.Load<Texture2D>("Orin/Sprite_OrinUltimateHurt");
             ruanSprite = new WarriorSprite("Ruan/Sprite_Ruan");

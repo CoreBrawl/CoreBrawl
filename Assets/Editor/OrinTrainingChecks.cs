@@ -35,12 +35,41 @@ public static class OrinTrainingChecks
         for(int n=0;n<frames;n++) sim.Tick(Dt,new Controls(0,input),new Controls(0,opponent));
     }
 
+    static void CheckDash(bool lab,int direction)
+    {
+        var sim=Match(4);
+        sim.orinComboLab=lab;
+        if (lab) sim.state.map=ArenaSimulation.VesperLabMap;
+        var p=sim.state.players[0];
+        p.face=-direction;
+        sim.Tick(Dt,new Controls(direction,ArenaSimulation.Dash),default);
+        Check(p.action==ArenaSimulation.DodgeAction && p.face==direction && p.vx*direction==15,"dash follows input");
+        Tick(sim,7);
+        Check(p.action==ArenaSimulation.DodgeAction && Mathf.Approximately(p.actionAge,8*Dt) && p.x*direction>1.9f,"dash moves through frame 8");
+        Tick(sim,1);
+        Check(p.action==0 && p.actionAge==0 && p.dashCD>0,"dash ends at 0.15s");
+        Tick(sim,1,ArenaSimulation.Dash);
+        Check(p.action==0,"cooldown blocks a second dash");
+        Tick(sim,54,ArenaSimulation.Dash);
+        Check(p.action==0 && p.dashCD<=0,"held dash does not retrigger");
+        Tick(sim,1);
+        Tick(sim,1,ArenaSimulation.Dash);
+        Check(p.action==ArenaSimulation.DodgeAction,"new press starts a fresh dash");
+    }
+
     [MenuItem("Core Brawl/Check Orin Training")]
     public static void RunChecks()
     {
         var sprite=new WarriorSprite("Orin/Sprite_Orin");
         Check(sprite.IsValid && sprite.FrameAt("Slash",.16f,false)==15,"Aseprite sheet and spark release pose");
         Check(new BattleHudArt().OrinReady,"Orin illustrated HUD and name load");
+        var dash=Resources.Load<Texture2D>("TrainingInk/Sprite_OrinDash");
+        Check(dash!=null && UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(dash.graphicsFormat),"transparent dash art");
+        foreach (int direction in new[] { -1,1 })
+        {
+            CheckDash(false,direction);
+            CheckDash(true,direction);
+        }
 
         var roll=Resources.Load<Texture2D>("Orin/Sprite_OrinDoubleJump");
         var hurt=Resources.Load<Texture2D>("Orin/Sprite_OrinUltimateHurt");

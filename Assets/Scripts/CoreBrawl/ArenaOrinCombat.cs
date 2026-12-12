@@ -18,6 +18,7 @@ namespace CoreBrawl
     {
         public const int OrinJob = 5, ArcSparkStyle = 9, OrinBurstStyle = 10;
         public const int ArcSparkAction = 10, RuneTrapAction = 11, GravityWellAction = 12;
+        public const float OrinDashDuration = .15f;
 
         bool TryStartOrin(int slot,int pressed)
         {
@@ -105,7 +106,7 @@ namespace CoreBrawl
                     });
                 }
             }
-            float duration = spark ? .39f : trap ? .47f : well ? .62f : .15f;
+            float duration = spark ? .39f : trap ? .47f : well ? .62f : OrinDashDuration;
             if (p.actionAge < duration) return;
             p.action = 0;
             p.actionAge = 0;

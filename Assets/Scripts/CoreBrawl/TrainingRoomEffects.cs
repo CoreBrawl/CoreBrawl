@@ -43,7 +43,7 @@ namespace CoreBrawl
             if(echoClock<.025f) return;
             echoClock=0;
             foreach(var p in Simulation.state.players)
-                if ((p.job==0 || p.job==ArenaSimulation.VesperJob) && p.action==ArenaSimulation.DodgeAction)
+                if ((p.job==0 || p.job==ArenaSimulation.VesperJob || p.job==ArenaSimulation.OrinJob) && p.action==ArenaSimulation.DodgeAction)
                     swordEchoes.Add(new SwordEcho {x=p.x,y=p.y,face=p.face,job=p.job,frame=p.job==0 ? .12f : p.actionAge});
         }
 
@@ -85,6 +85,11 @@ namespace CoreBrawl
             foreach(var echo in swordEchoes)
             {
                 var pos=World(echo.x,echo.y);
+                if (echo.job == ArenaSimulation.OrinJob)
+                {
+                    DrawOrinEcho(echo,pos);
+                    continue;
+                }
                 bool vesper = echo.job == ArenaSimulation.VesperJob;
                 var actor = vesper ? vesperSprite : sprite;
                 actor.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,echo.face,"DashSlash",echo.frame,Fade(vesper ? jade : orange,(1-echo.age/.25f)*.4f));
