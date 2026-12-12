@@ -46,19 +46,27 @@ public static class VesperTrainingChecks
         Frames(sim,28);
         Check(opponent.damage==18,"two taps link for 7 + 11 on one opponent");
 
-        var preview = Match(8);
-        preview.vesperFourHitPreview = true;
-        for (int step = 1; step <= 4; step++)
+        foreach (float distance in new[] { 2.4f, 8f })
         {
-            if (step == 1) Frames(preview,1,ArenaSimulation.Attack);
+            bool lands = distance < 3;
+            var preview = Match(distance);
+            preview.vesperFourHitPreview = true;
             var attacker = preview.state.players[0];
-            Check(attacker.comboStep == step, "preview combo reaches step "+step);
-            Frames(preview,5);
+            var victim = preview.state.players[1];
             Frames(preview,1,ArenaSimulation.Attack);
-            for (int i=0; i<25 && attacker.action==ArenaSimulation.SlashAction && attacker.comboStep==step; i++)
-                Frames(preview,1);
+            for (int step = 1; step <= 4; step++)
+            {
+                Check(attacker.comboStep == step,"preview combo reaches step "+step);
+                for (int i=0; i<8 && attacker.actionAge < ArenaSimulation.VesperPreviewContact; i++) Frames(preview,1);
+                Check((preview.state.hitStop > 0) == lands,"only a landed hit pauses");
+                Check(victim.damage == (lands ? (step == 4 ? 32 : 7 * step) : 0),"one contact per stroke");
+                while (preview.state.hitStop > 0) Frames(preview,1);
+                Frames(preview,1,ArenaSimulation.Attack);
+                for (int i=0; i<30 && attacker.action==ArenaSimulation.SlashAction && attacker.comboStep==step; i++)
+                    Frames(preview,1);
+            }
+            Check(attacker.action != ArenaSimulation.SlashAction,"fourth hit ends the combo");
         }
-        Check(preview.state.players[0].action != ArenaSimulation.SlashAction,"fourth hit ends the combo");
 
         sim = Match(3);
         var player = sim.state.players[0];

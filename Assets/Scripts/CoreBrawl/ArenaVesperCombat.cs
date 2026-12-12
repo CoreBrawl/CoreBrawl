@@ -7,6 +7,7 @@ namespace CoreBrawl
         public const int VesperJob = 4, MarkBladeStyle = 7, ShadeTrailStyle = 8;
         public const int MarkCastAction = 7, ShadeStepAction = 8, CrossSealAction = 9;
         public const float MarkDuration = 3f, SealContact = .28f, BasicReach = 1.7f;
+        public const float VesperPreviewContact = .083f;
         public bool vesperFourHitPreview;
         const float StepReach = 7f;
 
@@ -125,10 +126,10 @@ namespace CoreBrawl
                     if ((pressed & Attack) != 0 && p.comboStep < lastStep &&
                         (vesperFourHitPreview ? p.actionAge > dt : p.actionAge > .055f))
                         p.comboQueued = true;
-                    if (!p.actionHit && p.actionAge >= .1f)
+                    if (!p.actionHit && p.actionAge >= (vesperFourHitPreview ? VesperPreviewContact : .1f))
                     {
                         p.actionHit = true;
-                        Melee(slot,BasicReach,p.comboStep < lastStep ? 7 : 11,p.comboStep < lastStep ? 3 : 5);
+                        Melee(slot,vesperFourHitPreview ? 3.2f : BasicReach,p.comboStep < lastStep ? 7 : 11,p.comboStep < lastStep ? 3 : 5);
                     }
                     if (p.actionAge >= duration && p.comboQueued)
                     {

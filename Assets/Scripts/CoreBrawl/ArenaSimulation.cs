@@ -403,8 +403,10 @@ namespace CoreBrawl
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
             var attacking = state.players[owner];
+            bool previewSlash = vesperFourHitPreview && attacking.job == VesperJob && attacking.action == SlashAction;
+            if (previewSlash) state.hitStop = attacking.comboStep == 4 ? .065f : .033f;
             bool linking = training && (
-                attacking.action == SlashAction && attacking.comboStep < (attacking.job == VesperJob ? 2 : kainCombat ? 4 : 3)
+                attacking.action == SlashAction && attacking.comboStep < (attacking.job == VesperJob && !previewSlash ? 2 : kainCombat || previewSlash ? 4 : 3)
                 || attacking.action == RuanComboAction && attacking.comboStep < 3
                 || attacking.action == TaekThrustAction && attacking.comboStep == 1);
             if (training)
