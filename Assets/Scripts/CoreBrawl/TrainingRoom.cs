@@ -63,6 +63,7 @@ namespace CoreBrawl
             var room=new GameObject("Controller_LanArenaView").AddComponent<TrainingRoom>();
             room.networkSession=session; room.Simulation=session.Simulation;
             room.BotEnabled=false; room.InArena=true;
+            GameMusic.Play(GameMusic.Battle);
             return room;
         }
         void ObserveNetwork(float dt)
@@ -73,7 +74,8 @@ namespace CoreBrawl
             float damage=0;
             foreach(var p in Simulation.state.players) { ultimate|=KainVfxTimeline.KeepsArenaDim(p); damage+=p.damage; }
             ultimateDim=Mathf.MoveTowards(ultimateDim,Simulation.state.phase==2 && ultimate?.24f:0,dt*(ultimate?.8f:.6f));
-            if(damage>lastDamage) { hitFlash=.13f; audioSource.PlayOneShot(impact); }
+            bool fighterHit=PlayFighterSfx();
+            if(damage>lastDamage) { hitFlash=.13f; if(!fighterHit) audioSource.PlayOneShot(impact); }
             lastDamage=damage; hitFlash-=dt;
             UpdateArenaCamera(dt); UpdateSwordEffects(dt);
         }
@@ -125,6 +127,7 @@ namespace CoreBrawl
         public void ResetTraining()
         {
             ResetVictory();
+            if (InArena) GameMusic.Play(GameMusic.Battle);
             swordEchoes.Clear(); echoClock = 0;
             Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true };
             Simulation.state.map = vesperLab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
@@ -163,9 +166,15 @@ namespace CoreBrawl
         {
             ResetVictory();
             InArena = false; paused = false; bufferedButtons = 0;
+            GameMusic.Play(GameMusic.Title);
             if (selection != null) { selection.gameObject.SetActive(true); selection.Refresh(); if (SelectionReady) selection.startButton.Select(); }
         }
-        public void Close() { if (Instance == this) Instance = null; Destroy(gameObject); }
+        public void Close()
+        {
+            if (Instance == this) Instance = null;
+            GameMusic.Play(GameMusic.Title);
+            Destroy(gameObject);
+        }
 
         void Update()
         {
@@ -177,7 +186,7 @@ namespace CoreBrawl
             if (k == null || !Application.isFocused) return;
             if(IsNetwork && k.escapeKey.wasPressedThisFrame) { ConnectionManager.Instance.Leave(); return; }
             if (vesperLab && UpdateVesperLab(k)) return;
-            if (!IsNetwork && k.escapeKey.wasPressedThisFrame) { if (InArena) ReturnToSelection(); else Close(); return; }
+            if (!IsNetwork && k.escapeKey.wasPressedThisFrame) { UiSounds.Play(UiSound.Back); if (InArena) ReturnToSelection(); else Close(); return; }
             if (!InArena)
             {
                 if (k.digit1Key.wasPressedThisFrame) ToggleWarriorSelection();
@@ -224,17 +233,19 @@ namespace CoreBrawl
         {
             bool hasUltimate=Simulation.state.phase==2 && (KainVfxTimeline.KeepsArenaDim(Simulation.state.players[0]) || KainVfxTimeline.KeepsArenaDim(Simulation.state.players[1]));
             ultimateDim=Mathf.MoveTowards(ultimateDim,hasUltimate?.24f:0,dt*(hasUltimate?.8f:.6f));
-            if(Simulation.state.phase==3) { Simulation.Tick(dt,default,default); return; }
+            if(Simulation.state.phase==3) { Simulation.Tick(dt,default,default); PlayFighterSfx(); return; }
             UpdateArenaCamera(dt);
             if(Simulation.state.phase == 1)
             {
                 Simulation.Tick(dt, default, default);
+                PlayFighterSfx();
                 bufferedButtons = 0;
                 return;
             }
             var p = Simulation.state.players[0];
             float previousCoreHP=Simulation.state.coreHP;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
+            bool fighterHit = PlayFighterSfx();
             if(previousCoreHP>Simulation.state.coreHP)
             {
                 audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
@@ -247,7 +258,7 @@ namespace CoreBrawl
             {
                 comboAge = 0; hitFlash = .13f;
                 audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
-                audioSource.PlayOneShot(impact);
+                if (!fighterHit) audioSource.PlayOneShot(impact);
             }
             lastDamage = target.damage; comboAge += dt; hitFlash -= dt;
             if (Simulation.state.eventId != lastEvent) lastEvent = Simulation.state.eventId;
@@ -281,7 +292,23 @@ namespace CoreBrawl
             var r = new Rect(x,y,w,h); bool hover = r.Contains(Event.current.mousePosition);
             Box(x,y,w,h,accent || hover ? orange : ink);
             Text(text,x+14,y+(h-21)/2,w-20,16,paper,true);
-            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+            return GuiButton(r, text, hover);
+        }
+        // IMGUI buttons: tick when the pointer moves onto a new button, and the button's sound on click.
+        string guiHover, guiHoverLast;
+        bool GuiButton(Rect area, string label, bool hover)
+        {
+            if (hover && Event.current.type == EventType.Repaint) guiHover = label;
+            bool clicked = GUI.Button(area, GUIContent.none, GUIStyle.none);
+            if (clicked) UiSounds.Play(UiSounds.Classify(label));
+            return clicked;
+        }
+        void FinishGuiHover()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (guiHover != null && guiHover != guiHoverLast) UiSounds.Play(UiSound.Hover);
+            guiHoverLast = guiHover;
+            guiHover = null;
         }
         void OnGUI()
         {
@@ -295,6 +322,7 @@ namespace CoreBrawl
             if (vesperLab) DrawVesperLab();
             else { Box(0,0,1280,720,paper); DrawInkArena(); }
             GUI.matrix = matrix;
+            FinishGuiHover();
         }
         Vector2 World(float x, float y) => InkArenaLayout.World(x,y);
     }

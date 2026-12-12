@@ -27,6 +27,7 @@ public static class CoreBrawlBuild
             WarriorTrainingChecks.RunChecks();
             InkArenaChecks.RunChecks();
             VesperTrainingChecks.RunChecks();
+            GameAudioChecks.RunChecks();
             OrinTrainingChecks.RunChecks();
             RuanTrainingChecks.RunChecks();
             TaekTrainingChecks.RunChecks();

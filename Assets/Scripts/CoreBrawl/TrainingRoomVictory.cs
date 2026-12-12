@@ -16,6 +16,7 @@ namespace CoreBrawl
         Coroutine capture;
         bool attemptedCapture, startedClip;
         string victoryHero;
+        bool playedVictoryMusic, playedTear;
 
         void UpdateVictory()
         {
@@ -25,6 +26,7 @@ namespace CoreBrawl
                 resultsPaper = Resources.Load<Texture2D>("CharacterSelect/Image_LobbyBackground");
             }
             var state = Simulation.state;
+            if (!playedVictoryMusic) { playedVictoryMusic = true; GameMusic.Play(GameMusic.Victory, false, .3f, GameMusic.Results); }
             if (state.winner >= 0 && victoryHero == null)
             {
                 victoryHero = state.players[state.winner].job switch
@@ -36,6 +38,11 @@ namespace CoreBrawl
                 if (victoryHero.Length > 0) PrepareVictoryClip();
             }
             victoryAge += Time.unscaledDeltaTime;
+            if (!playedTear && victoryTear != null && victoryAge >= tearAt)
+            {
+                playedTear = true;
+                PlaySfx("Audio/SFX/SFX_PaperTearShort", 1, 1.4f);
+            }
             if (!attemptedCapture && victoryAge >= tearAt - .12f)
             {
                 attemptedCapture = true;
@@ -45,6 +52,7 @@ namespace CoreBrawl
             {
                 startedClip = true;
                 victoryPlayer.Play();
+                if (victoryHero == "Vesper") PlaySfx(VesperSfx.Folder + VesperSfx.Draw, .95f);
             }
             if (capturedArena != null && victoryAge >= tearAt + tearDuration) ReleaseTear();
         }
@@ -131,6 +139,7 @@ namespace CoreBrawl
                 heldVictoryFrame = null;
             }
             victoryHero = null;
+            playedVictoryMusic = playedTear = false;
             openingPose = null;
             victoryAge = 0;
             startedClip = attemptedCapture = false;
