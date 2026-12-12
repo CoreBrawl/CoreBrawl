@@ -31,6 +31,8 @@ namespace CoreBrawl
             p.invincible -= dt;
             p.stun -= dt;
             p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
+            // Air-jump roll pose, timed like Kain's (presentation only).
+            if (p.rollAge >= 0) { p.rollAge += dt; if (p.rollAge >= .18f) p.rollAge = -1; }
             if (p.capturedBy >= 0) { p.vx = p.vy = 0; p.shielding = false; return; }
             if (vesperFourHitPreview && p.job == VesperJob) BufferKainCombo(p,pressed,dt);
             p.shielding = p.action == 0 && p.stun <= 0 && p.grounded && (input.buttons & Shield) != 0;
@@ -57,7 +59,7 @@ namespace CoreBrawl
                 if (p.action == 0)
                 {
                     if ((pressed & Jump) != 0 && p.jumps < 2)
-                    { p.vy = 11.8f; p.jumps++; p.grounded = false; }
+                    { if (!p.grounded) p.rollAge = 0; p.vy = 11.8f; p.jumps++; p.grounded = false; }
                     else if ((input.buttons & Drop) != 0 && p.grounded && p.y-.65f > -1.9f)
                     { p.dropTimer = .23f; p.y -= .2f; p.vy = -2; p.grounded = false; p.jumps = 1; }
                 }
@@ -78,6 +80,7 @@ namespace CoreBrawl
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
                 if (p.diving) { p.diving = false; p.actionAge = KainContact(6); }
             }
+            if (p.grounded || p.action != 0) p.rollAge = -1;
             if (wasGrounded && !p.grounded && p.jumps == 0) p.jumps = 1;
         }
 

@@ -62,12 +62,16 @@ namespace CoreBrawl
             if (!vesper && !orin && !ruan && !taek) DrawUltimateOutline(p,pos,animation,elapsed);
             if(p.shielding) tint=new Color(.5f,.8f,1);
             if ((vesper || p.job == 0) && p.action == ArenaSimulation.DodgeAction) DrawDashTrail(p,pos);
-            if (vesper) DrawVesperFighter(p,pos,tint);
-            else if (orin) DrawOrinFighter(p,pos,tint);
-            else if (ruan) DrawRuanFighter(p,pos,tint);
-            else if (taek) DrawTaekFighter(p,pos,tint);
-            else if(!kainArt.DrawSpecialPose(p,state,pos))
-                sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
+            bool rosterFighter = vesper || orin || ruan || taek;
+            if (!rosterFighter || !DrawRosterSpecialPose(p,state,pos,tint))
+            {
+                if (vesper) DrawVesperFighter(p,pos,tint);
+                else if (orin) DrawOrinFighter(p,pos,tint);
+                else if (ruan) DrawRuanFighter(p,pos,tint);
+                else if (taek) DrawTaekFighter(p,pos,tint);
+                else if(!kainArt.DrawSpecialPose(p,state,pos))
+                    sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
+            }
             if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
             DrawVesperMark(p,pos);
             if (eclipse && state.players[0].ultimateConnected) return;
