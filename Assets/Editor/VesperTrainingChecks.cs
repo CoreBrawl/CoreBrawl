@@ -125,8 +125,46 @@ public static class VesperTrainingChecks
     }
 
     [MenuItem("Core Brawl/Check Vesper Training")]
+    static void CheckSfx()
+    {
+        foreach (string clip in VesperSfx.Clips)
+            Check(Resources.Load<AudioClip>(VesperSfx.Folder+clip)!=null,"sound clip "+clip);
+        var heard = new System.Collections.Generic.HashSet<string>();
+        var cues = new System.Collections.Generic.List<VesperSfx.Cue>();
+        void Run(ArenaSimulation sim,int ticks,int buttons,int every=1)
+        {
+            var sfx = new VesperSfx();
+            sfx.Observe(sim.state,cues);
+            for (int i=0;i<ticks;i++)
+            {
+                Frames(sim,1,i%every==0 ? buttons : 0);
+                sfx.Observe(sim.state,cues);
+            }
+            foreach (var cue in cues) heard.Add(cue.clip);
+            cues.Clear();
+        }
+        Run(Match(2.4f),150,ArenaSimulation.Attack,6);
+        foreach (string clip in new[] { VesperSfx.Slash1, VesperSfx.Slash2, VesperSfx.SlashFinish, VesperSfx.Hit, VesperSfx.SmashHit })
+            Check(heard.Contains(clip),"four-hit combo sound "+clip);
+        heard.Clear();
+        Run(Match(8),20,ArenaSimulation.Dash,40);
+        Check(heard.SetEquals(new[] { VesperSfx.Dash }),"dash sound only");
+        heard.Clear();
+        var jump = Match(8);
+        Frames(jump,1,ArenaSimulation.Jump);
+        Frames(jump,8);
+        Run(jump,6,ArenaSimulation.Jump,10);
+        Check(heard.Contains(VesperSfx.Roll),"double-jump roll sound");
+        heard.Clear();
+        var eclipse = Match(3);
+        eclipse.state.players[0].ultimate = true;
+        Run(eclipse,240,ArenaSimulation.Ultimate,300);
+        foreach (string clip in new[] { VesperSfx.Throw, VesperSfx.Hit, VesperSfx.BarrageCut, VesperSfx.UltimateFinish })
+            Check(heard.Contains(clip),"Eclipse Break sound "+clip);
+    }
     public static void RunChecks()
     {
+        CheckSfx();
         CheckDoubleJump();
         CheckEclipse();
         Check(new BattleHudArt().VesperReady,"Vesper HUD plate and printed name load");
