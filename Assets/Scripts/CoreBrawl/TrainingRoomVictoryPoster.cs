@@ -26,7 +26,7 @@ namespace CoreBrawl
 
         string PosterPlayer(int slot)
         {
-            if (!IsNetwork && slot == 1) return BotEnabled ? "Com" : "Dummy";
+            if (!IsNetwork && !victoryLab && slot == 1) return BotEnabled ? "Com" : "Dummy";
             return "Player" + (slot + 1);
         }
 
@@ -117,7 +117,12 @@ namespace CoreBrawl
                         row++;
                     }
                 if (victoryAge < tearAt + tearDuration) return;
-                if (IsNetwork)
+                if (victoryLab)
+                {
+                    if (Button("R    REPLAY",1094,845,245,64,true)) PlayVictoryLab(state.winner);
+                    if (Button("ESC    BACK",1351,845,266,64)) ResetVictoryLab();
+                }
+                else if (IsNetwork)
                 {
                     if (PosterButton("Return",new Rect(1094,818,564,107))) networkSession.ReturnToLobby();
                 }

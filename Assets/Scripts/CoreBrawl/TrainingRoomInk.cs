@@ -192,6 +192,7 @@ namespace CoreBrawl
                 }
             }
             if(state.phase==3) { DrawVictory(); return; }
+            if (victoryLab) { DrawVictoryLabButtons(); return; }
             battleHud?.Countdown(state.phase,state.countdown,state.time);
             if(!IsNetwork && (paused || !Application.isFocused))
             {

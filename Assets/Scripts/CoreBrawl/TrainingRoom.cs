@@ -168,6 +168,7 @@ namespace CoreBrawl
 
         void Update()
         {
+            if (victoryLab) { UpdateVictoryLab(); return; }
             if(IsNetwork) ObserveNetwork(Time.deltaTime);
             if (vesperLab && InArena && Simulation.state.phase == 3) ResetTraining();
             else if(InArena && Simulation.state.phase==3) UpdateVictory();
@@ -203,7 +204,7 @@ namespace CoreBrawl
 
         void FixedUpdate()
         {
-            if (!InArena || labReplay || paused || IsNetwork && LanSmokeRunner.Active) return;
+            if (!InArena || victoryLab || labReplay || paused || IsNetwork && LanSmokeRunner.Active) return;
             if(IsNetwork && !Application.isFocused) { bufferedButtons=0; networkSession.Submit(default); return; }
             if(!Application.isFocused) return;
             var k = Keyboard.current;
