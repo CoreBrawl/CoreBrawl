@@ -9,7 +9,6 @@ namespace CoreBrawl
         public const int MarkCastAction = 7, ShadeStepAction = 8, CrossSealAction = 9;
         public const float MarkDuration = 3f, SealContact = .28f, BasicReach = 1.7f;
         public const int VesperLabMap = -1;
-        public const float VesperPreviewContact = .083f;
         public bool vesperFourHitPreview;
         const float StepReach = 7f;
 
@@ -34,6 +33,7 @@ namespace CoreBrawl
             p.stun -= dt;
             p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
             if (p.capturedBy >= 0) { p.vx = p.vy = 0; p.shielding = false; return; }
+            if (vesperFourHitPreview && p.job == VesperJob) BufferKainCombo(p,pressed,dt);
             p.shielding = p.action == 0 && p.stun <= 0 && p.grounded && (input.buttons & Shield) != 0;
 
             if (p.action == 0 && p.stun <= 0 && !p.shielding)
@@ -106,8 +106,8 @@ namespace CoreBrawl
                 return true;
             }
             if ((pressed & Attack) == 0 || p.attackCD > 0) return false;
-            BeginWarrior(p,SlashAction);
-            p.comboStep = 1;
+            if (vesperFourHitPreview) BeginKainCombo(p);
+            else { BeginWarrior(p,SlashAction); p.comboStep = 1; }
             return true;
         }
 
@@ -123,15 +123,16 @@ namespace CoreBrawl
             switch (p.action)
             {
                 case SlashAction:
-                    int lastStep = vesperFourHitPreview ? 4 : 2;
+                    if (vesperFourHitPreview) { AdvanceKainCombo(slot,p); return; }
+                    const int lastStep = 2;
                     duration = p.comboStep < lastStep ? .25f : .34f;
                     if ((pressed & Attack) != 0 && p.comboStep < lastStep &&
-                        (vesperFourHitPreview ? p.actionAge > dt : p.actionAge > .055f))
+                        p.actionAge > .055f)
                         p.comboQueued = true;
-                    if (!p.actionHit && p.actionAge >= (vesperFourHitPreview ? VesperPreviewContact : .1f))
+                    if (!p.actionHit && p.actionAge >= .1f)
                     {
                         p.actionHit = true;
-                        Melee(slot,vesperFourHitPreview ? 3.2f : BasicReach,p.comboStep < lastStep ? 7 : 11,p.comboStep < lastStep ? 3 : 5);
+                        Melee(slot,BasicReach,p.comboStep < lastStep ? 7 : 11,p.comboStep < lastStep ? 3 : 5);
                     }
                     if (p.actionAge >= duration && p.comboQueued)
                     {

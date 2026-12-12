@@ -21,7 +21,8 @@ namespace CoreBrawl
         float labTime, labSpeed = 1f;
         readonly Fighter labPose = new Fighter { job = ArenaSimulation.VesperJob, grounded = true };
 
-        float LabDuration => labHit == 0 ? 1.09f : labHit == 4 ? .34f : .25f;
+        static float FullComboDuration => KainComboFxPreview.HitStart(3) + KainComboFxPreview.HitDuration(3);
+        float LabDuration => labHit == 0 ? FullComboDuration : KainComboFxPreview.HitDuration(labHit-1);
 
         void ReplayVesper(int hit)
         {
@@ -71,8 +72,8 @@ namespace CoreBrawl
             }
             if (labReplay)
             {
-                labPose.comboStep = labHit == 0 ? Mathf.Min(4,1+(int)(labTime/.25f)) : labHit;
-                labPose.actionAge = labHit == 0 ? labTime-(labPose.comboStep-1)*.25f : labTime;
+                labPose.comboStep = labHit == 0 ? 1+KainComboFxPreview.ActiveHit(labTime) : labHit;
+                labPose.actionAge = labHit == 0 ? labTime-KainComboFxPreview.HitStart(labPose.comboStep-1) : labTime;
                 labPose.action = labTime < LabDuration ? ArenaSimulation.SlashAction : 0;
                 if (labShowFighter) DrawVesperFighter(labPose,origin,Color.white);
                 if (labPose.action != 0) DrawVesperComboPreview(labPose,origin);
@@ -108,7 +109,7 @@ namespace CoreBrawl
             labSpeed = GUILayout.HorizontalSlider(labSpeed,.1f,1f);
             GUILayout.Label("Timeline");
             float cursor = labReplay ? Mathf.Min(labTime,LabDuration) : 0;
-            float scrub = GUILayout.HorizontalSlider(cursor,0,labReplay ? LabDuration : 1.09f);
+            float scrub = GUILayout.HorizontalSlider(cursor,0,labReplay ? LabDuration : FullComboDuration);
             if (Mathf.Abs(scrub-cursor) > .001f)
             {
                 if (!labReplay) ReplayVesper(0);
@@ -122,7 +123,7 @@ namespace CoreBrawl
         {
             var texture = vesperComboPreview[p.comboStep - 1];
             // Stamp on the contact pose. Peel off the trailing edge over the last two ticks.
-            float age = p.actionAge - ArenaSimulation.VesperPreviewContact;
+            float age = p.actionAge - ArenaSimulation.KainContact(p.comboStep-1);
             float duration = (p.comboStep == 4 ? 9f : 7f) / 60f;
             if (texture == null || age < 0 || age >= duration) return;
             bool rising = p.comboStep == 2;
@@ -186,7 +187,7 @@ namespace CoreBrawl
             if (HasVesperComboPreview && p.action == ArenaSimulation.SlashAction)
             {
                 int contactPose = p.comboStep switch { 2 => 13, 3 => 20, 4 => 15, _ => 14 };
-                float t = p.actionAge - ArenaSimulation.VesperPreviewContact;
+                float t = p.actionAge - ArenaSimulation.KainContact(p.comboStep-1);
                 frame = t < -.033f ? (p.comboStep == 3 ? 18 : 12)
                     : t < 0 ? (p.comboStep == 3 ? 19 : 13)
                     : t < .075f ? contactPose : p.comboStep == 3 ? 21 : 16;

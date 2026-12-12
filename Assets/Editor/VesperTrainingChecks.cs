@@ -58,15 +58,33 @@ public static class VesperTrainingChecks
             for (int step = 1; step <= 4; step++)
             {
                 Check(attacker.comboStep == step,"preview combo reaches step "+step);
-                for (int i=0; i<8 && attacker.actionAge < ArenaSimulation.VesperPreviewContact; i++) Frames(preview,1);
-                Check((preview.state.hitStop > 0) == lands,"only a landed hit pauses");
-                Check(victim.damage == (lands ? (step == 4 ? 32 : 7 * step) : 0),"one contact per stroke");
+                for (int i=0; i<8 && attacker.actionAge < ArenaSimulation.KainContact(step-1); i++) Frames(preview,1);
+                Check(preview.state.hitStop == 0,"combo uses Kain contact timing");
+                Check(victim.damage == (lands ? (step == 4 ? 42 : 8 * step) : 0),"one contact per stroke");
                 while (preview.state.hitStop > 0) Frames(preview,1);
                 Frames(preview,1,ArenaSimulation.Attack);
                 for (int i=0; i<30 && attacker.action==ArenaSimulation.SlashAction && attacker.comboStep==step; i++)
                     Frames(preview,1);
             }
             Check(attacker.action != ArenaSimulation.SlashAction,"fourth hit ends the combo");
+        }
+
+        var kain = Match(8);
+        kain.state.players[0].job = 0;
+        var vesper = Match(8);
+        vesper.vesperFourHitPreview = true;
+        // Early triple-buffer, held button, late continuation inside grace, then restart after expiry.
+        for (int tick=0; tick<170; tick++)
+        {
+            bool press = tick==0 || tick==2 || tick==4 || tick==6 || (tick>=68 && tick<85)
+                || tick==92 || tick==143;
+            Frames(kain,1,press ? ArenaSimulation.Attack : 0);
+            Frames(vesper,1,press ? ArenaSimulation.Attack : 0);
+            var k = kain.state.players[0];
+            var v = vesper.state.players[0];
+            Check(k.action==v.action && k.comboStep==v.comboStep && k.queuedHits==v.queuedHits &&
+                k.actionAge==v.actionAge && k.comboWindow==v.comboWindow && k.actionHit==v.actionHit,
+                "Kain and Vesper combo state on tick "+tick);
         }
 
         sim = Match(3);
