@@ -66,12 +66,14 @@ def sounds():
         for i, sig in enumerate(builds):
             s[name + ('' if i == 0 else f'_{i + 1}')] = sig
 
-    # Swings: the same sword recordings dropped in pitch for a longer, heavier blade, with a coat swish
-    # and a flame roar that swells with the blade.
-    s['SFX_Kain_Slash1'] = room(mix((0, load('sword_3', .9, .82, align=.07)), (0, load('cloth2', .3, .95)),
-                                    (0, flame(.38, .07, .22, .42))), size=.8, mix=.1, tail=.2)
-    s['SFX_Kain_Slash2'] = room(mix((0, load('sword_5', .9, .8, align=.07)), (0, load('cloth3', .3, .95)),
-                                    (0, flame(.42, .07, .24, .42, 800))), size=.8, mix=.1, tail=.2)
+    # Swings: built like the smash swing (two blades layered, deep), so the basic combo carries the same weight:
+    # sword recordings dropped well down in pitch, a low body whoom under them, and a dark flame roar.
+    def heavy_swing(blade, echo, pitch):
+        whoom = front(lowpass(load(blade, 1.0, pitch * .55, align=.07), 260), .07) * .9
+        return mix((0, load(blade, .9, pitch, align=.07)), (.035, load(echo, .55, pitch * 1.08, align=.07)), (0, whoom),
+                   (0, load('cloth1', .3, .85)), (0, flame(.48, .07, .28, .5, 600, 50)))
+    s['SFX_Kain_Slash1'] = room(heavy_swing('sword_3', 'sword_7', .7), size=1.0, mix=.14, tail=.28)
+    s['SFX_Kain_Slash2'] = room(heavy_swing('sword_5', 'sword_9', .68), size=1.0, mix=.14, tail=.28)
     s['SFX_Kain_SlashFinish'] = room(mix((0, load('sword_9', .9, .74, align=.08)), (.06, load('sword_7', .7, .8, align=.08)),
                                          (0, load('cloth1', .35, .9)), (0, flame(.6, .09, .34, .55, 700, 70))), size=1.0, mix=.15, tail=.3)
 
@@ -86,9 +88,12 @@ def sounds():
         # The fire impact's flare moved onto the hit, its body trimmed, then embers left crackling.
         gain *= BURN
         return mix((0, load(FIRE % take, gain, 1.15, align=.012, length=length)), (.01, crackle(length + .15, embers, gain * 1.2, length * .6)))
-    light = [('ind_hit13', 'sword_clash_3'), ('ind_hit16', 'sword_clash_5'), ('ind_hit19', 'sword_clash_6'), ('ind_hit32', 'sword_clash_8')]
+    # Deep body punches (most energy under 150 Hz), kept apart from the ones the smash and finish use.
+    light = [('ind_hit02', 'sword_clash_3'), ('ind_hit24', 'sword_clash_5'), ('ind_hit20', 'sword_clash_6'), ('ind_hit34', 'sword_clash_8')]
     heavy = [('ind_hit21', 'sword_clash_2'), ('ind_hit26', 'sword_clash_4'), ('ind_hit33', 'sword_clash_7'), ('ind_hit25', 'sword_clash_9')]
-    takes('SFX_Kain_Hit', [room(mix((0, cleave(p, c, .95, .9, .35)), (0, burn(4 if i % 2 else 5, .3, .3, 90))), size=.8, mix=.1, tail=.2)
+    # Basic hits sit just under the smash hits: the same deep cleave and fire burst, a touch shorter.
+    takes('SFX_Kain_Hit', [room(mix((0, cleave(p, c, .86, 1.5, .4)), (.004, load('impactMetal_heavy_00%d' % (i + 1), .2, .8)),
+                                    (0, burn(4 if i % 2 else 5, .38, .42, 110))), size=1.0, mix=.14, tail=.3)
                            for i, (p, c) in enumerate(light)])
     takes('SFX_Kain_SmashHit', [room(mix((0, cleave(p, c, .85, 1.6, .45)), (.004, load('impactMetal_heavy_00%d' % i, .3, .75)),
                                          (0, burn(4 if i % 2 else 3, .45, .55, 130))), size=1.1, mix=.17, tail=.4)

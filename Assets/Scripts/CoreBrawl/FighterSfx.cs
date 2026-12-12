@@ -14,12 +14,16 @@ namespace CoreBrawl
         {
             public readonly int job, ultimateAction;
             public readonly string folder, prefix, ultimateStart, ultimateCut;
-            public readonly float finishAt;
+            public readonly float finishAt, swingVolume, hitRise;
 
-            public Kit(int job, int ultimateAction, string folder, string prefix, string ultimateStart, string ultimateCut, float finishAt)
+            /// <param name="swingVolume">Volume of the first three combo swings.</param>
+            /// <param name="hitRise">Pitch added to the combo hit per step; 0 keeps every hit equally heavy.</param>
+            public Kit(int job, int ultimateAction, string folder, string prefix, string ultimateStart, string ultimateCut, float finishAt,
+                float swingVolume = .8f, float hitRise = .05f)
             {
                 this.job = job; this.ultimateAction = ultimateAction; this.folder = folder; this.prefix = prefix;
                 this.ultimateStart = ultimateStart; this.ultimateCut = ultimateCut; this.finishAt = finishAt;
+                this.swingVolume = swingVolume; this.hitRise = hitRise;
             }
 
             /// <summary>Resources path of one of this fighter's sounds, e.g. "Vesper/Audio/SFX_Vesper_Hit".</summary>
@@ -28,7 +32,9 @@ namespace CoreBrawl
         }
 
         // Kain's ultimate releases its target at 2.4 s; Vesper's Eclipse Break finishes at EclipseFinish.
-        public static readonly Kit Kain = new Kit(0, ArenaSimulation.UltimateAction, "KainCombat/Audio/", "Kain", "UltimateStart", "UltimateCut", 2.4f);
+        // Kain's basic combo stays as weighty as his smashes: full-volume swings and no rising pitch.
+        public static readonly Kit Kain = new Kit(0, ArenaSimulation.UltimateAction, "KainCombat/Audio/", "Kain", "UltimateStart", "UltimateCut", 2.4f,
+            1, 0);
         public static readonly Kit Vesper = new Kit(ArenaSimulation.VesperJob, ArenaSimulation.CrossSealAction, "Vesper/Audio/", "Vesper",
             "Throw", "BarrageCut", ArenaSimulation.EclipseFinish);
         public static readonly Kit[] Kits = { Kain, Vesper };
@@ -84,7 +90,7 @@ namespace CoreBrawl
                 {
                     bool heavy = p.action != ArenaSimulation.SlashAction || p.comboStep == 4;
                     cues.Add(heavy ? new Cue(kit.Clip(SmashHit), p.action == ArenaSimulation.DownSmashAction ? .88f : 1)
-                        : new Cue(kit.Clip(Hit), 1 + .05f * p.comboStep));
+                        : new Cue(kit.Clip(Hit), 1 + kit.hitRise * p.comboStep));
                     hit = true;
                 }
 
@@ -105,7 +111,7 @@ namespace CoreBrawl
             {
                 case ArenaSimulation.SlashAction:
                     cues.Add(p.comboStep == 4 ? new Cue(kit.Clip(SlashFinish)) :
-                        new Cue(kit.Clip(p.comboStep == 2 ? Slash2 : Slash1), p.comboStep == 3 ? 1.08f : 1, .8f));
+                        new Cue(kit.Clip(p.comboStep == 2 ? Slash2 : Slash1), p.comboStep == 3 ? 1 + kit.hitRise * 1.6f : 1, kit.swingVolume));
                     break;
                 case ArenaSimulation.RushAction: cues.Add(new Cue(kit.Clip(SlashFinish), .86f)); break;
                 case ArenaSimulation.UpSmashAction: cues.Add(new Cue(kit.Clip(SlashFinish), 1.04f)); break;
