@@ -31,11 +31,11 @@ namespace CoreBrawl
         }
         // Preview sprites use three world units per character cell. Keep that same aspect ratio,
         // independent of the arena's different horizontal/vertical collision projection scales.
-        static void SpriteFx(Texture2D texture,Vector2 position,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1)
+        static void SpriteFx(Texture2D texture,Vector2 position,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1,bool flipY=false)
         {
             float scale=InkArenaLayout.FighterSize/3f;
             var center=position+new Vector2(offset.x*scale,33.8f-offset.y*scale);
-            Texture(texture,center,width*scale,height*scale,face,angle,alpha,new Rect(0,0,1,1));
+            Texture(texture,center,width*scale,height*scale,face,angle,alpha,flipY ? new Rect(0,1,1,-1) : new Rect(0,0,1,1));
         }
         public bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos)
         {
@@ -82,10 +82,10 @@ namespace CoreBrawl
             DrawSlash(effects[index],InkArenaLayout.World(p.x,p.y),KainVfxTimeline.Slash(index,t),face,index==4);
         }
 
-        internal static void DrawSlash(Texture2D texture,Vector2 position,KainVfxTimeline.Sample sample,int face,bool reverse=false)
+        internal static void DrawSlash(Texture2D texture,Vector2 position,KainVfxTimeline.Sample sample,int face,bool reverse=false,bool flipY=false)
         {
             var offset=new Vector2(face*sample.offset.x,sample.offset.y);
-            SpriteFx(texture,position,offset,sample.size.x,sample.size.y,reverse?-face:face,sample.angle*face,sample.alpha);
+            SpriteFx(texture,position,offset,sample.size.x,sample.size.y,reverse?-face:face,sample.angle*face,sample.alpha,flipY);
         }
     }
 }

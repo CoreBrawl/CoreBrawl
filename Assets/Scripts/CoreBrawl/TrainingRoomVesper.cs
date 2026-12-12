@@ -163,7 +163,7 @@ namespace CoreBrawl
                 fx.offset.x = 0;
                 fx.offset.y = fx.size.y*.42f;
             }
-            KainCombatArt.DrawSlash(vesperSmashes[index-4],pos,fx,p.face,reverse: p.action == ArenaSimulation.UpSmashAction);
+            KainCombatArt.DrawSlash(vesperSmashes[index-4],pos,fx,p.face,flipY: p.action == ArenaSimulation.UpSmashAction);
         }
 
         void DrawVesperComboPreview(Fighter p, Vector2 pos)
