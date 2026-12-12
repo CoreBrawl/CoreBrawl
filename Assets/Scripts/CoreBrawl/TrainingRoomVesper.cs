@@ -122,7 +122,36 @@ namespace CoreBrawl
         void DrawVesperComboPreview(Fighter p, Vector2 pos)
         {
             int hit = p.comboStep - 1;
-            KainCombatArt.DrawSlash(vesperComboPreview[hit],pos,hit,p.actionAge,p.face);
+            var sample = VesperSlash(hit,p.actionAge);
+            if (sample.alpha <= 0) return;
+            var texture = vesperComboPreview[hit];
+            // Keep the bristle edges dense without moving the strike during recovery.
+            var edge = sample;
+            edge.alpha *= .75f;
+            KainCombatArt.DrawSlash(texture,pos + Vector2.up,edge,p.face);
+            KainCombatArt.DrawSlash(texture,pos + Vector2.down,edge,p.face);
+            KainCombatArt.DrawSlash(texture,pos,sample,p.face);
+        }
+
+        static KainVfxTimeline.Sample VesperSlash(int hit,float age)
+        {
+            float elapsed = age - ArenaSimulation.KainContact(hit);
+            float duration = hit == 3 ? .20f : .145f;
+            if (elapsed < 0 || elapsed >= duration) return default;
+
+            // The dagger trails already contain the arc. Anchor them to the extended arm.
+            bool rising = hit == 1;
+            return new KainVfxTimeline.Sample
+            {
+                offset = rising ? new Vector2(.95f,1.62f) : new Vector2(1.15f,1.32f),
+                size = hit switch
+                {
+                    1 => new Vector2(4.8f,5.25f),
+                    3 => new Vector2(6.8f,5.2f),
+                    _ => new Vector2(6.1f,4.3f)
+                },
+                alpha = 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(duration-.06f,duration,elapsed))
+            };
         }
 
         WarriorSprite vesperSprite;
@@ -154,9 +183,12 @@ namespace CoreBrawl
             int frame = -1;
             if (HasVesperComboPreview && p.action == ArenaSimulation.SlashAction)
             {
-                frame = KainCombatArt.Pose(p);
-                // The third attack uses the extended dagger thrust from Vesper's dash row.
-                if (p.comboStep == 3) frame += 5;
+                float elapsed = age - ArenaSimulation.KainContact(p.comboStep-1);
+                bool thrust = p.comboStep == 3;
+                if (elapsed < 0) frame = thrust ? 19 : 13;
+                else if (elapsed < (p.comboStep == 4 ? .14f : .085f))
+                    frame = p.comboStep switch { 1 => 15, 3 => 20, _ => 14 };
+                else frame = thrust ? 21 : 16;
             }
             vesperSprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,pose,age,tint,null,frame);
         }

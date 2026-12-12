@@ -79,14 +79,13 @@ namespace CoreBrawl
             }
             if(p.diving) return;
             int index=ArenaSimulation.KainAttackIndex(p);
-            DrawSlash(effects[index],InkArenaLayout.World(p.x,p.y),index,t,face);
+            DrawSlash(effects[index],InkArenaLayout.World(p.x,p.y),KainVfxTimeline.Slash(index,t),face,index==4);
         }
 
-        internal static void DrawSlash(Texture2D texture,Vector2 position,int index,float age,int face)
+        internal static void DrawSlash(Texture2D texture,Vector2 position,KainVfxTimeline.Sample sample,int face,bool reverse=false)
         {
-            var sample=KainVfxTimeline.Slash(index,age);
             var offset=new Vector2(face*sample.offset.x,sample.offset.y);
-            SpriteFx(texture,position,offset,sample.size.x,sample.size.y,index==4?-face:face,sample.angle*face,sample.alpha);
+            SpriteFx(texture,position,offset,sample.size.x,sample.size.y,reverse?-face:face,sample.angle*face,sample.alpha);
         }
     }
 }
