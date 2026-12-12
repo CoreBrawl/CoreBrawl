@@ -85,6 +85,11 @@ namespace CoreBrawl
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
             if (hasRoll && p.grounded) p.rollAge = -1;
+            if (orin && orinComboLab && p.grounded)
+            {
+                if (p.action != UpSmashAction) p.recoveryUsed = false;
+                if (p.diving) EruptOrinCrystals(slot,p);
+            }
             if (p.job == VesperJob && p.grounded)
             {
                 if (p.action != UpSmashAction) p.recoveryUsed = false;

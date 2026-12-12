@@ -31,6 +31,17 @@ namespace CoreBrawl
             }
             if ((pressed & (Special | UpSmash | DownSmash)) != 0 && p.specialCD <= 0)
             {
+                if (orinComboLab)
+                {
+                    int action = (pressed & DownSmash) != 0 ? DownSmashAction :
+                        (pressed & UpSmash) != 0 ? UpSmashAction : RushAction;
+                    if (action != UpSmashAction || !p.recoveryUsed)
+                    {
+                        StartKain(p,action);
+                        if (p.diving) p.vy = 0;
+                    }
+                    return true;
+                }
                 BeginWarrior(p,RuneTrapAction);
                 float height = (pressed & UpSmash) != 0 ? 2.35f : (pressed & DownSmash) != 0 ? -2.35f : 0;
                 AimOrinZone(p,4.5f,Mathf.Max(-1.35f,p.y+height));
@@ -61,7 +72,13 @@ namespace CoreBrawl
         void AdvanceOrin(int slot,float dt)
         {
             var p = state.players[slot];
+            float old = p.actionAge;
             p.actionAge += dt;
+            if (orinComboLab && (p.action == RushAction || p.action == UpSmashAction || p.action == DownSmashAction))
+            {
+                AdvanceOrinSmash(slot,p,old);
+                return;
+            }
             bool spark = p.action == ArcSparkAction;
             if (spark && orinComboLab) { AdvanceOrinCombo(slot,p); return; }
             bool trap = p.action == RuneTrapAction;

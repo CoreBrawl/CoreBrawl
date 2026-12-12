@@ -4,9 +4,10 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
-        [Header("Orin combo lab — ink atlases")]
+        [Header("Orin combat lab — ink atlases")]
         [SerializeField] Texture2D orinProjectiles;
         [SerializeField] Texture2D orinSigils;
+        [SerializeField] Texture2D orinSmashes;
 
         // These frames correspond to a two-handed thrust, open palm, raised staff and seal.
         static int OrinCastFrame(Fighter p)

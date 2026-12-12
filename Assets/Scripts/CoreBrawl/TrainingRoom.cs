@@ -211,12 +211,11 @@ namespace CoreBrawl
             // Keep short key presses between render and physics ticks.
             bool up=k.wKey.isPressed || k.upArrowKey.isPressed;
             bool down=k.sKey.isPressed || k.downArrowKey.isPressed;
-            if((k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) && (orinLab || !k.kKey.wasPressedThisFrame)) bufferedButtons|=ArenaSimulation.Jump;
+            if((k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) && !k.kKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Jump;
             if(k.lKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Dash;
             if(k.jKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Attack;
-            if(orinLab) return;
             if(k.kKey.wasPressedThisFrame) bufferedButtons|=down?ArenaSimulation.DownSmash:up?ArenaSimulation.UpSmash:ArenaSimulation.Special;
-            if(k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;
+            if(!orinLab && k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;
         }
 
         void FixedUpdate()
