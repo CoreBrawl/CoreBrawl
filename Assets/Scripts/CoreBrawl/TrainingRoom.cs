@@ -31,7 +31,6 @@ namespace CoreBrawl
         bool canvasWasEnabled, titleWasEnabled, paused, showHitboxes;
         float oldFixedDelta, lastDamage, comboAge, hitFlash;
         int bufferedButtons, lastEvent;
-        float lastMoveTap=-1; int lastMoveDirection;
         WarriorSprite sprite;
         KainCombatArt kainArt;
         GUIStyle label;
@@ -148,7 +147,7 @@ namespace CoreBrawl
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
             cameraCenter = TrainingArenaCamera.Center(World(0,-1.35f),cameraZoom);
             comboAge = lastDamage = hitFlash = 0;
-            lastEvent = bufferedButtons = 0; lastMoveTap=-1; lastMoveDirection=0;
+            lastEvent = bufferedButtons = 0;
         }
         public void SetBot(bool enabled) { BotEnabled = enabled; ResetTraining(); }
         public void Refill()
@@ -194,20 +193,10 @@ namespace CoreBrawl
             bool up=k.wKey.isPressed || k.upArrowKey.isPressed;
             bool down=k.sKey.isPressed || k.downArrowKey.isPressed;
             if((k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) && !k.kKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Jump;
-            if (k.lKey.wasPressedThisFrame && LocalPlayer >= 0 && LocalPlayer < Simulation.state.players.Length)
-            {
-                int job = Simulation.state.players[LocalPlayer].job;
-                if (job == 0 || job == ArenaSimulation.VesperJob) bufferedButtons |= ArenaSimulation.Dash;
-            }
+            if(k.lKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Dash;
             if(k.jKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Attack;
             if(k.kKey.wasPressedThisFrame) bufferedButtons|=down?ArenaSimulation.DownSmash:up?ArenaSimulation.UpSmash:ArenaSimulation.Special;
             if(k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;
-            int tap=k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame?1:k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame?-1:0;
-            if(tap!=0)
-            {
-                if(KainComboFxPreview.IsDoubleTap(tap,lastMoveDirection,Time.unscaledTime-lastMoveTap)) bufferedButtons|=ArenaSimulation.Dash;
-                lastMoveTap=Time.unscaledTime; lastMoveDirection=tap;
-            }
         }
 
         void FixedUpdate()

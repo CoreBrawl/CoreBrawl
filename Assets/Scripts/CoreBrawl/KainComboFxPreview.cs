@@ -35,15 +35,12 @@ namespace CoreBrawl
         int queuedAttacks;
         float comboGraceRemaining;
         const float ComboGrace = .25f;
-        float verticalSpeed, horizontalInput, dashRemaining, lastTapTime = -1, dropTime;
-        int lastTapDirection;
+        float verticalSpeed, horizontalInput, dashRemaining, dropTime;
         const float Gravity = 22;
         public static float SideSmashTravel(float from, float to)
             => 2.66f*(Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,to))-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,from)));
         public static int SmashAttack(bool up, bool down = false) => down ? 6 : up ? 5 : 4;
         public static bool CanChain(int hit, bool queued) => queued && hit < 3;
-        public static bool IsDoubleTap(int direction, int previous, float interval)
-            => direction != 0 && direction == previous && interval >= 0 && interval <= .25f;
         WarriorSprite warriorAnimation;
         float age;
         int selectedHit = -1;
@@ -194,15 +191,8 @@ namespace CoreBrawl
             bool grounded=IsGrounded();
             shielding=keys!=null && keys.hKey.isPressed && grounded && !attackPlaying;
             horizontalInput=keys==null?0:(keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0);
-            int tap=keys==null?0:keys.dKey.wasPressedThisFrame?1:keys.aKey.wasPressedThisFrame?-1:0;
-            bool dash = keys != null && keys.lKey.wasPressedThisFrame;
-            if(tap!=0)
-            {
-                dash |= IsDoubleTap(tap,lastTapDirection,Time.time-lastTapTime);
-                lastTapDirection=tap; lastTapTime=Time.time;
-            }
             if(!attackPlaying && !shielding && horizontalInput!=0) facing=(int)horizontalInput;
-            if (dash && !attackPlaying && !shielding) { dashRemaining=.16f; rollAge=-1; }
+            if(keys!=null && keys.lKey.wasPressedThisFrame && !attackPlaying && !shielding) { dashRemaining=.16f; rollAge=-1; }
             if(keys!=null && keys.wKey.wasPressedThisFrame && !keys.kKey.wasPressedThisFrame && !shielding) Jump();
             if(keys!=null && keys.sKey.isPressed && !keys.kKey.wasPressedThisFrame && !(attackPlaying && selectedHit==6) && grounded && transform.position.y>0) dropTime=.25f;
             if(keys!=null && keys.jKey.wasPressedThisFrame && !shielding)
@@ -437,7 +427,7 @@ namespace CoreBrawl
                 manualControl=true; dashRemaining=0; autoLoop=false; paused=false; attackPlaying=false;
                 queuedAttacks=0; comboGraceRemaining=0; shielding=false; age=LoopDuration; rollAge=-1;
             }
-            GUI.Label(new Rect(225,250,340,24),"L or double-tap A/D: dash | Space: pause");
+            GUI.Label(new Rect(225,250,340,24),"L: dash | Space: pause");
             GUI.Label(new Rect(30,280,540,24),"K or A/D+K: side smash   W+K: rising recovery   S+K: down smash");
             GUI.Label(new Rect(30,306,570,24),"Up smash: once per airtime; landing resets it. J: basic combo.");
             if(GUI.Button(new Rect(30,332,160,24),"Side smash FX [5]")) Replay(4);

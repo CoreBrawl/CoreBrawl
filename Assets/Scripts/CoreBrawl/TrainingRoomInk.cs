@@ -193,8 +193,7 @@ namespace CoreBrawl
                         ArenaSimulation.VesperJob => "J 2타 · K 표식/침투 · I 교차 봉인",
                         _ => "J 4타 · K 스매시 · W/S+K 상/하 · I 궁극기"
                     };
-                    string dash = me.job == 0 || me.job == ArenaSimulation.VesperJob ? "L 또는 A/D 두 번" : "A/D 두 번";
-                    Text("A D 이동 · "+dash+" 대시 · W 점프 · S 하강 · H 실드 "+attacks,250,424,800,16,paper);
+                    Text("A D 이동 · L 대시 · W 점프 · S 하강 · H 실드 "+attacks,250,424,800,16,paper);
                 }
             }
         }
