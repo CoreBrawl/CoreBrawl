@@ -64,6 +64,8 @@ namespace CoreBrawl
             var room=new GameObject("Controller_LanArenaView").AddComponent<TrainingRoom>();
             room.networkSession=session; room.Simulation=session.Simulation;
             room.BotEnabled=false; room.InArena=true;
+            foreach (var player in room.Simulation.state.players)
+                if (player.job == ArenaSimulation.OrinJob) { room.PrepareOrinAudio(); break; }
             return room;
         }
         void ObserveNetwork(float dt)
@@ -74,7 +76,9 @@ namespace CoreBrawl
             float damage=0;
             foreach(var p in Simulation.state.players) { ultimate|=KainVfxTimeline.KeepsArenaDim(p); damage+=p.damage; }
             ultimateDim=Mathf.MoveTowards(ultimateDim,Simulation.state.phase==2 && ultimate?.24f:0,dt*(ultimate?.8f:.6f));
-            if(damage>lastDamage) { hitFlash=.13f; audioSource.PlayOneShot(impact); }
+            var caster=OrinCaster();
+            OrinAudioTick(caster);
+            if(damage>lastDamage) { hitFlash=.13f; if (caster==null) audioSource.PlayOneShot(impact); }
             lastDamage=damage; hitFlash-=dt;
             UpdateArenaCamera(dt); UpdateSwordEffects(dt);
         }
@@ -87,6 +91,7 @@ namespace CoreBrawl
             vesperArt = Resources.Load<VesperCombatArt>("Vesper/Art_VesperCombat");
             vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
             vesperRoll = Resources.Load<Texture2D>("Vesper/Sprite_VesperDoubleJump");
+            orinArt = Resources.Load<OrinCombatArt>("Orin/Art_OrinCombat");
             orinSprite = new WarriorSprite("Orin/Sprite_Orin");
             orinDash = Resources.Load<Texture2D>("TrainingInk/Sprite_OrinDash");
             orinRoll = Resources.Load<Texture2D>("Orin/Sprite_OrinDoubleJump");
@@ -110,7 +115,6 @@ namespace CoreBrawl
         void Start()
         {
             if (!CombatLab) return;
-            if (orinLab) PrepareOrinAudio();
             SelectedJob = orinLab ? ArenaSimulation.OrinJob : ArenaSimulation.VesperJob;
             BotEnabled = false;
             EnterRoom();
@@ -137,10 +141,11 @@ namespace CoreBrawl
         }
         public void ResetTraining()
         {
-            if (orinLab) StopOrinAudio();
+            StopOrinAudio();
+            if (SelectedJob == ArenaSimulation.OrinJob) PrepareOrinAudio();
             ResetVictory();
             swordEchoes.Clear(); echoClock = 0;
-            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true, orinComboLab = orinLab };
+            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true, unlimitedOrinUltimate = orinLab };
             Simulation.state.map = CombatLab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
             Simulation.state.players[0].job = SelectedJob < 0 ? 0 : SelectedJob;
             Simulation.StartMatch();
@@ -175,6 +180,7 @@ namespace CoreBrawl
         }
         public void ReturnToSelection()
         {
+            StopOrinAudio();
             ResetVictory();
             InArena = false; paused = false; bufferedButtons = 0;
             if (selection != null) { selection.gameObject.SetActive(true); selection.Refresh(); if (SelectionReady) selection.startButton.Select(); }
@@ -255,7 +261,7 @@ namespace CoreBrawl
             float previousCoreHP=Simulation.state.coreHP;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
             if (orinLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
-            if (orinLab) OrinAudioTick(p);
+            if (p.job == ArenaSimulation.OrinJob) OrinAudioTick(p);
             if(previousCoreHP>Simulation.state.coreHP)
             {
                 audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
@@ -267,7 +273,7 @@ namespace CoreBrawl
             if (target.damage > lastDamage)
             {
                 comboAge = 0; hitFlash = .13f;
-                if (!orinLab || p.action!=ArenaSimulation.GravityWellAction)
+                if (p.action!=ArenaSimulation.GravityWellAction)
                 {
                     audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
                     audioSource.PlayOneShot(impact);
@@ -282,7 +288,7 @@ namespace CoreBrawl
 
         void OnDestroy()
         {
-            if (orinLab) DisposeOrinAudio();
+            DisposeOrinAudio();
             if (Instance == this) Instance = null;
             if (titleCanvas != null) titleCanvas.enabled = canvasWasEnabled;
             if (modePage != null) modePage.SetActive(modeWasActive);

@@ -31,7 +31,7 @@ namespace CoreBrawl
             }
             if (p.capturedBy >= 0) { p.vx = p.vy = 0; p.shielding = false; return; }
             if (p.job == VesperJob) BufferKainCombo(p,pressed,dt);
-            if (orin && orinComboLab) BufferOrinCombo(p,pressed,dt);
+            if (orin) BufferOrinCombo(p,pressed,dt);
             p.shielding = p.action == 0 && p.stun <= 0 && p.grounded && (input.buttons & Shield) != 0;
 
             if (p.action == 0 && p.stun <= 0 && !p.shielding)
@@ -44,7 +44,7 @@ namespace CoreBrawl
                 }
                 bool consumed = p.job switch
                 {
-                    OrinJob => TryStartOrin(slot,pressed),
+                    OrinJob => TryStartOrin(p,pressed),
                     RuanJob => TryStartRuan(slot,pressed),
                     TaekJob => TryStartTaek(p,pressed),
                     _ => TryStartVesper(slot,pressed)
@@ -77,7 +77,7 @@ namespace CoreBrawl
                 else AdvanceVesper(slot,p,dt);
             }
             if (p.job == VesperJob && p.action == CrossSealAction) return;
-            if (orin && orinComboLab && p.action == GravityWellAction && p.ultimateConnected) return;
+            if (orin && p.action == GravityWellAction && p.ultimateConnected) return;
             if (remoteMotion && OwnerMotion.CanMove(p))
             {
                 if (p.grounded) p.recoveryUsed = false;
@@ -86,7 +86,7 @@ namespace CoreBrawl
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
             if (hasRoll && p.grounded) p.rollAge = -1;
-            if (orin && orinComboLab && p.grounded)
+            if (orin && p.grounded)
             {
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
                 if (p.diving) EruptOrinCrystals(slot,p);

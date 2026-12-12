@@ -10,14 +10,15 @@ namespace CoreBrawl
         static readonly float[] orinPulses = { 1.06f, 1.39f, 1.68f, 1.92f };
         public static float OrinWellPulse(int index) => orinPulses[index];
 
-        // Only release the reciprocal link owned by this Orin in the two-player lab.
+        // A canceled cast must not detach a target subsequently grabbed by someone else.
         void CheckOrinGrab(bool cancel=false)
         {
-            for (int i=0; i<2; i++)
+            for (int i=0; i<state.players.Length; i++)
             {
                 var p = state.players[i];
-                if (p.job!=OrinJob || p.ultimateTarget!=1-i) continue;
-                var target = state.players[1-i];
+                if (p.job!=OrinJob || p.ultimateTarget<0) continue;
+                if (p.ultimateTarget>=state.players.Length) { ClearOrinWell(p); continue; }
+                var target = state.players[p.ultimateTarget];
                 if (!cancel && p.stocks>0 && !p.respawning && p.action==GravityWellAction &&
                     p.ultimateConnected && p.stun<=0 && target.capturedBy==i && target.stocks>0 && !target.respawning) continue;
                 if (target.capturedBy==i) target.capturedBy=-1;
@@ -33,39 +34,54 @@ namespace CoreBrawl
             p.ultimateHits = 0;
         }
 
-        void StartOrinWell(int slot,Fighter p)
+        void StartOrinWell(Fighter p)
         {
             ClearOrinWell(p);
             BeginWarrior(p,GravityWellAction);
             p.queuedHits = 0;
             p.originX = p.x;
             p.originY = p.y;
-            var target = state.players[1-slot];
-            float forward = (target.x-p.x)*p.face;
-            bool aimed = forward > 0 && forward <= 6+OrinWellRadius && Mathf.Abs(target.y-p.y) <= OrinWellRadius
-                && target.stocks > 0 && !target.respawning;
-            float reach = aimed ? Mathf.Clamp(forward,4,6) : 5;
+            var target = OrinAim(p,6+OrinWellRadius,OrinWellRadius);
+            float reach = target != null ? Mathf.Clamp((target.x-p.x)*p.face,4,6) : 5;
             float edge = Platforms(state.map,state.time)[0].w*.5f-.65f;
             p.ultimateX = Mathf.Clamp(p.x+p.face*reach,-edge,edge);
-            p.ultimateY = Mathf.Clamp((aimed ? target.y : p.y)+1.45f,.1f,2.2f);
+            p.ultimateY = Mathf.Clamp((target?.y ?? p.y)+1.45f,.1f,2.2f);
         }
 
-        void TryOrinGrab(int slot,Fighter p,Fighter target,float dt)
+        void TryOrinGrab(int slot,Fighter p,float dt)
         {
             float age = p.actionAge;
-            if (age<OrinWellOpen || age>OrinWellLock || target.stocks<=0 || target.respawning ||
-                target.capturedBy>=0 || target.invincible>0 || (target.x-p.originX)*p.face<=0 ||
-                (target.shielding && (p.x-target.x)*target.face>=0)) return;
+            if (age<OrinWellOpen || age>OrinWellLock) return;
             float radius = OrinWellRadius*Mathf.SmoothStep(0,1,Mathf.InverseLerp(OrinWellOpen,.72f,age));
-            float distance = Vector2.Distance(new Vector2(p.ultimateX,p.ultimateY),new Vector2(target.x,target.y+.12f));
+            var center = new Vector2(p.ultimateX,p.ultimateY);
+            float distance = radius+.85f;
+            int contact = -1;
+            for (int i=0;i<state.players.Length;i++)
+            {
+                var other = state.players[i];
+                if (i==slot || !OrinCanHit(other) || (other.x-p.originX)*p.face<=0 ||
+                    (other.shielding && (p.x-other.x)*other.face>=0)) continue;
+                float gap = Vector2.Distance(center,new Vector2(other.x,other.y+.12f));
+                if (gap >= distance) continue;
+                contact = i;
+                distance = gap;
+            }
+            if (contact < 0) return;
+            var target = state.players[contact];
             if (distance>radius)
             {
-                if (distance<=radius+.85f) target.x = Mathf.MoveTowards(target.x,p.ultimateX,dt*3.2f);
+                float x = Mathf.MoveTowards(target.x,p.ultimateX,dt*3.2f);
+                if (x != target.x)
+                {
+                    target.x = x;
+                    // Invalidate any free movement sent before the host's pull.
+                    target.motionEpoch++;
+                }
                 return;
             }
 
             BindUltimateTarget(slot,p,target);
-            p.ultimateTarget=1-slot;
+            p.ultimateTarget=contact;
             // Synchronize the cut-in to contact, including a last-moment grab.
             p.actionAge=OrinGrabStart;
             p.originY=p.y;
@@ -91,10 +107,9 @@ namespace CoreBrawl
                 ClearOrinWell(p);
                 return;
             }
-            var target=state.players[1-slot];
             if (!p.ultimateConnected)
             {
-                TryOrinGrab(slot,p,target,dt);
+                TryOrinGrab(slot,p,dt);
                 if (!p.ultimateConnected) return;
             }
 
@@ -102,7 +117,9 @@ namespace CoreBrawl
             float rise=Mathf.SmoothStep(0,1,Mathf.InverseLerp(OrinGrabStart,1.14f,t));
             float descend=Mathf.SmoothStep(0,1,Mathf.InverseLerp(OrinWellFinish+.1f,OrinWellEnd,t));
             p.y=p.originY+(1.66f+.09f*Mathf.Sin(6*t))*rise*(1-descend);
-            if (p.actionHit || target.capturedBy!=slot) return;
+            if (p.actionHit || p.ultimateTarget<0) return;
+            var target=state.players[p.ultimateTarget];
+            if (target.capturedBy!=slot) return;
 
             var center=OrinWellCenter(p);
             float pull=Mathf.SmoothStep(0,1,Mathf.InverseLerp(OrinGrabStart,.9f,t));
@@ -119,8 +136,8 @@ namespace CoreBrawl
             // Detach exactly once, at the star's impact. Hit ignores captured fighters.
             p.actionHit=true;
             target.capturedBy=-1;
+            Hit(slot,p.ultimateTarget,34,10.5f,p.face);
             p.ultimateTarget=-1;
-            Hit(slot,1-slot,34,10.5f,p.face);
             target.vy=Mathf.Clamp(target.vy,7.6f,11);
             state.hitStop=.115f;
         }

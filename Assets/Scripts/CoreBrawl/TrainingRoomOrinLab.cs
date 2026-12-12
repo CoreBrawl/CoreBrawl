@@ -111,7 +111,7 @@ namespace CoreBrawl
                     Box(left.x,left.y+4,width,1,Fade(ink,.4f));
                 }
             }
-            if (cinematic)
+            if (casting)
             {
                 var arena = GUI.matrix;
                 GUI.matrix = matrix;
@@ -124,14 +124,12 @@ namespace CoreBrawl
             if (casting && player.ultimateTarget==1) DrawOrinCaptive(player,dummy);
             else DrawInkFighter(1);
             DrawInkFighter(0);
-            if (casting) DrawOrinWellHighlights(player);
-            DrawOrinLabEffects();
+            DrawOrinHighlights(player);
+            DrawOrinSpells();
             GUI.matrix = matrix;
             if (cinematic && !paused && player.actionAge < ArenaSimulation.OrinWellEnd-.05f)
             {
-                float bar = 32*OrinSkyAlpha(player.actionAge);
-                Box(0,0,1280,bar,ink);
-                Box(0,720-bar,1280,bar,ink);
+                DrawOrinBars(player);
                 return;
             }
             Box(0,0,1280,83,ink);

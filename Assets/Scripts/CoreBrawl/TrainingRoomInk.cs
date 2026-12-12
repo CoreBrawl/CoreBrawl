@@ -26,7 +26,7 @@ namespace CoreBrawl
                 }
             }
             Fighter ultimate=null;
-            foreach(var p in players) if(KainVfxTimeline.CastingUltimate(p)) { ultimate=p; break; }
+            foreach(var p in players) if(p.job!=ArenaSimulation.OrinJob && KainVfxTimeline.CastingUltimate(p)) { ultimate=p; break; }
             if(ultimate!=null)
             {
                 bool eclipse=ultimate.job==ArenaSimulation.VesperJob;
@@ -68,8 +68,8 @@ namespace CoreBrawl
             float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
             if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
             Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
-            bool eclipse = vesper && p.action == ArenaSimulation.CrossSealAction;
-            if(!eclipse && p.invincible>0 && p.action!=ArenaSimulation.UltimateAction && ((int)(state.time*18)%2)==0) tint.a=.55f;
+            bool casting = KainVfxTimeline.CastingUltimate(p);
+            if(!casting && p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
             if(p.respawning) DrawRespawnPlatform(pos);
             if (!vesper && !orin && !ruan && !taek) DrawUltimateOutline(p,pos,animation,elapsed);
             if(p.shielding) tint=new Color(.5f,.8f,1);
@@ -82,7 +82,8 @@ namespace CoreBrawl
                 sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
             if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
             if (orinLab) return; // The lab has a fixed damage readout above the magic effects.
-            if (eclipse && p.ultimateConnected || p.capturedBy >= 0 && state.players[p.capturedBy].action == ArenaSimulation.CrossSealAction) return;
+            if ((casting && p.job!=0 && p.ultimateConnected) ||
+                (p.capturedBy >= 0 && state.players[p.capturedBy].action == ArenaSimulation.CrossSealAction)) return;
             Box(pos.x-25,pos.y-82,58,20,ink);
             Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
             if(showHitboxes)
@@ -98,7 +99,7 @@ namespace CoreBrawl
 
         void DrawPlayerHud(float x,Fighter player)
         {
-            if (player.job == 0 || player.job == ArenaSimulation.VesperJob)
+            if (player.job == 0 || player.job == ArenaSimulation.VesperJob || player.job == ArenaSimulation.OrinJob)
                 DrawUltimatePanel(x,player,false);
 
             switch (player.job)
@@ -116,7 +117,15 @@ namespace CoreBrawl
             var state=Simulation.state;
             var me=state.players[0]; var target=state.players[1];
             var sceneMatrix=GUI.matrix;
-            GUI.matrix=sceneMatrix*TrainingArenaCamera.Matrix(cameraCenter,cameraZoom);
+            var caster = OrinCaster();
+            var center = cameraCenter;
+            float zoom = cameraZoom;
+            if (caster != null)
+            {
+                OrinWellCamera(caster,ref center,ref zoom);
+                center = TrainingArenaCamera.Center(center,zoom);
+            }
+            GUI.matrix=sceneMatrix*TrainingArenaCamera.Matrix(center,zoom);
             if(hitFlash>0)
             {
                 float shake=hitFlash/.13f;
@@ -135,29 +144,40 @@ namespace CoreBrawl
             // Dim the complete map before drawing combat objects, fighters and HUD.
             Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();
-            foreach(var zone in state.orinZones) DrawOrinZone(zone);
-            DrawSwordEchoes();
-            foreach(var shot in state.shots)
+            if (caster != null)
             {
-                if (shot.style == ArenaSimulation.ArcSparkStyle) DrawOrinSpark(shot);
-                else DrawSwordWave(shot);
+                var arena = GUI.matrix;
+                GUI.matrix = sceneMatrix;
+                DrawOrinSky(caster);
+                GUI.matrix = arena;
             }
+            DrawSwordEchoes();
+            foreach(var shot in state.shots) DrawSwordWave(shot);
             foreach(var p in state.players)
                 if (p.action == ArenaSimulation.CrossSealAction && p.ultimateConnected) DrawEclipseSeal(p);
-            for(int i=0;i<state.players.Length;i++) DrawInkFighter(i);
+                else if (p.job == ArenaSimulation.OrinJob && p.stocks > 0)
+                {
+                    if (p.action == ArenaSimulation.GravityWellAction) DrawOrinWell(p);
+                    else DrawOrinSmash(p);
+                }
+            for(int i=0;i<state.players.Length;i++)
+            {
+                if (caster != null && caster.ultimateTarget == i) DrawOrinCaptive(caster,state.players[i]);
+                else DrawInkFighter(i);
+            }
             // Attack trails sit above both actors, matching the preview renderer sorting order.
             foreach(var p in state.players)
             {
                 if (p.job == ArenaSimulation.VesperJob) DrawVesperEffects(p);
-                else if (p.job == ArenaSimulation.OrinJob) DrawOrinCasting(p);
+                else if (p.job == ArenaSimulation.OrinJob) DrawOrinHighlights(p);
                 else if (p.job == ArenaSimulation.RuanJob) DrawRuanEffects(p);
                 else if (p.job == ArenaSimulation.TaekJob) DrawTaekEffects(p);
                 else kainArt.DrawEffects(p,state);
             }
+            DrawOrinSpells();
             foreach(var pulse in state.pulses)
             {
                 if (pulse.style == ArenaSimulation.ShadeTrailStyle) DrawShadeBurst(pulse);
-                else if (pulse.style == ArenaSimulation.OrinBurstStyle || pulse.style == ArenaSimulation.ArcSparkStyle) DrawOrinBurst(pulse);
                 else if (pulse.style == ArenaSimulation.RuanSwingStyle || pulse.style == ArenaSimulation.RuanImpactStyle) DrawRuanImpact(pulse);
                 else DrawSwordImpact(pulse);
             }
@@ -167,6 +187,7 @@ namespace CoreBrawl
                 if(p.job==0 && p.action==ArenaSimulation.UltimateAction)
                     Box(0,0,1280,720,new Color(1,.88f,.7f,KainVfxTimeline.FinishFlash(p.actionAge,p.ultimateConnected)));
                 else if (p.action == ArenaSimulation.CrossSealAction && p.ultimateConnected) DrawEclipseFlash(p);
+            if (caster != null && caster.ultimateConnected) DrawOrinBars(caster);
             if(battleHud != null && battleHud.IsReady)
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
@@ -209,7 +230,7 @@ namespace CoreBrawl
                     {
                         ArenaSimulation.TaekJob => "J 봉 2연격 · K 하단 쓸기 · I 내려찍기",
                         ArenaSimulation.RuanJob => "J 맨손 3연격 · K 받아치기 · I 진각 파동 (지상)",
-                        ArenaSimulation.OrinJob => "J 마력탄 · K 룬 함정 · W/S+K 룬 높이 · I 중력장",
+                        ArenaSimulation.OrinJob => "J 마법 4타 · K 옆 · W/S+K 상/하 스매시 · I 별 붕괴",
                         ArenaSimulation.VesperJob => "J 4타 · K 스매시 · W/S+K 상/하 · I 이클립스 브레이크",
                         _ => "J 4타 · K 스매시 · W/S+K 상/하 · I 궁극기"
                     };

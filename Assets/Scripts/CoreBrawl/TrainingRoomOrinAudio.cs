@@ -12,6 +12,7 @@ namespace CoreBrawl
 
         void PrepareOrinAudio()
         {
+            if (orinAudio != null) return;
             orinAudio = gameObject.AddComponent<AudioSource>();
             orinAudio.playOnAwake = false;
             orinCues = new AudioClip[(int)OrinCue.Nova+1];
@@ -21,14 +22,15 @@ namespace CoreBrawl
         // Advance only on simulation events. A frozen hit frame must never retrigger a voice.
         void OrinAudioTick(Fighter caster)
         {
-            if (caster.action!=ArenaSimulation.GravityWellAction)
+            if (caster==null || caster.action!=ArenaSimulation.GravityWellAction)
             {
                 if (lastOrinCue!=OrinCue.Silent) StopOrinAudio();
                 return;
             }
+            if (orinAudio == null) PrepareOrinAudio();
             var cue = OrinCue.Cast;
             if (caster.ultimateConnected && caster.actionHit) cue = OrinCue.Nova;
-            else if (caster.ultimateTarget==1)
+            else if (caster.ultimateTarget>=0)
             {
                 cue = caster.actionAge >= ArenaSimulation.OrinWellFinish-.54f ? OrinCue.Implode
                     : (OrinCue)((int)OrinCue.Bind+caster.ultimateHits);
@@ -39,7 +41,7 @@ namespace CoreBrawl
             orinAudio.PlayOneShot(orinCues[(int)cue]);
         }
 
-        // FixedUpdate stops while the lab is paused. The audio clock continues independently.
+        // FixedUpdate stops while training is paused. The audio clock continues independently.
         void LateUpdate()
         {
             if (orinAudio==null || lastOrinCue==OrinCue.Silent) return;

@@ -15,14 +15,17 @@ namespace CoreBrawl
             return t < .33f ? 16 : t < .49f ? 15 : 17;
         }
 
+        Fighter OrinCaster()
+        {
+            foreach (var p in Simulation.state.players)
+                if (p.job == ArenaSimulation.OrinJob && p.stocks > 0 && p.action == ArenaSimulation.GravityWellAction) return p;
+            return null;
+        }
+
         void OrinWellCamera(Fighter p,ref Vector2 center,ref float zoom)
         {
             float age = p.actionAge, t = age-ArenaSimulation.OrinWellFinish;
-            if (!p.ultimateConnected)
-            {
-                Box(0,0,1280,720,Fade(ink,.19f*Ramp(0,.4f,age)*(1-Ramp(.76f,1.02f,age))));
-                return;
-            }
+            if (!p.ultimateConnected) return;
             float focus = Ramp(.42f,.92f,age)*(1-Ramp(.23f,.73f,t));
             float close = Ramp(-.51f,-.035f,t)*(1-Ramp(0,.17f,t));
             float quake = t<0 ? 0 : 1-Ramp(.01f,.32f,t);
@@ -41,7 +44,7 @@ namespace CoreBrawl
             // Keep the long vertical ray of the bottom-right star out of the orbit above it.
             Rect uv = OrinCell(cell);
             if (cell==1) { uv.y+=.012f; uv.height-=.012f; }
-            KainCombatArt.Texture(orinStarCollapse,center,width,height,1,angle,opacity,uv);
+            KainCombatArt.Texture(orinArt.starCollapse,center,width,height,1,angle,opacity,uv);
         }
 
         void DrawOrinWell(Fighter p)
@@ -76,7 +79,7 @@ namespace CoreBrawl
                     var offset = new Vector2(Mathf.Cos(a),Mathf.Sin(a));
                     float length = (i%3==0 ? 38 : 24)*open*(1-collapse);
                     var point = center+offset*width*(.65f-.34f*phase);
-                    KainCombatArt.Texture(orinProjectiles,point,length,length*.72f,1,AngleOf(-offset)-p.face*52,
+                    KainCombatArt.Texture(orinArt.projectiles,point,length,length*.72f,1,AngleOf(-offset)-p.face*52,
                         Mathf.Sin(phase*Mathf.PI),OrinCell(2));
                 }
                 return;
@@ -93,24 +96,36 @@ namespace CoreBrawl
             OrinStar(1,center,diameter*1.2f,diameter*.32f,p.face*(13+burst*11),fade);
         }
 
-        void DrawOrinCaptive(Fighter caster,Fighter dummy)
+        void DrawOrinCaptive(Fighter caster,Fighter victim)
         {
-            var pos = World(dummy.x,dummy.y);
+            var pos = World(victim.x,victim.y);
             var matrix = GUI.matrix;
             float elapsed = caster.actionAge-(caster.ultimateHits==0 ? .36f : ArenaSimulation.OrinWellPulse(caster.ultimateHits-1));
             float recoil = caster.ultimateHits==0 ? 0 : 1-Ramp(0,.16f,elapsed);
             float angle = caster.face*(Mathf.Sin(caster.actionAge*6)*13 + (caster.ultimateHits%2==0 ? 24 : -24)*recoil);
             GUI.matrix = matrix*Matrix4x4.Translate(pos)*Matrix4x4.Rotate(Quaternion.Euler(0,0,angle))*Matrix4x4.Translate(-pos);
-            if (coreArt.warrior!=null)
+            var actor = victim.job switch
+            {
+                ArenaSimulation.OrinJob => orinSprite,
+                ArenaSimulation.VesperJob => vesperSprite,
+                _ => sprite
+            };
+            var mask = victim.job switch
+            {
+                ArenaSimulation.OrinJob => coreArt.orin,
+                ArenaSimulation.VesperJob => coreArt.vesper,
+                _ => coreArt.warrior
+            };
+            if (mask!=null)
             {
                 for (int i=0; i<8; i++)
                 {
                     float a = i*Mathf.PI/4;
                     var edge = pos+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(1.65f+recoil);
-                    sprite.Draw(edge.x,edge.y+33.8f,InkArenaLayout.FighterSize,dummy.face,"Hurt",elapsed,paper,coreArt.warrior);
+                    actor.Draw(edge.x,edge.y+33.8f,InkArenaLayout.FighterSize,victim.face,"Hurt",elapsed,paper,mask);
                 }
             }
-            sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,dummy.face,"Hurt",elapsed,Color.white);
+            actor.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,victim.face,"Hurt",elapsed,Color.white);
             GUI.matrix = matrix;
         }
 
@@ -126,10 +141,10 @@ namespace CoreBrawl
             {
                 float start = 1-Ramp(.25f,.59f,age);
                 OrinStar(3,center,92,97,age*83,charge*start);
-                if (p.ultimateTarget==1 && p.ultimateHits>0)
+                if (p.ultimateTarget>=0 && p.ultimateHits>0)
                 {
                     float since = age-ArenaSimulation.OrinWellPulse(p.ultimateHits-1);
-                    var victim = Simulation.state.players[1];
+                    var victim = Simulation.state.players[p.ultimateTarget];
                     var contact = World(victim.x,victim.y+.12f);
                     OrinStar(3,contact,131+since*106,115,p.ultimateHits*31,1-Ramp(0,.16f,since));
                 }

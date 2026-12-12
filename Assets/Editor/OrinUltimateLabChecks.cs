@@ -5,17 +5,19 @@ using static OrinComboLabChecks;
 
 public static class OrinUltimateLabChecks
 {
-    static void Collapse(int face,bool late=false)
+    static void Collapse(bool lab,int face,bool late=false)
     {
-        var sim = Match(face);
-        var neutral = Match(face);
+        var sim = Match(face,lab);
+        var neutral = Match(face,lab);
         var p = sim.state.players[0];
         var target = sim.state.players[1];
         var idle = neutral.state.players[1];
+        p.ultimate = neutral.state.players[0].ultimate = !lab;
         if (late) target.invincible = idle.invincible = .675f;
         Cast(sim,ArenaSimulation.Ultimate,1);
         Cast(neutral,ArenaSimulation.Ultimate,1);
-        Check(p.action==ArenaSimulation.GravityWellAction && !p.ultimateConnected,"lab cast starts without a core");
+        Check(p.action==ArenaSimulation.GravityWellAction && !p.ultimateConnected && !p.ultimate,
+            lab ? "lab casts without a core" : "training spends its core at cast start");
         int[] escape = { ArenaSimulation.Dash,0,ArenaSimulation.Jump,0,ArenaSimulation.Attack,0 };
         int pulses = 0;
         bool released = false, lifted = false;
@@ -43,7 +45,9 @@ public static class OrinUltimateLabChecks
                 released = true;
             }
         }
-        Check(released && p.action==0 && target.capturedBy<0 && p.ultimateTarget<0 && sim.state.orinZones.Count==0,"well ends without a lingering grab or zone");
+        Check(released && p.action==0 && target.capturedBy<0 && p.ultimateTarget<0,"well ends without a lingering grab");
+        Cast(sim,ArenaSimulation.Ultimate,1);
+        Check(p.action==(lab ? ArenaSimulation.GravityWellAction : 0),"only the lab can recast without another core");
     }
 
     static void Grab(ArenaSimulation sim)
@@ -70,8 +74,11 @@ public static class OrinUltimateLabChecks
     [MenuItem("Core Brawl/Check Orin Ultimate Lab")]
     public static void RunChecks()
     {
-        Collapse(1);
-        Collapse(-1,late:true);
+        foreach (bool lab in new[] { false,true })
+        {
+            Collapse(lab,1);
+            Collapse(lab,-1,late:true);
+        }
         Interrupt(caster=>caster.action=0);
         Interrupt(caster=>{ caster.respawning=true; caster.invincible=ArenaSimulation.RespawnDuration; });
         Interrupt(caster=>caster.stocks=0);
@@ -106,10 +113,11 @@ public static class OrinUltimateLabChecks
         Cast(sim,ArenaSimulation.Ultimate,2);
         Check(p.action==0,"ordinary training requires a core");
         p.ultimate = true;
-        Cast(sim,ArenaSimulation.Ultimate,24);
-        Check(!p.ultimate && sim.state.orinZones.Count==1 && sim.state.orinZones[0].collapse,"ordinary well spends the core and places a zone");
-        for (int i=0;i<60;i++) Step(sim);
-        Check(sim.state.players[1].damage==34,"ordinary well damage remains unchanged");
-        Debug.Log("Core Brawl: Orin gravity capture, release, counterplay and training isolation passed.");
+        Cast(sim,ArenaSimulation.Ultimate,21);
+        target = sim.state.players[1];
+        target.x = 11;
+        for (int i=0;i<68;i++) Step(sim);
+        Check(!p.ultimate && p.action==0 && target.damage==0 && target.capturedBy<0,"escaping the well avoids capture and still spends the core");
+        Debug.Log("Core Brawl: Orin gravity capture, release, counterplay and core gating passed.");
     }
 }

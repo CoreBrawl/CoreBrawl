@@ -13,16 +13,16 @@ namespace CoreBrawl
         [Serializable] public class Report
         {
             public bool connected, fought, returned, passed, sawCoreOwner, sawUltimate, ownerMovement;
-            public bool heldVictoryFrame;
+            public bool heldVictoryFrame, sawOrinSpell;
             public int players, maxRushHits;
             public MatchState finalMatch;
             public string error;
         }
         Report report=new Report();
         string path;
-        int expected;
+        int expected, lobbyJob;
         float age, nextAction, finishedAt, returnAt;
-        bool fixture, eliminated, verifyVictoryFrame, vesper;
+        bool fixture, eliminated, verifyVictoryFrame;
         float victoryHoldTime;
         int pendingButtons;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -36,7 +36,7 @@ namespace CoreBrawl
         {
             var args=Environment.GetCommandLineArgs();
             path=Argument(args,"-coreReport");
-            vesper=args.Contains("-lanVesper");
+            lobbyJob=args.Contains("-lanOrin") ? LobbyRules.Orin : args.Contains("-lanVesper") ? LobbyRules.Vesper : LobbyRules.Kain;
             verifyVictoryFrame=args.Contains("-verifyVictoryFrame");
             expected=int.TryParse(Argument(args,"-corePlayers"),out var count)?count:2;
         }
@@ -58,7 +58,7 @@ namespace CoreBrawl
                     return;
                 }
                 if(lobby.Slots.Count<expected) return;
-                foreach(var seat in lobby.Slots) if(seat.ClientId==NetworkManager.Singleton.LocalClientId && !seat.Ready) lobby.RequestSelectFighterRpc(vesper?LobbyRules.Vesper:LobbyRules.Kain,true);
+                foreach(var seat in lobby.Slots) if(seat.ClientId==NetworkManager.Singleton.LocalClientId && !seat.Ready) lobby.RequestSelectFighterRpc(lobbyJob,true);
                 if(lobby.CanStart) lobby.RequestStartRpc();
                 return;
             }
@@ -67,8 +67,9 @@ namespace CoreBrawl
             if(state.phase==2)
             {
                 report.fought=true;
-                if (state.players[arena.LocalSlot].job!=(vesper ? ArenaSimulation.VesperJob : 0))
+                if (state.players[arena.LocalSlot].job!=LanArenaSession.FighterJob(lobbyJob))
                 { Finish("Unexpected fighter in local slot"); return; }
+                report.sawOrinSpell|=state.orinSpells.Count>0;
                 report.sawCoreOwner|=state.players[0].ultimate;
                 report.sawUltimate|=KainVfxTimeline.CastingUltimate(state.players[0]);
                 report.maxRushHits=Math.Max(report.maxRushHits,state.players[0].ultimateHits);
@@ -122,7 +123,11 @@ namespace CoreBrawl
         void Finish(string error)
         {
             report.error=error;
-            report.passed=error==null && (!verifyVictoryFrame || report.heldVictoryFrame) && report.ownerMovement && report.connected && report.players==expected && report.fought && report.returned && report.finalMatch!=null && report.finalMatch.winner==0 && report.sawUltimate && report.maxRushHits==8;
+            bool orinHost=report.finalMatch!=null && report.finalMatch.players[0].job==ArenaSimulation.OrinJob;
+            report.passed=error==null && (!verifyVictoryFrame || report.heldVictoryFrame) && report.ownerMovement
+                && report.connected && report.players==expected && report.fought && report.returned
+                && report.finalMatch!=null && report.finalMatch.winner==0 && report.sawUltimate
+                && (orinHost ? report.sawOrinSpell && report.maxRushHits==4 : report.maxRushHits==8);
             if(!string.IsNullOrEmpty(path)) File.WriteAllText(path,JsonUtility.ToJson(report,true));
             Active=false; enabled=false; Application.Quit(report.passed?0:1);
         }

@@ -6,6 +6,7 @@ namespace CoreBrawl
     public enum OrinSpellKind { Arc, Orbit, Portal, Lance, Rune, Impact }
 
     // Both collision and drawing sample the same curve in arena coordinates.
+    [System.Serializable]
     public sealed class OrinSpell
     {
         public OrinSpellKind kind;
@@ -28,10 +29,7 @@ namespace CoreBrawl
 
     public partial class ArenaSimulation
     {
-        // The two-player lab is local. Its projectiles never enter a LAN MatchState.
-        public bool orinComboLab;
-        readonly List<OrinSpell> activeOrinSpells = new List<OrinSpell>();
-        public IReadOnlyList<OrinSpell> orinSpells => activeOrinSpells;
+        public IReadOnlyList<OrinSpell> orinSpells => state.orinSpells;
         public const float OrinRuneRadius = 1.8f;
         public static float OrinRelease(int step) => step switch { 1 => .10f, 2 => .09f, 3 => .105f, _ => .12f };
         public static float OrinDuration(int step) => step switch { 1 => .25f, 2 => .32f, _ => .445f };
@@ -69,22 +67,15 @@ namespace CoreBrawl
 
         void AddOrinSpell(int slot,int step,int face,OrinSpellKind kind,Vector2 start,Vector2 end,float duration,int index=0)
         {
-            activeOrinSpells.Add(new OrinSpell {
+            state.orinSpells.Add(new OrinSpell {
                 owner=slot, step=step, face=face, kind=kind, start=start, end=end, duration=duration, index=index
             });
         }
 
-        static bool InOrinReach(Fighter p,Fighter target)
-        {
-            float forward = (target.x-p.x)*p.face;
-            return forward >= 0 && forward <= 9.5f && Mathf.Abs(target.y-p.y) <= 3.5f
-                && target.stocks > 0 && !target.respawning;
-        }
-
         void ReleaseOrinSpell(int slot,Fighter p)
         {
-            var target = state.players[1-slot];
-            var aim = InOrinReach(p,target) ? new Vector2(target.x,target.y+.12f)
+            var target = OrinAim(p,9.5f,3.5f);
+            var aim = target != null ? new Vector2(target.x,target.y+.12f)
                 : new Vector2(p.x+6*p.face,p.y+.12f);
             switch (p.comboStep)
             {
@@ -109,6 +100,7 @@ namespace CoreBrawl
 
         void TickOrinSpells(float dt)
         {
+            var activeOrinSpells = state.orinSpells;
             for (int i=activeOrinSpells.Count-1;i>=0;i--)
             {
                 var s = activeOrinSpells[i];
@@ -118,9 +110,6 @@ namespace CoreBrawl
                     activeOrinSpells.RemoveAt(i);
                     continue;
                 }
-                int victim = 1-s.owner;
-                var target = state.players[victim];
-                var center = new Vector2(target.x,target.y+.12f);
                 var previous = s.Position;
                 float oldAge = s.age;
                 s.age += dt;
@@ -137,23 +126,54 @@ namespace CoreBrawl
                 }
                 else if (s.kind == OrinSpellKind.Rune && expired)
                 {
-                    if (Vector2.Distance(center,s.end) <= OrinRuneRadius)
-                        Hit(s.owner,victim,16,7.6f,s.face);
+                    for (int victim=0;victim<state.players.Length;victim++)
+                    {
+                        var target = state.players[victim];
+                        if (victim != s.owner && Vector2.Distance(new Vector2(target.x,target.y+.12f),s.end) <= OrinRuneRadius)
+                            Hit(s.owner,victim,16,7.6f,s.face);
+                    }
+                    var core = new Vector2(state.coreX,state.coreY);
+                    if (state.coreHP>0 && Vector2.Distance(core,s.end)<=OrinRuneRadius)
+                        CoreHit(s.owner,16,core-s.end);
                     AddOrinSpell(s.owner,4,s.face,OrinSpellKind.Impact,s.end,s.end,.32f);
                 }
                 else if (s.kind == OrinSpellKind.Arc || s.kind == OrinSpellKind.Orbit || s.kind == OrinSpellKind.Lance)
                 {
                     // Orbit tracks briefly, then commits, so jumping or dashing clear can evade it.
-                    if (s.kind == OrinSpellKind.Orbit && s.Progress < .55f && InOrinReach(caster,target))
-                        s.end = Vector2.MoveTowards(s.end,center,dt*10);
+                    if (s.kind == OrinSpellKind.Orbit && s.Progress < .55f)
+                    {
+                        var aim = OrinAim(caster,9.5f,3.5f);
+                        if (aim != null) s.end = Vector2.MoveTowards(s.end,new Vector2(aim.x,aim.y+.12f),dt*10);
+                    }
                     if (oldAge == 0 && s.kind != OrinSpellKind.Lance)
                         previous = new Vector2(caster.x,s.start.y);
                     var point = s.Position;
-                    if (target.stocks > 0 && !target.respawning && target.invincible <= 0 && target.capturedBy < 0
-                        && SegmentDistance(center.x,center.y,previous.x,previous.y,point.x,point.y) <= .64f)
+                    float damage = s.step == 1 ? 7 : s.step == 2 ? 4 : 3;
+                    int contact = -1;
+                    float nearest = float.PositiveInfinity;
+                    for (int victim=0;victim<state.players.Length;victim++)
                     {
-                        float damage = s.step == 1 ? 7 : s.step == 2 ? 4 : 3;
-                        Hit(s.owner,victim,damage,2.5f,s.face,linkingSpell:true);
+                        var target = state.players[victim];
+                        if (victim == s.owner || !OrinCanHit(target)) continue;
+                        var center = new Vector2(target.x,target.y+.12f);
+                        float distance = (center-previous).sqrMagnitude;
+                        if (distance >= nearest || SegmentDistance(center.x,center.y,previous.x,previous.y,point.x,point.y) > .64f) continue;
+                        nearest = distance;
+                        contact = victim;
+                    }
+                    var core = new Vector2(state.coreX,state.coreY);
+                    if (state.coreHP>0 && (core-previous).sqrMagnitude < nearest &&
+                        SegmentDistance(core.x,core.y,previous.x,previous.y,point.x,point.y) <= .65f)
+                    {
+                        CoreHit(s.owner,damage,point-previous);
+                        AddOrinSpell(s.owner,s.step,s.face,OrinSpellKind.Impact,core,core,.16f,s.index);
+                        expired = true;
+                    }
+                    else if (contact >= 0)
+                    {
+                        var target = state.players[contact];
+                        var center = new Vector2(target.x,target.y+.12f);
+                        Hit(s.owner,contact,damage,2.5f,s.face,linkingSpell:true);
                         AddOrinSpell(s.owner,s.step,s.face,OrinSpellKind.Impact,center,center,.16f,s.index);
                         expired = true;
                     }

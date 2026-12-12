@@ -38,7 +38,7 @@ public static class OrinTrainingChecks
     static void CheckDash(bool lab,int direction)
     {
         var sim=Match(4);
-        sim.orinComboLab=lab;
+        sim.unlimitedOrinUltimate=lab;
         if (lab) sim.state.map=ArenaSimulation.VesperLabMap;
         var p=sim.state.players[0];
         p.face=-direction;
@@ -57,12 +57,103 @@ public static class OrinTrainingChecks
         Check(p.action==ArenaSimulation.DodgeAction,"new press starts a fresh dash");
     }
 
+    static void CheckCore()
+    {
+        var sim=Match(6);
+        var p=sim.state.players[0];
+        sim.floatingCore=true;
+        Tick(sim,1,ArenaSimulation.Ultimate);
+        Check(p.action==0,"training requires a core");
+        Tick(sim,1,ArenaSimulation.Attack);
+        Tick(sim,4);
+        // Put a weakened core in front of the staff just as the projectile is released.
+        sim.state.coreHP=1;
+        sim.state.coreX=1.4f;
+        sim.state.coreY=-.5f;
+        Tick(sim,20);
+        Check(sim.state.coreHP==0 && sim.state.coreOwner==0 && p.ultimate,"arc breaks a floating core");
+        Check(sim.state.players[1].damage==0,"a projectile consumed by the core cannot hit another target");
+        Tick(sim,1,ArenaSimulation.Ultimate);
+        Check(p.action==ArenaSimulation.GravityWellAction && !p.ultimate,"casting consumes the core immediately");
+        for (int i=0;i<250 && p.action!=0;i++)
+        {
+            Tick(sim,1);
+            Check(sim.state.coreWindup==0 && sim.state.coreHP==0,"no new core during a gravity well");
+        }
+        Tick(sim,1);
+        Check(p.action==0 && sim.state.coreOwner==-1 && sim.state.coreTimer>=15 && sim.state.coreTimer<=25,"core respawn timer restarts");
+    }
+
+    static ArenaSimulation FourPlayers()
+    {
+        var sim=new ArenaSimulation { training=true, kainCombat=true, floatingCore=true };
+        sim.state.map=InkArenaLayout.MapId;
+        sim.StartMatch(4);
+        sim.state.phase=2;
+        var players=sim.state.players;
+        for (int i=0;i<players.Length;i++)
+        {
+            var p=players[i];
+            p.face=i%2==0?1:-1;
+            p.x=-(i<2?18:3)*p.face;
+            p.y=-1.35f;
+            p.grounded=true;
+            p.invincible=0;
+            if (i>=2) p.job=ArenaSimulation.OrinJob;
+        }
+        return sim;
+    }
+
+    static void CheckFourPlayers()
+    {
+        var sim=FourPlayers();
+        var inputs=new Controls[4];
+        for (int i=0;i<120;i++)
+        {
+            inputs[2]=i<8 && i%2==0 ? new Controls(0,ArenaSimulation.Attack) : default;
+            sim.Tick(Dt,inputs);
+            if (i!=8) continue;
+            var snapshot=JsonUtility.FromJson<MatchState>(JsonUtility.ToJson(sim.state));
+            Check(snapshot.orinSpells.Count==1 && snapshot.orinSpells[0].owner==2 &&
+                snapshot.orinSpells[0].kind==OrinSpellKind.Arc && snapshot.orinSpells[0].Position==sim.orinSpells[0].Position,
+                "P3 projectile survives a match snapshot at the same position");
+        }
+        Check(sim.state.players[3].damage==40 && sim.state.eventId==7,"P3 can land all four casts on P4");
+
+        sim=FourPlayers();
+        var players=sim.state.players;
+        players[2].x=0;
+        players[0].x=-2;
+        inputs[2]=new Controls(0,ArenaSimulation.DownSmash);
+        sim.Tick(Dt,inputs);
+        Tick(sim,40);
+        Check(players[0].damage==24 && players[3].damage==24 && players[1].damage==0 && players[2].damage==0,
+            "P3 crystals hit both nearby fighters once and spare the caster and distant fighter");
+
+        sim=FourPlayers();
+        players=sim.state.players;
+        players[3].ultimate=true;
+        sim.ownerMovement=new[] { false,false,true,true };
+        inputs[2]=default;
+        inputs[3]=new Controls(0,ArenaSimulation.Ultimate);
+        sim.Tick(Dt,inputs);
+        Tick(sim,48);
+        Check(players[2].capturedBy==3 && players[3].ultimateTarget==2 && !players[3].ultimate,"P4 captures P3");
+        Check(!OwnerMotion.CanMove(players[2]) && !OwnerMotion.CanMove(players[3]),"the host owns both fighters during the grab");
+        var held=JsonUtility.FromJson<MatchState>(JsonUtility.ToJson(sim.state));
+        Check(held.players[2].capturedBy==3 && held.players[3].ultimateTarget==2,"P4 grab survives a match snapshot");
+        Tick(sim,200);
+        Check(players[2].damage==50 && players[2].capturedBy<0 && players[3].ultimateTarget<0
+            && players[0].damage==0 && players[1].damage==0,"P4 finishes and releases only P3");
+    }
+
     [MenuItem("Core Brawl/Check Orin Training")]
     public static void RunChecks()
     {
         var sprite=new WarriorSprite("Orin/Sprite_Orin");
         Check(sprite.IsValid && sprite.FrameAt("Slash",.16f,false)==15,"Aseprite sheet and spark release pose");
         Check(new BattleHudArt().OrinReady,"Orin illustrated HUD and name load");
+        Check(Resources.Load<OrinCombatArt>("Orin/Art_OrinCombat")?.IsReady==true,"shared Orin combat art loads");
         var dash=Resources.Load<Texture2D>("TrainingInk/Sprite_OrinDash");
         Check(dash!=null && UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(dash.graphicsFormat),"transparent dash art");
         foreach (int direction in new[] { -1,1 })
@@ -87,54 +178,29 @@ public static class OrinTrainingChecks
 
         var sim=Match(6);
         Tick(sim,1,ArenaSimulation.Attack);
-        Tick(sim,6);
-        Check(sim.state.shots.Count==0,"spark respects cast windup");
-        Tick(sim,42);
-        Check(sim.state.players[1].damage==8,"spark hits across the arena once");
+        Tick(sim,4);
+        Check(sim.orinSpells.Count==0,"spark respects cast windup");
+        Tick(sim,2);
+        Check(sim.orinSpells.Count==1 && sim.orinSpells[0].kind==OrinSpellKind.Arc,"first cast releases a traveling arc");
+        Tick(sim,16);
+        Check(sim.state.players[1].damage==7 && sim.state.pulses.Count==0 &&
+            sim.orinSpells.Count==1 && sim.orinSpells[0].kind==OrinSpellKind.Impact,"one magic impact without an extra sword flash");
+        Tick(sim,26);
+        Check(sim.state.players[1].damage==7 && sim.orinSpells.Count==0,"spark hits once and expires");
         sim=Match(12);
         Tick(sim,1,ArenaSimulation.Attack);
         Tick(sim,60);
-        Check(sim.state.players[1].damage==0,"spark expires before reaching distant targets");
-
-        sim=Match(8);
-        Tick(sim,1,ArenaSimulation.Special);
-        Tick(sim,38);
-        Check(sim.state.orinZones.Count==1 && !sim.state.orinZones[0].triggered,"rune waits when armed and empty");
-        sim.state.players[1].x=4.5f;
-        Tick(sim,18);
-        Check(sim.state.players[1].damage==18 && sim.state.orinZones[0].triggered,"armed rune hits on entry");
-        Tick(sim,65);
-        Check(sim.state.players[1].damage==18 && sim.state.orinZones.Count==0,"rune cannot hit twice and expires");
-
-        sim=Match(4.5f);
-        Tick(sim,1,ArenaSimulation.UpSmash);
-        Tick(sim,17);
-        Check(sim.state.orinZones.Count==1 && sim.state.orinZones[0].y>.5f,"up input places an elevated rune");
-        Tick(sim,45);
-        Check(sim.state.players[1].damage==0,"an elevated rune misses a grounded opponent outside its radius");
-
-        sim=Match(7.5f);
-        sim.state.players[0].ultimate=true;
-        Tick(sim,1,ArenaSimulation.Ultimate);
-        Tick(sim,40);
-        var target=sim.state.players[1];
-        Check(!sim.state.players[0].ultimate && target.x<7.5f && target.damage==0,"gravity well pulls before bursting");
-        Tick(sim,24);
-        Check(target.damage==34,"gravity well bursts once and deals 34 damage");
-
-        sim=Match(6);
-        sim.state.players[0].ultimate=true;
-        Tick(sim,1,ArenaSimulation.Ultimate);
-        Tick(sim,21);
-        sim.state.players[1].x=11;
-        Tick(sim,68);
-        Check(sim.state.players[1].damage==0 && sim.state.orinZones.Count==0,"leaving the fixed zone avoids the well");
-
-        sim=Match(4.5f);
-        Tick(sim,1,ArenaSimulation.Special,ArenaSimulation.Shield);
-        Tick(sim,55,0,ArenaSimulation.Shield);
-        Check(sim.state.players[1].damage==0,"facing shield blocks a rune hit");
-        Debug.Log("Core Brawl: Orin casting, counterplay, and art checks passed.");
+        Check(sim.state.players[1].damage==0 && sim.orinSpells.Count==0,"spark expires before reaching distant targets");
+        Tick(sim,1,ArenaSimulation.Attack);
+        Tick(sim,8);
+        Check(sim.orinSpells.Count>0,"a fresh projectile is in flight");
+        sim.Lobby();
+        Check(sim.orinSpells.Count==0,"leaving combat clears projectiles");
+        CheckCore();
+        CheckFourPlayers();
+        OrinComboLabChecks.RunChecks();
+        OrinUltimateLabChecks.RunChecks();
+        Debug.Log("Core Brawl: Orin casting, core ownership, four-player snapshots, movement and art checks passed.");
     }
 
     public static void PrepareAndBuild()

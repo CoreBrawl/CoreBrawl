@@ -148,7 +148,7 @@ namespace CoreBrawl
                 || (p.specialCD<=dt && ((input.buttons&(Special|DownSmash))!=0 || ((input.buttons&UpSmash)!=0 && !p.recoveryUsed)));
             if(p.action==0 && startsAttack) buttons&=~(Jump|Drop|Dash);
             var movement = new Controls(input.move,buttons);
-            if (p.job == VesperJob) MoveTrainingFighter(slot,movement,dt);
+            if (p.job == VesperJob || p.job == OrinJob) MoveTrainingFighter(slot,movement,dt);
             else MoveKain(slot,movement,dt);
         }
 

@@ -101,9 +101,10 @@ namespace CoreBrawl
         }
         public static bool CastingUltimate(Fighter p) =>
             p.job==0 && p.action==ArenaSimulation.UltimateAction ||
-            p.job==ArenaSimulation.VesperJob && p.action==ArenaSimulation.CrossSealAction;
+            p.job==ArenaSimulation.VesperJob && p.action==ArenaSimulation.CrossSealAction ||
+            p.job==ArenaSimulation.OrinJob && p.action==ArenaSimulation.GravityWellAction;
         public static bool KeepsArenaDim(Fighter p) =>
-            CastingUltimate(p) || p.ultimate && (p.job==0 || p.job==ArenaSimulation.VesperJob);
+            CastingUltimate(p) || p.ultimate && (p.job==0 || p.job==ArenaSimulation.VesperJob || p.job==ArenaSimulation.OrinJob);
         public static float FinishFlash(float age,bool connected) => connected && age>=2.4f && age<2.48f?.22f*(1-Mathf.InverseLerp(2.4f,2.48f,age)):0;
     }
 }

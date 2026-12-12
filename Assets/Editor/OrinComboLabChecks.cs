@@ -9,12 +9,12 @@ public static class OrinComboLabChecks
 
     internal static void Check(bool condition,string message)
     {
-        if (!condition) throw new Exception("Orin combo lab: "+message);
+        if (!condition) throw new Exception("Orin combat: "+message);
     }
 
     internal static ArenaSimulation Match(int face=1,bool lab=true)
     {
-        var sim = new ArenaSimulation { training=true, kainCombat=true, orinComboLab=lab };
+        var sim = new ArenaSimulation { training=true, kainCombat=true, unlimitedOrinUltimate=lab };
         sim.state.map = lab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
         sim.state.players[0].job = ArenaSimulation.OrinJob;
         sim.StartMatch();
@@ -34,9 +34,9 @@ public static class OrinComboLabChecks
     internal static void Step(ArenaSimulation sim,bool tap=false,int defense=0)
         => sim.Tick(Dt,new Controls(0,tap ? ArenaSimulation.Attack : 0),new Controls(0,defense));
 
-    static void Combo(int face,int defense=0)
+    static void Combo(bool lab,int face,int defense=0)
     {
-        var sim = Match(face);
+        var sim = Match(face,lab);
         var p = sim.state.players[0];
         var target = sim.state.players[1];
         int casts=0;
@@ -61,16 +61,16 @@ public static class OrinComboLabChecks
         for (int i=1;i<frames;i++) Step(sim,false,defense);
     }
 
-    static void Smashes()
+    static void Smashes(bool lab)
     {
         foreach (int side in new[] { 1,-1 })
         {
-            var beam = Match(side);
+            var beam = Match(side,lab);
             Cast(beam,ArenaSimulation.Special,36);
             var victim = beam.state.players[1];
             Check(victim.damage==22 && victim.x*side>2,"side beam lands once and pushes forward");
 
-            var shards = Match();
+            var shards = Match(lab:lab);
             shards.state.players[0].x = 0;
             victim = shards.state.players[1];
             victim.x = side*2;
@@ -78,19 +78,19 @@ public static class OrinComboLabChecks
             Check(victim.damage==24 && victim.x*side>2,"ground crystals launch outward on either side");
         }
 
-        var sim = Match();
+        var sim = Match(lab:lab);
         sim.state.players[0].face = -1;
         Cast(sim,ArenaSimulation.Special,36);
         Check(sim.state.players[1].damage==0,"beam misses behind Orin");
-        sim = Match();
+        sim = Match(lab:lab);
         sim.state.players[1].x = 5.8f;
         Cast(sim,ArenaSimulation.Special,36);
         Check(sim.state.players[1].damage==0,"beam has finite reach");
-        sim = Match();
+        sim = Match(lab:lab);
         Cast(sim,ArenaSimulation.Special,36,ArenaSimulation.Shield);
         Check(sim.state.players[1].damage==0,"facing shield blocks the beam");
 
-        sim = Match();
+        sim = Match(lab:lab);
         var p = sim.state.players[0];
         var target = sim.state.players[1];
         target.x = -3.5f;
@@ -106,7 +106,7 @@ public static class OrinComboLabChecks
         for (int i=0;i<90;i++) Step(sim);
         Check(p.grounded && !p.recoveryUsed,"landing restores recovery");
 
-        sim = Match();
+        sim = Match(lab:lab);
         p = sim.state.players[0];
         target = sim.state.players[1];
         target.x = -3;
@@ -121,19 +121,22 @@ public static class OrinComboLabChecks
         }
         Check(!p.diving && target.damage==24,"landing triggers one crystal burst");
 
-        sim = Match(lab:false);
-        Cast(sim,ArenaSimulation.Special,18);
-        Check(sim.state.orinZones.Count==1 && !sim.state.orinZones[0].collapse,"ordinary training keeps its rune trap");
+        sim = Match(lab:lab);
+        Cast(sim,ArenaSimulation.UpSmash,42);
+        Check(sim.state.players[1].damage==0,"an elevated smash misses a distant grounded opponent");
     }
 
     [MenuItem("Core Brawl/Check Orin Combo Lab")]
     public static void RunChecks()
     {
-        Combo(1);
-        Combo(-1);
-        Combo(1,ArenaSimulation.Shield);
-        Smashes();
-        var sim = Match();
+        foreach (bool lab in new[] { false,true })
+        {
+            Combo(lab,1);
+            Combo(lab,-1);
+            Combo(lab,1,ArenaSimulation.Shield);
+            Smashes(lab);
+        }
+        var sim = Match(lab:false);
         for (int i=0;i<42;i++) Step(sim,true);
         Check(sim.state.players[1].damage==7 && sim.state.eventId==1,"holding J casts once");
         Step(sim);
@@ -143,7 +146,7 @@ public static class OrinComboLabChecks
         int[] damage = { 7,8,9,16 };
         for (int step=1;step<=4;step++)
         {
-            sim = Match();
+            sim = Match(lab:false);
             var p = sim.state.players[0];
             p.comboStep = step-1;
             p.comboWindow = .25f;
@@ -151,16 +154,11 @@ public static class OrinComboLabChecks
             Check(sim.state.players[1].damage==damage[step-1],"single cast "+step);
         }
 
-        sim = Match();
+        sim = Match(lab:false);
         sim.state.players[0].face = -1;
         for (int i=0;i<120;i++) Step(sim,i<8 && i%2==0);
         Check(sim.state.players[1].damage==0,"casts cannot target an enemy behind the caster");
 
-        sim = Match(lab:false);
-        for (int i=0;i<12;i++) Step(sim,i==0 || i==2);
-        Check(sim.state.shots.Count==1 && sim.orinSpells.Count==0,"ordinary training retains its spark");
-        for (int i=0;i<48;i++) Step(sim);
-        Check(sim.state.players[1].damage==8,"ordinary spark damage remains unchanged");
-        Debug.Log("Core Brawl: Orin combos, directional smashes, defenses and training isolation passed.");
+        Debug.Log("Core Brawl: Orin combos, directional smashes and defenses passed in training and lab.");
     }
 }

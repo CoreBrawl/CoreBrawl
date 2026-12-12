@@ -10,17 +10,18 @@ namespace CoreBrawl
         float coreTargetX, coreTargetY, coreTargetAge;
         public const float CoreWindup = 1.5f;
         float NextCoreDelay() => 15 + (float)coreRandom.NextDouble()*10;
+        static bool HoldsCore(Fighter p) => p.ultimate || p.job==OrinJob && p.action==GravityWellAction;
         void TickCore(float dt)
         {
             state.coreHitFlash=Mathf.Max(0,state.coreHitFlash-dt);
             state.coreBurst=Mathf.Max(0,state.coreBurst-dt);
             if(state.coreOwner>=0)
             {
-                if(state.players[state.coreOwner].ultimate) return;
+                if(HoldsCore(state.players[state.coreOwner])) return;
                 state.coreOwner=-1; state.coreTimer=NextCoreDelay();
                 return;
             }
-            foreach(var player in state.players) if(player.ultimate) return;
+            foreach(var player in state.players) if(HoldsCore(player)) return;
             if(state.coreHP<=0)
             {
                 if(state.coreWindup>0)

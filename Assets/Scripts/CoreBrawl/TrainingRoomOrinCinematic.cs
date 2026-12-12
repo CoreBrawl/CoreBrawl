@@ -11,11 +11,16 @@ namespace CoreBrawl
         void DrawOrinSky(Fighter p)
         {
             float age = p.actionAge, t = age-ArenaSimulation.OrinWellFinish;
+            if (!p.ultimateConnected)
+            {
+                Box(0,0,1280,720,Fade(ink,.19f*Ramp(0,.4f,age)*(1-Ramp(.76f,ArenaSimulation.OrinMissEnd,age))));
+                return;
+            }
             float fade = OrinSkyAlpha(age);
             float lift = Ramp(.42f,1.35f,age);
             float tension = Ramp(-.53f,0,t)*(1-Ramp(0,.14f,t));
             float scale = 1.09f+.08f*tension;
-            KainCombatArt.Texture(orinFirmament,new Vector2(640,333+54*lift),1280*scale,720*scale,1,0,fade,new Rect(0,0,1,1));
+            KainCombatArt.Texture(orinArt.firmament,new Vector2(640,333+54*lift),1280*scale,720*scale,1,0,fade,new Rect(0,0,1,1));
             for (int i=0; i<36; i++)
             {
                 float x = Mathf.Repeat(i*489.07f+age*(6+i%4)*p.face,1280);
@@ -29,10 +34,17 @@ namespace CoreBrawl
             if (t>=0) Box(0,0,1280,720,Fade(paper,.93f*(1-Ramp(.02f,.155f,t))));
         }
 
+        void DrawOrinBars(Fighter caster)
+        {
+            float bar = 32*OrinSkyAlpha(caster.actionAge);
+            Box(0,0,1280,bar,ink);
+            Box(0,720-bar,1280,bar,ink);
+        }
+
         void OrinBinding(int cell,Vector2 center,float w,float h,float angle,float opacity)
         {
             if (w<1 || h<1 || opacity<=0) return;
-            KainCombatArt.Texture(orinBindings,center,w,h,1,angle,opacity,OrinCell(cell));
+            KainCombatArt.Texture(orinArt.bindings,center,w,h,1,angle,opacity,OrinCell(cell));
         }
 
         // Local sprite points down. Its tip lands on the center of the victim.

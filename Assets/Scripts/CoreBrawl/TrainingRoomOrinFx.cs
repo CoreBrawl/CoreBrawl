@@ -4,13 +4,7 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
-        [Header("Orin combat lab — ink atlases")]
-        [SerializeField] Texture2D orinProjectiles;
-        [SerializeField] Texture2D orinSigils;
-        [SerializeField] Texture2D orinSmashes;
-        [SerializeField] Texture2D orinStarCollapse;
-        [SerializeField] Texture2D orinFirmament;
-        [SerializeField] Texture2D orinBindings;
+        OrinCombatArt orinArt;
 
         // These frames correspond to a two-handed thrust, open palm, raised staff and seal.
         static int OrinCastFrame(Fighter p)
@@ -28,7 +22,7 @@ namespace CoreBrawl
         // Measured center of the staff gem (palm for Twin Orbit) on each pose, relative to World().
         static Vector2 CastFocus(Fighter p)
         {
-            var offset = OrinLabPose(p) switch
+            var offset = OrinActionFrame(p) switch
             {
                 12 => new Vector2(28,-15),
                 13 => new Vector2(-8,-47),
@@ -53,12 +47,12 @@ namespace CoreBrawl
         {
             float yOffset = (cell<2 ? .021f : .039f)*diameter;
             var offset = Quaternion.Euler(0,0,-angle)*new Vector3(0,yOffset,0);
-            KainCombatArt.Texture(orinSigils,position+(Vector2)offset,diameter,diameter,1,angle,alpha,OrinCell(cell));
+            KainCombatArt.Texture(orinArt.sigils,position+(Vector2)offset,diameter,diameter,1,angle,alpha,OrinCell(cell));
         }
 
-        void DrawOrinLabEffects()
+        void DrawOrinHighlights(Fighter p)
         {
-            var p = Simulation.state.players[0];
+            if (p.action == ArenaSimulation.GravityWellAction) DrawOrinWellHighlights(p);
             if (p.action == ArenaSimulation.ArcSparkAction)
             {
                 float time = p.actionAge - ArenaSimulation.OrinRelease(p.comboStep);
@@ -69,7 +63,10 @@ namespace CoreBrawl
                     Sigil(3,focus,11+strength*34,time*260,strength);
                 }
             }
+        }
 
+        void DrawOrinSpells()
+        {
             var spells=Simulation.orinSpells;
             for (int i=0;i<spells.Count;i++)
             {
@@ -132,7 +129,7 @@ namespace CoreBrawl
                     uv.x+=uv.width*(i-1)/segments;
                     uv.width/=segments;
                     var line=next-previous;
-                    KainCombatArt.Texture(orinProjectiles,(next+previous)*.5f,line.magnitude+1.6f,43,1,AngleOf(line),.52f+.48f*f,uv);
+                    KainCombatArt.Texture(orinArt.projectiles,(next+previous)*.5f,line.magnitude+1.6f,43,1,AngleOf(line),.52f+.48f*f,uv);
                     previous=next;
                 }
             }
@@ -147,7 +144,7 @@ namespace CoreBrawl
             float tip=twin ? .28f : lance ? .44f : .32f;
             var normal=new Vector2(-direction.y,direction.x);
             var center=pos-direction*(length*tip)-normal*(width*(lance?.005f:.045f));
-            KainCombatArt.Texture(orinProjectiles,center,length,width,1,AngleOf(direction),1,OrinCell(lance?2:twin?1:0));
+            KainCombatArt.Texture(orinArt.projectiles,center,length,width,1,AngleOf(direction),1,OrinCell(lance?2:twin?1:0));
         }
     }
 }
