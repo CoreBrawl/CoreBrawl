@@ -14,10 +14,12 @@ namespace CoreBrawl
 
         readonly Texture2D texture;
         readonly Sheet sheet;
-        public bool IsValid => texture != null && sheet?.frames?.Length == 24 && sheet.meta?.frameTags?.Length == 7;
+        readonly int frameCount;
+        public bool IsValid => texture != null && sheet?.frames?.Length == frameCount && sheet.meta?.frameTags?.Length == 7;
 
-        public WarriorSprite(string resourcePath = "TrainingInk/Sprite_InkWarrior")
+        public WarriorSprite(string resourcePath = "TrainingInk/Sprite_InkWarrior",int frameCount = 24)
         {
+            this.frameCount = frameCount;
             texture = Resources.Load<Texture2D>(resourcePath);
             var data = Resources.Load<TextAsset>(resourcePath);
             if (data != null) sheet = JsonUtility.FromJson<Sheet>(data.text);

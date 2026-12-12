@@ -11,9 +11,23 @@ namespace CoreBrawl
         readonly Sprite[] labels = Resources.LoadAll<Sprite>("CharacterSelect/Image_LabelAtlas");
         readonly Texture2D plate = Resources.Load<Texture2D>("BattleHud/Image_KainHud");
         readonly Texture2D opponentPlate = Resources.Load<Texture2D>("BattleHud/Image_KainHudCOM");
+        readonly Texture2D vesperPlate = Resources.Load<Texture2D>("BattleHud/Image_VesperHud");
+        readonly Sprite vesperName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_VesperName"),"Image_VesperName");
+        readonly Texture2D orinPlate = Resources.Load<Texture2D>("BattleHud/Image_OrinHud");
+        readonly Sprite orinName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_OrinName"),"Image_OrinName");
+        readonly Texture2D ruanPlate = Resources.Load<Texture2D>("BattleHud/Image_RuanHud");
+        readonly Sprite ruanName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_RuanName"),"Image_RuanName");
+        readonly Texture2D taekPlate = Resources.Load<Texture2D>("BattleHud/Image_TaekHud");
+        readonly Sprite taekName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_TaekName"),"Image_TaekName");
         readonly Texture2D countdownStamp = Resources.Load<Texture2D>("BattleHud/Image_CountdownStamp");
         readonly Texture2D brawlBanner = Resources.Load<Texture2D>("BattleHud/Image_BrawlBanner");
         public bool IsReady => numbers.Length == characters.Length && plate != null && opponentPlate != null && labels.Length > 0 && countdownStamp != null && brawlBanner != null;
+
+        public bool VesperReady => vesperPlate != null && vesperName != null;
+        public bool OrinReady => orinPlate != null && orinName != null;
+        public bool RuanReady => ruanPlate != null && ruanName != null;
+        internal static readonly Color TaekAccent = new Color(.41f,.60f,.93f);
+        public bool TaekReady => taekPlate != null && taekName != null;
 
         public static Vector2 CountdownPose(float age,float duration)
         {
@@ -94,6 +108,28 @@ namespace CoreBrawl
                 Draw(glyph,new Rect(x+(advance-w)*.5f,y,w,h),tint); x+=advance;
             }
         }
+        public void VesperFighter(float x,Fighter fighter)
+            => FighterPoster(x,fighter,vesperPlate,vesperName,new Color(.34f,1f,.78f));
+        public void OrinFighter(float x,Fighter fighter)
+            => FighterPoster(x,fighter,orinPlate,orinName,new Color(.85f,.66f,1));
+
+        public void RuanFighter(float x,Fighter fighter)
+            => FighterPoster(x,fighter,ruanPlate,ruanName,new Color(1,.39f,.43f));
+
+        public void TaekFighter(float x,Fighter fighter)
+            => FighterPoster(x,fighter,taekPlate,taekName,TaekAccent);
+
+        void FighterPoster(float x,Fighter fighter,Texture2D background,Sprite name,Color color)
+        {
+            if (background == null || name == null) return;
+            GUI.DrawTexture(new Rect(x,550,420,140),background,ScaleMode.StretchToFill,true);
+            Paper(new Rect(x+130,545,66,33));
+            Label("P1",new Rect(x+140,549,24,25));
+            Number(Damage(fighter.damage),new Rect(x+142,597,128,36),color);
+            Draw(name,new Rect(x+142,650,name.rect.width/name.rect.height*19,19),Color.white);
+            Number(Lives(fighter.stocks,false),new Rect(x+282,648,65,20),new Color(.08f,.07f,.06f));
+        }
+
         public void Fighter(float x,Fighter fighter,bool opponent,bool unlimited,bool botActive=true)
         {
             GUI.DrawTexture(new Rect(x,550,420,140),opponent ? opponentPlate : plate,ScaleMode.StretchToFill,true);

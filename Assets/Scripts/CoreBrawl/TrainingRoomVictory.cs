@@ -24,7 +24,7 @@ namespace CoreBrawl
                 openingPose = Resources.Load<Texture2D>("Victory/Image_KainOpening");
                 resultsPaper = Resources.Load<Texture2D>("CharacterSelect/Image_LobbyBackground");
             }
-            if (Simulation.state.winner >= 0 && victoryPlayer == null)
+            if (Simulation.state.winner >= 0 && Simulation.state.players[Simulation.state.winner].job == 0 && victoryPlayer == null)
             {
                 victoryPlayer = gameObject.AddComponent<VideoPlayer>();
                 victoryPlayer.playOnAwake = false;

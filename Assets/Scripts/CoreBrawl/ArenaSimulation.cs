@@ -13,7 +13,7 @@ namespace CoreBrawl
         public int previous, motionEpoch;
         // Host-owned action clock drives both hit timing and the sprite timeline.
         public int action;
-        public float actionAge, dropTimer;
+        public float actionAge, dropTimer, vesperMark;
         public bool actionHit, comboQueued;
         public int comboStep;
         public float comboWindow;
@@ -35,6 +35,7 @@ namespace CoreBrawl
     {
         public Fighter[] players = { new Fighter(), new Fighter { face = -1 } };
         public List<Shot> shots = new List<Shot>();
+        public List<OrinZone> orinZones = new List<OrinZone>();
         public List<Pulse> pulses = new List<Pulse>();
         public List<RingoutBurst> ringouts = new List<RingoutBurst>();
         public int phase, map, winner = -1, eventId;
@@ -82,6 +83,7 @@ namespace CoreBrawl
 
         public static List<Platform> Platforms(int map, float time)
         {
+            if (map == VesperLabMap) return new List<Platform> { new Platform(0,-2,12), new Platform(0,-.6f,4) };
             if (map == InkArenaLayout.MapId) return InkArenaLayout.Platforms();
             var p = new List<Platform> { new Platform(0, -2, map == 2 ? 11 : 15) };
             if (map == 0) { p.Add(new Platform(-4.8f, .5f, 4)); p.Add(new Platform(4.8f, .5f, 4)); p.Add(new Platform(0, 3, 3.5f)); }
@@ -110,7 +112,7 @@ namespace CoreBrawl
         public void Lobby()
         {
             state.phase = 0; foreach(var player in state.players) player.ready=false;
-            state.shots.Clear(); state.pulses.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
+            state.shots.Clear(); state.pulses.Clear(); state.orinZones.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
         }
         void Event(string text) { state.notice = text; state.eventId++; }
         void Respawn(int i)
@@ -122,7 +124,7 @@ namespace CoreBrawl
             p.face = i == 0 ? 1 : -1; p.invincible = RespawnDuration; p.ultimate = false;
             p.grounded = false; p.attackCD = p.specialCD = p.dashCD = 0; p.previous = 0;
             p.action = 0; p.actionAge = 0; p.actionHit = false; p.dropTimer = 0; ClearCombo(p);
-            p.capturedBy=-1; p.queuedHits=0; p.rollAge=-1; p.shielding=p.recoveryUsed=p.diving=p.ultimateConnected=false;
+            p.capturedBy=-1; p.vesperMark=0; p.queuedHits=0; p.rollAge=-1; p.shielding=p.recoveryUsed=p.diving=p.ultimateConnected=false;
         }
         public Controls Bot(int i)
         {
@@ -185,11 +187,13 @@ namespace CoreBrawl
             if (state.phase != 2) return;
             if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
+            foreach (var player in state.players) player.vesperMark = Mathf.Max(0,player.vesperMark-dt);
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
             if (floatingCore) TickCore(dt);
             else if (state.coreHP <= 0) { state.coreTimer -= dt; if (state.coreTimer <= 0) { state.coreHP = 100; Event("CORE ONLINE  /  LAST HIT CLAIMS IT"); } }
             for(int i=0;i<state.players.Length;i++)
                 if(state.players[i].stocks>0) Move(i,i<inputs.Length?inputs[i]:default,dt);
+            if (state.orinZones.Count != 0) TickOrinZones(dt);
             for (int n = state.shots.Count - 1; n >= 0; n--)
             {
                 var s = state.shots[n]; float ox = s.x, oy = s.y;
@@ -199,7 +203,13 @@ namespace CoreBrawl
                     if(victim==s.owner || state.players[victim].stocks<=0) continue;
                     var target=state.players[victim];
                     if(SegmentDistance(target.x,target.y,ox,oy,s.x,s.y)<s.radius+.6f && target.invincible<=0)
-                    { Hit(s.owner,victim,s.damage,s.force,s.vx==0?Mathf.Sign(target.x-ox):Mathf.Sign(s.vx)); s.life=0; break; }
+                    {
+                        float before = target.damage;
+                        Hit(s.owner,victim,s.damage,s.force,s.vx==0?Mathf.Sign(target.x-ox):Mathf.Sign(s.vx));
+                        if (s.style==MarkBladeStyle && target.damage>before) target.vesperMark = MarkDuration;
+                        s.life=0;
+                        break;
+                    }
                 }
                 if(s.life>0 && state.coreHP>0 && SegmentDistance(state.coreX,state.coreY,ox,oy,s.x,s.y)<s.radius+.65f)
                 { CoreHit(s.owner,s.damage,new Vector2(s.vx,s.vy)); s.life=0; }
@@ -245,6 +255,7 @@ namespace CoreBrawl
                 if(p.invincible<=0) p.respawning=false;
                 return;
             }
+            if (training && (p.job == VesperJob || p.job == OrinJob || p.job == RuanJob || p.job == TaekJob)) { MoveTrainingFighter(i,c,dt); return; }
             p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt; p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
             int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
             if (p.action==0 && p.comboWindow>0)
@@ -353,7 +364,7 @@ namespace CoreBrawl
         void Melee(int i, float range, float damage, float force)
         {
             var p = state.players[i];
-            Flash(p.x + p.face * range * .55f, p.y, range * .7f, p.job + 2);
+            Flash(p.x + p.face * range * .55f, p.y, range * .7f, p.job == RuanJob ? RuanSwingStyle : p.job + 2);
             for(int victim=0;victim<state.players.Length;victim++)
             {
                 if(victim==i) continue;
@@ -389,9 +400,15 @@ namespace CoreBrawl
             var p = state.players[victim]; if (p.stocks<=0 || p.invincible > 0 || p.respawning || p.capturedBy>=0) return;
             if(p.shielding && (state.players[owner].x-p.x)*p.face>=0)
             { p.vx=direction*2; Flash(p.x,p.y,.6f,victim); state.hitStop=.025f; return; }
+            if (p.job == RuanJob && TryRuanCounter(owner,p)) return;
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
-            bool linking=training && state.players[owner].action==SlashAction && state.players[owner].comboStep<(kainCombat?4:3);
+            var attacking = state.players[owner];
+            bool previewSlash = vesperFourHitPreview && attacking.job == VesperJob && attacking.action == SlashAction;
+            bool linking = training && (
+                attacking.action == SlashAction && attacking.comboStep < (attacking.job == VesperJob && !previewSlash ? 2 : kainCombat || previewSlash ? 4 : 3)
+                || attacking.action == RuanComboAction && attacking.comboStep < 3
+                || attacking.action == TaekThrustAction && attacking.comboStep == 1);
             if (training)
             {
                 var launch=TrainingLaunch(p.damage,force,direction,linking);

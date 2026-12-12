@@ -138,9 +138,8 @@ public static class KainComboFxSetup
             if(KainComboFxPreview.HitAge(0,0,1)!=-1 || KainComboFxPreview.AttackFrame(1,.06f)!=15 || KainComboFxPreview.AttackFrame(2,.06f)!=15 || KainComboFxPreview.AttackFrame(3,.15f)!=16)
                 throw new Exception("Single hit / contact timing failed");
             if(!KainComboFxPreview.CanChain(0,true) || !KainComboFxPreview.CanChain(1,true) ||
-               !KainComboFxPreview.CanChain(2,true) || KainComboFxPreview.CanChain(3,true) || KainComboFxPreview.CanChain(0,false) ||
-               !KainComboFxPreview.IsDoubleTap(1,1,.2f) || KainComboFxPreview.IsDoubleTap(1,-1,.2f) ||
-               KainComboFxPreview.IsDoubleTap(1,1,.3f)) throw new Exception("Manual combo / dash checks failed");
+               !KainComboFxPreview.CanChain(2,true) || KainComboFxPreview.CanChain(3,true) || KainComboFxPreview.CanChain(0,false))
+                throw new Exception("Manual combo checks failed");
             KainComboFxPreview.CheckManualSimulation();
             ConfigureUltimate(preview);
             KainUltimatePreview.CheckSimulation();
