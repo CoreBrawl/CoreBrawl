@@ -38,9 +38,17 @@ public static class LanGameIntegrationSetup
             var old=root.GetComponent<TrainingCharacterSelect>();
             var page=root.AddComponent<LanCharacterSelect>();
             page.startButton=old.startButton; page.startEnabled=old.startEnabled; page.startDisabled=old.startDisabled; page.selected=old.portraitSelected;
+            page.vesperSelected=old.vesperPortraitSelected;
             var content=root.transform.Find("Panel_Content");
             foreach(string name in new[]{"Panel_COM","Panel_Unused3","Panel_Unused4"}) UnityEngine.Object.DestroyImmediate(content.Find(name).gameObject);
             var template=content.Find("Panel_Player1").gameObject;
+            foreach (string fighter in new[]{"Orin","Ruan","Taek"})
+            {
+                UnityEngine.Object.DestroyImmediate(content.Find("Button_"+fighter).gameObject);
+                UnityEngine.Object.DestroyImmediate(template.transform.Find("Panel_"+fighter+"Artwork").gameObject);
+                UnityEngine.Object.DestroyImmediate(template.transform.Find("Image_"+fighter+"Name").gameObject);
+            }
+            page.vesperArtwork=new GameObject[4]; page.vesperNames=new GameObject[4];
             page.artwork=new GameObject[4]; page.names=new GameObject[4]; page.ready=new GameObject[4]; page.waiting=new GameObject[4]; page.captions=new Text[4];
             page.hostBadges=new GameObject[4]; page.youBadges=new GameObject[4];
             var labels=AssetDatabase.LoadAllAssetsAtPath(folder+"Image_LabelAtlas.png").OfType<Sprite>().ToArray();
@@ -54,6 +62,8 @@ public static class LanGameIntegrationSetup
                 slot.transform.Find("Image_Player").GetComponent<Image>().sprite=labels.First(s=>s.name=="P"+(i+1));
                 page.artwork[i]=slot.transform.Find("Panel_Artwork").gameObject;
                 page.names[i]=slot.transform.Find("Image_Name").gameObject;
+                page.vesperArtwork[i]=slot.transform.Find("Panel_VesperArtwork").gameObject;
+                page.vesperNames[i]=slot.transform.Find("Image_VesperName").gameObject;
                 page.ready[i]=slot.transform.Find("Image_Ready").gameObject;
                 var selecting=slot.transform.Find("Image_Selecting"); if(selecting!=null) UnityEngine.Object.DestroyImmediate(selecting.gameObject);
                 var dots=new GameObject("Image_Waiting",typeof(RectTransform),typeof(Image)); dots.transform.SetParent(slot.transform,false);
@@ -71,16 +81,25 @@ public static class LanGameIntegrationSetup
             page.address=(RectTransform)address.transform;
             page.address.anchorMin=page.address.anchorMax=page.address.pivot=new Vector2(0,1);
             page.address.anchoredPosition=new Vector2(87,-76); page.address.sizeDelta=new Vector2(211,22);
-            var portrait=content.Find("Button_Kain").GetComponent<Button>();
-            Wire(portrait,page.SelectKain); Wire(content.Find("Button_Back").GetComponent<Button>(),page.Back); Wire(page.startButton,page.StartMatch);
-            var trigger=portrait.GetComponent<EventTrigger>(); trigger.triggers.Clear();
-            Trigger(trigger,EventTriggerType.PointerEnter,page.PreviewKain); Trigger(trigger,EventTriggerType.PointerExit,page.EndPreview);
-            Trigger(trigger,EventTriggerType.Select,page.PreviewKain); Trigger(trigger,EventTriggerType.Deselect,page.EndPreview);
+            Wire(content.Find("Button_Back").GetComponent<Button>(),page.Back);
+            Wire(page.startButton,page.StartMatch);
+            BindPortrait(content,"Kain",520,page.SelectKain,page.PreviewKain,page.EndPreview);
+            BindPortrait(content,"Vesper",650,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
             UnityEngine.Object.DestroyImmediate(old);
             PrefabUtility.SaveAsPrefabAsset(root,folder+"Canvas_LanCharacterSelect.prefab");
         }
         finally { UnityEngine.Object.DestroyImmediate(root); }
         RunChecks(); AssetDatabase.SaveAssets();
+    }
+    static void BindPortrait(Transform content,string fighter,float x,UnityAction select,UnityAction preview,UnityAction endPreview)
+    {
+        var portrait=content.Find("Button_"+fighter).GetComponent<Button>();
+        ((RectTransform)portrait.transform).anchoredPosition=new Vector2(x,-570);
+        Wire(portrait,select);
+        var trigger=portrait.GetComponent<EventTrigger>();
+        trigger.triggers.Clear();
+        Trigger(trigger,EventTriggerType.PointerEnter,preview); Trigger(trigger,EventTriggerType.PointerExit,endPreview);
+        Trigger(trigger,EventTriggerType.Select,preview); Trigger(trigger,EventTriggerType.Deselect,endPreview);
     }
     static Transform Plate(Transform parent,string name,Vector2 position,Vector2 size,Color color)
     {
@@ -120,6 +139,16 @@ public static class LanGameIntegrationSetup
     { var entry=new EventTrigger.Entry {eventID=type}; UnityEventTools.AddVoidPersistentListener(entry.callback,action); trigger.triggers.Add(entry); }
     public static void RunChecks()
     {
+        var page=AssetDatabase.LoadAssetAtPath<LanCharacterSelect>(folder+"Canvas_LanCharacterSelect.prefab");
+        Require(page.vesperSelected!=null && page.vesperArtwork.Length==4 && page.vesperNames.Length==4
+            && page.vesperArtwork.All(a=>a!=null) && page.vesperNames.All(a=>a!=null),"Vesper in every seat");
+        foreach(string fighter in new[]{"Kain","Vesper"})
+        {
+            var button=page.transform.Find("Panel_Content/Button_"+fighter).GetComponent<Button>();
+            Require(button.onClick.GetPersistentTarget(0)==page && button.onClick.GetPersistentMethodName(0)=="Select"+fighter,
+                "LAN portrait "+fighter);
+        }
+        VesperTrainingChecks.RunChecks();
         KainCombatIntegrationChecks.Run();
         var sim=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true};
         sim.state.map=InkArenaLayout.MapId; sim.StartMatch(4); sim.state.phase=2;

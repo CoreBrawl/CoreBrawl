@@ -22,7 +22,7 @@ namespace CoreBrawl
         string path;
         int expected;
         float age, nextAction, finishedAt, returnAt;
-        bool fixture, eliminated, verifyVictoryFrame;
+        bool fixture, eliminated, verifyVictoryFrame, vesper;
         float victoryHoldTime;
         int pendingButtons;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -36,6 +36,7 @@ namespace CoreBrawl
         {
             var args=Environment.GetCommandLineArgs();
             path=Argument(args,"-coreReport");
+            vesper=args.Contains("-lanVesper");
             verifyVictoryFrame=args.Contains("-verifyVictoryFrame");
             expected=int.TryParse(Argument(args,"-corePlayers"),out var count)?count:2;
         }
@@ -57,7 +58,7 @@ namespace CoreBrawl
                     return;
                 }
                 if(lobby.Slots.Count<expected) return;
-                foreach(var seat in lobby.Slots) if(seat.ClientId==NetworkManager.Singleton.LocalClientId && !seat.Ready) lobby.RequestSelectKainRpc(true);
+                foreach(var seat in lobby.Slots) if(seat.ClientId==NetworkManager.Singleton.LocalClientId && !seat.Ready) lobby.RequestSelectFighterRpc(vesper?LobbyRules.Vesper:LobbyRules.Kain,true);
                 if(lobby.CanStart) lobby.RequestStartRpc();
                 return;
             }
@@ -66,8 +67,10 @@ namespace CoreBrawl
             if(state.phase==2)
             {
                 report.fought=true;
+                if (state.players[arena.LocalSlot].job!=(vesper ? ArenaSimulation.VesperJob : 0))
+                { Finish("Unexpected fighter in local slot"); return; }
                 report.sawCoreOwner|=state.players[0].ultimate;
-                report.sawUltimate|=state.players[0].action==ArenaSimulation.UltimateAction;
+                report.sawUltimate|=KainVfxTimeline.CastingUltimate(state.players[0]);
                 report.maxRushHits=Math.Max(report.maxRushHits,state.players[0].ultimateHits);
                 if(lobby.IsServer && state.time<.8f) report.ownerMovement|=state.players[1].x>6.1f;
                 if(lobby.IsServer && state.time>=.8f && !fixture)

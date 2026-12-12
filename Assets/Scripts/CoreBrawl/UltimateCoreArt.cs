@@ -8,7 +8,7 @@ namespace CoreBrawl
         public readonly Texture2D normal=Resources.Load<Texture2D>("UltimateCore/Sprite_UltimateCore");
         public readonly Texture2D damaged=Resources.Load<Texture2D>("UltimateCore/Sprite_UltimateCore_Damaged");
         public readonly Texture2D critical=Resources.Load<Texture2D>("UltimateCore/Sprite_UltimateCore_Critical");
-        public readonly RenderTexture warrior, panel, opponentPanel;
+        public readonly RenderTexture warrior, panel, opponentPanel, vesper, vesperPanel, vesperRoll;
         public bool IsReady => normal!=null && damaged!=null && critical!=null && warrior!=null && panel!=null && opponentPanel!=null;
         public UltimateCoreArt()
         {
@@ -16,6 +16,9 @@ namespace CoreBrawl
             if(shader==null || !shader.isSupported) return;
             var material=new Material(shader);
             warrior=Silhouette("TrainingInk/Sprite_InkWarrior",material);
+            vesper=Silhouette("Vesper/Sprite_Vesper",material);
+            vesperRoll=Silhouette("Vesper/Sprite_VesperDoubleJump",material);
+            vesperPanel=Silhouette("BattleHud/Image_VesperHud",material);
             panel=Silhouette("BattleHud/Image_KainHud",material);
             opponentPanel=Silhouette("BattleHud/Image_KainHudCOM",material);
             UnityEngine.Object.DestroyImmediate(material);
@@ -35,7 +38,7 @@ namespace CoreBrawl
         public Texture2D Core(float health) => DamageStage(health)==0 ? normal : DamageStage(health)==1 ? damaged : critical;
         public void Dispose()
         {
-            foreach(var texture in new[]{warrior,panel,opponentPanel})
+            foreach(var texture in new[]{warrior,panel,opponentPanel,vesper,vesperPanel,vesperRoll})
                 if(texture!=null) { texture.Release(); UnityEngine.Object.DestroyImmediate(texture); }
         }
     }

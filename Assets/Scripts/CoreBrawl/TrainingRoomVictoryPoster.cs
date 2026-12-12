@@ -26,7 +26,7 @@ namespace CoreBrawl
 
         string PosterPlayer(int slot)
         {
-            if (!IsNetwork && slot == 1) return BotEnabled ? "Com" : "Dummy";
+            if (!IsNetwork && !victoryLab && slot == 1) return BotEnabled ? "Com" : "Dummy";
             return "Player" + (slot + 1);
         }
 
@@ -57,13 +57,42 @@ namespace CoreBrawl
                 }
                 else
                 {
-                    Texture frame = openingPose;
-                    if (heldVictoryFrame != null) frame = heldVictoryFrame;
-                    else if (startedClip && victoryPlayer != null && victoryPlayer.texture != null)
-                        frame = victoryPlayer.texture;
-                    if (frame != null) GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
+                    int job = state.players[state.winner].job;
+                    (WarriorSprite fighter,string name) = job switch
+                    {
+                        ArenaSimulation.TaekJob => (taekSprite,"TAEK"),
+                        ArenaSimulation.RuanJob => (ruanSprite,"RUAN"),
+                        ArenaSimulation.OrinJob => (orinSprite,"ORIN"),
+                        _ => (null,null)
+                    };
+                    if (fighter != null)
+                    {
+                        GUI.DrawTexture(new Rect(0,0,1672,941),resultsPaper);
+                        fighter.Draw(515,715,970,1,"Idle",0,Color.white);
+                        Text(name,135,744,690,102,ink,true);
+                    }
+                    else
+                    {
+                        Texture frame = openingPose;
+                        if (heldVictoryFrame != null) frame = heldVictoryFrame;
+                        else if (startedClip && victoryPlayer != null && victoryPlayer.texture != null)
+                            frame = victoryPlayer.texture;
+                        if (job == ArenaSimulation.VesperJob)
+                        {
+                            // Keep the face clear of WINNER while she rises from the bottom left.
+                            if (frame != null) GUI.DrawTextureWithTexCoords(new Rect(0,0,1302,941),frame,
+                                new Rect(106f/1882,0,1302f/1882,1));
+                            float time = heldVictoryFrame != null || victoryPlayer == null ? 3f : (float)victoryPlayer.time;
+                            float reveal = Mathf.SmoothStep(0,1,(time-.95f)/.32f);
+                            if (reveal > 0) Print("Vesper",new Rect(Mathf.Lerp(-660,161,reveal),708,657,219));
+                        }
+                        else
+                        {
+                            if (frame != null) GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
+                            Print("Kain",new Rect(136,698,572,243));
+                        }
+                    }
                     Print("Winner",new Rect(0,0,509,236));
-                    Print("Kain",new Rect(136,698,572,243));
                     string tag = state.winner == 0 ? "HostMark" : "Winner"+PosterPlayer(state.winner);
                     Print(tag,new Rect(25,744,132,128),ScaleMode.ScaleToFit);
                 }
@@ -79,13 +108,21 @@ namespace CoreBrawl
                         float y = 265 + row * 175 * scale;
                         float left = 1170 - row * 30 * scale;
                         Print("Rank"+place,new Rect(left,y+24*scale,150,136*scale),ScaleMode.ScaleToFit);
-                        Print("Portrait"+(2+row%3),new Rect(left+124,y,266,176*scale),ScaleMode.ScaleToFit);
+                        if (state.players[slot].job == ArenaSimulation.VesperJob)
+                            Print("VesperPortrait"+Mathf.Clamp(place,2,4),new Rect(left+134,y+scale,258,170*scale),ScaleMode.ScaleToFit);
+                        else
+                            Print("Portrait"+(2+row%3),new Rect(left+124,y,266,176*scale),ScaleMode.ScaleToFit);
                         Print(PosterPlayer(slot),new Rect(1560,y+37*scale,96,113*scale),ScaleMode.ScaleToFit);
                         Print("Rule",new Rect(left-24,y+176*scale,1672-left-5,10));
                         row++;
                     }
                 if (victoryAge < tearAt + tearDuration) return;
-                if (IsNetwork)
+                if (victoryLab)
+                {
+                    if (Button("R    REPLAY",1094,845,245,64,true)) PlayVictoryLab(state.winner);
+                    if (Button("ESC    BACK",1351,845,266,64)) ResetVictoryLab();
+                }
+                else if (IsNetwork)
                 {
                     if (PosterButton("Return",new Rect(1094,818,564,107))) networkSession.ReturnToLobby();
                 }

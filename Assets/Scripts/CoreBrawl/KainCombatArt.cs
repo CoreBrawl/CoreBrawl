@@ -18,7 +18,7 @@ namespace CoreBrawl
                 return KainComboFxPreview.AttackFrame(ArenaSimulation.KainAttackIndex(p),p.actionAge);
             return -1;
         }
-        static void Texture(Texture2D texture,Vector2 center,float w,float h,int face,float angle,float alpha,Rect uv)
+        internal static void Texture(Texture2D texture,Vector2 center,float w,float h,int face,float angle,float alpha,Rect uv)
         {
             if(texture==null || alpha<=0) return;
             var matrix=GUI.matrix; var color=GUI.color;
@@ -31,12 +31,17 @@ namespace CoreBrawl
         }
         // Preview sprites use three world units per character cell. Keep that same aspect ratio,
         // independent of the arena's different horizontal/vertical collision projection scales.
-        void SpriteFx(int index,Vector2 anchor,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1)
+        static void SpriteFx(Texture2D texture,Vector2 position,Vector2 offset,float width,float height,int face,float angle=0,float alpha=1,bool flipY=false)
         {
             float scale=InkArenaLayout.FighterSize/3f;
-            var center=InkArenaLayout.World(anchor.x,anchor.y)+new Vector2(offset.x*scale,33.8f-offset.y*scale);
-            Texture(effects[index],center,width*scale,height*scale,face,angle,alpha,new Rect(0,0,1,1));
+            var center=position+new Vector2(offset.x*scale,33.8f-offset.y*scale);
+            Texture(texture,center,width*scale,height*scale,face,angle,alpha,flipY ? new Rect(0,1,1,-1) : new Rect(0,0,1,1));
         }
+        internal static Vector2 CaptureRecoil(Fighter owner,int hit) =>
+            owner.action == ArenaSimulation.CrossSealAction
+                ? new Vector2(owner.face*.3f,hit%2==0 ? .22f : -.12f) * KainUltimatePreview.RushAlpha(ArenaSimulation.EclipseCutAge(owner))
+                : KainVfxTimeline.RushRecoil(owner.actionAge,owner.ultimateHits,owner.face);
+
         public bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos)
         {
             float size=InkArenaLayout.FighterSize;
@@ -44,7 +49,7 @@ namespace CoreBrawl
             if(p.capturedBy>=0)
             {
                 var owner=state.players[p.capturedBy]; int hit=Mathf.Max(0,owner.ultimateHits-1);
-                var recoil=KainVfxTimeline.RushRecoil(owner.actionAge,owner.ultimateHits,owner.face);
+                var recoil = CaptureRecoil(owner,hit);
                 center+=new Vector2(recoil.x,-recoil.y)*(size/3f);
                 Texture(hurt,center,size,size,-owner.face,0,1,new Rect(hit%4*.25f,0,.25f,1));
                 return true;
@@ -73,15 +78,19 @@ namespace CoreBrawl
                         if(victim==null) continue;
                         origin=new Vector2(victim.x,victim.y);
                     }
-                    SpriteFx(layer==0?7:layer==3?9:8,origin,fx.offset,fx.size.x,fx.size.y,layer==3?1:face,fx.angle,fx.alpha);
+                    SpriteFx(effects[layer==0?7:layer==3?9:8],InkArenaLayout.World(origin.x,origin.y),fx.offset,fx.size.x,fx.size.y,layer==3?1:face,fx.angle,fx.alpha);
                 }
                 return;
             }
             if(p.diving) return;
             int index=ArenaSimulation.KainAttackIndex(p);
-            var sample=KainVfxTimeline.Slash(index,t);
+            DrawSlash(effects[index],InkArenaLayout.World(p.x,p.y),KainVfxTimeline.Slash(index,t),face,index==4);
+        }
+
+        internal static void DrawSlash(Texture2D texture,Vector2 position,KainVfxTimeline.Sample sample,int face,bool reverse=false,bool flipY=false)
+        {
             var offset=new Vector2(face*sample.offset.x,sample.offset.y);
-            SpriteFx(index,new Vector2(p.x,p.y),offset,sample.size.x,sample.size.y,index==4?-face:face,sample.angle*face,sample.alpha);
+            SpriteFx(texture,position,offset,sample.size.x,sample.size.y,reverse?-face:face,sample.angle*face,sample.alpha,flipY);
         }
     }
 }

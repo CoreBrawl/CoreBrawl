@@ -14,10 +14,12 @@ namespace CoreBrawl
 
         readonly Texture2D texture;
         readonly Sheet sheet;
-        public bool IsValid => texture != null && sheet?.frames?.Length == 24 && sheet.meta?.frameTags?.Length == 7;
+        readonly int frameCount;
+        public bool IsValid => texture != null && sheet?.frames?.Length == frameCount && sheet.meta?.frameTags?.Length == 7;
 
-        public WarriorSprite(string resourcePath = "TrainingInk/Sprite_InkWarrior")
+        public WarriorSprite(string resourcePath = "TrainingInk/Sprite_InkWarrior",int frameCount = 24)
         {
+            this.frameCount = frameCount;
             texture = Resources.Load<Texture2D>(resourcePath);
             var data = Resources.Load<TextAsset>(resourcePath);
             if (data != null) sheet = JsonUtility.FromJson<Sheet>(data.text);
@@ -55,10 +57,15 @@ namespace CoreBrawl
             var frame = sheet.frames[index].frame;
             var uv = new Rect(frame.x / (float)texture.width, 1 - (frame.y + frame.h) / (float)texture.height,
                 frame.w / (float)texture.width, frame.h / (float)texture.height);
+            DrawCell(silhouette != null ? silhouette : texture,uv,x,feet,size,face,tint);
+        }
+
+        internal static void DrawCell(Texture atlas, Rect uv, float x, float feet, float size, int face, Color tint)
+        {
             if (face < 0) { uv.x += uv.width; uv.width = -uv.width; }
             var oldColor = GUI.color;
             GUI.color = tint;
-            GUI.DrawTextureWithTexCoords(new Rect(x - size * .5f, feet - size * .9f, size, size), silhouette != null ? silhouette : texture, uv, true);
+            GUI.DrawTextureWithTexCoords(new Rect(x - size * .5f, feet - size * .9f, size, size), atlas, uv, true);
             GUI.color = oldColor;
         }
     }

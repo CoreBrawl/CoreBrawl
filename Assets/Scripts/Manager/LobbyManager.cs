@@ -118,10 +118,10 @@ namespace CoreBrawl
         void OnMatchChanged(bool before,bool running) { if(running) Arena.Open(); else Arena.Close(); }
 
         [Rpc(SendTo.Server)]
-        public void RequestSelectKainRpc(bool selected,RpcParams rpcParams=default)
+        public void RequestSelectFighterRpc(int job,bool selected,RpcParams rpcParams=default)
         {
             int slot=SlotOf(rpcParams.Receive.SenderClientId);
-            if(starting || !rules.SetJob(slot,0)) return;
+            if(starting || (job!=LobbyRules.Kain && job!=LobbyRules.Vesper) || !rules.SetJob(slot,job)) return;
             rules.SetReady(slot,selected); Publish();
         }
 

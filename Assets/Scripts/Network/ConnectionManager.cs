@@ -13,6 +13,7 @@ namespace CoreBrawl
     [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
     public sealed class ConnectionManager : MonoBehaviour
     {
+        static string LanVersion => Application.version+"-lan-kain-vesper-2";
         public const ushort Port = 7777;
         // Nine attempts keep a failed join under the 10 seconds promised on the join dialog.
         const int ConnectTimeoutMS = 1000, MaxConnectAttempts = 9, DisconnectTimeoutMS = 5000;
@@ -39,7 +40,7 @@ namespace CoreBrawl
             transport.ConnectTimeoutMS = ConnectTimeoutMS;
             transport.MaxConnectAttempts = MaxConnectAttempts;
             transport.DisconnectTimeoutMS = DisconnectTimeoutMS;
-            network.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Application.version+"-lan-kain-owner-1");
+            network.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(LanVersion);
             network.ConnectionApprovalCallback = Approve;
             network.OnClientConnectedCallback += OnClientConnected;
             network.OnClientDisconnectCallback += OnClientDisconnected;
@@ -125,7 +126,7 @@ namespace CoreBrawl
         void Approve(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
         {
             string clientVersion = Encoding.UTF8.GetString(request.Payload ?? Array.Empty<byte>());
-            string rejection = ConnectionRules.Evaluate(Application.version+"-lan-kain-owner-1", clientVersion, admitted.Count, MatchInProgress);
+            string rejection = ConnectionRules.Evaluate(LanVersion, clientVersion, admitted.Count, MatchInProgress);
             response.Approved = rejection == null;
             response.Reason = rejection;
             response.CreatePlayerObject = false;

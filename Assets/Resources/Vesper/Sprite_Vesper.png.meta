@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 09407b95fa96a0742a3f0f12c982fa20
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8807363039896882075
+    second: Sprite_Vesper_0
+  - first:
+      213: 2737349811638637196
+    second: Sprite_Vesper_1
+  - first:
+      213: 7096975313359516608
+    second: Sprite_Vesper_2
+  - first:
+      213: 6148313509243218054
+    second: Sprite_Vesper_3
+  - first:
+      213: 1776275793187702817
+    second: Sprite_Vesper_4
+  - first:
+      213: 8221278682877372645
+    second: Sprite_Vesper_5
+  - first:
+      213: 3515340051091433844
+    second: Sprite_Vesper_6
+  - first:
+      213: 6615439259979140237
+    second: Sprite_Vesper_7
+  - first:
+      213: 2493615343095628423
+    second: Sprite_Vesper_8
+  - first:
+      213: -7390772301601223428
+    second: Sprite_Vesper_9
+  - first:
+      213: 5709115163822226542
+    second: Sprite_Vesper_10
+  - first:
+      213: 2733034422759226181
+    second: Sprite_Vesper_11
+  - first:
+      213: 2372472560141442533
+    second: Sprite_Vesper_12
+  - first:
+      213: 7899792685135852886
+    second: Sprite_Vesper_13
+  - first:
+      213: 7098707667452837228
+    second: Sprite_Vesper_14
+  - first:
+      213: -2285702184406816779
+    second: Sprite_Vesper_15
+  - first:
+      213: -5953760044990162485
+    second: Sprite_Vesper_16
+  - first:
+      213: -3186679655052185487
+    second: Sprite_Vesper_17
+  - first:
+      213: -1200612345819169889
+    second: Sprite_Vesper_18
+  - first:
+      213: 2505857108065981897
+    second: Sprite_Vesper_19
+  - first:
+      213: 2984996268579376967
+    second: Sprite_Vesper_20
+  - first:
+      213: -2218204102930953569
+    second: Sprite_Vesper_21
+  - first:
+      213: -4816530896316920516
+    second: Sprite_Vesper_22
+  - first:
+      213: 6479854491693584969
+    second: Sprite_Vesper_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_Vesper_0
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 990
+        width: 114
+        height: 228
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9b45f8750a0a3a70800000000000000
+      internalID: 8807363039896882075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_1
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 990
+        width: 108
+        height: 229
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8214bc86250df520800000000000000
+      internalID: 2737349811638637196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_2
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 990
+        width: 111
+        height: 228
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c3b28432758d7260800000000000000
+      internalID: 7096975313359516608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_3
+      rect:
+        serializedVersion: 2
+        x: 1059
+        y: 990
+        width: 116
+        height: 224
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6886d2ebf82335550800000000000000
+      internalID: 6148313509243218054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_4
+      rect:
+        serializedVersion: 2
+        x: 1363
+        y: 1000
+        width: 141
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 128041c3c6996a810800000000000000
+      internalID: 1776275793187702817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_5
+      rect:
+        serializedVersion: 2
+        x: 1665
+        y: 999
+        width: 164
+        height: 193
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e8a5646769d71270800000000000000
+      internalID: 8221278682877372645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_6
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 669
+        width: 200
+        height: 206
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4792202c62ff8c030800000000000000
+      internalID: 3515340051091433844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_7
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 669
+        width: 154
+        height: 213
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8cca34f4f2cecb50800000000000000
+      internalID: 6615439259979140237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_8
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 670
+        width: 150
+        height: 210
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 782cdab51f91b9220800000000000000
+      internalID: 2493615343095628423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_9
+      rect:
+        serializedVersion: 2
+        x: 1027
+        y: 680
+        width: 170
+        height: 202
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfc434befb3be6990800000000000000
+      internalID: -7390772301601223428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_10
+      rect:
+        serializedVersion: 2
+        x: 1339
+        y: 669
+        width: 181
+        height: 210
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6c7b694ef9da3f40800000000000000
+      internalID: 5709115163822226542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_11
+      rect:
+        serializedVersion: 2
+        x: 1668
+        y: 670
+        width: 174
+        height: 197
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54b7a77c350bde520800000000000000
+      internalID: 2733034422759226181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_12
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 349
+        width: 163
+        height: 221
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ed979a3937bce020800000000000000
+      internalID: 2372472560141442533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_13
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 350
+        width: 202
+        height: 212
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65570cc9793b1ad60800000000000000
+      internalID: 7899792685135852886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_14
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 349
+        width: 215
+        height: 207
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6d3ed2530da38260800000000000000
+      internalID: 7098707667452837228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_15
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 349
+        width: 214
+        height: 203
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f7e81439fd8740e0800000000000000
+      internalID: -2285702184406816779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_16
+      rect:
+        serializedVersion: 2
+        x: 1350
+        y: 350
+        width: 181
+        height: 209
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc9927098ceff5da0800000000000000
+      internalID: -5953760044990162485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_17
+      rect:
+        serializedVersion: 2
+        x: 1699
+        y: 350
+        width: 151
+        height: 219
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17076abccb3a6c3d0800000000000000
+      internalID: -3186679655052185487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_18
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 30
+        width: 164
+        height: 176
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9bff7ebe61965fe0800000000000000
+      internalID: -1200612345819169889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_19
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 29
+        width: 205
+        height: 165
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c5192063c796c220800000000000000
+      internalID: 2505857108065981897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_20
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 30
+        width: 272
+        height: 165
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74f4a848a46dc6920800000000000000
+      internalID: 2984996268579376967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_21
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 30
+        width: 184
+        height: 200
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9a8c75fe1b5731e0800000000000000
+      internalID: -2218204102930953569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_22
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 30
+        width: 151
+        height: 223
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3d065b3bae382db0800000000000000
+      internalID: -4816530896316920516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Vesper_23
+      rect:
+        serializedVersion: 2
+        x: 1682
+        y: 30
+        width: 173
+        height: 211
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9429d9514511de950800000000000000
+      internalID: 6479854491693584969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_Vesper_0: 8807363039896882075
+      Sprite_Vesper_1: 2737349811638637196
+      Sprite_Vesper_10: 5709115163822226542
+      Sprite_Vesper_11: 2733034422759226181
+      Sprite_Vesper_12: 2372472560141442533
+      Sprite_Vesper_13: 7899792685135852886
+      Sprite_Vesper_14: 7098707667452837228
+      Sprite_Vesper_15: -2285702184406816779
+      Sprite_Vesper_16: -5953760044990162485
+      Sprite_Vesper_17: -3186679655052185487
+      Sprite_Vesper_18: -1200612345819169889
+      Sprite_Vesper_19: 2505857108065981897
+      Sprite_Vesper_2: 7096975313359516608
+      Sprite_Vesper_20: 2984996268579376967
+      Sprite_Vesper_21: -2218204102930953569
+      Sprite_Vesper_22: -4816530896316920516
+      Sprite_Vesper_23: 6479854491693584969
+      Sprite_Vesper_3: 6148313509243218054
+      Sprite_Vesper_4: 1776275793187702817
+      Sprite_Vesper_5: 8221278682877372645
+      Sprite_Vesper_6: 3515340051091433844
+      Sprite_Vesper_7: 6615439259979140237
+      Sprite_Vesper_8: 2493615343095628423
+      Sprite_Vesper_9: -7390772301601223428
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

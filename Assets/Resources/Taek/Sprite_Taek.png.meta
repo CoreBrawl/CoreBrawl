@@ -1,0 +1,533 @@
+fileFormatVersion: 2
+guid: d1b4f3d33b9f6be478c11f003901b6d6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2863874955602612941
+    second: Sprite_Taek_0
+  - first:
+      213: 2712184818210680500
+    second: Sprite_Taek_1
+  - first:
+      213: 1407047980138220890
+    second: Sprite_Taek_2
+  - first:
+      213: -4133230066544650198
+    second: Sprite_Taek_3
+  - first:
+      213: -3252611479086324479
+    second: Sprite_Taek_4
+  - first:
+      213: 3398782296485823888
+    second: Sprite_Taek_5
+  - first:
+      213: -673613348051571936
+    second: Sprite_Taek_6
+  - first:
+      213: -1166213285395163487
+    second: Sprite_Taek_7
+  - first:
+      213: -416095164859537604
+    second: Sprite_Taek_8
+  - first:
+      213: -4988879415985820185
+    second: Sprite_Taek_9
+  - first:
+      213: -1127664347869740833
+    second: Sprite_Taek_10
+  - first:
+      213: -4210655150537507614
+    second: Sprite_Taek_11
+  - first:
+      213: -7110136307336047305
+    second: Sprite_Taek_12
+  - first:
+      213: -7329435872711509499
+    second: Sprite_Taek_13
+  - first:
+      213: 5467355684996751813
+    second: Sprite_Taek_14
+  - first:
+      213: -5241162823557418600
+    second: Sprite_Taek_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_Taek_0
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 1187
+        width: 110
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33d2b2eb6e87148d0800000000000000
+      internalID: -2863874955602612941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_1
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 1189
+        width: 233
+        height: 215
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bea7aee8bd93a520800000000000000
+      internalID: 2712184818210680500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_2
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 1188
+        width: 232
+        height: 202
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5dc11edea6d68310800000000000000
+      internalID: 1407047980138220890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_3
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 1188
+        width: 265
+        height: 200
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2854ac3721d3a6c0800000000000000
+      internalID: -4133230066544650198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_4
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 828
+        width: 214
+        height: 190
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 105a3b4c7176cd2d0800000000000000
+      internalID: -3252611479086324479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_5
+      rect:
+        serializedVersion: 2
+        x: 473
+        y: 804
+        width: 224
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0958ceabd76ea2f20800000000000000
+      internalID: 3398782296485823888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_6
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 804
+        width: 219
+        height: 203
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02bac699a38d6a6f0800000000000000
+      internalID: -673613348051571936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_7
+      rect:
+        serializedVersion: 2
+        x: 1231
+        y: 804
+        width: 235
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a61eaf1237c0dfe0800000000000000
+      internalID: -1166213285395163487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_8
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 420
+        width: 224
+        height: 204
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c372ac1f6abb93af0800000000000000
+      internalID: -416095164859537604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_9
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 421
+        width: 340
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ed28e67a90f3cab0800000000000000
+      internalID: -4988879415985820185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_10
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 421
+        width: 226
+        height: 205
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd00a5f004bb950f0800000000000000
+      internalID: -1127664347869740833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_11
+      rect:
+        serializedVersion: 2
+        x: 1190
+        y: 420
+        width: 307
+        height: 205
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ecfa88137fb095c0800000000000000
+      internalID: -4210655150537507614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_12
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 36
+        width: 250
+        height: 146
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73590a813b8b35d90800000000000000
+      internalID: -7110136307336047305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_13
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 37
+        width: 294
+        height: 137
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50a760328ec984a90800000000000000
+      internalID: -7329435872711509499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_14
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 36
+        width: 236
+        height: 228
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c1a1f83703ffdb40800000000000000
+      internalID: 5467355684996751813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_Taek_15
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 36
+        width: 278
+        height: 198
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89170eb4e26a347b0800000000000000
+      internalID: -5241162823557418600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_Taek_0: -2863874955602612941
+      Sprite_Taek_1: 2712184818210680500
+      Sprite_Taek_10: -1127664347869740833
+      Sprite_Taek_11: -4210655150537507614
+      Sprite_Taek_12: -7110136307336047305
+      Sprite_Taek_13: -7329435872711509499
+      Sprite_Taek_14: 5467355684996751813
+      Sprite_Taek_15: -5241162823557418600
+      Sprite_Taek_2: 1407047980138220890
+      Sprite_Taek_3: -4133230066544650198
+      Sprite_Taek_4: -3252611479086324479
+      Sprite_Taek_5: 3398782296485823888
+      Sprite_Taek_6: -673613348051571936
+      Sprite_Taek_7: -1166213285395163487
+      Sprite_Taek_8: -416095164859537604
+      Sprite_Taek_9: -4988879415985820185
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

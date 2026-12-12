@@ -1,0 +1,195 @@
+fileFormatVersion: 2
+guid: c167426a802cf3d45a718e9214f32ce5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5000923791950164984
+    second: Image_RuanName_0
+  - first:
+      213: -936061981620850900
+    second: Image_RuanName_1
+  - first:
+      213: -2847020256720140414
+    second: Image_RuanName_2
+  - first:
+      213: 6909478944103524390
+    second: Image_RuanName_3
+  - first:
+      213: 2628091888497835783
+    second: Image_RuanName_4
+  - first:
+      213: 8621449433030074775
+    second: Image_RuanName_5
+  - first:
+      213: 2729020256695163225
+    second: Image_RuanName_6
+  - first:
+      213: 8124748959746968970
+    second: Image_RuanName_7
+  - first:
+      213: 1149515460252073131
+    second: Image_RuanName_8
+  - first:
+      213: -6373407368164847231
+    second: Image_RuanName_9
+  - first:
+      213: 1893908888017883339
+    second: Image_RuanName_10
+  - first:
+      213: -7679512278899897364
+    second: Image_RuanName_11
+  - first:
+      213: -6618539108795613636
+    second: Image_RuanName_12
+  - first:
+      213: 258131608701278486
+    second: Image_RuanName
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Image_RuanName
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 95
+        width: 1453
+        height: 671
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61990f99451159300800000000000000
+      internalID: 258131608701278486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Image_RuanName: 258131608701278486
+      Image_RuanName_0: -5000923791950164984
+      Image_RuanName_1: -936061981620850900
+      Image_RuanName_10: 1893908888017883339
+      Image_RuanName_11: -7679512278899897364
+      Image_RuanName_12: -6618539108795613636
+      Image_RuanName_2: -2847020256720140414
+      Image_RuanName_3: 6909478944103524390
+      Image_RuanName_4: 2628091888497835783
+      Image_RuanName_5: 8621449433030074775
+      Image_RuanName_6: 2729020256695163225
+      Image_RuanName_7: 8124748959746968970
+      Image_RuanName_8: 1149515460252073131
+      Image_RuanName_9: -6373407368164847231
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

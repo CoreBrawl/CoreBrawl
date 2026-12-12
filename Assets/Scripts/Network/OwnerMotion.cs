@@ -25,7 +25,7 @@ namespace CoreBrawl
         public bool Valid(Fighter p,float elapsed)
         {
             if(epoch!=p.motionEpoch || !CanMove(p) || !Finite(x) || !Finite(y) || !Finite(vx) || !Finite(vy) || !Finite(dropTimer) || !Finite(rollAge)) return false;
-            if(Mathf.Abs(x)>45 || Mathf.Abs(y)>40 || Mathf.Abs(vx)>19 || Mathf.Abs(vy)>55 || Mathf.Abs(face)!=1 || jumps<0 || jumps>2 || dropTimer<0 || dropTimer>.24f || rollAge< -1 || rollAge>.19f) return false;
+            if(Mathf.Abs(x)>45 || Mathf.Abs(y)>40 || Mathf.Abs(vx)>(p.job==ArenaSimulation.VesperJob ? 22 : 19) || Mathf.Abs(vy)>55 || Mathf.Abs(face)!=1 || jumps<0 || jumps>2 || dropTimer<0 || dropTimer>.24f || rollAge< -1 || rollAge>.19f) return false;
             // Trial ownership trusts platform contacts; this is a speed/teleport guard, not rollback validation.
             return Vector2.Distance(new Vector2(x,y),new Vector2(p.x,p.y))<=1.5f+55*Mathf.Clamp(elapsed,0,.3f);
         }
