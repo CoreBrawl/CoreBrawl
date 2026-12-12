@@ -150,6 +150,22 @@ namespace CoreBrawl
             MoveKain(slot,new Controls(input.move,buttons),dt);
         }
 
+        void CaptureUltimate(int i,Fighter p,Fighter target)
+        {
+            target.capturedBy=i; target.action=0; target.queuedHits=0; target.shielding=false;
+            target.originX=target.x; target.originY=target.y;
+            target.vx=target.vy=0; target.damage+=12; p.ultimateConnected=true;
+            state.hitStop=.055f; state.eventId++;
+        }
+
+        void ReleaseUltimate(int i,Fighter p,Fighter target,float damage)
+        {
+            target.capturedBy=-1; target.damage+=damage;
+            var launch=KainUltimatePreview.FinishVelocity(target.damage,p.face);
+            target.vx=launch.x; target.vy=launch.y; target.stun=.85f; target.invincible=.15f; target.grounded=false;
+            state.hitStop=.11f; state.eventId++; Flash(target.x,target.y,2,i);
+        }
+
         void TickKainUltimate(int i,float dt)
         {
             var p=state.players[i];
@@ -170,10 +186,7 @@ namespace CoreBrawl
                 if(target!=null && target.invincible<=0 && !target.respawning && target.capturedBy<0 &&
                     KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(target.x,target.y,0)))
                 {
-                    target.capturedBy=i; target.action=0; target.queuedHits=0; target.shielding=false;
-                    target.originX=target.x; target.originY=target.y;
-                    target.vx=target.vy=0; target.damage+=12; p.ultimateConnected=true;
-                    state.hitStop=.055f; state.eventId++;
+                    CaptureUltimate(i,p,target);
                 }
             }
             if(!p.ultimateConnected || target==null)
@@ -191,10 +204,7 @@ namespace CoreBrawl
             {
                 if(target.capturedBy==i)
                 {
-                    target.capturedBy=-1; target.damage+=24;
-                    var launch=KainUltimatePreview.FinishVelocity(target.damage,p.face);
-                    target.vx=launch.x; target.vy=launch.y; target.stun=.85f; target.invincible=.15f; target.grounded=false;
-                    state.hitStop=.11f; state.eventId++; Flash(target.x,target.y,2,i);
+                    ReleaseUltimate(i,p,target,24);
                 }
                 if(age>=2.9f) { p.action=0; p.actionAge=0; p.invincible=0; }
             }

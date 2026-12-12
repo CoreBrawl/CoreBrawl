@@ -32,9 +32,51 @@ public static class VesperTrainingChecks
     {
         for (int i=0;i<count;i++) sim.Tick(Dt,new Controls(0,player),new Controls(0,other));
     }
+    static void CheckEclipse()
+    {
+        foreach (int direction in new[] { -1, 1 })
+        foreach (int facing in new[] { -1, 1 })
+        {
+            var sim = Match(3*direction);
+            sim.vesperFourHitPreview = true;
+            sim.state.map = ArenaSimulation.VesperLabMap;
+            var caster = sim.state.players[0];
+            var victim = sim.state.players[1];
+            caster.face = direction;
+            caster.ultimate = true;
+            victim.face = facing;
+            Frames(sim,1,ArenaSimulation.Ultimate);
+            Frames(sim,10);
+            Check(!caster.ultimate && victim.capturedBy<0 && caster.x==0,"blade must travel before capture");
+            Frames(sim,26);
+            Check(victim.capturedBy==0 && victim.damage==12 && (caster.x-victim.x)*facing<0,"blink behind captured opponent");
+            Frames(sim,30,0,ArenaSimulation.Attack);
+            Check(victim.action==0 && victim.capturedBy==0 && victim.damage>12,"locked during cuts");
+            for (int tick=0; tick<70 && victim.capturedBy==0; tick++) Frames(sim,1);
+            Check(victim.capturedBy<0 && victim.damage==68 && victim.vx*facing>0 && victim.vy>0,"one directional launch");
+            Frames(sim,36);
+            Check(caster.action==0 && caster.invincible<=0 && victim.damage==68,"release and recovery");
+        }
+        foreach (bool guard in new[] { false,true })
+        {
+            var sim = Match(guard ? 2 : -3);
+            sim.vesperFourHitPreview = true;
+            var caster = sim.state.players[0];
+            var victim = sim.state.players[1];
+            caster.ultimate = true;
+            victim.face = -1;
+            int defense = guard ? ArenaSimulation.Shield : 0;
+            Frames(sim,1,ArenaSimulation.Ultimate,defense);
+            Frames(sim,45,0,defense);
+            Check(caster.action==0 && !caster.ultimate && caster.x==0 && victim.capturedBy<0 && victim.damage==0,
+                "blocked or missed throw consumes ultimate without teleport");
+        }
+    }
+
     [MenuItem("Core Brawl/Check Vesper Training")]
     public static void RunChecks()
     {
+        CheckEclipse();
         Check(new BattleHudArt().VesperReady,"Vesper HUD plate and printed name load");
         var art = new WarriorSprite("Vesper/Sprite_Vesper");
         Check(art.IsValid && art.FrameAt("Slash",.101f,false)==14,"Aseprite export and contact frame");

@@ -70,6 +70,7 @@ namespace CoreBrawl
                 else if (taek) AdvanceTaek(slot,pressed,dt);
                 else AdvanceVesper(slot,pressed,dt);
             }
+            if (vesperFourHitPreview && p.job == VesperJob && p.action == CrossSealAction) return;
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
             if (vesperFourHitPreview && p.job == VesperJob && p.grounded)
@@ -88,6 +89,17 @@ namespace CoreBrawl
             {
                 BeginWarrior(p,CrossSealAction);
                 p.ultimate = false;
+                if (vesperFourHitPreview)
+                {
+                    p.ultimateConnected = false;
+                    p.ultimateTarget = -1;
+                    p.ultimateHits = 0;
+                    p.originX = p.x;
+                    p.originY = p.y;
+                    p.invincible = 2.6f;
+                    p.vy = 0;
+                    return true;
+                }
                 p.ultimateConnected = marked != null && Vector2.Distance(new Vector2(p.x,p.y),new Vector2(marked.x,marked.y)) <= StepReach;
                 p.ultimateX = p.ultimateConnected ? marked.x : p.x+p.face*2.4f;
                 p.ultimateY = p.ultimateConnected ? marked.y : p.y;
@@ -125,6 +137,79 @@ namespace CoreBrawl
 
         static bool CanShadeStep(Fighter p,Fighter target) =>
             Mathf.Abs(target.x-p.x) <= StepReach && Mathf.Abs(target.y-p.y) < 1.25f;
+
+        public const float EclipseThrow = .13f, EclipseBlink = .18f, EclipseFinish = 1.08f, EclipseEnd = 1.52f;
+        public const float EclipseFirstCut = .42f, EclipseCutInterval = .17f;
+        const float FlightEnd = EclipseThrow + .60f;
+        public static float EclipseBladeX(Fighter p,float age) =>
+            p.originX + p.face * (.65f + 13 * (Mathf.Clamp(age,EclipseThrow,FlightEnd)-EclipseThrow));
+
+        static void EndEclipse(Fighter p)
+        {
+            p.action = 0;
+            p.actionAge = p.invincible = 0;
+            p.ultimateTarget = -1;
+            p.ultimateConnected = false;
+        }
+
+        void TickEclipse(int slot,Fighter p,Fighter target,float old)
+        {
+            float age = p.actionAge;
+            if (!p.ultimateConnected)
+            {
+                if (age < EclipseThrow) return;
+                // Sweep the same segment drawn by the lab. A blocked blade consumes the cast.
+                if (target.stocks > 0 && !target.respawning && target.invincible <= 0 && target.capturedBy < 0 &&
+                    SegmentDistance(target.x,target.y,old < EclipseThrow ? p.originX : EclipseBladeX(p,old),
+                        p.originY,EclipseBladeX(p,age),p.originY) < .8f)
+                {
+                    if (target.shielding && (p.x-target.x)*target.face >= 0)
+                    {
+                        Flash(target.x,target.y,.6f,slot);
+                        EndEclipse(p);
+                        return;
+                    }
+                    CaptureUltimate(slot,p,target);
+                    p.ultimateTarget = 1-slot;
+                    p.ultimateX = target.x;
+                    p.ultimateY = target.y;
+                    p.actionAge = 0;
+                }
+                else if (age >= FlightEnd) EndEclipse(p);
+                return;
+            }
+
+            if (age < EclipseFinish && target.capturedBy != slot) { EndEclipse(p); return; }
+            if (old < EclipseBlink && age >= EclipseBlink)
+            {
+                Flash(p.x,p.y,1,ShadeTrailStyle);
+                p.face = target.face;
+                p.x = target.originX - p.face*1.45f;
+                p.y = target.originY;
+                Flash(p.x,p.y,1,ShadeTrailStyle);
+            }
+            if (target.capturedBy == slot)
+            {
+                float lift = Mathf.SmoothStep(0,.95f,Mathf.InverseLerp(EclipseBlink,.52f,age));
+                target.y = p.ultimateY = target.originY + lift;
+                if (age >= EclipseBlink) p.y = target.y;
+                while (p.ultimateHits < 3 && age >= EclipseFirstCut + EclipseCutInterval*p.ultimateHits)
+                {
+                    p.ultimateHits++;
+                    target.damage += 6;
+                    state.hitStop = .04f;
+                    state.eventId++;
+                }
+                if (age >= EclipseFinish)
+                {
+                    float edge = Platforms(state.map,state.time)[0].w*.5f-.2f;
+                    p.x = Mathf.Clamp(target.x + p.face*1.65f,-edge,edge);
+                    p.y = target.y + .65f;
+                    ReleaseUltimate(slot,p,target,38);
+                }
+            }
+            if (age >= EclipseEnd) EndEclipse(p);
+        }
 
         void AdvanceVesper(int slot,int pressed,float dt)
         {
@@ -185,6 +270,11 @@ namespace CoreBrawl
                     }
                     break;
                 case CrossSealAction:
+                    if (vesperFourHitPreview)
+                    {
+                        TickEclipse(slot,p,opponent,old);
+                        return;
+                    }
                     duration = .56f;
                     if (!p.actionHit && p.actionAge >= SealContact)
                     {

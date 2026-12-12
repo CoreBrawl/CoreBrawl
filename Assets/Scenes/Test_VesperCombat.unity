@@ -163,6 +163,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d73bc5daabba0654dbc2fd9dffdb9434, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  eclipseDagger: {fileID: 2800000, guid: c93397aa76bb4965be03a5a03a80a500, type: 3}
+  eclipseSeal: {fileID: 2800000, guid: 7c1d440e0b95402da36f77f82ad219d3, type: 3}
+  eclipseBreak: {fileID: 2800000, guid: 3bb24c39f23a461d96fc8400d1d4c920, type: 3}
   vesperSmashes:
   - {fileID: 2800000, guid: 1a1b38f4464e42e8a63731cd476fcc5e, type: 3}
   - {fileID: 2800000, guid: 24b20ffb74fd4c978590d36c3208d3fb, type: 3}

@@ -7,6 +7,7 @@ namespace CoreBrawl
     {
         [SerializeField] Texture2D[] vesperComboPreview;
         [SerializeField] Texture2D[] vesperSmashes;
+        [SerializeField] Texture2D eclipseDagger, eclipseSeal, eclipseBreak;
         bool HasVesperComboPreview => vesperComboPreview != null && vesperComboPreview.Length == 4;
 
         void Start()
@@ -43,6 +44,7 @@ namespace CoreBrawl
                 ResetTraining();
                 return true;
             }
+            if (keys.iKey.wasPressedThisFrame && labReplay) labReplay = paused = false;
             if (keys.spaceKey.wasPressedThisFrame) paused = !paused;
             if (keys.digit1Key.wasPressedThisFrame) ReplayVesper(1);
             if (keys.digit2Key.wasPressedThisFrame) ReplayVesper(2);
@@ -68,7 +70,19 @@ namespace CoreBrawl
             var matrix = GUI.matrix;
             var player = Simulation.state.players[0];
             var origin = World(labReplay ? 0 : player.x, labReplay ? -1.35f : Mathf.Max(-1.35f,player.y));
-            GUI.matrix = matrix * TrainingArenaCamera.Matrix(origin + new Vector2(0,-77),1.65f);
+            bool casting = !labReplay && player.action == ArenaSimulation.CrossSealAction;
+            bool sealedTarget = casting && player.ultimateConnected;
+            float focus = 0;
+            if (sealedTarget)
+            {
+                float age = player.actionAge;
+                focus = Mathf.SmoothStep(0,1,age/ArenaSimulation.EclipseBlink)
+                    * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArenaSimulation.EclipseFinish,ArenaSimulation.EclipseEnd,age)));
+                var source = World(player.originX,player.originY);
+                var center = World(player.ultimateX,player.ultimateY);
+                origin = age < ArenaSimulation.EclipseBlink ? Vector2.Lerp(source,center,focus) : Vector2.Lerp(origin,center,focus);
+            }
+            GUI.matrix = matrix * TrainingArenaCamera.Matrix(origin + new Vector2(0,Mathf.Lerp(-77,-32,focus)),1.65f+.51f*focus);
             foreach (var platform in ArenaSimulation.Platforms(ArenaSimulation.VesperLabMap,0))
             {
                 var left = World(platform.x-platform.w*.5f,platform.y);
@@ -101,8 +115,9 @@ namespace CoreBrawl
             }
             else
             {
-                if (labShowFighter) DrawInkFighter(0);
+                if (sealedTarget) DrawEclipseSeal(player);
                 DrawInkFighter(1);
+                if (labShowFighter) DrawInkFighter(0);
                 DrawVesperEffects(player);
                 foreach (var shot in Simulation.state.shots) DrawVesperBlade(shot);
                 foreach (var pulse in Simulation.state.pulses)
@@ -110,8 +125,14 @@ namespace CoreBrawl
                     else DrawSwordImpact(pulse);
             }
             GUI.matrix = matrix;
-            GUILayout.BeginArea(new Rect(16,16,450,265),GUI.skin.box);
+            if (sealedTarget)
+            {
+                float finish = player.actionAge - ArenaSimulation.EclipseFinish;
+                if (finish >= 0 && finish < .065f) Box(0,0,1280,720,Fade(bladeLight,.27f*(1-finish/.065f)));
+            }
+            GUILayout.BeginArea(new Rect(16,16,450,290),GUI.skin.box);
             GUILayout.Label("VESPER / COMBO FX LAB");
+            GUILayout.Label(casting ? "ECLIPSE BREAK" : player.ultimate ? "I  Eclipse Break   /   READY" : "O  Refill ultimate     R  Reset");
             GUILayout.Label(labReplay ? "1-4  Single hit     J  Full combo     Space  Pause" : "A/D  Move     W  Jump     S  Drop     J  Combo     R  Reset");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Manual + dummy")) { labReplay = paused = false; bufferedButtons = 0; }
@@ -238,6 +259,7 @@ namespace CoreBrawl
             }
             int frame = p.action switch
             {
+                ArenaSimulation.CrossSealAction when HasVesperComboPreview => EclipsePose(p),
                 ArenaSimulation.RushAction => age < .07f ? 18 : age < .15f ? 19 : age < .31f ? 20 : 21,
                 ArenaSimulation.UpSmashAction => age < .12f ? 18 : age < .27f ? 13 : p.vy < 0 ? 5 : 4,
                 ArenaSimulation.DownSmashAction => p.diving || age < .09f ? 5 : age < .24f ? 18 : 16,
@@ -274,6 +296,68 @@ namespace CoreBrawl
             }
         }
 
+        static int EclipsePose(Fighter p)
+        {
+            float t = p.actionAge;
+            if (!p.ultimateConnected) return t < ArenaSimulation.EclipseThrow ? 12 : 20;
+            if (t < ArenaSimulation.EclipseBlink) return 21;
+            if (t >= ArenaSimulation.EclipseFinish) return t < ArenaSimulation.EclipseFinish+.2f ? 20 : 21;
+            if (t >= .9f || p.ultimateHits == 0) return 18;
+            return p.ultimateHits == 2 ? 15 : 14;
+        }
+
+        void DrawEclipseSeal(Fighter p)
+        {
+            float t = p.actionAge;
+            if (t >= ArenaSimulation.EclipseFinish) return;
+            var center = World(p.ultimateX,p.ultimateY) + Vector2.up*21;
+            float diameter = Mathf.SmoothStep(48,245,t/.32f) - 38*Mathf.InverseLerp(.88f,ArenaSimulation.EclipseFinish,t);
+            KainCombatArt.Texture(eclipseSeal,center,diameter,diameter,1,-32*t,1,new Rect(0,0,1,1));
+        }
+
+        void DrawEclipseDagger(Vector2 tip,int face,float width,float alpha)
+        {
+            var center = tip - Vector2.right*(face*width*.48f);
+            KainCombatArt.Texture(eclipseDagger,center,width,width/3,face,0,alpha,new Rect(0,0,1,1));
+        }
+
+        void DrawEclipseStrike(Fighter p)
+        {
+            float t = p.actionAge;
+            if (!p.ultimateConnected)
+            {
+                float flight = t-ArenaSimulation.EclipseThrow;
+                if (flight < -.065f) return;
+                var tip = World(ArenaSimulation.EclipseBladeX(p,t),p.originY) + Vector2.up*16;
+                float opacity = Mathf.InverseLerp(-.065f,0,flight);
+                float width = Mathf.Lerp(64,123,Mathf.InverseLerp(0,.13f,flight));
+                DrawEclipseDagger(tip,p.face,width,opacity);
+                return;
+            }
+            var center = World(p.ultimateX,p.ultimateY) + Vector2.up*21;
+            float finish = t-ArenaSimulation.EclipseFinish;
+            if (finish >= 0)
+            {
+                float fade = 1-Mathf.InverseLerp(.13f,.37f,finish);
+                float width = Mathf.SmoothStep(420,540,finish/.12f);
+                KainCombatArt.Texture(eclipseBreak,center,width,width*.60f,p.face,0,fade,new Rect(0,0,1,1));
+                return;
+            }
+            if (t < ArenaSimulation.EclipseBlink)
+            {
+                float fade = 1-t/ArenaSimulation.EclipseBlink;
+                int direction = p.ultimateX >= p.originX ? 1 : -1;
+                DrawEclipseDagger(center,direction,132,fade);
+                JadeStroke(World(p.originX,p.originY)+Vector2.up*16,center,3,fade);
+            }
+            if (p.ultimateHits == 0) return;
+            float sinceCut = t-ArenaSimulation.EclipseFirstCut-(p.ultimateHits-1)*ArenaSimulation.EclipseCutInterval;
+            float alpha = 1-Mathf.InverseLerp(.055f,.15f,sinceCut);
+            float angle = p.ultimateHits == 1 ? 32 : p.ultimateHits == 2 ? -36 : 0;
+            var texture = vesperComboPreview[p.ultimateHits == 3 ? 3 : 0];
+            KainCombatArt.Texture(texture,center,310,214,p.face,angle*p.face,alpha,new Rect(0,0,1,1));
+        }
+
         void DrawVesperBlade(Shot shot)
         {
             var pos=World(shot.x,shot.y);
@@ -303,6 +387,8 @@ namespace CoreBrawl
             if (HasVesperComboPreview && (p.action == ArenaSimulation.RushAction ||
                 p.action == ArenaSimulation.UpSmashAction || p.action == ArenaSimulation.DownSmashAction))
                 DrawVesperSmash(p,pos);
+            else if (p.action == ArenaSimulation.CrossSealAction && HasVesperComboPreview)
+                DrawEclipseStrike(p);
             else if (p.action == ArenaSimulation.CrossSealAction)
             {
                 var center=World(p.ultimateX,p.ultimateY);
