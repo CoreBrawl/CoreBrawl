@@ -31,6 +31,7 @@ namespace CoreBrawl
             }
             if (p.capturedBy >= 0) { p.vx = p.vy = 0; p.shielding = false; return; }
             if (p.job == VesperJob) BufferKainCombo(p,pressed,dt);
+            if (orin && orinComboLab) BufferOrinCombo(p,pressed,dt);
             p.shielding = p.action == 0 && p.stun <= 0 && p.grounded && (input.buttons & Shield) != 0;
 
             if (p.action == 0 && p.stun <= 0 && !p.shielding)

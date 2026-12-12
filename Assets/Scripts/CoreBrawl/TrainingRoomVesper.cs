@@ -8,14 +8,6 @@ namespace CoreBrawl
         [SerializeField] bool vesperLab;
         VesperCombatArt vesperArt;
 
-        void Start()
-        {
-            if (!vesperLab) return;
-            SelectedJob = ArenaSimulation.VesperJob;
-            BotEnabled = false;
-            EnterRoom();
-        }
-
         bool labReplay, labLoop, labShowFighter = true;
         int labHit;
         float labTime, labSpeed = 1f;

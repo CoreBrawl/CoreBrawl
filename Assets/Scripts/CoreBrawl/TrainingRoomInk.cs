@@ -81,6 +81,7 @@ namespace CoreBrawl
             else if(!kainArt.DrawSpecialPose(p,state,pos))
                 sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
             if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
+            if (orinLab) return; // The lab has a fixed damage readout above the magic effects.
             if (eclipse && p.ultimateConnected || p.capturedBy >= 0 && state.players[p.capturedBy].action == ArenaSimulation.CrossSealAction) return;
             Box(pos.x-25,pos.y-82,58,20,ink);
             Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);

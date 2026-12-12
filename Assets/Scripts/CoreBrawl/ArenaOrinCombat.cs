@@ -38,6 +38,14 @@ namespace CoreBrawl
                 return true;
             }
             if ((pressed & Attack) == 0 || p.attackCD > 0) return false;
+            if (orinComboLab)
+            {
+                int step = p.comboWindow > 0 ? Mathf.Min(4,p.comboStep+1) : 1;
+                BeginWarrior(p,ArcSparkAction);
+                p.comboStep = step;
+                p.queuedHits = 0;
+                return true;
+            }
             BeginWarrior(p,ArcSparkAction);
             p.attackCD = .46f;
             return true;
@@ -55,6 +63,7 @@ namespace CoreBrawl
             var p = state.players[slot];
             p.actionAge += dt;
             bool spark = p.action == ArcSparkAction;
+            if (spark && orinComboLab) { AdvanceOrinCombo(slot,p); return; }
             bool trap = p.action == RuneTrapAction;
             bool well = p.action == GravityWellAction;
             float contact = spark ? .16f : trap ? .19f : .29f;

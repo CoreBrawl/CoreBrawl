@@ -29,7 +29,8 @@ namespace CoreBrawl
             float elapsed = p.action == 0 ? Simulation.state.time : p.actionAge;
             if (p.action == ArenaSimulation.GravityWellAction) elapsed *= .55f;
             if (p.action == ArenaSimulation.DodgeAction) elapsed = .1f;
-            orinSprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,OrinPose(p),elapsed,tint);
+            int frame = orinLab && p.action == ArenaSimulation.ArcSparkAction ? OrinCastFrame(p) : -1;
+            orinSprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,OrinPose(p),elapsed,tint,frameOverride:frame);
         }
 
         void RuneLine(Vector2 from,Vector2 to,float width,float alpha)
