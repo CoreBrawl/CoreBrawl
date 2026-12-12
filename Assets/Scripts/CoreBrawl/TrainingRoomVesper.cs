@@ -233,6 +233,7 @@ namespace CoreBrawl
         }
 
         WarriorSprite vesperSprite;
+        Texture2D vesperRoll;
         static readonly Color jade = new Color(.22f,.92f,.7f);
         public bool VesperReady => vesperSprite != null && vesperSprite.IsValid && vesperArt != null && vesperArt.IsReady;
         string FighterAnimation(Fighter p)
@@ -245,6 +246,14 @@ namespace CoreBrawl
 
         void DrawVesperFighter(Fighter p,Vector2 pos,Color tint)
         {
+            int roll = KainComboFxPreview.DoubleJumpFrame(p.rollAge);
+            if (roll >= 0 && !p.grounded && p.action == 0 && p.capturedBy < 0 && p.stun <= 0 && vesperRoll != null)
+            {
+                var uv = new Rect(roll%3/3f,(1-roll/3)*.5f,1f/3,.5f);
+                if (p.ultimate) DrawUltimateOutline(p,pos,"Jump",p.rollAge,rollUv:uv);
+                WarriorSprite.DrawCell(vesperRoll,uv,pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,tint);
+                return;
+            }
             string pose = vesperSprite.Animation(p);
             float age = p.action == 0 ? Simulation.state.time : p.actionAge;
             int frame = p.action switch

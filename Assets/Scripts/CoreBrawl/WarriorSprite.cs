@@ -57,10 +57,15 @@ namespace CoreBrawl
             var frame = sheet.frames[index].frame;
             var uv = new Rect(frame.x / (float)texture.width, 1 - (frame.y + frame.h) / (float)texture.height,
                 frame.w / (float)texture.width, frame.h / (float)texture.height);
+            DrawCell(silhouette != null ? silhouette : texture,uv,x,feet,size,face,tint);
+        }
+
+        internal static void DrawCell(Texture atlas, Rect uv, float x, float feet, float size, int face, Color tint)
+        {
             if (face < 0) { uv.x += uv.width; uv.width = -uv.width; }
             var oldColor = GUI.color;
             GUI.color = tint;
-            GUI.DrawTextureWithTexCoords(new Rect(x - size * .5f, feet - size * .9f, size, size), silhouette != null ? silhouette : texture, uv, true);
+            GUI.DrawTextureWithTexCoords(new Rect(x - size * .5f, feet - size * .9f, size, size), atlas, uv, true);
             GUI.color = oldColor;
         }
     }

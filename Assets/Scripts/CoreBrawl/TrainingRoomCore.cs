@@ -52,12 +52,12 @@ namespace CoreBrawl
                 }
             }
         }
-        void DrawUltimateOutline(Fighter p,Vector2 pos,string animation,float elapsed,int frame=-1)
+        void DrawUltimateOutline(Fighter p,Vector2 pos,string animation,float elapsed,int frame=-1,Rect? rollUv=null)
         {
             if(coreArt==null || !p.ultimate) return;
             bool vesper = p.job==ArenaSimulation.VesperJob;
             var sheet = vesper ? vesperSprite : sprite;
-            var mask = vesper ? coreArt.vesper : coreArt.warrior;
+            var mask = rollUv.HasValue ? coreArt.vesperRoll : vesper ? coreArt.vesper : coreArt.warrior;
             if(mask==null) return;
             if(!vesper) frame=KainCombatArt.Pose(p);
             float time=Simulation.state.time;
@@ -70,8 +70,11 @@ namespace CoreBrawl
                 float radius=layer==0 ? 6 : layer==1 ? 3.3f : 1.3f;
                 Color color=layer==2 ? bladeLight : vesper ? jade : orange;
                 float alpha=layer==0 ? .09f : layer==1 ? strength*.8f : .75f;
-                sheet.Draw(pos.x+Mathf.Cos(a)*radius,pos.y+33.8f+Mathf.Sin(a)*radius,
-                    InkArenaLayout.FighterSize,p.face,animation,elapsed,Fade(color,alpha),mask,frame);
+                float x=pos.x+Mathf.Cos(a)*radius, feet=pos.y+33.8f+Mathf.Sin(a)*radius;
+                if (rollUv.HasValue)
+                    WarriorSprite.DrawCell(mask,rollUv.Value,x,feet,InkArenaLayout.FighterSize,p.face,Fade(color,alpha));
+                else
+                    sheet.Draw(x,feet,InkArenaLayout.FighterSize,p.face,animation,elapsed,Fade(color,alpha),mask,frame);
             }
             // Short tapered tongues of ink rise beside the body, behind the fighter.
             for(int k=0;k<6;k++)

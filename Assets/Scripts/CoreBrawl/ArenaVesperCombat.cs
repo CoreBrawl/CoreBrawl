@@ -22,6 +22,12 @@ namespace CoreBrawl
             p.invincible -= dt;
             p.stun -= dt;
             p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
+            if (p.job == VesperJob && p.rollAge >= 0)
+            {
+                p.rollAge += dt;
+                if (p.grounded || p.capturedBy >= 0 || p.stun > 0 || KainComboFxPreview.DoubleJumpFrame(p.rollAge) < 0)
+                    p.rollAge = -1;
+            }
             if (p.capturedBy >= 0) { p.vx = p.vy = 0; p.shielding = false; return; }
             if (p.job == VesperJob) BufferKainCombo(p,pressed,dt);
             p.shielding = p.action == 0 && p.stun <= 0 && p.grounded && (input.buttons & Shield) != 0;
@@ -51,7 +57,10 @@ namespace CoreBrawl
                 if (!remoteMotion && p.action == 0)
                 {
                     if ((pressed & Jump) != 0 && p.jumps < 2)
-                    { p.vy = 11.8f; p.jumps++; p.grounded = false; }
+                    {
+                        if (p.job == VesperJob && !p.grounded) p.rollAge = 0;
+                        p.vy = 11.8f; p.jumps++; p.grounded = false;
+                    }
                     else if ((input.buttons & Drop) != 0 && p.grounded && p.y-.65f > -1.9f)
                     { p.dropTimer = .23f; p.y -= .2f; p.vy = -2; p.grounded = false; p.jumps = 1; }
                 }
@@ -59,6 +68,7 @@ namespace CoreBrawl
             if (p.shielding) p.vx = Mathf.MoveTowards(p.vx,0,dt*55);
             if (p.action != 0)
             {
+                if (p.job == VesperJob) p.rollAge = -1;
                 if (orin) AdvanceOrin(slot,dt);
                 else if (ruan) AdvanceRuan(slot,pressed,dt);
                 else if (taek) AdvanceTaek(slot,pressed,dt);
@@ -74,6 +84,7 @@ namespace CoreBrawl
             ApplyGravity(p,dt);
             if (p.job == VesperJob && p.grounded)
             {
+                p.rollAge = -1;
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
                 if (p.diving) { p.diving = false; p.actionAge = KainContact(6); }
             }

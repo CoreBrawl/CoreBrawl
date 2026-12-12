@@ -90,9 +90,44 @@ public static class VesperTrainingChecks
         }
     }
 
+    static void CheckDoubleJump()
+    {
+        var atlas = Resources.Load<Texture2D>("Vesper/Sprite_VesperDoubleJump");
+        Check(atlas != null && atlas.width == 960 && atlas.height == 640,"six roll cells");
+        var sim = Match(8);
+        var fighter = sim.state.players[0];
+        Frames(sim,1,ArenaSimulation.Jump);
+        Check(fighter.jumps == 1 && fighter.rollAge < 0,"first jump stays upright");
+        Frames(sim,2);
+        Frames(sim,1,ArenaSimulation.Jump);
+        Check(fighter.jumps == 2 && fighter.rollAge == 0,"air jump starts roll");
+        int seen = 0;
+        for (int tick=0; tick<12; tick++)
+        {
+            int frame = KainComboFxPreview.DoubleJumpFrame(fighter.rollAge);
+            if (frame >= 0) seen |= 1 << frame;
+            Frames(sim,1,tick == 1 ? ArenaSimulation.Jump : 0);
+        }
+        Check(seen == 63 && fighter.rollAge < 0 && fighter.jumps == 2,"six roll frames, no third jump");
+        fighter.rollAge = .04f;
+        Frames(sim,1,ArenaSimulation.Attack);
+        Check(fighter.rollAge < 0 && fighter.action == ArenaSimulation.SlashAction,"attack interrupts roll");
+
+        sim = Match(8);
+        fighter = sim.state.players[0];
+        sim.StepOwnerMovement(0,new Controls(0,ArenaSimulation.Jump),Dt);
+        sim.StepOwnerMovement(0,new Controls(0,ArenaSimulation.Jump),Dt);
+        Check(fighter.rollAge == 0 && OwnerMotion.Capture(fighter).Valid(fighter,Dt),"owner roll accepted");
+        fighter.y = -1.35f;
+        fighter.vy = -1;
+        Frames(sim,1);
+        Check(fighter.grounded && fighter.rollAge < 0 && fighter.jumps == 0,"landing clears roll");
+    }
+
     [MenuItem("Core Brawl/Check Vesper Training")]
     public static void RunChecks()
     {
+        CheckDoubleJump();
         CheckEclipse();
         Check(new BattleHudArt().VesperReady,"Vesper HUD plate and printed name load");
         var art = new WarriorSprite("Vesper/Sprite_Vesper");
