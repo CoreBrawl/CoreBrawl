@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 
 namespace CoreBrawl
@@ -102,14 +101,6 @@ namespace CoreBrawl
                 float angle=i*Mathf.PI*2/9+.4f;
                 RuneLine(RunePoint(pos,radius*.53f,angle),RunePoint(pos,radius,angle),3.5f,1-time);
             }
-        }
-
-        void DrawOrinHud(float x,Fighter p)
-        {
-            battleHud.OrinFighter(x,p);
-            string rune = p.specialCD>0 ? "K  "+p.specialCD.ToString("0.0",CultureInfo.InvariantCulture)+"초" : "K  룬 준비";
-            Text(rune,x+284,591,105,13,p.specialCD>0 ? paper : amethyst,true);
-            Text(p.ultimate ? "I  중력장 준비" : "I  코어 필요",x+284,614,105,13,p.ultimate ? amethyst : paper,true);
         }
     }
 }

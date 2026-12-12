@@ -95,6 +95,21 @@ namespace CoreBrawl
             }
         }
 
+        void DrawPlayerHud(float x,Fighter player)
+        {
+            if (player.job == 0 || player.job == ArenaSimulation.VesperJob)
+                DrawUltimatePanel(x,player,false);
+
+            switch (player.job)
+            {
+                case ArenaSimulation.VesperJob: battleHud.VesperFighter(x,player); break;
+                case ArenaSimulation.OrinJob: battleHud.OrinFighter(x,player); break;
+                case ArenaSimulation.RuanJob: battleHud.RuanFighter(x,player); break;
+                case ArenaSimulation.TaekJob: battleHud.TaekFighter(x,player); break;
+                default: battleHud.Fighter(x,player,false,false); break;
+            }
+        }
+
         void DrawInkArena()
         {
             var state=Simulation.state;
@@ -163,12 +178,7 @@ namespace CoreBrawl
                         if(!filled) continue;
                         var hudMatrix=GUI.matrix;
                         GUI.matrix=hudMatrix*Matrix4x4.TRS(new Vector3(14+i*316,185,0),Quaternion.identity,new Vector3(.73f,.73f,1));
-                        if (state.players[i].job==ArenaSimulation.VesperJob) DrawVesperHud(0,state.players[i]);
-                        else
-                        {
-                            DrawUltimatePanel(0,state.players[i],false);
-                            battleHud.Fighter(0,state.players[i],false,false);
-                        }
+                        DrawPlayerHud(0,state.players[i]);
                         battleHud.Paper(new Rect(128,545,140,34));
                         Text("P"+(i+1)+(i==LocalPlayer?" / YOU":""),140,547,130,20,ink,true);
                         GUI.matrix=hudMatrix;
@@ -176,17 +186,9 @@ namespace CoreBrawl
                 }
                 else
                 {
-                if (me.job == ArenaSimulation.VesperJob) DrawVesperHud(24,me);
-                else if (me.job == ArenaSimulation.OrinJob) DrawOrinHud(24,me);
-                else if (me.job == ArenaSimulation.RuanJob) DrawRuanHud(24,me);
-                else if (me.job == ArenaSimulation.TaekJob) DrawTaekHud(24,me);
-                else
-                {
-                    DrawUltimatePanel(24,me,false);
-                    battleHud.Fighter(24,me,false,false);
-                }
-                DrawUltimatePanel(836,target,true);
-                battleHud.Fighter(836,target,true,false,BotEnabled);
+                    DrawPlayerHud(24,me);
+                    DrawUltimatePanel(836,target,true);
+                    battleHud.Fighter(836,target,true,false,BotEnabled);
                 }
             }
             if(state.phase==3) { DrawVictory(); return; }

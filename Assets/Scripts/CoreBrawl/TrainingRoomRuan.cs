@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 
 namespace CoreBrawl
@@ -86,15 +85,6 @@ namespace CoreBrawl
                 if(pulse.style==ArenaSimulation.RuanImpactStyle) radius*=1.55f;
                 ImpactLine(pos+ray*radius*.37f,pos+ray*radius,i%2==0?5:2.5f,alpha);
             }
-        }
-
-        void DrawRuanHud(float x,Fighter p)
-        {
-            battleHud.RuanFighter(x,p);
-            string counter=p.action==ArenaSimulation.RuanCounterAction ? "K  반격 성공" :
-                p.specialCD>0 ? "K  "+p.specialCD.ToString("0.0",CultureInfo.InvariantCulture)+"초" : "K  받아치기 준비";
-            Text(counter,x+280,591,115,13,p.specialCD<=0 || p.action==ArenaSimulation.RuanCounterAction ? scarlet : paper,true);
-            Text(p.ultimate ? "I  진각 준비" : "I  코어 필요",x+280,614,106,13,p.ultimate ? scarlet : paper,true);
         }
     }
 }

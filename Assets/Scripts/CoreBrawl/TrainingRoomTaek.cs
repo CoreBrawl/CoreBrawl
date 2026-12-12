@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 
 namespace CoreBrawl
@@ -92,16 +91,6 @@ namespace CoreBrawl
             Stroke(from,to,width*3.2f,Fade(ink,opacity*.84f));
             Stroke(from,to,width*1.85f,Fade(BattleHudArt.TaekAccent,opacity*.88f));
             Stroke(from,to,width*.55f,Fade(paper,opacity));
-        }
-
-        void DrawTaekHud(float x,Fighter fighter)
-        {
-            battleHud.TaekFighter(x,fighter);
-            string sweep = fighter.specialCD > 0
-                ? "K  "+fighter.specialCD.ToString("0.0",CultureInfo.InvariantCulture)+"초"
-                : "K  하단 쓸기 준비";
-            Text(sweep,x+280,591,115,13,fighter.specialCD <= 0 ? BattleHudArt.TaekAccent : paper,true);
-            Text(fighter.ultimate ? "I  내려찍기 준비" : "I  코어 필요",x+280,614,118,13,fighter.ultimate ? BattleHudArt.TaekAccent : paper,true);
         }
     }
 }

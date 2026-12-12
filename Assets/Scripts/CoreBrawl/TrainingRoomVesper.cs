@@ -394,17 +394,5 @@ namespace CoreBrawl
                 JadeStroke(pos+dir*(12+age*32),pos+dir*(22+age*45),2,1-age);
             }
         }
-
-        void DrawVesperHud(float x,Fighter p)
-        {
-            DrawUltimatePanel(x,p,false);
-            battleHud.VesperFighter(x,p);
-            if (IsNetwork) return;
-            string smash = p.specialCD > 0 ? $"K  {p.specialCD:0.0}초" : "K  스매시 준비";
-            Text(smash,x+284,591,106,13,p.specialCD<=0 ? jade : paper,true);
-            bool casting = p.action == ArenaSimulation.CrossSealAction;
-            Text(casting ? "ECLIPSE BREAK" : p.ultimate ? "I  궁극기 준비" : "I  코어 필요",
-                x+284,614,120,13,p.ultimate || casting ? jade : paper,true);
-        }
     }
 }
