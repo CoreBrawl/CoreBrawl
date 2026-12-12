@@ -109,6 +109,7 @@ namespace CoreBrawl
         void Start()
         {
             if (!CombatLab) return;
+            if (orinLab) PrepareOrinAudio();
             SelectedJob = orinLab ? ArenaSimulation.OrinJob : ArenaSimulation.VesperJob;
             BotEnabled = false;
             EnterRoom();
@@ -135,6 +136,7 @@ namespace CoreBrawl
         }
         public void ResetTraining()
         {
+            if (orinLab) StopOrinAudio();
             ResetVictory();
             swordEchoes.Clear(); echoClock = 0;
             Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true, orinComboLab = orinLab };
@@ -252,6 +254,7 @@ namespace CoreBrawl
             float previousCoreHP=Simulation.state.coreHP;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
             if (orinLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
+            if (orinLab) OrinAudioTick(p);
             if(previousCoreHP>Simulation.state.coreHP)
             {
                 audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
@@ -263,8 +266,11 @@ namespace CoreBrawl
             if (target.damage > lastDamage)
             {
                 comboAge = 0; hitFlash = .13f;
-                audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
-                audioSource.PlayOneShot(impact);
+                if (!orinLab || p.action!=ArenaSimulation.GravityWellAction)
+                {
+                    audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
+                    audioSource.PlayOneShot(impact);
+                }
             }
             lastDamage = target.damage; comboAge += dt; hitFlash -= dt;
             if (Simulation.state.eventId != lastEvent) lastEvent = Simulation.state.eventId;
@@ -275,6 +281,7 @@ namespace CoreBrawl
 
         void OnDestroy()
         {
+            if (orinLab) DisposeOrinAudio();
             if (Instance == this) Instance = null;
             if (titleCanvas != null) titleCanvas.enabled = canvasWasEnabled;
             if (modePage != null) modePage.SetActive(modeWasActive);

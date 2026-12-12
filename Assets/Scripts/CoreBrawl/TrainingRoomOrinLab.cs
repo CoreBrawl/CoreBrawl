@@ -87,6 +87,7 @@ namespace CoreBrawl
             float zoom = Mathf.Min(1.80f-.27f*lift,520/(rise+118));
             var center = World(0,-1.35f) + Vector2.down*Mathf.Max(57+56*lift,rise+74-252/zoom);
             bool casting = player.action==ArenaSimulation.GravityWellAction;
+            bool cinematic = casting && player.ultimateConnected;
             if (casting) OrinWellCamera(player,ref center,ref zoom);
             if (hitFlash>0)
             {
@@ -110,6 +111,13 @@ namespace CoreBrawl
                     Box(left.x,left.y+4,width,1,Fade(ink,.4f));
                 }
             }
+            if (cinematic)
+            {
+                var arena = GUI.matrix;
+                GUI.matrix = matrix;
+                DrawOrinSky(player);
+                GUI.matrix = arena;
+            }
             if (casting) DrawOrinWell(player);
             else DrawOrinSmash(player);
             if (casting && player.ultimateTarget==1) DrawOrinCaptive(player,dummy);
@@ -118,6 +126,13 @@ namespace CoreBrawl
             if (casting) DrawOrinWellHighlights(player);
             DrawOrinLabEffects();
             GUI.matrix = matrix;
+            if (cinematic && !paused && player.actionAge < ArenaSimulation.OrinWellEnd-.05f)
+            {
+                float bar = 32*OrinSkyAlpha(player.actionAge);
+                Box(0,0,1280,bar,ink);
+                Box(0,720-bar,1280,bar,ink);
+                return;
+            }
             Box(0,0,1280,83,ink);
             Box(0,83,1280,3,new Color(.37f,.18f,.46f));
             Text("ORIN  /  COMBAT FX LAB",32,13,420,24,paper,true);

@@ -168,6 +168,8 @@ MonoBehaviour:
   orinSigils: {fileID: 2800000, guid: a65228f809cf409d8636933c8ec9bf40, type: 3}
   orinSmashes: {fileID: 2800000, guid: 931b6f5c6c214a5e99f095a88224e207, type: 3}
   orinStarCollapse: {fileID: 2800000, guid: f1606061afd54f6b8502a9c88049a44f, type: 3}
+  orinFirmament: {fileID: 2800000, guid: b45d8dc57c804498a25fe031d82bbdd8, type: 3}
+  orinBindings: {fileID: 2800000, guid: 3f976ee3e4f24c0abda6e4f8462cd3e0, type: 3}
 --- !u!1 &768033697
 GameObject:
   m_ObjectHideFlags: 0

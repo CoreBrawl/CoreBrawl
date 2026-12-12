@@ -9,6 +9,8 @@ namespace CoreBrawl
         [SerializeField] Texture2D orinSigils;
         [SerializeField] Texture2D orinSmashes;
         [SerializeField] Texture2D orinStarCollapse;
+        [SerializeField] Texture2D orinFirmament;
+        [SerializeField] Texture2D orinBindings;
 
         // These frames correspond to a two-handed thrust, open palm, raised staff and seal.
         static int OrinCastFrame(Fighter p)

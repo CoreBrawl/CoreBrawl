@@ -9,27 +9,30 @@ namespace CoreBrawl
         {
             float t = age - ArenaSimulation.OrinWellFinish;
             if (age < .24f) return age < .075f ? 18 : age < .15f ? 19 : 20;
-            if (t < -.36f) return age < .38f ? 14 : age < .52f ? 13 : 12;
+            if (age < .82f) return age < .38f ? 14 : age < .65f ? 13 : 12;
+            if (t < -.36f) return age < 1.03f ? 19 : age < 1.34f ? 20 : age < 1.58f ? 14 : age < 1.88f ? 13 : 12;
             if (t < 0) return t < -.21f ? 13 : t < -.071f ? 14 : 19;
-            return t < .37f ? 20 : t < .49f ? 19 : 17;
+            return t < .33f ? 16 : t < .49f ? 15 : 17;
         }
 
         void OrinWellCamera(Fighter p,ref Vector2 center,ref float zoom)
         {
             float age = p.actionAge, t = age-ArenaSimulation.OrinWellFinish;
-            float focus = Ramp(0,.48f,age)*(1-Ramp(.1f,.64f,t));
-            float close = Ramp(-.33f,-.035f,t)*(1-Ramp(0,.16f,t));
-            float quake = t<0 ? 0 : 1-Ramp(.02f,.25f,t);
+            if (!p.ultimateConnected)
+            {
+                Box(0,0,1280,720,Fade(ink,.19f*Ramp(0,.4f,age)*(1-Ramp(.76f,1.02f,age))));
+                return;
+            }
+            float focus = Ramp(.42f,.92f,age)*(1-Ramp(.23f,.73f,t));
+            float close = Ramp(-.51f,-.035f,t)*(1-Ramp(0,.17f,t));
+            float quake = t<0 ? 0 : 1-Ramp(.01f,.32f,t);
             var caster = World(p.x,p.y+.65f);
-            var well = World(p.ultimateX,p.ultimateY);
-            var target = Vector2.Lerp(caster,well,.58f);
-            // Keep the outer orbit below the header without losing the caster on high casts.
-            target.y = Mathf.Max(well.y-2,caster.y-106);
+            var well = SpellPoint(ArenaSimulation.OrinWellCenter(p));
+            var target = Vector2.Lerp(caster,well,.58f+.2f*close);
+            target.y = Mathf.Max(well.y+6,caster.y-87);
             center = Vector2.Lerp(center,target,focus);
-            center += new Vector2(Mathf.Cos(157*t),Mathf.Sin(189*t))*quake*4.6f;
-            zoom = Mathf.Lerp(zoom,1.95f+.19f*close-.16f*Ramp(0,.16f,t),focus);
-            Box(0,0,1280,720,Fade(ink,focus*(.22f+.15f*close)));
-            if (quake>0) Box(0,0,1280,720,Fade(paper,.47f*quake*quake));
+            center += new Vector2(Mathf.Cos(157*t),Mathf.Sin(189*t))*quake*6.4f;
+            zoom = Mathf.Lerp(zoom,2.3f+.48f*close-.58f*Ramp(0,.17f,t),focus);
         }
 
         void OrinStar(int cell,Vector2 center,float width,float height,float angle,float opacity)
@@ -43,18 +46,28 @@ namespace CoreBrawl
 
         void DrawOrinWell(Fighter p)
         {
-            var center = World(p.ultimateX,p.ultimateY);
+            var center = SpellPoint(ArenaSimulation.OrinWellCenter(p));
             float age = p.actionAge, t = age-ArenaSimulation.OrinWellFinish;
             float open = Ramp(ArenaSimulation.OrinWellOpen,.72f,age);
-            float collapse = Ramp(-.3f,0,t);
+            if (!p.ultimateConnected) open *= 1-Ramp(ArenaSimulation.OrinWellLock,ArenaSimulation.OrinMissEnd,age);
+            float collapse = Ramp(-.51f,-.04f,t);
             float pulse = p.ultimateHits==0 ? 0 : 1-Ramp(0,.16f,age-ArenaSimulation.OrinWellPulse(p.ultimateHits-1));
             float spin = p.face*(age*144+collapse*142);
+            if (p.ultimateConnected)
+            {
+                float power = Ramp(.42f,.87f,age)*(1-Ramp(.13f,.57f,t));
+                var feet = World(p.x,p.y-.65f);
+                OrinSeal(feet,173*power,37,age*119, power);
+                OrinStar(1,feet-Vector2.up*59,147,147,age*44,.85f*power);
+                OrinStar(3,feet-Vector2.up*42,125,156,0,.42f*power);
+            }
             if (t<0)
             {
                 float width = 2*ArenaSimulation.OrinWellRadius*InkArenaLayout.ScaleX*open*(1-.87f*collapse);
                 float size = width*(.96f+.06f*pulse);
                 OrinStar(0,center,size,size,-spin,1);
                 OrinStar(1,center,size*1.1f,size*1.1f,spin*.57f,1);
+                if (p.ultimateConnected) DrawOrinBonds(p,center,collapse);
                 // Orbiting ink fragments accelerate toward the center just before detonation.
                 for (int i=0; i<12; i++)
                 {
@@ -71,7 +84,9 @@ namespace CoreBrawl
 
             float burst = 1-Mathf.Pow(1-Mathf.Clamp01(t/.39f),4);
             float fade = 1-Ramp(.24f,.61f,t);
-            float diameter = 185+159*burst;
+            float diameter = 227+212*burst;
+            OrinBinding(3,center,diameter*1.86f,diameter*1.71f,spin*.1f,fade);
+            OrinBolt(center,Vector2.down,395,215*(1-Ramp(0,.32f,t)),fade);
             OrinStar(2,center,diameter,diameter*.83f,p.face*(burst*13-7),fade);
             OrinStar(2,center,diameter*.81f,diameter*.78f,p.face*(41-burst*17),.77f*fade);
             // Tip the broad orbital ellipse into the same rising diagonal as the concept art.
@@ -102,9 +117,10 @@ namespace CoreBrawl
         void DrawOrinWellHighlights(Fighter p)
         {
             float age = p.actionAge, t = age-ArenaSimulation.OrinWellFinish;
-            var center = World(p.ultimateX,p.ultimateY);
+            var center = SpellPoint(ArenaSimulation.OrinWellCenter(p));
             var tip = World(p.x,p.y)+CastFocus(p);
             float charge = Ramp(0,.18f,age)*(1-Ramp(.1f,.42f,t));
+            if (!p.ultimateConnected) charge *= 1-Ramp(.76f,1.02f,age);
             OrinStar(3,tip,37,42,age*70,charge);
             if (t<0)
             {
@@ -115,15 +131,16 @@ namespace CoreBrawl
                     float since = age-ArenaSimulation.OrinWellPulse(p.ultimateHits-1);
                     var victim = Simulation.state.players[1];
                     var contact = World(victim.x,victim.y+.12f);
-                    OrinStar(3,contact,98+since*125,86,p.ultimateHits*31,1-Ramp(0,.14f,since));
+                    OrinStar(3,contact,131+since*106,115,p.ultimateHits*31,1-Ramp(0,.16f,since));
                 }
-                float ignition = Ramp(-.19f,0,t);
-                OrinStar(3,center,84,52+120*ignition,0,ignition);
+                float ignition = Ramp(-.33f,-.015f,t);
+                OrinStar(3,center,280*ignition,56,0,ignition);
+                OrinStar(3,center,54,275*ignition,0,ignition);
                 return;
             }
             float flash = 1-Ramp(.09f,.47f,t);
             float scale = 1+Ramp(0,.1f,t)*.17f;
-            OrinStar(3,center,345*scale,239*scale,0,flash);
+            OrinStar(3,center,450*scale,340*scale,0,flash);
             OrinStar(3,center,195*scale,195*scale,42,flash*.86f);
         }
     }

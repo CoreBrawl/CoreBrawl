@@ -77,6 +77,7 @@ namespace CoreBrawl
                 else AdvanceVesper(slot,p,dt);
             }
             if (p.job == VesperJob && p.action == CrossSealAction) return;
+            if (orin && orinComboLab && p.action == GravityWellAction && p.ultimateConnected) return;
             if (remoteMotion && OwnerMotion.CanMove(p))
             {
                 if (p.grounded) p.recoveryUsed = false;

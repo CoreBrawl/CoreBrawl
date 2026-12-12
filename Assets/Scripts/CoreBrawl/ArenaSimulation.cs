@@ -112,7 +112,7 @@ namespace CoreBrawl
         }
         public void Lobby()
         {
-            if (orinComboLab) activeOrinSpells.Clear();
+            if (orinComboLab) { activeOrinSpells.Clear(); CheckOrinGrab(true); }
             state.phase = 0; foreach(var player in state.players) player.ready=false;
             state.shots.Clear(); state.pulses.Clear(); state.orinZones.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
         }
@@ -187,6 +187,7 @@ namespace CoreBrawl
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
             if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
             if (state.phase != 2) return;
+            if (orinComboLab) CheckOrinGrab();
             if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
@@ -235,6 +236,7 @@ namespace CoreBrawl
                 if(fighter.placement==-1) fighter.placement=alive+1;
             if(alive==1) state.players[survivor].placement=1;
             if(alive<=1) { state.winner=survivor; state.phase=3; Event(survivor<0?"DRAW":"P"+(survivor+1)+" WINS"); }
+            if (orinComboLab && alive<=1) CheckOrinGrab(true);
         }
         static float SegmentDistance(float x, float y, float ax, float ay, float bx, float by)
         {

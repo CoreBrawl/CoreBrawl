@@ -22,7 +22,6 @@ namespace CoreBrawl
         bool TryStartOrin(int slot,int pressed)
         {
             var p = state.players[slot];
-            if (orinComboLab && p.ultimateConnected) ClearOrinWell(p);
             if (orinComboLab && (pressed & Ultimate) != 0)
             {
                 StartOrinWell(slot,p);
@@ -89,7 +88,7 @@ namespace CoreBrawl
             if (spark && orinComboLab) { AdvanceOrinCombo(slot,p); return; }
             bool trap = p.action == RuneTrapAction;
             bool well = p.action == GravityWellAction;
-            if (well && orinComboLab) { AdvanceOrinWell(slot,p,old,dt); return; }
+            if (well && orinComboLab) { AdvanceOrinWell(slot,p,dt); return; }
             float contact = spark ? .16f : trap ? .19f : .29f;
             if ((spark || trap || well) && !p.actionHit && p.actionAge >= contact)
             {
