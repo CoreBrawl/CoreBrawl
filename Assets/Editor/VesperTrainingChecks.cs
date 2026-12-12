@@ -50,9 +50,13 @@ public static class VesperTrainingChecks
             Check(!caster.ultimate && victim.capturedBy<0 && caster.x==0,"blade must travel before capture");
             Frames(sim,26);
             Check(victim.capturedBy==0 && victim.damage==12 && (caster.x-victim.x)*facing<0,"blink behind captured opponent");
+            Check(Mathf.Abs(victim.x)<3 && victim.x==caster.ultimateX,"seal follows the pull");
             Frames(sim,30,0,ArenaSimulation.Attack);
+            Check(Mathf.Abs(victim.x)<.001f && victim.x==caster.ultimateX && victim.y==caster.ultimateY,
+                "victim and cuts centered on stage");
             Check(victim.action==0 && victim.capturedBy==0 && victim.damage>12,"locked during cuts");
             for (int tick=0; tick<70 && victim.capturedBy==0; tick++) Frames(sim,1);
+            Check(Mathf.Abs(caster.ultimateX)<.001f,"finish stays centered after launch");
             Check(victim.capturedBy<0 && victim.damage==68 && victim.vx*facing>0 && victim.vy>0,"one directional launch");
             Frames(sim,36);
             Check(caster.action==0 && caster.invincible<=0 && victim.damage==68,"release and recovery");

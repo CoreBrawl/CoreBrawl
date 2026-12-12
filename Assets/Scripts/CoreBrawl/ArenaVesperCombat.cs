@@ -180,19 +180,21 @@ namespace CoreBrawl
             }
 
             if (age < EclipseFinish && target.capturedBy != slot) { EndEclipse(p); return; }
-            if (old < EclipseBlink && age >= EclipseBlink)
-            {
-                Flash(p.x,p.y,1,ShadeTrailStyle);
-                p.face = target.face;
-                p.x = target.originX - p.face*1.45f;
-                p.y = target.originY;
-                Flash(p.x,p.y,1,ShadeTrailStyle);
-            }
             if (target.capturedBy == slot)
             {
-                float lift = Mathf.SmoothStep(0,.95f,Mathf.InverseLerp(EclipseBlink,.52f,age));
-                target.y = p.ultimateY = target.originY + lift;
-                if (age >= EclipseBlink) p.y = target.y;
+                // Complete the pull before the first cut, then keep the release point fixed.
+                float pull = Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,EclipseFirstCut,age));
+                target.x = p.ultimateX = Mathf.Lerp(target.originX,0,pull);
+                target.y = p.ultimateY = Mathf.Lerp(target.originY,.35f,pull);
+                if (age >= EclipseBlink)
+                {
+                    bool blink = old < EclipseBlink;
+                    if (blink) Flash(p.x,p.y,1,ShadeTrailStyle);
+                    p.face = target.face;
+                    p.x = target.x - p.face*1.45f;
+                    p.y = target.y;
+                    if (blink) Flash(p.x,p.y,1,ShadeTrailStyle);
+                }
                 while (p.ultimateHits < 3 && age >= EclipseFirstCut + EclipseCutInterval*p.ultimateHits)
                 {
                     p.ultimateHits++;

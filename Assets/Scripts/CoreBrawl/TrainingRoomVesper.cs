@@ -64,12 +64,16 @@ namespace CoreBrawl
             return true;
         }
 
+        // The visible torso sits eight canvas pixels above the fighter collider center.
+        Vector2 EclipseCenter(float x,float y) => World(x,y) + Vector2.up*8;
+
         void DrawVesperLab()
         {
             Box(0,0,1280,720,new Color(.075f,.065f,.06f));
             var matrix = GUI.matrix;
             var player = Simulation.state.players[0];
             var origin = World(labReplay ? 0 : player.x, labReplay ? -1.35f : Mathf.Max(-1.35f,player.y));
+            var cameraFocus = origin + Vector2.up*77;
             bool casting = !labReplay && player.action == ArenaSimulation.CrossSealAction;
             bool sealedTarget = casting && player.ultimateConnected;
             float focus = 0;
@@ -77,12 +81,12 @@ namespace CoreBrawl
             {
                 float age = player.actionAge;
                 focus = Mathf.SmoothStep(0,1,age/ArenaSimulation.EclipseBlink)
-                    * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArenaSimulation.EclipseFinish,ArenaSimulation.EclipseEnd,age)));
-                var source = World(player.originX,player.originY);
-                var center = World(player.ultimateX,player.ultimateY);
-                origin = age < ArenaSimulation.EclipseBlink ? Vector2.Lerp(source,center,focus) : Vector2.Lerp(origin,center,focus);
+                    * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(ArenaSimulation.EclipseFinish+.24f,ArenaSimulation.EclipseEnd,age)));
+                var source = World(player.originX,player.originY) + Vector2.up*77;
+                var center = EclipseCenter(player.ultimateX,player.ultimateY);
+                cameraFocus = Vector2.Lerp(age < ArenaSimulation.EclipseBlink ? source : cameraFocus,center,focus);
             }
-            GUI.matrix = matrix * TrainingArenaCamera.Matrix(origin + new Vector2(0,Mathf.Lerp(-77,-32,focus)),1.65f+.51f*focus);
+            GUI.matrix = matrix * TrainingArenaCamera.Matrix(cameraFocus,1.65f+.51f*focus);
             foreach (var platform in ArenaSimulation.Platforms(ArenaSimulation.VesperLabMap,0))
             {
                 var left = World(platform.x-platform.w*.5f,platform.y);
@@ -310,7 +314,7 @@ namespace CoreBrawl
         {
             float t = p.actionAge;
             if (t >= ArenaSimulation.EclipseFinish) return;
-            var center = World(p.ultimateX,p.ultimateY) + Vector2.up*21;
+            var center = EclipseCenter(p.ultimateX,p.ultimateY);
             float diameter = Mathf.SmoothStep(48,245,t/.32f) - 38*Mathf.InverseLerp(.88f,ArenaSimulation.EclipseFinish,t);
             KainCombatArt.Texture(eclipseSeal,center,diameter,diameter,1,-32*t,1,new Rect(0,0,1,1));
         }
@@ -328,13 +332,13 @@ namespace CoreBrawl
             {
                 float flight = t-ArenaSimulation.EclipseThrow;
                 if (flight < -.065f) return;
-                var tip = World(ArenaSimulation.EclipseBladeX(p,t),p.originY) + Vector2.up*16;
+                var tip = EclipseCenter(ArenaSimulation.EclipseBladeX(p,t),p.originY);
                 float opacity = Mathf.InverseLerp(-.065f,0,flight);
                 float width = Mathf.Lerp(64,123,Mathf.InverseLerp(0,.13f,flight));
                 DrawEclipseDagger(tip,p.face,width,opacity);
                 return;
             }
-            var center = World(p.ultimateX,p.ultimateY) + Vector2.up*21;
+            var center = EclipseCenter(p.ultimateX,p.ultimateY);
             float finish = t-ArenaSimulation.EclipseFinish;
             if (finish >= 0)
             {
@@ -346,9 +350,8 @@ namespace CoreBrawl
             if (t < ArenaSimulation.EclipseBlink)
             {
                 float fade = 1-t/ArenaSimulation.EclipseBlink;
-                int direction = p.ultimateX >= p.originX ? 1 : -1;
-                DrawEclipseDagger(center,direction,132,fade);
-                JadeStroke(World(p.originX,p.originY)+Vector2.up*16,center,3,fade);
+                DrawEclipseDagger(center,p.face,132,fade);
+                JadeStroke(EclipseCenter(p.originX,p.originY),center,3,fade);
             }
             if (p.ultimateHits == 0) return;
             float sinceCut = t-ArenaSimulation.EclipseFirstCut-(p.ultimateHits-1)*ArenaSimulation.EclipseCutInterval;
