@@ -29,4 +29,6 @@ Copied or mixed by `build_game_audio.py`. All CC0 / public domain; attribution i
 ## Kain (`Assets/Resources/KainCombat/Audio`)
 
 Mixed by `build_kain_sfx.py` from the same CC0 packs as Vesper (Independent.nu hits, StarNinjas swords and clashes,
-qubodup Impact, Kenney RPG Audio and Impact Sounds) plus `low_frequency_explosion_001` from 150 Combat Sound Effects.
+qubodup Impact, Kenney RPG Audio and Impact Sounds) plus `low_frequency_explosion_001` and lentikula's
+`Fire Spell Impact 1-5` (CC0, https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx) from 150 Combat Sound Effects.
+Flame roar and ember crackle layers are synthesized in the script.
