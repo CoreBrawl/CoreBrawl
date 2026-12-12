@@ -7,6 +7,7 @@ namespace CoreBrawl
     {
         // Job ids follow the design doc's card order: 0 warrior, 1 ninja, 2 mage, 3 gunner.
         // MapCount must match GameManager.mapPrefabs; the setup checks compare them.
+        public const int Kain = 0, Vesper = 1;
         public const int JobCount = 4, MapCount = 1, TeamCount = 2;
 
         public readonly bool[] Filled = new bool[MatchRules.Players];

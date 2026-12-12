@@ -10,10 +10,11 @@ namespace CoreBrawl
     {
         [Header("Four player slots")]
         public GameObject[] artwork, names, ready, waiting;
+        public GameObject[] vesperArtwork, vesperNames;
         public Text[] captions;
         public GameObject[] hostBadges, youBadges;
         [Header("Selection and match start")]
-        public GameObject selected;
+        public GameObject selected, vesperSelected;
         public Button startButton;
         public Sprite startEnabled, startDisabled;
         [Header("IP image lettering below crown")]
@@ -23,7 +24,7 @@ namespace CoreBrawl
         float nextAddressRefresh;
         Canvas canvas;
         CanvasGroup inputGroup;
-        bool preview;
+        int preview = -1;
         void Awake() { canvas=GetComponent<Canvas>(); inputGroup=gameObject.AddComponent<CanvasGroup>(); }
         void Update()
         {
@@ -36,37 +37,45 @@ namespace CoreBrawl
             if(k==null || !Application.isFocused) return;
             if(k.escapeKey.wasPressedThisFrame) Back();
             if(k.digit1Key.wasPressedThisFrame) SelectKain();
+            if(k.digit2Key.wasPressedThisFrame) SelectVesper();
         }
-        public void PreviewKain() { preview=true; }
-        public void EndPreview() { preview=false; }
-        void OnDisable() { preview=false; }
-        public void SelectKain()
+        public void PreviewKain() => preview=LobbyRules.Kain;
+        public void PreviewVesper() => preview=LobbyRules.Vesper;
+        public void EndPreview() { if(preview==LobbyRules.Kain) preview=-1; }
+        public void EndVesperPreview() { if(preview==LobbyRules.Vesper) preview=-1; }
+        void OnDisable() => preview=-1;
+        public void SelectKain() => SelectFighter(LobbyRules.Kain);
+        public void SelectVesper() => SelectFighter(LobbyRules.Vesper);
+        void SelectFighter(int job)
         {
             var lobby=LobbyManager.Instance;
             if(lobby==null || !lobby.IsSpawned || lobby.MatchRunning.Value) return;
             foreach(var seat in lobby.Slots)
-                if(seat.ClientId==NetworkManager.Singleton.LocalClientId) { lobby.RequestSelectKainRpc(!seat.Ready); return; }
+                if(seat.ClientId==NetworkManager.Singleton.LocalClientId) { lobby.RequestSelectFighterRpc(job,!seat.Ready || seat.JobId!=job); return; }
         }
         public void StartMatch() { if(LobbyManager.Instance!=null && LobbyManager.Instance.CanStart) LobbyManager.Instance.RequestStartRpc(); }
         public void Back() { ConnectionManager.Instance.Leave(); }
         void Refresh()
         {
             var lobby=LobbyManager.Instance;
-            bool mineReady=false;
+            int confirmedJob=-1;
             for(int i=0;i<4;i++)
             {
                 bool filled=false, confirmed=false, mine=false;
+                int job=-1;
                 foreach(var seat in lobby.Slots) if(seat.Slot==i)
-                { filled=true; confirmed=seat.Ready; mine=seat.ClientId==NetworkManager.Singleton.LocalClientId; }
-                bool show=filled && (confirmed || mine && preview);
-                artwork[i].SetActive(show); names[i].SetActive(show);
+                { filled=true; job=seat.JobId; confirmed=seat.Ready; mine=seat.ClientId==NetworkManager.Singleton.LocalClientId; }
+                int shown=confirmed ? job : mine ? preview : -1;
+                artwork[i].SetActive(shown==LobbyRules.Kain); names[i].SetActive(shown==LobbyRules.Kain);
+                vesperArtwork[i].SetActive(shown==LobbyRules.Vesper); vesperNames[i].SetActive(shown==LobbyRules.Vesper);
                 ready[i].SetActive(confirmed); waiting[i].SetActive(!filled);
                 captions[i].text=!filled?"WAITING FOR CONNECTION":"";
                 hostBadges[i].SetActive(filled && i==0);
                 youBadges[i].SetActive(mine);
-                if(mine) mineReady=confirmed;
+                if(mine && confirmed) confirmedJob=job;
             }
-            selected.SetActive(mineReady);
+            selected.SetActive(confirmedJob==LobbyRules.Kain);
+            vesperSelected.SetActive(confirmedJob==LobbyRules.Vesper);
             startButton.interactable=lobby.CanStart;
             startButton.image.sprite=startButton.interactable?startEnabled:startDisabled;
             if(Time.unscaledTime>=nextAddressRefresh)

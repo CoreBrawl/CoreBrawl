@@ -34,11 +34,12 @@ namespace CoreBrawl
             Simulation=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true,ownerMovement=IsHost?new bool[4]:null};
             Simulation.state.map=InkArenaLayout.MapId;
             Simulation.StartMatch(4);
-            for(int i=0;i<4;i++)
+            foreach(var fighter in Simulation.state.players) fighter.stocks=0;
+            foreach(var seat in lobby.Slots)
             {
-                bool filled=false;
-                foreach(var seat in lobby.Slots) if(seat.Slot==i) filled=true;
-                Simulation.state.players[i].stocks=filled?3:0;
+                var fighter=Simulation.state.players[seat.Slot];
+                fighter.stocks=3;
+                fighter.job=seat.JobId==LobbyRules.Vesper ? ArenaSimulation.VesperJob : 0;
             }
             view=TrainingRoom.OpenNetwork(this);
             lobby.ArenaLoadedRpc();
