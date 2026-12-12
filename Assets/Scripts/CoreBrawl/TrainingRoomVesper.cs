@@ -18,27 +18,37 @@ namespace CoreBrawl
         void DrawVesperComboPreview(Fighter p, Vector2 pos)
         {
             var texture = vesperComboPreview[p.comboStep - 1];
-            float contact = ArenaSimulation.VesperPreviewContact;
-            float release = p.comboStep == 4 ? .29f : .225f;
-            if (texture == null || p.actionAge < contact - .033f || p.actionAge >= release) return;
-
-            // Advance the painted edge with the wrist, then hold its full silhouette through contact.
-            float strike = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(contact - .033f, contact, p.actionAge));
-            float follow = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(contact, release, p.actionAge));
+            // Stamp on the contact pose. Peel off the trailing edge in the last tick.
+            float age = p.actionAge - ArenaSimulation.VesperPreviewContact;
+            float duration = (p.comboStep == 4 ? 4f : 3f) / 60f;
+            if (texture == null || age < 0 || age >= duration) return;
             bool rising = p.comboStep == 2;
-            float width = (rising ? 230 : p.comboStep == 4 ? 325 : 295) * Mathf.Lerp(.62f, 1f, strike);
-            float height = (rising ? 255 : p.comboStep == 4 ? 250 : 205) * Mathf.Lerp(.72f, 1f, strike);
-            float forward = Mathf.Lerp(20, rising ? 45 : 55, strike) + 9 * follow;
-            float lift = Mathf.Lerp(17, rising ? 46 : 29, strike) + (rising ? 12 : 3) * follow;
+            float width = rising ? 230 : p.comboStep == 4 ? 325 : 295;
+            float height = rising ? 255 : p.comboStep == 4 ? 250 : 205;
+            float forward = rising ? 45 : 55;
+            float lift = rising ? 46 : 29;
             var center = pos + new Vector2(p.face * forward, -lift);
             var rect = new Rect(center.x - width / 2, center.y - height / 2, width, height);
             var uv = p.face > 0 ? new Rect(0, 0, 1, 1) : new Rect(1, 0, -1, 1);
+            bool breaking = age >= duration - 1f / 60f;
+            if (breaking && rising)
+            {
+                rect.height *= .55f;
+                uv.y = .45f;
+                uv.height = .55f;
+            }
+            else if (breaking && p.comboStep != 4)
+            {
+                if (p.face > 0) rect.x += width * .45f;
+                rect.width *= .55f;
+                uv.x += uv.width * .45f;
+                uv.width *= .55f;
+            }
             Color previous = GUI.color;
-            float alpha = strike * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.48f, 1, follow)));
-            GUI.color = new Color(1, 1, 1, alpha);
+            GUI.color = new Color(1, 1, 1, breaking ? .5f : 1f);
             // Offset the underlying ink impressions by one canvas pixel to keep thin bristles legible.
-            GUI.DrawTextureWithTexCoords(new Rect(rect.x - 1, rect.y - 1, width, height), texture, uv);
-            GUI.DrawTextureWithTexCoords(new Rect(rect.x + 1, rect.y + 1, width, height), texture, uv);
+            GUI.DrawTextureWithTexCoords(new Rect(rect.x - 1, rect.y - 1, rect.width, rect.height), texture, uv);
+            GUI.DrawTextureWithTexCoords(new Rect(rect.x + 1, rect.y + 1, rect.width, rect.height), texture, uv);
             GUI.DrawTextureWithTexCoords(rect, texture, uv);
             GUI.color = previous;
         }

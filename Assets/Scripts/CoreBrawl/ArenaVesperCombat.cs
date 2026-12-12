@@ -5,6 +5,7 @@ namespace CoreBrawl
     public partial class ArenaSimulation
     {
         public const int VesperJob = 4, MarkBladeStyle = 7, ShadeTrailStyle = 8;
+        public const int VesperPreviewImpactStyle = 14;
         public const int MarkCastAction = 7, ShadeStepAction = 8, CrossSealAction = 9;
         public const float MarkDuration = 3f, SealContact = .28f, BasicReach = 1.7f;
         public const float VesperPreviewContact = .083f;

@@ -153,10 +153,13 @@ namespace CoreBrawl
         }
         void DrawSwordImpact(Pulse pulse)
         {
-            // Styles 0/1 are actual contact sparks; style 2 is the warrior's empty swing.
-            if(pulse.style>1) return;
+            bool vesper = pulse.style == ArenaSimulation.VesperPreviewImpactStyle;
+            if(pulse.style>1 && !vesper) return;
             var pos=World(pulse.x,pulse.y);
-            float t=1-pulse.life/.3f, alpha=(1-t)*(1-t);
+            float elapsed = .3f - pulse.life;
+            float duration = vesper ? .065f : .3f;
+            if (elapsed >= duration) return;
+            float t=elapsed/duration, alpha=(1-t)*(1-t);
             Crescent(pos,1,18+t*62,12+t*40,-180,180,4,alpha*.8f);
             for(int i=0;i<16;i++)
             {

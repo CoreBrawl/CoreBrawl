@@ -418,7 +418,7 @@ namespace CoreBrawl
                 : Mathf.Min(.65f, .14f + p.damage / 450);
             p.invincible = .12f;
             p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
-            Flash(p.x, p.y, .9f, owner); state.eventId++;
+            Flash(p.x, p.y, .9f, previewSlash ? VesperPreviewImpactStyle : owner); state.eventId++;
         }
         void CoreHit(int i, float damage, Vector2 direction)
         {
