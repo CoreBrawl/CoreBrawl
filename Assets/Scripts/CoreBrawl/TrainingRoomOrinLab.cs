@@ -9,7 +9,7 @@ namespace CoreBrawl
         Texture2D orinBackdrop;
         static readonly string[] orinPreviews = {
             "1  ARC SPARK", "2  TWIN ORBIT", "3  LANCES", "4  RUNE BURST", "5  COMBO",
-            "6  SIDE", "7  UP", "8  DOWN"
+            "6  SIDE", "7  UP", "8  DOWN", "9  ULT"
         };
         GUIStyle orinButtonLabel;
 
@@ -39,6 +39,7 @@ namespace CoreBrawl
                 dummy.x = 2.75f;
                 button = ArenaSimulation.DownSmash;
             }
+            else if (step == 9) button = ArenaSimulation.Ultimate;
             Step(new Controls(0,button),Time.fixedDeltaTime * labSpeed);
             if (step == 5) player.queuedHits = 3;
         }
@@ -85,6 +86,8 @@ namespace CoreBrawl
             float rise = (highest+1.35f)*InkArenaLayout.ScaleY;
             float zoom = Mathf.Min(1.80f-.27f*lift,520/(rise+118));
             var center = World(0,-1.35f) + Vector2.down*Mathf.Max(57+56*lift,rise+74-252/zoom);
+            bool casting = player.action==ArenaSimulation.GravityWellAction;
+            if (casting) OrinWellCamera(player,ref center,ref zoom);
             if (hitFlash>0)
             {
                 float strength = (player.comboStep==4 || OrinSmashPreview(player)!=0 ? 2.7f : .9f)*Mathf.Pow(hitFlash/.13f,2);
@@ -107,20 +110,26 @@ namespace CoreBrawl
                     Box(left.x,left.y+4,width,1,Fade(ink,.4f));
                 }
             }
-            DrawOrinSmash(player);
-            DrawInkFighter(1);
+            if (casting) DrawOrinWell(player);
+            else DrawOrinSmash(player);
+            if (casting && player.ultimateTarget==1) DrawOrinCaptive(player,dummy);
+            else DrawInkFighter(1);
             DrawInkFighter(0);
+            if (casting) DrawOrinWellHighlights(player);
             DrawOrinLabEffects();
             GUI.matrix = matrix;
             Box(0,0,1280,83,ink);
             Box(0,83,1280,3,new Color(.37f,.18f,.46f));
             Text("ORIN  /  COMBAT FX LAB",32,13,420,24,paper,true);
-            Text("A D   Move     W   Jump x2     S   Drop     J   Combo     K   Side     W+K   Up     S+K   Down     L   Dash     H   Shield",32,46,970,15,paper);
+            Text("A D   Move     W   Jump x2     S   Drop     J   Combo     K   Side     W+K   Up     S+K   Down     I   Ult     L   Dash     H   Shield",32,46,970,15,paper);
             Text("DUMMY",1020,34,90,15,amethyst,true);
             battleHud.Number(BattleHudArt.Damage(dummy.damage),new Rect(1100,25,144,34),hitFlash>0 ? amber : paper);
-            int active = player.action==ArenaSimulation.ArcSparkAction ? player.comboStep : OrinSmashPreview(player);
+            int active = casting ? 9 : player.action==ArenaSimulation.ArcSparkAction ? player.comboStep : OrinSmashPreview(player);
             for (int i=0; i<orinPreviews.Length; i++)
-                if (OrinLabButton(32+i*116,111,orinPreviews[i],active==i+1,i>=5)) PreviewOrinAttack(i+1);
+            {
+                float x = i<5 ? 32+i*116 : 612+(i-5)*88;
+                if (OrinLabButton(x,i<5 ? 111 : 83,orinPreviews[i],active==i+1,i>=5)) PreviewOrinAttack(i+1);
+            }
             if (OrinLabButton(968,128,paused ? "SPACE  Resume" : "SPACE  Pause",paused)) paused = !paused;
             if (OrinLabButton(1101,60,labSpeed==1 ? "1.0x" : "0.5x")) labSpeed = labSpeed==1 ? .5f : 1f;
             if (OrinLabButton(1166,82,"R  Reset")) { paused = false; ResetTraining(); }

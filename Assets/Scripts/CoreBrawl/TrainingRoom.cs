@@ -215,7 +215,7 @@ namespace CoreBrawl
             if(k.lKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Dash;
             if(k.jKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Attack;
             if(k.kKey.wasPressedThisFrame) bufferedButtons|=down?ArenaSimulation.DownSmash:up?ArenaSimulation.UpSmash:ArenaSimulation.Special;
-            if(!orinLab && k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;
+            if(k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;
         }
 
         void FixedUpdate()

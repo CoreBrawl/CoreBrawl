@@ -10,6 +10,7 @@ namespace CoreBrawl
             switch (p.action)
             {
                 case ArenaSimulation.ArcSparkAction: return OrinCastFrame(p);
+                case ArenaSimulation.GravityWellAction: return OrinWellPose(t);
                 case ArenaSimulation.RushAction:
                     t -= ArenaSimulation.OrinSideContact;
                     return t < -.09f ? 18 : t < -.045f ? 19 : t < -.012f ? 15 : t < .21f ? 16 : t < .27f ? 21 : 17;

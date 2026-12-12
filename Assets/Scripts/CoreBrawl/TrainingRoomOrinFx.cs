@@ -8,6 +8,7 @@ namespace CoreBrawl
         [SerializeField] Texture2D orinProjectiles;
         [SerializeField] Texture2D orinSigils;
         [SerializeField] Texture2D orinSmashes;
+        [SerializeField] Texture2D orinStarCollapse;
 
         // These frames correspond to a two-handed thrust, open palm, raised staff and seal.
         static int OrinCastFrame(Fighter p)
@@ -25,7 +26,7 @@ namespace CoreBrawl
         // Measured center of the staff gem (palm for Twin Orbit) on each pose, relative to World().
         static Vector2 CastFocus(Fighter p)
         {
-            var offset = OrinCastFrame(p) switch
+            var offset = OrinLabPose(p) switch
             {
                 12 => new Vector2(28,-15),
                 13 => new Vector2(-8,-47),
