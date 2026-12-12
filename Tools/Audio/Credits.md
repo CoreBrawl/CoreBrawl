@@ -25,3 +25,8 @@ Copied or mixed by `build_game_audio.py`. All CC0 / public domain; attribution i
 | `SFX/SFX_Ringout*.wav` | 150 Combat Sound Effects (explosions from Kenney Sci-fi Sounds and CoMiGo's Bleeps and Bloops) + Independent.nu hit | untamedpixels (compilation) | https://opengameart.org/node/195932 |
 | `UI/UI_*.wav` | RPG Audio (bookFlip3, bookPlace3, metalLatch, drawKnife2, bookClose) | Kenney | https://kenney.nl/assets/rpg-audio |
 | `UI/UI_PaperTear.wav`, `SFX/SFX_PaperTearShort.wav` | Synthesized fibre snaps timed to `PaperTear.shader`, plus RPG Audio bookFlip2/3 rustle | Kenney (rustle) | https://kenney.nl/assets/rpg-audio |
+
+## Kain (`Assets/Resources/KainCombat/Audio`)
+
+Mixed by `build_kain_sfx.py` from the same CC0 packs as Vesper (Independent.nu hits, StarNinjas swords and clashes,
+qubodup Impact, Kenney RPG Audio and Impact Sounds) plus `low_frequency_explosion_001` from 150 Combat Sound Effects.

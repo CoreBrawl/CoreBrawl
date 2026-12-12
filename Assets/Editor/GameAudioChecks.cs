@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CoreBrawl;
 using UnityEditor;
 using UnityEngine;
@@ -11,8 +12,63 @@ public static class GameAudioChecks
         if (!passed) throw new Exception("Game audio: " + context);
     }
 
+    static ArenaSimulation KainMatch(float distance)
+    {
+        var sim = new ArenaSimulation { training = true, kainCombat = true };
+        sim.state.map = InkArenaLayout.MapId;
+        sim.state.players[0].job = 0;
+        sim.StartMatch();
+        sim.state.phase = 2;
+        sim.state.coreTimer = 999;
+        for (int i = 0; i < 2; i++)
+        {
+            var fighter = sim.state.players[i];
+            fighter.x = i * distance; fighter.y = -1.35f; fighter.grounded = true; fighter.invincible = 0;
+        }
+        return sim;
+    }
+
+    // Kain's moves must reach his own sound kit through the same state-driven cues Vesper uses.
+    static void CheckKainSfx()
+    {
+        var kit = FighterSfx.Kain;
+        foreach (string clip in kit.Clips) Check(Resources.Load<AudioClip>(kit.Clip(clip)) != null, "Kain sound " + clip);
+        var heard = new HashSet<string>();
+        var cues = new List<FighterSfx.Cue>();
+        void Run(ArenaSimulation sim, int ticks, int buttons, int every)
+        {
+            var sfx = new FighterSfx();
+            sfx.Observe(sim.state, cues);
+            for (int i = 0; i < ticks; i++)
+            {
+                sim.Tick(1f / 60, new Controls(0, i % every == 0 ? buttons : 0), default);
+                sfx.Observe(sim.state, cues);
+            }
+            foreach (var cue in cues) heard.Add(cue.clip);
+            cues.Clear();
+        }
+        bool Heard(params string[] names) { foreach (string name in names) if (!heard.Contains(kit.Clip(name))) return false; return true; }
+        Run(KainMatch(2.4f), 150, ArenaSimulation.Attack, 6);
+        Check(Heard(FighterSfx.Slash1, FighterSfx.Slash2, FighterSfx.SlashFinish, FighterSfx.Hit, FighterSfx.SmashHit), "Kain combo sounds");
+        heard.Clear();
+        Run(KainMatch(8), 20, ArenaSimulation.Dash, 40);
+        Check(heard.SetEquals(new[] { kit.Clip(FighterSfx.Dash) }), "Kain dash sound only");
+        heard.Clear();
+        var jump = KainMatch(8);
+        jump.Tick(1f / 60, new Controls(0, ArenaSimulation.Jump), default);
+        for (int i = 0; i < 8; i++) jump.Tick(1f / 60, default, default);
+        Run(jump, 6, ArenaSimulation.Jump, 10);
+        Check(Heard(FighterSfx.Roll), "Kain air-jump flip sound");
+        heard.Clear();
+        var ultimate = KainMatch(2.4f);
+        ultimate.state.players[0].ultimate = true;
+        Run(ultimate, 220, ArenaSimulation.Ultimate, 300);
+        Check(Heard(kit.ultimateStart, FighterSfx.Hit, kit.ultimateCut, FighterSfx.UltimateFinish), "Kain ultimate sounds");
+    }
+
     public static void RunChecks()
     {
+        CheckKainSfx();
         foreach (string track in GameMusic.Tracks)
         {
             string path = "Assets/Resources/" + GameMusic.Folder + track;

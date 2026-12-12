@@ -127,13 +127,14 @@ public static class VesperTrainingChecks
     [MenuItem("Core Brawl/Check Vesper Training")]
     static void CheckSfx()
     {
-        foreach (string clip in VesperSfx.Clips)
-            Check(Resources.Load<AudioClip>(VesperSfx.Folder+clip)!=null,"sound clip "+clip);
+        var kit = FighterSfx.Vesper;
+        foreach (string clip in kit.Clips)
+            Check(Resources.Load<AudioClip>(kit.Clip(clip))!=null,"sound clip "+clip);
         var heard = new System.Collections.Generic.HashSet<string>();
-        var cues = new System.Collections.Generic.List<VesperSfx.Cue>();
+        var cues = new System.Collections.Generic.List<FighterSfx.Cue>();
         void Run(ArenaSimulation sim,int ticks,int buttons,int every=1)
         {
-            var sfx = new VesperSfx();
+            var sfx = new FighterSfx();
             sfx.Observe(sim.state,cues);
             for (int i=0;i<ticks;i++)
             {
@@ -143,24 +144,23 @@ public static class VesperTrainingChecks
             foreach (var cue in cues) heard.Add(cue.clip);
             cues.Clear();
         }
+        bool Heard(params string[] names) { foreach (string name in names) if (!heard.Contains(kit.Clip(name))) return false; return true; }
         Run(Match(2.4f),150,ArenaSimulation.Attack,6);
-        foreach (string clip in new[] { VesperSfx.Slash1, VesperSfx.Slash2, VesperSfx.SlashFinish, VesperSfx.Hit, VesperSfx.SmashHit })
-            Check(heard.Contains(clip),"four-hit combo sound "+clip);
+        Check(Heard(FighterSfx.Slash1, FighterSfx.Slash2, FighterSfx.SlashFinish, FighterSfx.Hit, FighterSfx.SmashHit),"four-hit combo sounds");
         heard.Clear();
         Run(Match(8),20,ArenaSimulation.Dash,40);
-        Check(heard.SetEquals(new[] { VesperSfx.Dash }),"dash sound only");
+        Check(heard.SetEquals(new[] { kit.Clip(FighterSfx.Dash) }),"dash sound only");
         heard.Clear();
         var jump = Match(8);
         Frames(jump,1,ArenaSimulation.Jump);
         Frames(jump,8);
         Run(jump,6,ArenaSimulation.Jump,10);
-        Check(heard.Contains(VesperSfx.Roll),"double-jump roll sound");
+        Check(Heard(FighterSfx.Roll),"double-jump roll sound");
         heard.Clear();
         var eclipse = Match(3);
         eclipse.state.players[0].ultimate = true;
         Run(eclipse,240,ArenaSimulation.Ultimate,300);
-        foreach (string clip in new[] { VesperSfx.Throw, VesperSfx.Hit, VesperSfx.BarrageCut, VesperSfx.UltimateFinish })
-            Check(heard.Contains(clip),"Eclipse Break sound "+clip);
+        Check(Heard(kit.ultimateStart, FighterSfx.Hit, kit.ultimateCut, FighterSfx.UltimateFinish),"Eclipse Break sounds");
     }
     public static void RunChecks()
     {

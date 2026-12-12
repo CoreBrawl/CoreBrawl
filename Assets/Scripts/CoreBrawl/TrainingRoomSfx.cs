@@ -6,8 +6,8 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         const float SfxVolume = .5f;
-        readonly VesperSfx vesperSfx = new VesperSfx();
-        readonly List<VesperSfx.Cue> sfxCues = new List<VesperSfx.Cue>();
+        readonly FighterSfx fighterSfx = new FighterSfx();
+        readonly List<FighterSfx.Cue> sfxCues = new List<FighterSfx.Cue>();
         readonly Dictionary<string, AudioClip[]> sfxClips = new Dictionary<string, AudioClip[]>();
         AudioSource[] sfxVoices;
         int nextVoice;
@@ -18,8 +18,8 @@ namespace CoreBrawl
         bool PlayFighterSfx()
         {
             sfxCues.Clear();
-            bool hit = vesperSfx.Observe(Simulation.state, sfxCues);
-            foreach (var cue in sfxCues) PlaySfx(VesperSfx.Folder + cue.clip, cue.pitch, cue.volume);
+            bool hit = fighterSfx.Observe(Simulation.state, sfxCues);
+            foreach (var cue in sfxCues) PlaySfx(cue.clip, cue.pitch, cue.volume);
             PlayRingouts();
             return hit;
         }
@@ -44,7 +44,7 @@ namespace CoreBrawl
         static AudioClip[] LoadVariants(string clipName)
         {
             var found = new List<AudioClip>();
-            for (int take = 1; take <= VesperSfx.MaxVariants; take++)
+            for (int take = 1; take <= FighterSfx.MaxVariants; take++)
             {
                 var clip = Resources.Load<AudioClip>(clipName + (take == 1 ? "" : "_" + take));
                 if (clip == null) break;

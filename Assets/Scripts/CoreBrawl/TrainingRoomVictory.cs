@@ -52,7 +52,8 @@ namespace CoreBrawl
             {
                 startedClip = true;
                 victoryPlayer.Play();
-                if (victoryHero == "Vesper") PlaySfx(VesperSfx.Folder + VesperSfx.Draw, .95f);
+                var winnerKit = Simulation.state.winner >= 0 ? FighterSfx.KitFor(Simulation.state.players[Simulation.state.winner].job) : null;
+                if (winnerKit != null) PlaySfx(winnerKit.Clip(FighterSfx.Draw), .95f);
             }
             if (capturedArena != null && victoryAge >= tearAt + tearDuration) ReleaseTear();
         }
