@@ -7,6 +7,7 @@ namespace CoreBrawl
         public const int VesperJob = 4, MarkBladeStyle = 7, ShadeTrailStyle = 8;
         public const int MarkCastAction = 7, ShadeStepAction = 8, CrossSealAction = 9;
         public const float MarkDuration = 3f, SealContact = .28f, BasicReach = 1.7f;
+        public bool vesperFourHitPreview;
         const float StepReach = 7f;
 
         Fighter MarkedOpponent(int slot)
@@ -119,16 +120,19 @@ namespace CoreBrawl
             switch (p.action)
             {
                 case SlashAction:
-                    duration = p.comboStep == 1 ? .25f : .34f;
-                    if ((pressed & Attack) != 0 && p.comboStep == 1 && p.actionAge > .055f) p.comboQueued = true;
+                    int lastStep = vesperFourHitPreview ? 4 : 2;
+                    duration = p.comboStep < lastStep ? .25f : .34f;
+                    if ((pressed & Attack) != 0 && p.comboStep < lastStep &&
+                        (vesperFourHitPreview ? p.actionAge > dt : p.actionAge > .055f))
+                        p.comboQueued = true;
                     if (!p.actionHit && p.actionAge >= .1f)
                     {
                         p.actionHit = true;
-                        Melee(slot,BasicReach,p.comboStep == 1 ? 7 : 11,p.comboStep == 1 ? 3 : 5);
+                        Melee(slot,BasicReach,p.comboStep < lastStep ? 7 : 11,p.comboStep < lastStep ? 3 : 5);
                     }
                     if (p.actionAge >= duration && p.comboQueued)
                     {
-                        p.comboStep = 2;
+                        p.comboStep++;
                         p.comboQueued = p.actionHit = false;
                         p.actionAge = 0;
                         return;

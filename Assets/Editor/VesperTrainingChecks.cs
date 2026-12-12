@@ -46,6 +46,20 @@ public static class VesperTrainingChecks
         Frames(sim,28);
         Check(opponent.damage==18,"two taps link for 7 + 11 on one opponent");
 
+        var preview = Match(8);
+        preview.vesperFourHitPreview = true;
+        for (int step = 1; step <= 4; step++)
+        {
+            if (step == 1) Frames(preview,1,ArenaSimulation.Attack);
+            var attacker = preview.state.players[0];
+            Check(attacker.comboStep == step, "preview combo reaches step "+step);
+            Frames(preview,5);
+            Frames(preview,1,ArenaSimulation.Attack);
+            for (int i=0; i<25 && attacker.action==ArenaSimulation.SlashAction && attacker.comboStep==step; i++)
+                Frames(preview,1);
+        }
+        Check(preview.state.players[0].action != ArenaSimulation.SlashAction,"fourth hit ends the combo");
+
         sim = Match(3);
         var player = sim.state.players[0];
         opponent = sim.state.players[1];

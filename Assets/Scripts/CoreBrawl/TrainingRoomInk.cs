@@ -186,6 +186,7 @@ namespace CoreBrawl
                         ArenaSimulation.TaekJob => "J 봉 2연격 · K 하단 쓸기 · I 내려찍기",
                         ArenaSimulation.RuanJob => "J 맨손 3연격 · K 받아치기 · I 진각 파동 (지상)",
                         ArenaSimulation.OrinJob => "J 마력탄 · K 룬 함정 · W/S+K 룬 높이 · I 중력장",
+                        ArenaSimulation.VesperJob when HasVesperComboPreview => "J 4타 · K 표식/침투 · I 교차 봉인",
                         ArenaSimulation.VesperJob => "J 2타 · K 표식/침투 · I 교차 봉인",
                         _ => "J 4타 · K 스매시 · W/S+K 상/하 · I 궁극기"
                     };

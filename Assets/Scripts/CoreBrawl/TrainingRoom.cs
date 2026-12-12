@@ -124,7 +124,7 @@ namespace CoreBrawl
         {
             ResetVictory();
             swordEchoes.Clear(); echoClock = 0;
-            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true };
+            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true, vesperFourHitPreview = HasVesperComboPreview };
             Simulation.state.map = InkArenaLayout.MapId;
             Simulation.state.players[0].job = SelectedJob < 0 ? 0 : SelectedJob;
             Simulation.StartMatch();

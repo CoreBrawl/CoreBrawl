@@ -4,6 +4,38 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
+        [SerializeField] Texture2D[] vesperComboPreview;
+        bool HasVesperComboPreview => vesperComboPreview != null && vesperComboPreview.Length == 4;
+
+        void Start()
+        {
+            if (!HasVesperComboPreview) return;
+            SelectedJob = ArenaSimulation.VesperJob;
+            BotEnabled = false;
+            EnterRoom();
+        }
+
+        void DrawVesperComboPreview(Fighter p, Vector2 pos)
+        {
+            var texture = vesperComboPreview[p.comboStep - 1];
+            float time = Mathf.InverseLerp(.045f, .23f, p.actionAge);
+            if (texture == null || time <= 0 || time >= 1) return;
+
+            float grow = Mathf.SmoothStep(.78f, 1f, Mathf.Clamp01(time * 3));
+            float width = (p.comboStep == 2 ? 110 : 138) * grow;
+            float height = (p.comboStep == 2 ? 134 : 115) * grow;
+            var rect = new Rect(pos.x + p.face * 44 - width / 2, pos.y - height / 2, width, height);
+            var uv = p.face > 0 ? new Rect(0, 0, 1, 1) : new Rect(1, 0, -1, 1);
+            Color previous = GUI.color;
+            float alpha = Mathf.Min(Mathf.Clamp01(time * 6), Mathf.Clamp01((1 - time) * 4));
+            GUI.color = new Color(1, 1, 1, alpha);
+            // Offset the underlying ink impressions by one canvas pixel to keep thin bristles legible.
+            GUI.DrawTextureWithTexCoords(new Rect(rect.x - 1, rect.y - 1, width, height), texture, uv);
+            GUI.DrawTextureWithTexCoords(new Rect(rect.x + 1, rect.y + 1, width, height), texture, uv);
+            GUI.DrawTextureWithTexCoords(rect, texture, uv);
+            GUI.color = previous;
+        }
+
         WarriorSprite vesperSprite;
         static readonly Color jade = new Color(.22f,.92f,.7f);
         public bool VesperReady => vesperSprite != null && vesperSprite.IsValid;
@@ -94,6 +126,8 @@ namespace CoreBrawl
                     JadeStroke(center+new Vector2(-x,y*.8f),center+new Vector2(x,-y*.8f),10,fade);
                 }
             }
+            else if (p.action == ArenaSimulation.SlashAction && HasVesperComboPreview)
+                DrawVesperComboPreview(p, pos);
             else if (p.action == ArenaSimulation.SlashAction && p.actionAge>=.055f && p.actionAge<.22f)
             {
                 float t=Mathf.InverseLerp(.055f,.22f,p.actionAge);
