@@ -122,36 +122,45 @@ namespace CoreBrawl
         void DrawVesperComboPreview(Fighter p, Vector2 pos)
         {
             int hit = p.comboStep - 1;
-            var sample = VesperSlash(hit,p.actionAge);
-            if (sample.alpha <= 0) return;
-            var texture = vesperComboPreview[hit];
-            // Keep the bristle edges dense without moving the strike during recovery.
-            var edge = sample;
-            edge.alpha *= .75f;
-            KainCombatArt.DrawSlash(texture,pos + Vector2.up,edge,p.face);
-            KainCombatArt.DrawSlash(texture,pos + Vector2.down,edge,p.face);
-            KainCombatArt.DrawSlash(texture,pos,sample,p.face);
-        }
-
-        static KainVfxTimeline.Sample VesperSlash(int hit,float age)
-        {
-            float elapsed = age - ArenaSimulation.KainContact(hit);
+            float elapsed = p.actionAge - ArenaSimulation.KainContact(hit);
             float duration = hit == 3 ? .20f : .145f;
-            if (elapsed < 0 || elapsed >= duration) return default;
+            float lead = Mathf.Min(.045f,ArenaSimulation.KainContact(hit));
+            if (elapsed <= -lead || elapsed >= duration) return;
 
-            // The dagger trails already contain the arc. Anchor them to the extended arm.
+            // Draw the leading edge through contact, then erase the trail from the wrist.
+            float swing = Mathf.SmoothStep(0,1,Mathf.InverseLerp(-lead,.035f,elapsed));
+            float release = Mathf.SmoothStep(0,1,Mathf.InverseLerp(duration-.085f,duration,elapsed));
+            float alpha = Mathf.Clamp01((elapsed+lead)/.025f) * (1-release);
+            float start = .30f*(1-swing) + .72f*release;
+            float end = Mathf.Lerp(.43f,1,swing);
             bool rising = hit == 1;
-            return new KainVfxTimeline.Sample
+            var uv = rising ? new Rect(0,start,1,end-start) : new Rect(start,0,end-start,1);
+            var size = hit switch
             {
-                offset = rising ? new Vector2(.95f,1.62f) : new Vector2(1.15f,1.32f),
-                size = hit switch
-                {
-                    1 => new Vector2(4.8f,5.25f),
-                    3 => new Vector2(6.8f,5.2f),
-                    _ => new Vector2(6.1f,4.3f)
-                },
-                alpha = 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(duration-.06f,duration,elapsed))
+                1 => new Vector2(230,252),
+                3 => new Vector2(326,250),
+                _ => new Vector2(293,206)
             };
+            // Rotate around the hand, not the center of the changing visible rectangle.
+            float angle = hit switch
+            {
+                0 => Mathf.Lerp(17,-9,swing),
+                1 => Mathf.Lerp(-26,12,swing),
+                2 => 0,
+                _ => Mathf.Lerp(14,-5,swing)
+            };
+            var grip = Vector2.Lerp(new Vector2(16,-19),new Vector2(hit==2 ? 55 : 37,-28),swing);
+            var offset = new Vector2(rising ? 8 : 20,rising ? -16 : 0);
+            offset.x += (uv.center.x-.5f)*size.x;
+            offset.y -= (uv.center.y-.5f)*size.y;
+            Vector2 center = grip + (Vector2)(Quaternion.Euler(0,0,-angle)*(Vector3)offset);
+            center.x *= p.face;
+            center += pos;
+            float width = size.x*uv.width, height = size.y*uv.height;
+            var texture = vesperComboPreview[hit];
+            KainCombatArt.Texture(texture,center+Vector2.up,width,height,p.face,angle*p.face,alpha*.75f,uv);
+            KainCombatArt.Texture(texture,center+Vector2.down,width,height,p.face,angle*p.face,alpha*.75f,uv);
+            KainCombatArt.Texture(texture,center,width,height,p.face,angle*p.face,alpha,uv);
         }
 
         WarriorSprite vesperSprite;
@@ -185,10 +194,12 @@ namespace CoreBrawl
             {
                 float elapsed = age - ArenaSimulation.KainContact(p.comboStep-1);
                 bool thrust = p.comboStep == 3;
-                if (elapsed < 0) frame = thrust ? 19 : 13;
-                else if (elapsed < (p.comboStep == 4 ? .14f : .085f))
-                    frame = p.comboStep switch { 1 => 15, 3 => 20, _ => 14 };
-                else frame = thrust ? 21 : 16;
+                if (elapsed < -.045f) frame = 12;
+                else if (elapsed < 0) frame = thrust ? 19 : 13;
+                else if (thrust) frame = elapsed < .085f ? 20 : 21;
+                else if (elapsed < .04f) frame = p.comboStep == 2 ? 15 : 14;
+                else if (elapsed < (p.comboStep == 4 ? .14f : .09f)) frame = p.comboStep == 2 ? 14 : 15;
+                else frame = 16;
             }
             vesperSprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,pose,age,tint,null,frame);
         }

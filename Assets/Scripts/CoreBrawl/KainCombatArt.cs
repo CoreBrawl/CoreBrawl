@@ -18,7 +18,7 @@ namespace CoreBrawl
                 return KainComboFxPreview.AttackFrame(ArenaSimulation.KainAttackIndex(p),p.actionAge);
             return -1;
         }
-        static void Texture(Texture2D texture,Vector2 center,float w,float h,int face,float angle,float alpha,Rect uv)
+        internal static void Texture(Texture2D texture,Vector2 center,float w,float h,int face,float angle,float alpha,Rect uv)
         {
             if(texture==null || alpha<=0) return;
             var matrix=GUI.matrix; var color=GUI.color;
@@ -82,7 +82,7 @@ namespace CoreBrawl
             DrawSlash(effects[index],InkArenaLayout.World(p.x,p.y),KainVfxTimeline.Slash(index,t),face,index==4);
         }
 
-        internal static void DrawSlash(Texture2D texture,Vector2 position,KainVfxTimeline.Sample sample,int face,bool reverse=false)
+        static void DrawSlash(Texture2D texture,Vector2 position,KainVfxTimeline.Sample sample,int face,bool reverse=false)
         {
             var offset=new Vector2(face*sample.offset.x,sample.offset.y);
             SpriteFx(texture,position,offset,sample.size.x,sample.size.y,reverse?-face:face,sample.angle*face,sample.alpha);
