@@ -6,6 +6,7 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         [SerializeField] Texture2D[] vesperComboPreview;
+        [SerializeField] Texture2D[] vesperSmashes;
         bool HasVesperComboPreview => vesperComboPreview != null && vesperComboPreview.Length == 4;
 
         void Start()
@@ -47,6 +48,9 @@ namespace CoreBrawl
             if (keys.digit2Key.wasPressedThisFrame) ReplayVesper(2);
             if (keys.digit3Key.wasPressedThisFrame) ReplayVesper(3);
             if (keys.digit4Key.wasPressedThisFrame) ReplayVesper(4);
+            if (keys.digit5Key.wasPressedThisFrame) ReplayVesper(5);
+            if (keys.digit6Key.wasPressedThisFrame) ReplayVesper(6);
+            if (keys.digit7Key.wasPressedThisFrame) ReplayVesper(7);
             if (!labReplay) return false;
             if (keys.jKey.wasPressedThisFrame) ReplayVesper(0);
             if (!paused)
@@ -75,8 +79,25 @@ namespace CoreBrawl
                 labPose.comboStep = labHit == 0 ? 1+KainComboFxPreview.ActiveHit(labTime) : labHit;
                 labPose.actionAge = labHit == 0 ? labTime-KainComboFxPreview.HitStart(labPose.comboStep-1) : labTime;
                 labPose.action = labTime < LabDuration ? ArenaSimulation.SlashAction : 0;
+                if (labHit >= 5 && labTime < LabDuration)
+                {
+                    labPose.action = labHit switch
+                    {
+                        5 => ArenaSimulation.RushAction,
+                        6 => ArenaSimulation.UpSmashAction,
+                        _ => ArenaSimulation.DownSmashAction
+                    };
+                    if (labHit == 5) origin.x += labPose.face * (KainComboFxPreview.SideSmashTravel(0,labTime)-1.33f)*InkArenaLayout.ScaleX;
+                    if (labHit == 6)
+                    {
+                        float flight = Mathf.Max(0,labTime-ArenaSimulation.KainContact(5));
+                        origin.y -= flight*(13-14*flight)*InkArenaLayout.ScaleY;
+                        labPose.vy = 13-28*flight;
+                    }
+                }
                 if (labShowFighter) DrawVesperFighter(labPose,origin,Color.white);
-                if (labPose.action != 0) DrawVesperComboPreview(labPose,origin);
+                if (labPose.action == ArenaSimulation.SlashAction) DrawVesperComboPreview(labPose,origin);
+                else if (labPose.action != 0) DrawVesperSmash(labPose,origin);
             }
             else
             {
@@ -89,7 +110,7 @@ namespace CoreBrawl
                     else DrawSwordImpact(pulse);
             }
             GUI.matrix = matrix;
-            GUILayout.BeginArea(new Rect(16,16,450,225),GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16,16,450,265),GUI.skin.box);
             GUILayout.Label("VESPER / COMBO FX LAB");
             GUILayout.Label(labReplay ? "1-4  Single hit     J  Full combo     Space  Pause" : "A/D  Move     W  Jump     S  Drop     J  Combo     R  Reset");
             GUILayout.BeginHorizontal();
@@ -100,6 +121,11 @@ namespace CoreBrawl
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             for (int i=1;i<=4;i++) if (GUILayout.Button("Hit "+i)) ReplayVesper(i);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("5  Side  [K]")) ReplayVesper(5);
+            if (GUILayout.Button("6  Up  [W+K]")) ReplayVesper(6);
+            if (GUILayout.Button("7  Down  [S+K]")) ReplayVesper(7);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             labLoop = GUILayout.Toggle(labLoop,"Auto loop");
@@ -117,6 +143,27 @@ namespace CoreBrawl
                 paused = true;
             }
             GUILayout.EndArea();
+        }
+
+        void DrawVesperSmash(Fighter p, Vector2 pos)
+        {
+            if (p.diving) return;
+            int index = ArenaSimulation.KainAttackIndex(p);
+            var fx = KainVfxTimeline.Slash(index,p.actionAge);
+            if (fx.alpha <= 0) return;
+            float t = Mathf.Clamp01((p.actionAge-ArenaSimulation.KainContact(index))/.08f);
+            if (index == 4)
+            {
+                fx.size.x *= Mathf.Lerp(.56f,1.1f,t);
+                fx.offset.x = .8f;
+            }
+            else
+            {
+                fx.size.y *= Mathf.Lerp(.48f,1.16f,t);
+                fx.offset.x = 0;
+                fx.offset.y = fx.size.y*.42f;
+            }
+            KainCombatArt.DrawSlash(vesperSmashes[index-4],pos,fx,p.face);
         }
 
         void DrawVesperComboPreview(Fighter p, Vector2 pos)
@@ -189,7 +236,13 @@ namespace CoreBrawl
                     age *= .42f;
                     break;
             }
-            int frame = -1;
+            int frame = p.action switch
+            {
+                ArenaSimulation.RushAction => age < .07f ? 18 : age < .15f ? 19 : age < .31f ? 20 : 21,
+                ArenaSimulation.UpSmashAction => age < .12f ? 18 : age < .27f ? 13 : p.vy < 0 ? 5 : 4,
+                ArenaSimulation.DownSmashAction => p.diving || age < .09f ? 5 : age < .24f ? 18 : 16,
+                _ => -1
+            };
             if (HasVesperComboPreview && p.action == ArenaSimulation.SlashAction)
             {
                 float elapsed = age - ArenaSimulation.KainContact(p.comboStep-1);
@@ -247,7 +300,10 @@ namespace CoreBrawl
         {
             if (p.stocks<=0 || p.respawning) return;
             var pos=World(p.x,p.y);
-            if (p.action == ArenaSimulation.CrossSealAction)
+            if (HasVesperComboPreview && (p.action == ArenaSimulation.RushAction ||
+                p.action == ArenaSimulation.UpSmashAction || p.action == ArenaSimulation.DownSmashAction))
+                DrawVesperSmash(p,pos);
+            else if (p.action == ArenaSimulation.CrossSealAction)
             {
                 var center=World(p.ultimateX,p.ultimateY);
                 float radius=p.ultimateConnected?2.6f:2.15f;

@@ -69,6 +69,23 @@ public static class VesperTrainingChecks
             Check(attacker.action != ArenaSimulation.SlashAction,"fourth hit ends the combo");
         }
 
+        foreach (int button in new[] { ArenaSimulation.Special, ArenaSimulation.UpSmash, ArenaSimulation.DownSmash })
+        {
+            var lab = Match(1);
+            lab.vesperFourHitPreview = true;
+            lab.state.map = ArenaSimulation.VesperLabMap;
+            var fighter = lab.state.players[0];
+            if (button == ArenaSimulation.DownSmash) { fighter.y = 3; fighter.grounded = false; }
+            Frames(lab,1,button);
+            Frames(lab,9);
+            if (button == ArenaSimulation.UpSmash) Check(fighter.vy>0,"rising recovery");
+            if (button == ArenaSimulation.DownSmash) Check(fighter.diving && lab.state.players[1].damage==0,"wait for landing");
+            Frames(lab,40);
+            if (button == ArenaSimulation.Special) Check(fighter.x>2.5f,"side dash");
+            float expected = button == ArenaSimulation.Special ? 22 : button == ArenaSimulation.UpSmash ? 20 : 24;
+            Check(lab.state.players[1].damage==expected,"one smash hit "+button);
+        }
+
         var kain = Match(8);
         kain.state.players[0].job = 0;
         var vesper = Match(8);

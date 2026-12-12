@@ -82,7 +82,7 @@ namespace CoreBrawl
             DrawSlash(effects[index],InkArenaLayout.World(p.x,p.y),KainVfxTimeline.Slash(index,t),face,index==4);
         }
 
-        static void DrawSlash(Texture2D texture,Vector2 position,KainVfxTimeline.Sample sample,int face,bool reverse=false)
+        internal static void DrawSlash(Texture2D texture,Vector2 position,KainVfxTimeline.Sample sample,int face,bool reverse=false)
         {
             var offset=new Vector2(face*sample.offset.x,sample.offset.y);
             SpriteFx(texture,position,offset,sample.size.x,sample.size.y,reverse?-face:face,sample.angle*face,sample.alpha);

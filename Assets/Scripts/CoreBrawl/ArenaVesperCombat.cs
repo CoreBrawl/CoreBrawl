@@ -72,6 +72,11 @@ namespace CoreBrawl
             }
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
+            if (vesperFourHitPreview && p.job == VesperJob && p.grounded)
+            {
+                if (p.action != UpSmashAction) p.recoveryUsed = false;
+                if (p.diving) { p.diving = false; p.actionAge = KainContact(6); }
+            }
             if (wasGrounded && !p.grounded && p.jumps == 0) p.jumps = 1;
         }
 
@@ -91,6 +96,14 @@ namespace CoreBrawl
             }
             if ((pressed & (Special | UpSmash | DownSmash)) != 0)
             {
+                if (vesperFourHitPreview)
+                {
+                    int action = (pressed & DownSmash) != 0 ? DownSmashAction :
+                        (pressed & UpSmash) != 0 ? UpSmashAction : RushAction;
+                    if (p.specialCD <= 0 && (action != UpSmashAction || !p.recoveryUsed))
+                        StartKain(p,action);
+                    return true;
+                }
                 if (marked != null && CanShadeStep(p,marked))
                 {
                     BeginWarrior(p,ShadeStepAction);
@@ -117,10 +130,16 @@ namespace CoreBrawl
         {
             var p = state.players[slot];
             var opponent = state.players[1-slot];
+            float old = p.actionAge;
             p.actionAge += dt;
             float duration;
             switch (p.action)
             {
+                case RushAction:
+                case UpSmashAction:
+                case DownSmashAction:
+                    AdvanceSmash(slot,p,old);
+                    return;
                 case SlashAction:
                     if (vesperFourHitPreview) { AdvanceKainCombo(slot,p); return; }
                     const int lastStep = 2;

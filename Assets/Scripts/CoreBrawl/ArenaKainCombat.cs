@@ -59,6 +59,27 @@ namespace CoreBrawl
             p.action = 0;
         }
 
+        void AdvanceSmash(int i,Fighter p,float old)
+        {
+            int index=KainAttackIndex(p); float contact=KainContact(index);
+            p.vx=0;
+            if(p.action==RushAction) p.x+=p.face*KainComboFxPreview.SideSmashTravel(old,p.actionAge);
+            if(p.action==UpSmashAction && old<contact && p.actionAge>=contact) { p.vy=13; p.grounded=false; }
+            if(p.action==DownSmashAction && p.diving && p.actionAge>=contact)
+            { p.actionAge=contact; p.vy=-18; }
+            if(!p.actionHit && !p.diving && p.actionAge>=contact)
+            {
+                p.actionHit=true;
+                if(p.action==DownSmashAction) Area(i,p.x,p.y,4.5f,24,12);
+                else if(p.action==UpSmashAction) Area(i,p.x+p.face*.5f,p.y+1.4f,2.4f,20,10);
+                else Melee(i,4.4f,22,11);
+            }
+            if(p.actionAge>=KainComboFxPreview.HitDuration(index))
+            {
+                p.comboWindow=0; p.action=0; p.actionAge=0; p.vx=0;
+            }
+        }
+
         void MoveKain(int i,Controls c,float dt)
         {
             var p=state.players[i];
@@ -100,26 +121,7 @@ namespace CoreBrawl
                 if(p.action==DodgeAction)
                 { p.vx=p.face*18; if(p.actionAge>=.16f) { p.action=0; p.vx*=.3f; } }
                 else if(p.action==SlashAction) AdvanceKainCombo(i,p);
-                else
-                {
-                    int index=KainAttackIndex(p); float contact=KainContact(index);
-                    p.vx=0;
-                    if(p.action==RushAction) p.x+=p.face*KainComboFxPreview.SideSmashTravel(old,p.actionAge);
-                    if(p.action==UpSmashAction && old<contact && p.actionAge>=contact) { p.vy=13; p.grounded=false; }
-                    if(p.action==DownSmashAction && p.diving && p.actionAge>=contact)
-                    { p.actionAge=contact; p.vy=-18; }
-                    if(!p.actionHit && !p.diving && p.actionAge>=contact)
-                    {
-                        p.actionHit=true;
-                        if(p.action==DownSmashAction) Area(i,p.x,p.y,4.5f,24,12);
-                        else if(p.action==UpSmashAction) Area(i,p.x+p.face*.5f,p.y+1.4f,2.4f,20,10);
-                        else Melee(i,4.4f,22,11);
-                    }
-                    if(p.actionAge>=KainComboFxPreview.HitDuration(index))
-                    {
-                        p.comboWindow=0; p.action=0; p.actionAge=0; p.vx=0;
-                    }
-                }
+                else AdvanceSmash(i,p,old);
             }
             if(remoteMotion && OwnerMotion.CanMove(p))
             {
