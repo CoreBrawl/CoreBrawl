@@ -366,7 +366,11 @@ namespace CoreBrawl
             };
             int stroke = (p.ultimateHits % 4) switch { 3 => 2, 0 => 3, _ => 0 };
             var texture = vesperComboPreview[stroke];
-            KainCombatArt.Texture(texture,center,310,214,p.face,angle*p.face,alpha,new Rect(0,0,1,1));
+            var normal = (Vector2)(Quaternion.Euler(0,0,-angle*p.face) * Vector3.up) * .85f;
+            var uv = new Rect(0,0,1,1);
+            KainCombatArt.Texture(texture,center-normal,310,214,p.face,angle*p.face,alpha*.55f,uv);
+            KainCombatArt.Texture(texture,center+normal,310,214,p.face,angle*p.face,alpha*.55f,uv);
+            KainCombatArt.Texture(texture,center,310,214,p.face,angle*p.face,alpha,uv);
         }
 
         void DrawVesperBlade(Shot shot)
