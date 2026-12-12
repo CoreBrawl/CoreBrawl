@@ -96,7 +96,7 @@ namespace CoreBrawl
                     p.ultimateHits = 0;
                     p.originX = p.x;
                     p.originY = p.y;
-                    p.invincible = 2.6f;
+                    p.invincible = FlightEnd + EclipseEnd;
                     p.vy = 0;
                     return true;
                 }
@@ -138,8 +138,10 @@ namespace CoreBrawl
         static bool CanShadeStep(Fighter p,Fighter target) =>
             Mathf.Abs(target.x-p.x) <= StepReach && Mathf.Abs(target.y-p.y) < 1.25f;
 
-        public const float EclipseThrow = .13f, EclipseBlink = .18f, EclipseFinish = 1.08f, EclipseEnd = 1.52f;
-        public const float EclipseFirstCut = .42f, EclipseCutInterval = .17f;
+        public const float EclipseThrow = .13f, EclipseBlink = .18f, EclipseFinish = 2.14f, EclipseEnd = EclipseFinish + .44f;
+        static readonly float[] eclipseCuts = { .42f, .68f, .92f, 1.14f, 1.34f, 1.52f, 1.68f, 1.82f };
+        public static float EclipseCutAge(Fighter caster) =>
+            caster.ultimateHits == 0 ? -1 : caster.actionAge - eclipseCuts[caster.ultimateHits-1];
         const float FlightEnd = EclipseThrow + .60f;
         public static float EclipseBladeX(Fighter p,float age) =>
             p.originX + p.face * (.65f + 13 * (Mathf.Clamp(age,EclipseThrow,FlightEnd)-EclipseThrow));
@@ -183,7 +185,7 @@ namespace CoreBrawl
             if (target.capturedBy == slot)
             {
                 // Complete the pull before the first cut, then keep the release point fixed.
-                float pull = Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,EclipseFirstCut,age));
+                float pull = Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,eclipseCuts[0],age));
                 target.x = p.ultimateX = Mathf.Lerp(target.originX,0,pull);
                 target.y = p.ultimateY = Mathf.Lerp(target.originY,.35f,pull);
                 if (age >= EclipseBlink)
@@ -195,10 +197,10 @@ namespace CoreBrawl
                     p.y = target.y;
                     if (blink) Flash(p.x,p.y,1,ShadeTrailStyle);
                 }
-                while (p.ultimateHits < 3 && age >= EclipseFirstCut + EclipseCutInterval*p.ultimateHits)
+                while (p.ultimateHits < eclipseCuts.Length && age >= eclipseCuts[p.ultimateHits])
                 {
                     p.ultimateHits++;
-                    target.damage += 6;
+                    target.damage += p.ultimateHits % 4 == 0 ? 3 : 2;
                     state.hitStop = .04f;
                     state.eventId++;
                 }

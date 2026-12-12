@@ -55,7 +55,16 @@ public static class VesperTrainingChecks
             Check(Mathf.Abs(victim.x)<.001f && victim.x==caster.ultimateX && victim.y==caster.ultimateY,
                 "victim and cuts centered on stage");
             Check(victim.action==0 && victim.capturedBy==0 && victim.damage>12,"locked during cuts");
-            for (int tick=0; tick<70 && victim.capturedBy==0; tick++) Frames(sim,1);
+            int hits = caster.ultimateHits;
+            for (int tick=0; tick<150 && victim.capturedBy==0; tick++)
+            {
+                Frames(sim,1);
+                if (caster.ultimateHits == hits) continue;
+                hits++;
+                Check(caster.ultimateHits==hits && victim.capturedBy==0 && victim.x==0 && caster.invincible>0,
+                    "each eclipse strike keeps the target centered and grabbed");
+            }
+            Check(hits==8 && caster.actionAge>=ArenaSimulation.EclipseFinish,"eight cuts before release");
             Check(Mathf.Abs(caster.ultimateX)<.001f,"finish stays centered after launch");
             Check(victim.capturedBy<0 && victim.damage==68 && victim.vx*facing>0 && victim.vy>0,"one directional launch");
             Frames(sim,36);

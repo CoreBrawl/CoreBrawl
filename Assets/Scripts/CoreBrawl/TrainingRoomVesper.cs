@@ -306,8 +306,9 @@ namespace CoreBrawl
             if (!p.ultimateConnected) return t < ArenaSimulation.EclipseThrow ? 12 : 20;
             if (t < ArenaSimulation.EclipseBlink) return 21;
             if (t >= ArenaSimulation.EclipseFinish) return t < ArenaSimulation.EclipseFinish+.2f ? 20 : 21;
-            if (t >= .9f || p.ultimateHits == 0) return 18;
-            return p.ultimateHits == 2 ? 15 : 14;
+            if (p.ultimateHits == 0 || t >= ArenaSimulation.EclipseFinish-.18f) return 18;
+            if (ArenaSimulation.EclipseCutAge(p) > .105f) return 16;
+            return (p.ultimateHits % 4) switch { 1 => 14, 2 => 15, 3 => 20, _ => 13 };
         }
 
         void DrawEclipseSeal(Fighter p)
@@ -315,7 +316,7 @@ namespace CoreBrawl
             float t = p.actionAge;
             if (t >= ArenaSimulation.EclipseFinish) return;
             var center = EclipseCenter(p.ultimateX,p.ultimateY);
-            float diameter = Mathf.SmoothStep(48,245,t/.32f) - 38*Mathf.InverseLerp(.88f,ArenaSimulation.EclipseFinish,t);
+            float diameter = Mathf.SmoothStep(48,245,t/.32f) - 38*Mathf.InverseLerp(ArenaSimulation.EclipseFinish-.2f,ArenaSimulation.EclipseFinish,t);
             KainCombatArt.Texture(eclipseSeal,center,diameter,diameter,1,-32*t,1,new Rect(0,0,1,1));
         }
 
@@ -354,10 +355,15 @@ namespace CoreBrawl
                 JadeStroke(EclipseCenter(p.originX,p.originY),center,3,fade);
             }
             if (p.ultimateHits == 0) return;
-            float sinceCut = t-ArenaSimulation.EclipseFirstCut-(p.ultimateHits-1)*ArenaSimulation.EclipseCutInterval;
+            float sinceCut = ArenaSimulation.EclipseCutAge(p);
             float alpha = 1-Mathf.InverseLerp(.055f,.15f,sinceCut);
-            float angle = p.ultimateHits == 1 ? 32 : p.ultimateHits == 2 ? -36 : 0;
-            var texture = vesperComboPreview[p.ultimateHits == 3 ? 3 : 0];
+            float angle = p.ultimateHits switch
+            {
+                1 => 32, 2 => -36, 3 => 6, 4 => -12,
+                5 => -42, 6 => 38, 7 => -8, _ => 0
+            };
+            int stroke = (p.ultimateHits % 4) switch { 3 => 2, 0 => 3, _ => 0 };
+            var texture = vesperComboPreview[stroke];
             KainCombatArt.Texture(texture,center,310,214,p.face,angle*p.face,alpha,new Rect(0,0,1,1));
         }
 
