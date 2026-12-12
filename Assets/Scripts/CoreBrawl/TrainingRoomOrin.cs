@@ -5,9 +5,11 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         WarriorSprite orinSprite;
+        Texture2D orinRoll, orinHurt;
         static readonly Color amethyst = new Color(.79f,.55f,1);
         static readonly Color amber = new Color(1,.79f,.43f);
-        public bool OrinReady => orinSprite != null && orinSprite.IsValid && battleHud != null && battleHud.OrinReady;
+        public bool OrinReady => orinSprite != null && orinSprite.IsValid && orinRoll != null && orinHurt != null
+            && battleHud != null && battleHud.OrinReady;
 
         string OrinPose(Fighter p)
         {
@@ -23,6 +25,7 @@ namespace CoreBrawl
 
         void DrawOrinFighter(Fighter p,Vector2 pos,Color tint)
         {
+            if (KainCombatArt.DrawSpecialPose(p,Simulation.state,pos,orinRoll,orinHurt,tint)) return;
             float elapsed = p.action == 0 ? Simulation.state.time : p.actionAge;
             if (p.action == ArenaSimulation.GravityWellAction) elapsed *= .55f;
             if (p.action == ArenaSimulation.DodgeAction) elapsed = .1f;

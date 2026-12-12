@@ -42,6 +42,20 @@ public static class OrinTrainingChecks
         Check(sprite.IsValid && sprite.FrameAt("Slash",.16f,false)==15,"Aseprite sheet and spark release pose");
         Check(new BattleHudArt().OrinReady,"Orin illustrated HUD and name load");
 
+        var roll=Resources.Load<Texture2D>("Orin/Sprite_OrinDoubleJump");
+        var hurt=Resources.Load<Texture2D>("Orin/Sprite_OrinUltimateHurt");
+        Check(roll!=null && roll.width==960 && roll.height==640,"six air jump frames");
+        Check(hurt!=null && hurt.width==1280 && hurt.height==320,"four capture frames");
+        var jump=Match(6);
+        var orin=jump.state.players[0];
+        Tick(jump,1,ArenaSimulation.Jump);
+        Check(orin.jumps==1 && orin.rollAge<0,"normal jump pose");
+        Tick(jump,2);
+        Tick(jump,1,ArenaSimulation.Jump);
+        Check(orin.jumps==2 && orin.rollAge==0,"air jump starts the roll");
+        Tick(jump,12);
+        Check(orin.rollAge<0 && !orin.grounded,"roll finishes in the air");
+
         var sim=Match(6);
         Tick(sim,1,ArenaSimulation.Attack);
         Tick(sim,6);

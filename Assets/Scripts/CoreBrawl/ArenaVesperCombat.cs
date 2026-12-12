@@ -12,6 +12,7 @@ namespace CoreBrawl
             var p = state.players[slot];
             bool remoteMotion = ownerMovement != null && ownerMovement[slot] && OwnerMotion.CanMove(p);
             bool orin = p.job == OrinJob;
+            bool hasRoll = orin || p.job == VesperJob;
             bool ruan = p.job == RuanJob;
             bool taek = p.job == TaekJob;
             int pressed = input.buttons & ~p.previous;
@@ -22,7 +23,7 @@ namespace CoreBrawl
             p.invincible -= dt;
             p.stun -= dt;
             p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
-            if (p.job == VesperJob && p.rollAge >= 0)
+            if (hasRoll && p.rollAge >= 0)
             {
                 p.rollAge += dt;
                 if (p.grounded || p.capturedBy >= 0 || p.stun > 0 || KainComboFxPreview.DoubleJumpFrame(p.rollAge) < 0)
@@ -58,7 +59,7 @@ namespace CoreBrawl
                 {
                     if ((pressed & Jump) != 0 && p.jumps < 2)
                     {
-                        if (p.job == VesperJob && !p.grounded) p.rollAge = 0;
+                        if (hasRoll && !p.grounded) p.rollAge = 0;
                         p.vy = 11.8f; p.jumps++; p.grounded = false;
                     }
                     else if ((input.buttons & Drop) != 0 && p.grounded && p.y-.65f > -1.9f)
@@ -68,7 +69,7 @@ namespace CoreBrawl
             if (p.shielding) p.vx = Mathf.MoveTowards(p.vx,0,dt*55);
             if (p.action != 0)
             {
-                if (p.job == VesperJob) p.rollAge = -1;
+                if (hasRoll) p.rollAge = -1;
                 if (orin) AdvanceOrin(slot,dt);
                 else if (ruan) AdvanceRuan(slot,pressed,dt);
                 else if (taek) AdvanceTaek(slot,pressed,dt);
@@ -82,9 +83,9 @@ namespace CoreBrawl
             }
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
+            if (hasRoll && p.grounded) p.rollAge = -1;
             if (p.job == VesperJob && p.grounded)
             {
-                p.rollAge = -1;
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
                 if (p.diving) { p.diving = false; p.actionAge = KainContact(6); }
             }
