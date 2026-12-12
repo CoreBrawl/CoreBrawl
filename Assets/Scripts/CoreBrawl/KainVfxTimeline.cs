@@ -99,7 +99,11 @@ namespace CoreBrawl
             var opening=origin+new Vector2(face*1.6f,1.6f);
             return connected?Vector2.Lerp(opening,anchor+Vector2.up*.8f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.65f,age))):opening;
         }
-        public static bool KeepsArenaDim(Fighter p) => p.job==0 && (p.ultimate || p.action==ArenaSimulation.UltimateAction);
+        public static bool CastingUltimate(Fighter p) =>
+            p.job==0 && p.action==ArenaSimulation.UltimateAction ||
+            p.job==ArenaSimulation.VesperJob && p.action==ArenaSimulation.CrossSealAction;
+        public static bool KeepsArenaDim(Fighter p) =>
+            CastingUltimate(p) || p.ultimate && (p.job==0 || p.job==ArenaSimulation.VesperJob);
         public static float FinishFlash(float age,bool connected) => connected && age>=2.4f && age<2.48f?.22f*(1-Mathf.InverseLerp(2.4f,2.48f,age)):0;
     }
 }

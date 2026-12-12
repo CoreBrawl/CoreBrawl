@@ -83,6 +83,7 @@ namespace CoreBrawl
             Instance = this;
             sprite = new WarriorSprite();
             dashTrail = Resources.Load<Texture2D>("TrainingInk/Sprite_DashTrail");
+            vesperArt = Resources.Load<VesperCombatArt>("Vesper/Art_VesperCombat");
             vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
             orinSprite = new WarriorSprite("Orin/Sprite_Orin");
             ruanSprite = new WarriorSprite("Ruan/Sprite_Ruan");
@@ -124,13 +125,13 @@ namespace CoreBrawl
         {
             ResetVictory();
             swordEchoes.Clear(); echoClock = 0;
-            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true, vesperFourHitPreview = HasVesperComboPreview };
-            Simulation.state.map = HasVesperComboPreview ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
+            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true };
+            Simulation.state.map = vesperLab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
             Simulation.state.players[0].job = SelectedJob < 0 ? 0 : SelectedJob;
             Simulation.StartMatch();
             var state = Simulation.state;
             state.notice = "GET READY";
-            if (HasVesperComboPreview)
+            if (vesperLab)
             {
                 state.phase = 2;
                 state.coreTimer = float.PositiveInfinity;
@@ -140,7 +141,7 @@ namespace CoreBrawl
                 var p = state.players[i];
                 p.x = i == 0 ? (SelectedJob == ArenaSimulation.OrinJob ? -4 : -2) : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
-            if (HasVesperComboPreview) state.players[0].x = -.6f;
+            if (vesperLab) state.players[0].x = -.6f;
             if (SelectedJob > 0) state.players[0].ultimate = true;
             ultimateDim=0;
             cameraZoom = cameraZoomTarget = 1;
@@ -167,12 +168,12 @@ namespace CoreBrawl
         void Update()
         {
             if(IsNetwork) ObserveNetwork(Time.deltaTime);
-            if (HasVesperComboPreview && InArena && Simulation.state.phase == 3) ResetTraining();
+            if (vesperLab && InArena && Simulation.state.phase == 3) ResetTraining();
             else if(InArena && Simulation.state.phase==3) UpdateVictory();
             var k = Keyboard.current;
             if (k == null || !Application.isFocused) return;
             if(IsNetwork && k.escapeKey.wasPressedThisFrame) { ConnectionManager.Instance.Leave(); return; }
-            if (HasVesperComboPreview && UpdateVesperLab(k)) return;
+            if (vesperLab && UpdateVesperLab(k)) return;
             if (!IsNetwork && k.escapeKey.wasPressedThisFrame) { if (InArena) ReturnToSelection(); else Close(); return; }
             if (!InArena)
             {
@@ -288,7 +289,7 @@ namespace CoreBrawl
             GUI.depth = -200;
             Box(0,0,Screen.width,Screen.height,ink);
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,Vector3.one*scale);
-            if (HasVesperComboPreview) DrawVesperLab();
+            if (vesperLab) DrawVesperLab();
             else { Box(0,0,1280,720,paper); DrawInkArena(); }
             GUI.matrix = matrix;
         }

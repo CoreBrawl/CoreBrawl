@@ -163,18 +163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d73bc5daabba0654dbc2fd9dffdb9434, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  eclipseDagger: {fileID: 2800000, guid: c93397aa76bb4965be03a5a03a80a500, type: 3}
-  eclipseSeal: {fileID: 2800000, guid: 7c1d440e0b95402da36f77f82ad219d3, type: 3}
-  eclipseBreak: {fileID: 2800000, guid: 3bb24c39f23a461d96fc8400d1d4c920, type: 3}
-  vesperSmashes:
-  - {fileID: 2800000, guid: 1a1b38f4464e42e8a63731cd476fcc5e, type: 3}
-  - {fileID: 2800000, guid: 24b20ffb74fd4c978590d36c3208d3fb, type: 3}
-  - {fileID: 2800000, guid: be9b2afd748140d1a1a1a8a6a9e6b2b3, type: 3}
-  vesperComboPreview:
-  - {fileID: 2800000, guid: 3ff1de68cc154b6aacfee540fc0917b7, type: 3}
-  - {fileID: 2800000, guid: 2474c5baeec6420eada5e1466c617b5a, type: 3}
-  - {fileID: 2800000, guid: a466f4b53e554877a0d97c4dd9a4c27f, type: 3}
-  - {fileID: 2800000, guid: 04ab1c81e58241ef849adb0173023cd2, type: 3}
+  vesperLab: 1
 --- !u!1 &768033697
 GameObject:
   m_ObjectHideFlags: 0

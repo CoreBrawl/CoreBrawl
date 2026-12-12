@@ -34,18 +34,20 @@ public static class VesperTrainingChecks
     }
     static void CheckEclipse()
     {
+        foreach (int map in new[] { InkArenaLayout.MapId,ArenaSimulation.VesperLabMap })
         foreach (int direction in new[] { -1, 1 })
         foreach (int facing in new[] { -1, 1 })
         {
             var sim = Match(3*direction);
-            sim.vesperFourHitPreview = true;
-            sim.state.map = ArenaSimulation.VesperLabMap;
+            sim.state.map = map;
             var caster = sim.state.players[0];
             var victim = sim.state.players[1];
             caster.face = direction;
             caster.ultimate = true;
             victim.face = facing;
+            Check(KainVfxTimeline.KeepsArenaDim(caster),"core dims stage");
             Frames(sim,1,ArenaSimulation.Ultimate);
+            Check(KainVfxTimeline.KeepsArenaDim(caster),"cast keeps stage dim after spending core");
             Frames(sim,10);
             Check(!caster.ultimate && victim.capturedBy<0 && caster.x==0,"blade must travel before capture");
             Frames(sim,26);
@@ -61,19 +63,21 @@ public static class VesperTrainingChecks
                 Frames(sim,1);
                 if (caster.ultimateHits == hits) continue;
                 hits++;
+                Check(sim.state.hitStop==(hits%4==0 ? .055f : .04f),"rush pause matches Kain");
                 Check(caster.ultimateHits==hits && victim.capturedBy==0 && victim.x==0 && caster.invincible>0,
                     "each eclipse strike keeps the target centered and grabbed");
             }
+            Check(sim.state.hitStop==.11f && KainVfxTimeline.KeepsArenaDim(caster),"finish pause and dim");
             Check(hits==8 && caster.actionAge>=ArenaSimulation.EclipseFinish,"eight cuts before release");
             Check(Mathf.Abs(caster.ultimateX)<.001f,"finish stays centered after launch");
             Check(victim.capturedBy<0 && victim.damage==68 && victim.vx*facing>0 && victim.vy>0,"one directional launch");
             Frames(sim,36);
+            Check(!KainVfxTimeline.KeepsArenaDim(caster),"restore light after recovery");
             Check(caster.action==0 && caster.invincible<=0 && victim.damage==68,"release and recovery");
         }
         foreach (bool guard in new[] { false,true })
         {
             var sim = Match(guard ? 2 : -3);
-            sim.vesperFourHitPreview = true;
             var caster = sim.state.players[0];
             var victim = sim.state.players[1];
             caster.ultimate = true;
@@ -93,20 +97,14 @@ public static class VesperTrainingChecks
         Check(new BattleHudArt().VesperReady,"Vesper HUD plate and printed name load");
         var art = new WarriorSprite("Vesper/Sprite_Vesper");
         Check(art.IsValid && art.FrameAt("Slash",.101f,false)==14,"Aseprite export and contact frame");
-        var sim = Match(1);
-        var opponent = sim.state.players[1];
-        Frames(sim,1,ArenaSimulation.Attack);
-        Frames(sim,6);
-        Frames(sim,1,ArenaSimulation.Attack);
-        Frames(sim,28);
-        Check(opponent.damage==18,"two taps link for 7 + 11 on one opponent");
-
+        var effects = Resources.Load<VesperCombatArt>("Vesper/Art_VesperCombat");
+        Check(effects!=null && effects.IsReady,"shared combo, smash and Eclipse textures");
+        foreach (int map in new[] { InkArenaLayout.MapId,ArenaSimulation.VesperLabMap })
         foreach (float distance in new[] { 2.4f, 8f })
         {
             bool lands = distance < 3;
             var preview = Match(distance);
-            preview.vesperFourHitPreview = true;
-            preview.state.map = ArenaSimulation.VesperLabMap;
+            preview.state.map = map;
             var attacker = preview.state.players[0];
             var victim = preview.state.players[1];
             Frames(preview,1,ArenaSimulation.Attack);
@@ -124,11 +122,11 @@ public static class VesperTrainingChecks
             Check(attacker.action != ArenaSimulation.SlashAction,"fourth hit ends the combo");
         }
 
+        foreach (int map in new[] { InkArenaLayout.MapId,ArenaSimulation.VesperLabMap })
         foreach (int button in new[] { ArenaSimulation.Special, ArenaSimulation.UpSmash, ArenaSimulation.DownSmash })
         {
             var lab = Match(1);
-            lab.vesperFourHitPreview = true;
-            lab.state.map = ArenaSimulation.VesperLabMap;
+            lab.state.map = map;
             var fighter = lab.state.players[0];
             if (button == ArenaSimulation.DownSmash) { fighter.y = 3; fighter.grounded = false; }
             Frames(lab,1,button);
@@ -144,7 +142,6 @@ public static class VesperTrainingChecks
         var kain = Match(8);
         kain.state.players[0].job = 0;
         var vesper = Match(8);
-        vesper.vesperFourHitPreview = true;
         // Early triple-buffer, held button, late continuation inside grace, then restart after expiry.
         for (int tick=0; tick<170; tick++)
         {
@@ -159,52 +156,31 @@ public static class VesperTrainingChecks
                 "Kain and Vesper combo state on tick "+tick);
         }
 
-        sim = Match(3);
-        var player = sim.state.players[0];
-        opponent = sim.state.players[1];
-        Frames(sim,1,ArenaSimulation.Special);
-        Frames(sim,21);
-        Check(opponent.vesperMark>0 && opponent.damage==5,"a landed dagger marks its victim");
-        Frames(sim,1,ArenaSimulation.Special);
-        Frames(sim,9);
-        Check(player.x>opponent.x && player.face==-1 && opponent.vesperMark==0 && opponent.damage==19,
-            "recast crosses behind, faces back, consumes the mark and hits once");
-
-        sim = Match(4);
-        player = sim.state.players[0];
-        opponent = sim.state.players[1];
-        player.ultimate = true;
-        opponent.vesperMark = 2;
-        Frames(sim,1,ArenaSimulation.Ultimate);
-        Frames(sim,8);
-        Check(!player.ultimate && opponent.vesperMark==0 && opponent.damage==0,"seal telegraphs before the strike");
-        Frames(sim,18);
-        Check(opponent.damage==40,"marked target takes the empowered seal once");
-
-        sim = Match(4);
-        player = sim.state.players[0];
-        opponent = sim.state.players[1];
-        player.ultimate=true;
-        opponent.vesperMark=2;
-        Frames(sim,1,ArenaSimulation.Ultimate);
-        opponent.x=8;
-        Frames(sim,35);
-        Check(opponent.damage==0,"enemy can dodge the fixed seal");
-
-        sim=Match(3);
-        opponent=sim.state.players[1];
-        Frames(sim,1,ArenaSimulation.Special,ArenaSimulation.Shield);
-        Frames(sim,30,0,ArenaSimulation.Shield);
-        Check(opponent.damage==0 && opponent.vesperMark==0,"shield blocks marking");
-
-        sim=Match(8);
-        player=sim.state.players[0];
-        opponent=sim.state.players[1];
-        opponent.vesperMark=.1f;
-        player.specialCD=3;
-        Frames(sim,1,ArenaSimulation.Special);
-        Frames(sim,8);
-        Check(opponent.vesperMark==0 && player.x==0,"distant mark cannot be used to teleport, and expires");
+        // A non-host caster must capture just the first eligible opponent on the blade path.
+        var arena = Match(3);
+        arena.StartMatch(4);
+        arena.state.phase = 2;
+        var players = arena.state.players;
+        for (int slot=0;slot<4;slot++)
+        {
+            var fighter = players[slot];
+            fighter.x = 5-slot;
+            fighter.y = -1.35f;
+            fighter.invincible = 0;
+            fighter.grounded = true;
+        }
+        players[3].job = ArenaSimulation.VesperJob;
+        players[3].face = 1;
+        players[3].ultimate = true;
+        players[2].stocks = 0;
+        var input = new Controls[4];
+        input[3] = new Controls(0,ArenaSimulation.Ultimate);
+        arena.Tick(Dt,input);
+        input[3] = default;
+        for (int i=0;i<68;i++) arena.Tick(Dt,input);
+        Check(players[1].capturedBy==3 && players[3].ultimateTarget==1 && players[0].damage==0,"four-player blade target");
+        for (int i=0;i<150;i++) arena.Tick(Dt,input);
+        Check(players[1].capturedBy<0 && players[1].damage==68 && players[0].damage==0,"only captured fighter launched");
         Debug.Log("Core Brawl: Vesper combat and art checks passed.");
     }
 

@@ -5,14 +5,12 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
-        [SerializeField] Texture2D[] vesperComboPreview;
-        [SerializeField] Texture2D[] vesperSmashes;
-        [SerializeField] Texture2D eclipseDagger, eclipseSeal, eclipseBreak;
-        bool HasVesperComboPreview => vesperComboPreview != null && vesperComboPreview.Length == 4;
+        [SerializeField] bool vesperLab;
+        VesperCombatArt vesperArt;
 
         void Start()
         {
-            if (!HasVesperComboPreview) return;
+            if (!vesperLab) return;
             SelectedJob = ArenaSimulation.VesperJob;
             BotEnabled = false;
             EnterRoom();
@@ -94,6 +92,7 @@ namespace CoreBrawl
                 var left = World(platform.x-platform.w*.5f,platform.y);
                 Box(left.x,left.y,platform.w*InkArenaLayout.ScaleX,2,new Color(.7f,.35f,.15f));
             }
+            if (casting) Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             if (labReplay)
             {
                 labPose.comboStep = labHit == 0 ? 1+KainComboFxPreview.ActiveHit(labTime) : labHit;
@@ -116,7 +115,7 @@ namespace CoreBrawl
                     }
                 }
                 if (labShowFighter) DrawVesperFighter(labPose,origin,Color.white);
-                if (labPose.action == ArenaSimulation.SlashAction) DrawVesperComboPreview(labPose,origin);
+                if (labPose.action == ArenaSimulation.SlashAction) DrawVesperCombo(labPose,origin);
                 else if (labPose.action != 0) DrawVesperSmash(labPose,origin);
             }
             else
@@ -126,17 +125,12 @@ namespace CoreBrawl
                 DrawInkFighter(1);
                 if (labShowFighter) DrawInkFighter(0);
                 DrawVesperEffects(player);
-                foreach (var shot in Simulation.state.shots) DrawVesperBlade(shot);
                 foreach (var pulse in Simulation.state.pulses)
                     if (pulse.style == ArenaSimulation.ShadeTrailStyle) DrawShadeBurst(pulse);
                     else DrawSwordImpact(pulse);
             }
             GUI.matrix = matrix;
-            if (sealedTarget)
-            {
-                float finish = player.actionAge - ArenaSimulation.EclipseFinish;
-                if (finish >= 0 && finish < .065f) Box(0,0,1280,720,Fade(bladeLight,.27f*(1-finish/.065f)));
-            }
+            if (sealedTarget) DrawEclipseFlash(player);
             GUILayout.BeginArea(new Rect(16,16,450,290),GUI.skin.box);
             GUILayout.Label("VESPER / COMBO FX LAB");
             GUILayout.Label(casting ? "ECLIPSE BREAK" : player.ultimate ? "I  Eclipse Break   /   READY" : "O  Refill ultimate     R  Reset");
@@ -191,10 +185,10 @@ namespace CoreBrawl
                 fx.offset.x = 0;
                 fx.offset.y = fx.size.y*.42f;
             }
-            KainCombatArt.DrawSlash(vesperSmashes[index-4],pos,fx,p.face,flipY: p.action == ArenaSimulation.UpSmashAction);
+            KainCombatArt.DrawSlash(vesperArt.smashes[index-4],pos,fx,p.face,flipY: p.action == ArenaSimulation.UpSmashAction);
         }
 
-        void DrawVesperComboPreview(Fighter p, Vector2 pos)
+        void DrawVesperCombo(Fighter p, Vector2 pos)
         {
             int hit = p.comboStep - 1;
             float elapsed = p.actionAge - ArenaSimulation.KainContact(hit);
@@ -232,7 +226,7 @@ namespace CoreBrawl
             center.x *= p.face;
             center += pos;
             float width = size.x*uv.width, height = size.y*uv.height;
-            var texture = vesperComboPreview[hit];
+            var texture = vesperArt.combo[hit];
             KainCombatArt.Texture(texture,center+Vector2.up,width,height,p.face,angle*p.face,alpha*.75f,uv);
             KainCombatArt.Texture(texture,center+Vector2.down,width,height,p.face,angle*p.face,alpha*.75f,uv);
             KainCombatArt.Texture(texture,center,width,height,p.face,angle*p.face,alpha,uv);
@@ -240,7 +234,7 @@ namespace CoreBrawl
 
         WarriorSprite vesperSprite;
         static readonly Color jade = new Color(.22f,.92f,.7f);
-        public bool VesperReady => vesperSprite != null && vesperSprite.IsValid;
+        public bool VesperReady => vesperSprite != null && vesperSprite.IsValid && vesperArt != null && vesperArt.IsReady;
         string FighterAnimation(Fighter p)
         {
             if (p.job == ArenaSimulation.OrinJob) return OrinPose(p);
@@ -253,26 +247,15 @@ namespace CoreBrawl
         {
             string pose = vesperSprite.Animation(p);
             float age = p.action == 0 ? Simulation.state.time : p.actionAge;
-            switch (p.action)
-            {
-                case ArenaSimulation.MarkCastAction:
-                case ArenaSimulation.ShadeStepAction:
-                    pose = "DashSlash";
-                    break;
-                case ArenaSimulation.CrossSealAction:
-                    pose = "Slash";
-                    age *= .42f;
-                    break;
-            }
             int frame = p.action switch
             {
-                ArenaSimulation.CrossSealAction when HasVesperComboPreview => EclipsePose(p),
+                ArenaSimulation.CrossSealAction => EclipsePose(p),
                 ArenaSimulation.RushAction => age < .07f ? 18 : age < .15f ? 19 : age < .31f ? 20 : 21,
                 ArenaSimulation.UpSmashAction => age < .12f ? 18 : age < .27f ? 13 : p.vy < 0 ? 5 : 4,
                 ArenaSimulation.DownSmashAction => p.diving || age < .09f ? 5 : age < .24f ? 18 : 16,
                 _ => -1
             };
-            if (HasVesperComboPreview && p.action == ArenaSimulation.SlashAction)
+            if (p.action == ArenaSimulation.SlashAction)
             {
                 float elapsed = age - ArenaSimulation.KainContact(p.comboStep-1);
                 bool thrust = p.comboStep == 3;
@@ -283,6 +266,15 @@ namespace CoreBrawl
                 else if (elapsed < (p.comboStep == 4 ? .14f : .09f)) frame = p.comboStep == 2 ? 14 : 15;
                 else frame = 16;
             }
+            if (p.capturedBy >= 0)
+            {
+                var owner = Simulation.state.players[p.capturedBy];
+                int hit = Mathf.Max(0,owner.ultimateHits-1);
+                var recoil = KainCombatArt.CaptureRecoil(owner,hit);
+                pos += new Vector2(recoil.x,-recoil.y)*(InkArenaLayout.FighterSize/3);
+                frame = 22 + hit%2;
+            }
+            if (p.ultimate) DrawUltimateOutline(p,pos,pose,age,frame);
             vesperSprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,pose,age,tint,null,frame);
         }
 
@@ -314,19 +306,25 @@ namespace CoreBrawl
             return (p.ultimateHits % 4) switch { 1 => 14, 2 => 15, 3 => 20, _ => 13 };
         }
 
+        void DrawEclipseFlash(Fighter p)
+        {
+            float finish = p.actionAge - ArenaSimulation.EclipseFinish;
+            if (finish >= 0 && finish < .065f) Box(0,0,1280,720,Fade(bladeLight,.27f*(1-finish/.065f)));
+        }
+
         void DrawEclipseSeal(Fighter p)
         {
             float t = p.actionAge;
             if (t >= ArenaSimulation.EclipseFinish) return;
             var center = EclipseCenter(p.ultimateX,p.ultimateY);
             float diameter = Mathf.SmoothStep(48,245,t/.32f) - 38*Mathf.InverseLerp(ArenaSimulation.EclipseFinish-.2f,ArenaSimulation.EclipseFinish,t);
-            KainCombatArt.Texture(eclipseSeal,center,diameter,diameter,1,-32*t,1,new Rect(0,0,1,1));
+            KainCombatArt.Texture(vesperArt.eclipseSeal,center,diameter,diameter,1,-32*t,1,new Rect(0,0,1,1));
         }
 
         void DrawEclipseDagger(Vector2 tip,int face,float width,float alpha)
         {
             var center = tip - Vector2.right*(face*width*.48f);
-            KainCombatArt.Texture(eclipseDagger,center,width,width/3,face,0,alpha,new Rect(0,0,1,1));
+            KainCombatArt.Texture(vesperArt.eclipseDagger,center,width,width/3,face,0,alpha,new Rect(0,0,1,1));
         }
 
         void DrawEclipseStrike(Fighter p)
@@ -348,7 +346,7 @@ namespace CoreBrawl
             {
                 float fade = 1-Mathf.InverseLerp(.13f,.37f,finish);
                 float width = Mathf.SmoothStep(420,540,finish/.12f);
-                KainCombatArt.Texture(eclipseBreak,center,width,width*.60f,p.face,0,fade,new Rect(0,0,1,1));
+                KainCombatArt.Texture(vesperArt.eclipseBreak,center,width,width*.60f,p.face,0,fade,new Rect(0,0,1,1));
                 return;
             }
             if (t < ArenaSimulation.EclipseBlink)
@@ -366,7 +364,7 @@ namespace CoreBrawl
                 5 => -42, 6 => 38, 7 => -8, _ => 0
             };
             int stroke = (p.ultimateHits % 4) switch { 3 => 2, 0 => 3, _ => 0 };
-            var texture = vesperComboPreview[stroke];
+            var texture = vesperArt.combo[stroke];
             var normal = (Vector2)(Quaternion.Euler(0,0,-angle*p.face) * Vector3.up) * .85f;
             var uv = new Rect(0,0,1,1);
             KainCombatArt.Texture(texture,center-normal,310,214,p.face,angle*p.face,alpha*.55f,uv);
@@ -374,70 +372,14 @@ namespace CoreBrawl
             KainCombatArt.Texture(texture,center,310,214,p.face,angle*p.face,alpha,uv);
         }
 
-        void DrawVesperBlade(Shot shot)
-        {
-            var pos=World(shot.x,shot.y);
-            int face=shot.vx>0?1:-1;
-            JadeStroke(pos-new Vector2(face*38,0),pos+new Vector2(face*14,0),3,.85f);
-            JadeStroke(pos+new Vector2(-face*7,-7),pos+new Vector2(face*14,0),4,1);
-            JadeStroke(pos+new Vector2(-face*7,7),pos+new Vector2(face*14,0),4,1);
-        }
-
-        void DrawVesperMark(Fighter p,Vector2 pos)
-        {
-            if (p.vesperMark<=0) return;
-            var anchor=pos+new Vector2(2,-94);
-            float fade=Mathf.Clamp01(p.vesperMark*4);
-            for (int i=0;i<4;i++)
-            {
-                float a=i*Mathf.PI/2, b=(i+1)*Mathf.PI/2;
-                JadeStroke(anchor+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*12,
-                    anchor+new Vector2(Mathf.Cos(b),Mathf.Sin(b))*12,2,fade);
-            }
-        }
-
         void DrawVesperEffects(Fighter p)
         {
             if (p.stocks<=0 || p.respawning) return;
             var pos=World(p.x,p.y);
-            if (HasVesperComboPreview && (p.action == ArenaSimulation.RushAction ||
-                p.action == ArenaSimulation.UpSmashAction || p.action == ArenaSimulation.DownSmashAction))
-                DrawVesperSmash(p,pos);
-            else if (p.action == ArenaSimulation.CrossSealAction && HasVesperComboPreview)
-                DrawEclipseStrike(p);
-            else if (p.action == ArenaSimulation.CrossSealAction)
-            {
-                var center=World(p.ultimateX,p.ultimateY);
-                float radius=p.ultimateConnected?2.6f:2.15f;
-                float x=radius*InkArenaLayout.ScaleX, y=radius*InkArenaLayout.ScaleY;
-                float progress=Mathf.Clamp01(p.actionAge/ArenaSimulation.SealContact);
-                if (p.actionAge < ArenaSimulation.SealContact)
-                {
-                    JadeLoop(center,x,y,.45f+.4f*progress);
-                    JadeLoop(center,x*(1-.4f*progress),y*(1-.4f*progress),.3f);
-                }
-                else
-                {
-                    float fade=1-Mathf.InverseLerp(ArenaSimulation.SealContact,.56f,p.actionAge);
-                    JadeStroke(center+new Vector2(-x,-y*.8f),center+new Vector2(x,y*.8f),10,fade);
-                    JadeStroke(center+new Vector2(-x,y*.8f),center+new Vector2(x,-y*.8f),10,fade);
-                }
-            }
-            else if (p.action == ArenaSimulation.SlashAction && HasVesperComboPreview)
-                DrawVesperComboPreview(p, pos);
-            else if (p.action == ArenaSimulation.SlashAction && p.actionAge>=.055f && p.actionAge<.22f)
-            {
-                float t=Mathf.InverseLerp(.055f,.22f,p.actionAge);
-                float reverse=p.comboStep==2?-1:1, reach=ArenaSimulation.BasicReach*InkArenaLayout.ScaleX;
-                for (int i=0;i<18;i++)
-                {
-                    float a=reverse*(t*1.75f-1.6f+i*.10f);
-                    float b=a+reverse*.10f;
-                    var from=pos+new Vector2(p.face*(12+Mathf.Cos(a)*reach*.8f),Mathf.Sin(a)*43);
-                    var to=pos+new Vector2(p.face*(12+Mathf.Cos(b)*reach*.8f),Mathf.Sin(b)*43);
-                    JadeStroke(from,to,5*Mathf.Sin(Mathf.PI*(i+.5f)/18),Mathf.Sin(t*Mathf.PI));
-                }
-            }
+            if (p.action == ArenaSimulation.RushAction || p.action == ArenaSimulation.UpSmashAction ||
+                p.action == ArenaSimulation.DownSmashAction) DrawVesperSmash(p,pos);
+            else if (p.action == ArenaSimulation.CrossSealAction) DrawEclipseStrike(p);
+            else if (p.action == ArenaSimulation.SlashAction) DrawVesperCombo(p,pos);
         }
 
         void DrawShadeBurst(Pulse pulse)
@@ -453,17 +395,16 @@ namespace CoreBrawl
             }
         }
 
-        void DrawVesperHud(float x,Fighter p,Fighter target)
+        void DrawVesperHud(float x,Fighter p)
         {
-            if (!battleHud.VesperReady) return;
+            DrawUltimatePanel(x,p,false);
             battleHud.VesperFighter(x,p);
-            string bladeState = target.vesperMark > 0
-                ? "K  표식 " + target.vesperMark.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture) + "초"
-                : p.specialCD > 0
-                    ? "K  " + p.specialCD.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture) + "초"
-                    : "K  투척 준비";
-            Text(bladeState,x+284,591,106,13,target.vesperMark>0 || p.specialCD<=0 ? jade : paper,true);
-            Text(p.ultimate ? "I  궁극기 준비" : "I  코어 필요",x+284,614,104,13,p.ultimate ? jade : paper,true);
+            if (IsNetwork) return;
+            string smash = p.specialCD > 0 ? $"K  {p.specialCD:0.0}초" : "K  스매시 준비";
+            Text(smash,x+284,591,106,13,p.specialCD<=0 ? jade : paper,true);
+            bool casting = p.action == ArenaSimulation.CrossSealAction;
+            Text(casting ? "ECLIPSE BREAK" : p.ultimate ? "I  궁극기 준비" : "I  코어 필요",
+                x+284,614,120,13,p.ultimate || casting ? jade : paper,true);
         }
     }
 }

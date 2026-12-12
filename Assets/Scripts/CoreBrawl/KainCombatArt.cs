@@ -37,6 +37,11 @@ namespace CoreBrawl
             var center=position+new Vector2(offset.x*scale,33.8f-offset.y*scale);
             Texture(texture,center,width*scale,height*scale,face,angle,alpha,flipY ? new Rect(0,1,1,-1) : new Rect(0,0,1,1));
         }
+        internal static Vector2 CaptureRecoil(Fighter owner,int hit) =>
+            owner.action == ArenaSimulation.CrossSealAction
+                ? new Vector2(owner.face*.3f,hit%2==0 ? .22f : -.12f) * KainUltimatePreview.RushAlpha(ArenaSimulation.EclipseCutAge(owner))
+                : KainVfxTimeline.RushRecoil(owner.actionAge,owner.ultimateHits,owner.face);
+
         public bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos)
         {
             float size=InkArenaLayout.FighterSize;
@@ -44,9 +49,7 @@ namespace CoreBrawl
             if(p.capturedBy>=0)
             {
                 var owner=state.players[p.capturedBy]; int hit=Mathf.Max(0,owner.ultimateHits-1);
-                var recoil = owner.action == ArenaSimulation.CrossSealAction
-                    ? new Vector2(owner.face*.3f,hit%2==0 ? .22f : -.12f) * KainUltimatePreview.RushAlpha(ArenaSimulation.EclipseCutAge(owner))
-                    : KainVfxTimeline.RushRecoil(owner.actionAge,owner.ultimateHits,owner.face);
+                var recoil = CaptureRecoil(owner,hit);
                 center+=new Vector2(recoil.x,-recoil.y)*(size/3f);
                 Texture(hurt,center,size,size,-owner.face,0,1,new Rect(hit%4*.25f,0,.25f,1));
                 return true;
