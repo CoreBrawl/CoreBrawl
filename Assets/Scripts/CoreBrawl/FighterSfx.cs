@@ -1,9 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CoreBrawl
 {
     // Turns fighters' synced state into sound cues, so every LAN client hears the same moves.
-    // Sword kits use random takes. The other kits have a distinct sound for each combo step.
+    // Sword kits retain their random takes underneath fixed, animation-timed layers.
     public sealed class FighterSfx
     {
         public const int MaxVariants = 4;
@@ -11,6 +12,8 @@ namespace CoreBrawl
         public const string Dash = "Dash", Roll = "Roll", UltimateFinish = "UltimateFinish", Draw = "Draw";
         public const string SmashSide = "SmashSide", SmashUp = "SmashUp", SmashDown = "SmashDown";
         public const string Grab = "UltimateGrab", Spirit = "UltimateSpirit", Rise = "UltimateRise";
+        const string Slash3 = "Slash3", Motion = "UltimateMotion", Accent = "UltimateAccent";
+        static readonly string[] swordLayers = { Slash3, SmashSide, SmashUp, SmashDown, Grab, Motion, Accent, Rise };
         static readonly string[] swings = { "Combo1", "Combo2", "Combo3", "Combo4" };
         static readonly string[] hits = { Hit, "Hit_2", "Hit_3", "Hit_4" };
         static readonly string[] cuts = { "UltimateCut", "UltimateCut_2", "UltimateCut_3", "UltimateCut_4" };
@@ -39,15 +42,16 @@ namespace CoreBrawl
             public string[] Clips => Sequenced
                 ? new[] { Draw, Dash, Roll, swings[0], swings[1], swings[2], swings[3], hits[0], hits[1], hits[2], hits[3],
                     SmashSide, SmashUp, SmashDown, SmashHit, ultimateStart, Grab, Spirit, cuts[0], cuts[1], cuts[2], cuts[3], Rise, UltimateFinish }
-                : new[] { Slash1, Slash2, SlashFinish, Hit, SmashHit, Dash, Roll, ultimateStart, ultimateCut, UltimateFinish, Draw };
+                : new[] { Slash1, Slash2, SlashFinish, Hit, SmashHit, Dash, Roll, ultimateStart, ultimateCut, UltimateFinish, Draw }
+                    .Concat(swordLayers).ToArray();
         }
 
         // Kain's ultimate releases its target at 2.4 s; Vesper's Eclipse Break finishes at EclipseFinish.
         // Kain's basic combo stays as weighty as his smashes: full-volume swings and no rising pitch.
         public static readonly Kit Kain = new Kit(0, ArenaSimulation.UltimateAction, "KainCombat/Audio/", "Kain", "UltimateStart", "UltimateCut", 2.4f,
-            1, 0);
+            1, 0, riseAt: 2.15f);
         public static readonly Kit Vesper = new Kit(ArenaSimulation.VesperJob, ArenaSimulation.CrossSealAction, "Vesper/Audio/", "Vesper",
-            "Throw", "BarrageCut", ArenaSimulation.EclipseFinish);
+            "Throw", "BarrageCut", ArenaSimulation.EclipseFinish, riseAt: 1.99f);
         public static readonly Kit Orin = new Kit(ArenaSimulation.OrinJob, ArenaSimulation.GravityWellAction, "Orin/Audio/", "Orin",
             "UltimateStart", cuts[0], ArenaSimulation.OrinWellFinish, comboAction: ArenaSimulation.ArcSparkAction, riseAt: 2.05f);
         public static readonly Kit Ruan = new Kit(ArenaSimulation.RuanJob, ArenaSimulation.RuanStompAction, "Ruan/Audio/", "Ruan",
@@ -55,9 +59,12 @@ namespace CoreBrawl
         public static readonly Kit Taek = new Kit(ArenaSimulation.TaekJob, ArenaSimulation.TaekDragonAction, "Taek/Audio/", "Taek",
             "UltimateStart", cuts[0], ArenaSimulation.TaekDragonFinish, comboAction: ArenaSimulation.TaekThrustAction, riseAt: 1.92f);
         public static readonly Kit[] Kits = { Kain, Vesper, Orin, Ruan, Taek };
+        static readonly HashSet<string> swordLayerPaths = new HashSet<string>(
+            swordLayers.Select(Kain.Clip).Concat(swordLayers.Select(Vesper.Clip)));
 
         public static bool IsSequencedClip(string path)
         {
+            if (swordLayerPaths.Contains(path)) return true;
             foreach (var kit in Kits)
                 if (kit.Sequenced && path.StartsWith(kit.folder, System.StringComparison.Ordinal)) return true;
             return false;
@@ -115,6 +122,10 @@ namespace CoreBrawl
                     continue;
                 }
                 if (started) StartCue(kit, p, cues);
+                // Keep the original swing at takeoff. Only the added ground impact waits for landing.
+                if (p.action == ArenaSimulation.DownSmashAction && !p.diving && (started || was.diving))
+                    cues.Add(new Cue(kit.Clip(SmashDown), volume: kit == Kain ? .595f : .575f,
+                        offset: was.diving ? ArenaSimulation.KainContact(6) : 0));
 
                 bool melee = p.action == ArenaSimulation.SlashAction || p.action == ArenaSimulation.RushAction ||
                     p.action == ArenaSimulation.UpSmashAction || p.action == ArenaSimulation.DownSmashAction;
@@ -127,9 +138,30 @@ namespace CoreBrawl
                 }
 
                 if (p.action != kit.ultimateAction) continue;
-                if (p.ultimateConnected && !was.connected) { cues.Add(new Cue(kit.Clip(Hit), .82f)); hit = true; }
-                if (p.ultimateHits > was.ultimateHits) { cues.Add(new Cue(kit.Clip(kit.ultimateCut), .9f + .045f * p.ultimateHits, .9f)); hit = true; }
-                if (p.ultimateConnected && was.action == kit.ultimateAction && was.actionAge < kit.finishAt && p.actionAge >= kit.finishAt)
+                bool kain = kit == Kain;
+                if (p.ultimateConnected && !was.connected)
+                {
+                    cues.Add(new Cue(kit.Clip(Hit), .82f));
+                    cues.Add(new Cue(kit.Clip(Grab), volume: kain ? .47f : .535f));
+                    hit = true;
+                }
+                // Kain rises on his cast clock. Eclipse restarts its clock when the throw connects.
+                float motionAt = kain ? .2f : ArenaSimulation.EclipseBlink;
+                if (p.ultimateConnected && was.actionAge < motionAt && p.actionAge >= motionAt)
+                    cues.Add(new Cue(kit.Clip(Motion), volume: kain ? .49f : .605f));
+                if (p.ultimateHits > was.ultimateHits)
+                {
+                    int strike = p.ultimateHits;
+                    cues.Add(new Cue(kit.Clip(kit.ultimateCut), .9f + .045f * strike, .9f));
+                    if (p.ultimateConnected && (strike == 4 || strike == 8))
+                        cues.Add(new Cue(kit.Clip(Accent), strike == 8 ? .94f : 1,
+                            (kain ? .445f : .46f) * (strike == 8 ? 1.12f : 1)));
+                    hit = true;
+                }
+                if (!p.ultimateConnected || was.action != kit.ultimateAction) continue;
+                if (was.actionAge < kit.riseAt && p.actionAge >= kit.riseAt)
+                    cues.Add(new Cue(kit.Clip(Rise), volume: kain ? .5f : .535f));
+                if (was.actionAge < kit.finishAt && p.actionAge >= kit.finishAt)
                 { cues.Add(new Cue(kit.Clip(UltimateFinish))); hit = true; }
             }
             last = Capture(players, last);
@@ -215,9 +247,16 @@ namespace CoreBrawl
                 case ArenaSimulation.SlashAction:
                     cues.Add(p.comboStep == 4 ? new Cue(kit.Clip(SlashFinish)) :
                         new Cue(kit.Clip(p.comboStep == 2 ? Slash2 : Slash1), p.comboStep == 3 ? 1 + kit.hitRise * 1.6f : 1, kit.swingVolume));
+                    if (p.comboStep == 3) cues.Add(new Cue(kit.Clip(Slash3), volume: kit == Kain ? .47f : .514f));
                     break;
-                case ArenaSimulation.RushAction: cues.Add(new Cue(kit.Clip(SlashFinish), .86f)); break;
-                case ArenaSimulation.UpSmashAction: cues.Add(new Cue(kit.Clip(SlashFinish), 1.04f)); break;
+                case ArenaSimulation.RushAction:
+                    cues.Add(new Cue(kit.Clip(SlashFinish), .86f));
+                    cues.Add(new Cue(kit.Clip(SmashSide), volume: kit == Kain ? .51f : .59f));
+                    break;
+                case ArenaSimulation.UpSmashAction:
+                    cues.Add(new Cue(kit.Clip(SlashFinish), 1.04f));
+                    cues.Add(new Cue(kit.Clip(SmashUp), volume: .55f));
+                    break;
                 case ArenaSimulation.DownSmashAction: cues.Add(new Cue(kit.Clip(SlashFinish), .78f)); break;
                 case ArenaSimulation.DodgeAction: cues.Add(new Cue(kit.Clip(Dash), 1, .8f)); break;
             }

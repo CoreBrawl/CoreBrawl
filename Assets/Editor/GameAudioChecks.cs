@@ -67,6 +67,68 @@ public static class GameAudioChecks
         Check(Heard(kit.ultimateStart, FighterSfx.Hit, kit.ultimateCut, FighterSfx.UltimateFinish), "Kain ultimate sounds");
     }
 
+    static void CheckSwordLayers(FighterSfx.Kit kit)
+    {
+        string label = kit.prefix + " ";
+        string[] layers = { "Slash3", "SmashSide", "SmashUp", "SmashDown", "UltimateGrab", "UltimateMotion", "UltimateAccent", "UltimateRise" };
+        var keys = kit.Clips;
+        Check(keys.Distinct().Count() == 19 && keys.Length == 19 && layers.All(key => keys.Contains(key)), label + "layer kit");
+        foreach (string key in keys)
+            Check(Resources.Load<AudioClip>(kit.Clip(key)) != null && FighterSfx.IsSequencedClip(kit.Clip(key)) == layers.Contains(key),
+                label + "asset or variation policy " + key);
+
+        void Run(int button, string[] expected, bool airborne = false, float distance = 14)
+        {
+            var sim = Match(distance, kit.job);
+            var actor = sim.state.players[0];
+            actor.ultimate = button == ArenaSimulation.Ultimate;
+            if (airborne) { actor.grounded = false; actor.y = 2; }
+            var sounds = new FighterSfx();
+            sounds.Reset(sim.state);
+            var cues = new List<FighterSfx.Cue>();
+            int frames = actor.ultimate ? 255 : 100;
+            for (int i = 0; i < frames; i++)
+            {
+                int first = cues.Count;
+                bool diving = actor.diving;
+                bool tap = i == 0 || (button == ArenaSimulation.Attack && i < 8 && i % 2 == 0);
+                sim.Tick(1f / 60, new Controls(0, tap ? button : 0), default);
+                sounds.Observe(sim.state, cues);
+                if (first == cues.Count) continue;
+                var last = cues[cues.Count - 1];
+                if (last.clip == kit.Clip("UltimateAccent"))
+                {
+                    bool finalCut = actor.ultimateHits == 8;
+                    Check(cues.Count == first + 2 && actor.ultimateHits is 4 or 8 &&
+                        last.pitch == (finalCut ? .94f : 1), label + "accent timing or pitch");
+                }
+                if (last.clip == kit.Clip("UltimateMotion") || last.clip == kit.Clip("UltimateRise"))
+                {
+                    float motionAt = kit == FighterSfx.Kain ? .2f : ArenaSimulation.EclipseBlink;
+                    float start = last.clip == kit.Clip("UltimateRise") ? kit.riseAt : motionAt;
+                    Check(actor.ultimateConnected && actor.actionAge >= start && actor.actionAge < start + 1f / 60,
+                        label + "ultimate layer timing " + last.clip);
+                }
+                if (airborne && last.clip == kit.Clip("SmashDown"))
+                    Check(diving && !actor.diving && last.offset == ArenaSimulation.KainContact(6), label + "landing layer");
+                else if (button != ArenaSimulation.Ultimate && FighterSfx.IsSequencedClip(last.clip))
+                    Check(cues.Count == first + 2 && last.offset == 0, label + "swing layers out of sync");
+            }
+            Check(cues.Select(c => c.clip).SequenceEqual(expected.Select(kit.Clip)), label + "expected " + string.Join(", ", expected)
+                + " but heard " + string.Join(", ", cues.Select(c => c.clip)));
+        }
+
+        Run(ArenaSimulation.Attack, new[] { "Slash1", "Slash2", "Slash1", "Slash3", "SlashFinish" });
+        Run(ArenaSimulation.Special, new[] { "SlashFinish", "SmashSide" });
+        Run(ArenaSimulation.UpSmash, new[] { "SlashFinish", "SmashUp" });
+        Run(ArenaSimulation.DownSmash, new[] { "SlashFinish", "SmashDown" });
+        Run(ArenaSimulation.DownSmash, new[] { "SlashFinish", "SmashDown" }, airborne: true);
+        Run(ArenaSimulation.Ultimate, new[] { kit.ultimateStart });
+        string cut = kit.ultimateCut;
+        Run(ArenaSimulation.Ultimate, new[] { kit.ultimateStart, "Hit", "UltimateGrab", "UltimateMotion",
+            cut, cut, cut, cut, "UltimateAccent", cut, cut, cut, cut, "UltimateAccent", "UltimateRise", "UltimateFinish" }, distance: 2.4f);
+    }
+
     static void CheckLanSnapshots()
     {
         var sounds = new FighterSfx();
@@ -214,6 +276,8 @@ public static class GameAudioChecks
     public static void RunChecks()
     {
         CheckKainSfx();
+        CheckSwordLayers(FighterSfx.Kain);
+        CheckSwordLayers(FighterSfx.Vesper);
         CheckLanSnapshots();
         CheckCombatKit(FighterSfx.Orin);
         CheckCombatKit(FighterSfx.Ruan);

@@ -6,6 +6,8 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         const float SfxVolume = .5f;
+        // Four layered combos can overlap 20 voices. Reserve the remaining mixer slots for music and UI.
+        const int MaxSfxVoices = 24;
         readonly FighterSfx fighterSfx = new FighterSfx();
         readonly List<FighterSfx.Cue> sfxCues = new List<FighterSfx.Cue>();
         readonly Dictionary<string, AudioClip[]> sfxClips = new Dictionary<string, AudioClip[]>();
@@ -75,13 +77,19 @@ namespace CoreBrawl
                 sfxClips[clipName] = variants = LoadVariants(clipName, sequenced);
             if (variants.Length == 0) return;
             var clip = sequenced ? variants[0] : variants[Random.Range(0, variants.Length)];
-            // Only interrupt a playing voice when every slot is busy.
-            sfxVoices ??= new AudioSource[16];
+            // Reuse a finished voice before creating another. Only steal when every slot is busy.
+            sfxVoices ??= new AudioSource[MaxSfxVoices];
+            int free = -1;
             for (int i = 0; i < sfxVoices.Length; i++)
             {
                 int slot = (nextVoice + i) % sfxVoices.Length;
-                if (sfxVoices[slot] == null || !sfxVoices[slot].isPlaying) { nextVoice = slot; break; }
+                if (sfxVoices[slot] == null)
+                {
+                    if (free < 0) free = slot;
+                }
+                else if (!sfxVoices[slot].isPlaying) { free = slot; break; }
             }
+            if (free >= 0) nextVoice = free;
             if (sfxVoices[nextVoice] == null)
             {
                 sfxVoices[nextVoice] = gameObject.AddComponent<AudioSource>();
