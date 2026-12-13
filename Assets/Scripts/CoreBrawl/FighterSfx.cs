@@ -219,7 +219,8 @@ namespace CoreBrawl
             if (!was.connected || started)
             {
                 cues.Add(new Cue(kit.Clip(Grab), volume: orin ? .617f : .67f));
-                cues.Add(new Cue(kit.Clip(Spirit), volume: orin ? .203f : kit == Ruan ? .279f : .305f));
+                // The call starts on capture and fades back before the flurry in the clip itself.
+                cues.Add(new Cue(kit.Clip(Spirit), volume: orin ? .36f : kit == Ruan ? .60f : .66f));
                 hit = true;
             }
             for (int i = started ? 0 : was.ultimateHits; i < p.ultimateHits; i++)

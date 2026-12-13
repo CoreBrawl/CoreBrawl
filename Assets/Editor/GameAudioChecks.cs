@@ -198,6 +198,7 @@ public static class GameAudioChecks
             Check(Resources.Load<AudioClip>(kit.Clip(key)) != null, label + "missing " + key);
 
         bool orin = kit.job == ArenaSimulation.OrinJob;
+        string spiritClip = kit.Clip(FighterSfx.Spirit);
         var sounds = new FighterSfx();
         var cues = new List<FighterSfx.Cue>();
         ArenaSimulation sim = null;
@@ -213,10 +214,17 @@ public static class GameAudioChecks
             {
                 int count = cues.Count;
                 float damage = sim.state.players[1].damage;
+                bool connected = sim.state.players[0].ultimateConnected;
                 bool frozen = sim.state.hitStop > 0;
                 sim.Tick(1f / 60, new Controls(0, i == 0 ? button : 0), new Controls(0, block ? ArenaSimulation.Shield : 0));
                 bool hit = sounds.Observe(sim.state, cues);
                 if (frozen) Check(cues.Count == count, label + "repeated sound during hit stop");
+                if (!connected && sim.state.players[0].ultimateConnected)
+                {
+                    Check(cues.Count == count + 2 && cues[count].clip == kit.Clip(FighterSfx.Grab)
+                        && cues[count + 1].clip == spiritClip && cues[count + 1].offset == 0,
+                        label + "signature must start together with the grab");
+                }
                 if (sim.state.players[1].damage > damage)
                     Check(hit && cues.Count > count, label + "missing damage sound at " + sim.state.time);
             }
@@ -263,6 +271,8 @@ public static class GameAudioChecks
 
         Begin(14); sim.state.players[0].ultimate = true;
         Tick(110, ArenaSimulation.Ultimate); Expect("UltimateStart");
+        Begin(4); sim.state.players[0].ultimate = true;
+        Tick(110, ArenaSimulation.Ultimate, block: true); Expect("UltimateStart");
         Begin(4); sim.state.players[0].ultimate = true;
         Tick(255, ArenaSimulation.Ultimate);
         var sequence = new List<string> { "UltimateStart", "UltimateGrab", "UltimateSpirit" };
