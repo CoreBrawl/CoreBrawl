@@ -11,10 +11,11 @@ namespace CoreBrawl
         [Header("Four player slots")]
         public GameObject[] artwork, names, ready, waiting;
         public GameObject[] vesperArtwork, vesperNames;
+        public GameObject[] orinArtwork, orinNames;
         public Text[] captions;
         public GameObject[] hostBadges, youBadges;
         [Header("Selection and match start")]
-        public GameObject selected, vesperSelected;
+        public GameObject selected, vesperSelected, orinSelected;
         public Button startButton;
         public Sprite startEnabled, startDisabled;
         [Header("IP image lettering below crown")]
@@ -31,21 +32,25 @@ namespace CoreBrawl
             var lobby=LobbyManager.Instance;
             canvas.enabled=lobby!=null && lobby.IsSpawned && !lobby.MatchRunning.Value;
             inputGroup.interactable=inputGroup.blocksRaycasts=canvas.enabled;
-            if(!canvas.enabled) return;
+            if(!canvas.enabled) { preview=-1; return; }
             Refresh();
             var k=Keyboard.current;
             if(k==null || !Application.isFocused) return;
             if(k.escapeKey.wasPressedThisFrame) Back();
             if(k.digit1Key.wasPressedThisFrame) SelectKain();
             if(k.digit2Key.wasPressedThisFrame) SelectVesper();
+            if(k.digit3Key.wasPressedThisFrame) SelectOrin();
         }
         public void PreviewKain() => preview=LobbyRules.Kain;
         public void PreviewVesper() => preview=LobbyRules.Vesper;
+        public void PreviewOrin() => preview=LobbyRules.Orin;
         public void EndPreview() { if(preview==LobbyRules.Kain) preview=-1; }
         public void EndVesperPreview() { if(preview==LobbyRules.Vesper) preview=-1; }
+        public void EndOrinPreview() { if(preview==LobbyRules.Orin) preview=-1; }
         void OnDisable() => preview=-1;
         public void SelectKain() => SelectFighter(LobbyRules.Kain);
         public void SelectVesper() => SelectFighter(LobbyRules.Vesper);
+        public void SelectOrin() => SelectFighter(LobbyRules.Orin);
         void SelectFighter(int job)
         {
             var lobby=LobbyManager.Instance;
@@ -68,6 +73,7 @@ namespace CoreBrawl
                 int shown=confirmed ? job : mine ? preview : -1;
                 artwork[i].SetActive(shown==LobbyRules.Kain); names[i].SetActive(shown==LobbyRules.Kain);
                 vesperArtwork[i].SetActive(shown==LobbyRules.Vesper); vesperNames[i].SetActive(shown==LobbyRules.Vesper);
+                orinArtwork[i].SetActive(shown==LobbyRules.Orin); orinNames[i].SetActive(shown==LobbyRules.Orin);
                 ready[i].SetActive(confirmed); waiting[i].SetActive(!filled);
                 captions[i].text=!filled?"WAITING FOR CONNECTION":"";
                 hostBadges[i].SetActive(filled && i==0);
@@ -76,6 +82,7 @@ namespace CoreBrawl
             }
             selected.SetActive(confirmedJob==LobbyRules.Kain);
             vesperSelected.SetActive(confirmedJob==LobbyRules.Vesper);
+            orinSelected.SetActive(confirmedJob==LobbyRules.Orin);
             startButton.interactable=lobby.CanStart;
             startButton.image.sprite=startButton.interactable?startEnabled:startDisabled;
             if(Time.unscaledTime>=nextAddressRefresh)

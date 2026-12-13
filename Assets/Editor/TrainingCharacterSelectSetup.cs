@@ -214,6 +214,12 @@ public static class TrainingCharacterSelectSetup
         colors.disabledColor=Color.white; button.colors=colors;
         UnityEventTools.AddPersistentListener(button.onClick,action); return button;
     }
+    static void CheckNoStartingUltimate(TrainingRoom room)
+    {
+        if (room.Simulation.unlimitedOrinUltimate || room.Simulation.state.players.Any(p => p.ultimate))
+            throw new Exception($"Training job {room.SelectedJob} started with an ultimate.");
+    }
+
     [MenuItem("Core Brawl/Check Training Character Selection")]
     public static void RunChecks()
     {
@@ -319,6 +325,7 @@ public static class TrainingCharacterSelectSetup
             else page.StartTraining();
             if(!room.InArena || !room.BotEnabled || page.gameObject.activeSelf)
                 throw new Exception("Training/COM did not start with selection hidden.");
+            CheckNoStartingUltimate(room);
             var combat=room.Simulation.state;
             if(combat.phase!=1 || combat.countdown!=3) throw new Exception("Training must start with a three-second countdown.");
             float startX=combat.players[0].x, enemyX=combat.players[1].x;
@@ -352,6 +359,7 @@ public static class TrainingCharacterSelectSetup
             if(!room.InArena || room.Simulation.state.players[0].job!=ArenaSimulation.VesperJob
                 || room.Simulation.state.players[1].job!=0)
                 throw new Exception("Training did not start with Vesper versus Kain.");
+            CheckNoStartingUltimate(room);
             room.ReturnToSelection();
             if(room.SelectedJob!=ArenaSimulation.VesperJob || !page.startButton.interactable
                 || !page.vesperArtwork.activeSelf || !page.vesperPortraitSelected.activeSelf || !page.readyStamp.activeSelf)
@@ -367,6 +375,11 @@ public static class TrainingCharacterSelectSetup
             page.StartTraining();
             if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.OrinJob)
                 throw new Exception("Orin did not enter local training.");
+            CheckNoStartingUltimate(room);
+            // Model a player who earned the core before restarting training.
+            room.Simulation.state.players[0].ultimate = true;
+            room.ResetTraining();
+            CheckNoStartingUltimate(room);
             room.ReturnToSelection();
             page.SelectOrin();
             page.PreviewRuan();
@@ -384,6 +397,7 @@ public static class TrainingCharacterSelectSetup
             page.StartTraining();
             if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.RuanJob)
                 throw new Exception("Ruan did not enter local training.");
+            CheckNoStartingUltimate(room);
             room.ReturnToSelection();
             page.SelectRuan();
             page.PreviewTaek();
@@ -400,6 +414,7 @@ public static class TrainingCharacterSelectSetup
             page.StartTraining();
             if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.TaekJob)
                 throw new Exception("Taek did not enter local training.");
+            CheckNoStartingUltimate(room);
             UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
             if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))
                 throw new Exception("Closing training did not restore the mode screen and its buttons.");

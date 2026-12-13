@@ -148,17 +148,23 @@ namespace CoreBrawl
                 || (p.specialCD<=dt && ((input.buttons&(Special|DownSmash))!=0 || ((input.buttons&UpSmash)!=0 && !p.recoveryUsed)));
             if(p.action==0 && startsAttack) buttons&=~(Jump|Drop|Dash);
             var movement = new Controls(input.move,buttons);
-            if (p.job == VesperJob) MoveTrainingFighter(slot,movement,dt);
+            if (p.job == VesperJob || p.job == OrinJob) MoveTrainingFighter(slot,movement,dt);
             else MoveKain(slot,movement,dt);
         }
 
         static float RushHitStop(int hits) => hits%4==0 ? .055f : .04f;
 
-        void CaptureUltimate(int i,Fighter p,Fighter target)
+        static void BindUltimateTarget(int i,Fighter p,Fighter target)
         {
             target.capturedBy=i; target.action=0; target.diving=false; ClearCombo(target); target.queuedHits=0; target.shielding=false;
             target.originX=target.x; target.originY=target.y;
-            target.vx=target.vy=0; target.damage+=12; p.ultimateConnected=true;
+            target.vx=target.vy=0; p.ultimateConnected=true;
+        }
+
+        void CaptureUltimate(int i,Fighter p,Fighter target)
+        {
+            BindUltimateTarget(i,p,target);
+            target.damage+=12;
             state.hitStop=.055f; state.eventId++;
         }
 

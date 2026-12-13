@@ -17,6 +17,14 @@ namespace CoreBrawl
         bool attemptedCapture, startedClip;
         string victoryHero;
 
+        static string VictoryHeroName(int job) => job switch
+        {
+            0 => "Kain",
+            ArenaSimulation.VesperJob => "Vesper",
+            ArenaSimulation.OrinJob => "Orin",
+            _ => string.Empty
+        };
+
         void UpdateVictory()
         {
             if (gameSet == null)
@@ -27,12 +35,7 @@ namespace CoreBrawl
             var state = Simulation.state;
             if (state.winner >= 0 && victoryHero == null)
             {
-                victoryHero = state.players[state.winner].job switch
-                {
-                    0 => "Kain",
-                    ArenaSimulation.VesperJob => "Vesper",
-                    _ => string.Empty
-                };
+                victoryHero = VictoryHeroName(state.players[state.winner].job);
                 if (victoryHero.Length > 0) PrepareVictoryClip();
             }
             victoryAge += Time.unscaledDeltaTime;

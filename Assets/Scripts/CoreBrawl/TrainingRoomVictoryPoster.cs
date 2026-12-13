@@ -62,7 +62,6 @@ namespace CoreBrawl
                     {
                         ArenaSimulation.TaekJob => (taekSprite,"TAEK"),
                         ArenaSimulation.RuanJob => (ruanSprite,"RUAN"),
-                        ArenaSimulation.OrinJob => (orinSprite,"ORIN"),
                         _ => (null,null)
                     };
                     if (fighter != null)
@@ -77,14 +76,16 @@ namespace CoreBrawl
                         if (heldVictoryFrame != null) frame = heldVictoryFrame;
                         else if (startedClip && victoryPlayer != null && victoryPlayer.texture != null)
                             frame = victoryPlayer.texture;
-                        if (job == ArenaSimulation.VesperJob)
+                        if (job == ArenaSimulation.VesperJob || job == ArenaSimulation.OrinJob)
                         {
-                            // Keep the face clear of WINNER while she rises from the bottom left.
+                            // Both 2:1 clips frame the face between WINNER and the diagonal tear.
                             if (frame != null) GUI.DrawTextureWithTexCoords(new Rect(0,0,1302,941),frame,
                                 new Rect(106f/1882,0,1302f/1882,1));
                             float time = heldVictoryFrame != null || victoryPlayer == null ? 3f : (float)victoryPlayer.time;
                             float reveal = Mathf.SmoothStep(0,1,(time-.95f)/.32f);
-                            if (reveal > 0) Print("Vesper",new Rect(Mathf.Lerp(-660,161,reveal),708,657,219));
+                            float x = Mathf.Lerp(-660,161,reveal);
+                            if (reveal > 0) Print(victoryHero, job == ArenaSimulation.OrinJob
+                                ? new Rect(x,692,572,243) : new Rect(x,708,657,219));
                         }
                         else
                         {
@@ -108,8 +109,10 @@ namespace CoreBrawl
                         float y = 265 + row * 175 * scale;
                         float left = 1170 - row * 30 * scale;
                         Print("Rank"+place,new Rect(left,y+24*scale,150,136*scale),ScaleMode.ScaleToFit);
-                        if (state.players[slot].job == ArenaSimulation.VesperJob)
-                            Print("VesperPortrait"+Mathf.Clamp(place,2,4),new Rect(left+134,y+scale,258,170*scale),ScaleMode.ScaleToFit);
+                        int job = state.players[slot].job;
+                        if (job == ArenaSimulation.VesperJob || job == ArenaSimulation.OrinJob)
+                            Print(VictoryHeroName(job)+"Portrait"+Mathf.Clamp(place,2,4),
+                                new Rect(left+150,y+12*scale,242,160*scale),ScaleMode.ScaleToFit);
                         else
                             Print("Portrait"+(2+row%3),new Rect(left+124,y,266,176*scale),ScaleMode.ScaleToFit);
                         Print(PosterPlayer(slot),new Rect(1560,y+37*scale,96,113*scale),ScaleMode.ScaleToFit);
@@ -119,7 +122,7 @@ namespace CoreBrawl
                 if (victoryAge < tearAt + tearDuration) return;
                 if (victoryLab)
                 {
-                    if (Button("R    REPLAY",1094,845,245,64,true)) PlayVictoryLab(state.winner);
+                    if (Button("R    REPLAY",1094,845,245,64,true)) ReplayVictoryLab();
                     if (Button("ESC    BACK",1351,845,266,64)) ResetVictoryLab();
                 }
                 else if (IsNetwork)

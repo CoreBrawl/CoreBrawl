@@ -56,10 +56,12 @@ namespace CoreBrawl
         {
             if(coreArt==null || !p.ultimate) return;
             bool vesper = p.job==ArenaSimulation.VesperJob;
-            var sheet = vesper ? vesperSprite : sprite;
-            var mask = rollUv.HasValue ? coreArt.vesperRoll : vesper ? coreArt.vesper : coreArt.warrior;
+            bool orin = p.job==ArenaSimulation.OrinJob;
+            var sheet = orin ? orinSprite : vesper ? vesperSprite : sprite;
+            var mask = orin ? (rollUv.HasValue ? coreArt.orinRoll : coreArt.orin)
+                : vesper ? (rollUv.HasValue ? coreArt.vesperRoll : coreArt.vesper) : coreArt.warrior;
             if(mask==null) return;
-            if(!vesper) frame=KainCombatArt.Pose(p);
+            if(!vesper && !orin) frame=KainCombatArt.Pose(p);
             float time=Simulation.state.time;
             float strength=.7f+.2f*Mathf.Sin(time*3);
             // A broad dim aura, colored edge, and fine hot edge share the exact animation frame.
@@ -68,7 +70,7 @@ namespace CoreBrawl
             {
                 float a=k*Mathf.PI/4;
                 float radius=layer==0 ? 6 : layer==1 ? 3.3f : 1.3f;
-                Color color=layer==2 ? bladeLight : vesper ? jade : orange;
+                Color color=layer==2 ? bladeLight : orin ? amethyst : vesper ? jade : orange;
                 float alpha=layer==0 ? .09f : layer==1 ? strength*.8f : .75f;
                 float x=pos.x+Mathf.Cos(a)*radius, feet=pos.y+33.8f+Mathf.Sin(a)*radius;
                 if (rollUv.HasValue)
@@ -88,18 +90,29 @@ namespace CoreBrawl
                     float t=n/4f, next=(n+1)/4f;
                     var from=root+new Vector2(side*Mathf.Sin(t*4+time*4+k)*6,-t*30);
                     var to=root+new Vector2(side*Mathf.Sin(next*4+time*4+k)*6,-next*30);
-                    if (vesper) JadeStroke(from,to,2.5f*(1-t),opacity*(1-t));
-                    else Beam(from,to,2.5f*(1-t),opacity*(1-t));
+                    AuraStroke(p,from,to,2.5f*(1-t),opacity*(1-t));
                 }
                 var spark=root+new Vector2(side*8,-34);
                 Stroke(spark,spark+new Vector2(side*2,-4),1.5f,Fade(bladeLight,opacity));
             }
         }
+        void AuraStroke(Fighter p,Vector2 from,Vector2 to,float width,float alpha)
+        {
+            if (p.job==ArenaSimulation.VesperJob) JadeStroke(from,to,width,alpha);
+            else if (p.job==ArenaSimulation.OrinJob)
+            {
+                Stroke(from,to,width*2.8f,Fade(amethyst,alpha*.3f));
+                Stroke(from,to,width,Fade(amber,alpha));
+            }
+            else Beam(from,to,width,alpha);
+        }
+
         void DrawUltimatePanel(float x,Fighter p,bool opponent)
         {
             if(!p.ultimate || coreArt==null) return;
             bool vesper = p.job==ArenaSimulation.VesperJob;
-            var texture=vesper ? coreArt.vesperPanel : opponent ? coreArt.opponentPanel : coreArt.panel;
+            bool orin = p.job==ArenaSimulation.OrinJob;
+            var texture=orin ? coreArt.orinPanel : vesper ? coreArt.vesperPanel : opponent ? coreArt.opponentPanel : coreArt.panel;
             if(texture==null) return;
             float time=Simulation.state.time;
             var old=GUI.color;
@@ -107,7 +120,7 @@ namespace CoreBrawl
             {
                 for(int layer=0;layer<2;layer++)
                 {
-                    GUI.color=Fade(vesper ? jade : orange,layer==0 ? .12f : .7f+.18f*Mathf.Sin(time*3));
+                    GUI.color=Fade(orin ? amethyst : vesper ? jade : orange,layer==0 ? .12f : .7f+.18f*Mathf.Sin(time*3));
                     for(int i=0;i<8;i++)
                     {
                         float a=i*Mathf.PI/4, radius=layer==0?7:3;
@@ -135,8 +148,7 @@ namespace CoreBrawl
                 float age=Mathf.Repeat(time*.65f+k/6f,1);
                 float side=k%2==0 ? 14 : 398;
                 var point=new Vector2(x+side+Mathf.Sin(k*7+age*4)*8,675-age*52);
-                if (vesper) JadeStroke(point,point+new Vector2(k%2==0?-3:3,-7),1.5f,Mathf.Sin(age*Mathf.PI)*.7f);
-                else Beam(point,point+new Vector2(k%2==0?-3:3,-7),1.5f,Mathf.Sin(age*Mathf.PI)*.7f);
+                AuraStroke(p,point,point+new Vector2(k%2==0?-3:3,-7),1.5f,Mathf.Sin(age*Mathf.PI)*.7f);
             }
         }
     }

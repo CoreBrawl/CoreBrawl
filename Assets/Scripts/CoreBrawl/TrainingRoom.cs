@@ -19,6 +19,7 @@ namespace CoreBrawl
         public bool SelectionReady => InkAssetsReady && (WarriorSelected || SelectedJob == ArenaSimulation.VesperJob && VesperReady || SelectedJob == ArenaSimulation.OrinJob && OrinReady || SelectedJob == ArenaSimulation.RuanJob && RuanReady || SelectedJob == ArenaSimulation.TaekJob && TaekReady);
         public bool BotEnabled { get; private set; } = true;
         public string CurrentAnimation => InArena ? FighterAnimation(Simulation.state.players[0]) : "Idle";
+        bool CombatLab => vesperLab || orinLab;
 
         LanArenaSession networkSession;
         bool IsNetwork => networkSession!=null;
@@ -63,6 +64,8 @@ namespace CoreBrawl
             var room=new GameObject("Controller_LanArenaView").AddComponent<TrainingRoom>();
             room.networkSession=session; room.Simulation=session.Simulation;
             room.BotEnabled=false; room.InArena=true;
+            foreach (var player in room.Simulation.state.players)
+                if (player.job == ArenaSimulation.OrinJob) { room.PrepareOrinAudio(); break; }
             return room;
         }
         void ObserveNetwork(float dt)
@@ -73,7 +76,9 @@ namespace CoreBrawl
             float damage=0;
             foreach(var p in Simulation.state.players) { ultimate|=KainVfxTimeline.KeepsArenaDim(p); damage+=p.damage; }
             ultimateDim=Mathf.MoveTowards(ultimateDim,Simulation.state.phase==2 && ultimate?.24f:0,dt*(ultimate?.8f:.6f));
-            if(damage>lastDamage) { hitFlash=.13f; audioSource.PlayOneShot(impact); }
+            var caster=OrinCaster();
+            OrinAudioTick(caster);
+            if(damage>lastDamage) { hitFlash=.13f; if (caster==null) audioSource.PlayOneShot(impact); }
             lastDamage=damage; hitFlash-=dt;
             UpdateArenaCamera(dt); UpdateSwordEffects(dt);
         }
@@ -86,7 +91,11 @@ namespace CoreBrawl
             vesperArt = Resources.Load<VesperCombatArt>("Vesper/Art_VesperCombat");
             vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
             vesperRoll = Resources.Load<Texture2D>("Vesper/Sprite_VesperDoubleJump");
+            orinArt = Resources.Load<OrinCombatArt>("Orin/Art_OrinCombat");
             orinSprite = new WarriorSprite("Orin/Sprite_Orin");
+            orinDash = Resources.Load<Texture2D>("TrainingInk/Sprite_OrinDash");
+            orinRoll = Resources.Load<Texture2D>("Orin/Sprite_OrinDoubleJump");
+            orinHurt = Resources.Load<Texture2D>("Orin/Sprite_OrinUltimateHurt");
             ruanSprite = new WarriorSprite("Ruan/Sprite_Ruan");
             taekSprite = new WarriorSprite("Taek/Sprite_Taek",16);
             kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
@@ -101,6 +110,14 @@ namespace CoreBrawl
             var samples = new float[4410];
             for (int i = 0; i < samples.Length; i++) { float t = i / 44100f; samples[i] = Mathf.Sin(t * (170 - t * 700) * Mathf.PI * 2) * Mathf.Exp(-t * 42) * .2f; }
             impact.SetData(samples, 0);
+        }
+
+        void Start()
+        {
+            if (!CombatLab) return;
+            SelectedJob = orinLab ? ArenaSimulation.OrinJob : ArenaSimulation.VesperJob;
+            BotEnabled = false;
+            EnterRoom();
         }
 
         public void ToggleWarriorSelection() => ToggleSelection(0);
@@ -124,15 +141,17 @@ namespace CoreBrawl
         }
         public void ResetTraining()
         {
+            StopOrinAudio();
+            if (SelectedJob == ArenaSimulation.OrinJob) PrepareOrinAudio();
             ResetVictory();
             swordEchoes.Clear(); echoClock = 0;
-            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true };
-            Simulation.state.map = vesperLab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
+            Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true, unlimitedOrinUltimate = orinLab };
+            Simulation.state.map = CombatLab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
             Simulation.state.players[0].job = SelectedJob < 0 ? 0 : SelectedJob;
             Simulation.StartMatch();
             var state = Simulation.state;
             state.notice = "GET READY";
-            if (vesperLab)
+            if (CombatLab)
             {
                 state.phase = 2;
                 state.coreTimer = float.PositiveInfinity;
@@ -142,8 +161,11 @@ namespace CoreBrawl
                 var p = state.players[i];
                 p.x = i == 0 ? (SelectedJob == ArenaSimulation.OrinJob ? -4 : -2) : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
-            if (vesperLab) state.players[0].x = -.6f;
-            if (SelectedJob > 0) state.players[0].ultimate = true;
+            if (vesperLab)
+            {
+                state.players[0].x = -.6f;
+                state.players[0].ultimate = true;
+            }
             ultimateDim=0;
             cameraZoom = cameraZoomTarget = 1;
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
@@ -152,15 +174,9 @@ namespace CoreBrawl
             lastEvent = bufferedButtons = 0;
         }
         public void SetBot(bool enabled) { BotEnabled = enabled; ResetTraining(); }
-        public void Refill()
-        {
-            if (!InArena) return;
-            var p = Simulation.state.players[0];
-            p.attackCD = p.specialCD = p.dashCD = 0;
-            if (!IsNetwork && p.job > 0) p.ultimate = true;
-        }
         public void ReturnToSelection()
         {
+            StopOrinAudio();
             ResetVictory();
             InArena = false; paused = false; bufferedButtons = 0;
             if (selection != null) { selection.gameObject.SetActive(true); selection.Refresh(); if (SelectionReady) selection.startButton.Select(); }
@@ -171,12 +187,13 @@ namespace CoreBrawl
         {
             if (victoryLab) { UpdateVictoryLab(); return; }
             if(IsNetwork) ObserveNetwork(Time.deltaTime);
-            if (vesperLab && InArena && Simulation.state.phase == 3) ResetTraining();
+            if (CombatLab && InArena && Simulation.state.phase == 3) ResetTraining();
             else if(InArena && Simulation.state.phase==3) UpdateVictory();
             var k = Keyboard.current;
             if (k == null || !Application.isFocused) return;
             if(IsNetwork && k.escapeKey.wasPressedThisFrame) { ConnectionManager.Instance.Leave(); return; }
             if (vesperLab && UpdateVesperLab(k)) return;
+            if (orinLab && UpdateOrinLab(k)) return;
             if (!IsNetwork && k.escapeKey.wasPressedThisFrame) { if (InArena) ReturnToSelection(); else Close(); return; }
             if (!InArena)
             {
@@ -188,10 +205,12 @@ namespace CoreBrawl
                 return;
             }
             if (!IsNetwork && k.pKey.wasPressedThisFrame) paused = !paused;
-            if (!IsNetwork && k.rKey.wasPressedThisFrame) ResetTraining();
-            if (!IsNetwork && k.tKey.wasPressedThisFrame) SetBot(!BotEnabled);
-            if (!IsNetwork && k.oKey.wasPressedThisFrame) Refill();
-            if (!IsNetwork && k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
+            if (!IsNetwork && !orinLab)
+            {
+                if (k.rKey.wasPressedThisFrame) ResetTraining();
+                if (k.tKey.wasPressedThisFrame) SetBot(!BotEnabled);
+                if (k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
+            }
             if (paused || Simulation.state.phase != 2) { bufferedButtons = 0; return; }
             // Keep short key presses between render and physics ticks.
             bool up=k.wKey.isPressed || k.upArrowKey.isPressed;
@@ -206,6 +225,7 @@ namespace CoreBrawl
         void FixedUpdate()
         {
             if (!InArena || victoryLab || labReplay || paused || IsNetwork && LanSmokeRunner.Active) return;
+            if (orinLab && !Application.isFocused) { bufferedButtons=0; Step(default,Time.fixedDeltaTime * labSpeed); return; }
             if(IsNetwork && !Application.isFocused) { bufferedButtons=0; networkSession.Submit(default); return; }
             if(!Application.isFocused) return;
             var k = Keyboard.current;
@@ -235,6 +255,8 @@ namespace CoreBrawl
             var p = Simulation.state.players[0];
             float previousCoreHP=Simulation.state.coreHP;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
+            if (orinLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
+            if (p.job == ArenaSimulation.OrinJob) OrinAudioTick(p);
             if(previousCoreHP>Simulation.state.coreHP)
             {
                 audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
@@ -246,8 +268,11 @@ namespace CoreBrawl
             if (target.damage > lastDamage)
             {
                 comboAge = 0; hitFlash = .13f;
-                audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
-                audioSource.PlayOneShot(impact);
+                if (p.action!=ArenaSimulation.GravityWellAction)
+                {
+                    audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
+                    audioSource.PlayOneShot(impact);
+                }
             }
             lastDamage = target.damage; comboAge += dt; hitFlash -= dt;
             if (Simulation.state.eventId != lastEvent) lastEvent = Simulation.state.eventId;
@@ -258,6 +283,7 @@ namespace CoreBrawl
 
         void OnDestroy()
         {
+            DisposeOrinAudio();
             if (Instance == this) Instance = null;
             if (titleCanvas != null) titleCanvas.enabled = canvasWasEnabled;
             if (modePage != null) modePage.SetActive(modeWasActive);
@@ -293,6 +319,7 @@ namespace CoreBrawl
             Box(0,0,Screen.width,Screen.height,ink);
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,Vector3.one*scale);
             if (vesperLab) DrawVesperLab();
+            else if (orinLab) DrawOrinLab();
             else { Box(0,0,1280,720,paper); DrawInkArena(); }
             GUI.matrix = matrix;
         }

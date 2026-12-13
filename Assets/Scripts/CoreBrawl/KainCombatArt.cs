@@ -43,20 +43,23 @@ namespace CoreBrawl
                 : KainVfxTimeline.RushRecoil(owner.actionAge,owner.ultimateHits,owner.face);
 
         public bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos)
+            => DrawSpecialPose(p,state,pos,roll,hurt,Color.white);
+
+        internal static bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos,Texture2D roll,Texture2D hurt,Color tint)
         {
             float size=InkArenaLayout.FighterSize;
-            var center=new Vector2(pos.x,pos.y+33.8f-size*.4f);
             if(p.capturedBy>=0)
             {
+                if(hurt==null) return false;
                 var owner=state.players[p.capturedBy]; int hit=Mathf.Max(0,owner.ultimateHits-1);
                 var recoil = CaptureRecoil(owner,hit);
-                center+=new Vector2(recoil.x,-recoil.y)*(size/3f);
-                Texture(hurt,center,size,size,-owner.face,0,1,new Rect(hit%4*.25f,0,.25f,1));
+                pos+=new Vector2(recoil.x,-recoil.y)*(size/3f);
+                WarriorSprite.DrawCell(hurt,new Rect(hit%4*.25f,0,.25f,1),pos.x,pos.y+33.8f,size,-owner.face,tint);
                 return true;
             }
             int frame=KainComboFxPreview.DoubleJumpFrame(p.rollAge);
-            if(frame<0 || p.action!=0) return false;
-            Texture(roll,center,size,size,p.face,0,1,new Rect(frame%3/3f,(1-frame/3)/2f,1f/3,.5f));
+            if(frame<0 || p.action!=0 || roll==null) return false;
+            WarriorSprite.DrawCell(roll,new Rect(frame%3/3f,(1-frame/3)/2f,1f/3,.5f),pos.x,pos.y+33.8f,size,p.face,tint);
             return true;
         }
         public void DrawEffects(Fighter p,MatchState state)

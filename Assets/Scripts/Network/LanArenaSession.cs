@@ -26,6 +26,13 @@ namespace CoreBrawl
         readonly bool[] movable=new bool[4];
 
         public void Initialize(LobbyManager owner) { lobby=owner; Application.runInBackground=true; }
+        // Lobby IDs follow the card order, while the combat roster has its own IDs.
+        public static int FighterJob(int jobId) => jobId switch
+        {
+            LobbyRules.Vesper => ArenaSimulation.VesperJob,
+            LobbyRules.Orin => ArenaSimulation.OrinJob,
+            _ => 0
+        };
         public void Open()
         {
             if(active) return;
@@ -39,7 +46,7 @@ namespace CoreBrawl
             {
                 var fighter=Simulation.state.players[seat.Slot];
                 fighter.stocks=3;
-                fighter.job=seat.JobId==LobbyRules.Vesper ? ArenaSimulation.VesperJob : 0;
+                fighter.job=FighterJob(seat.JobId);
             }
             view=TrainingRoom.OpenNetwork(this);
             lobby.ArenaLoadedRpc();

@@ -91,12 +91,29 @@ public static class CoreBrawlBuild
         ranked.Tick(1f/60,default,default);
         check(ranked.state.winner==-1 && ranked.state.players[0].placement==1 && ranked.state.players[1].placement==1
             && ranked.state.players[2].placement==0,"draw excludes unused seats");
-        check(Resources.Load<UnityEngine.Video.VideoClip>("Victory/Clip_KainVictory")!=null
-            && Resources.Load<Texture2D>("Victory/Image_GameSet")!=null && Shader.Find("CoreBrawl/UI/PaperTear")!=null,"victory assets");
-        foreach (var part in new[] { "Hero", "TornResults", "Rule", "Winner", "Kain", "HostMark", "Return",
+        check(Resources.Load<Texture2D>("Victory/Image_GameSet")!=null && Shader.Find("CoreBrawl/UI/PaperTear")!=null,"victory assets");
+        foreach (var hero in new[] { "Kain", "Vesper", "Orin" })
+        {
+            var clip = Resources.Load<UnityEngine.Video.VideoClip>($"Victory/Clip_{hero}Victory");
+            check(clip != null && clip.frameCount > 1, hero + " victory clip");
+            foreach (var pose in new[] { "Opening", "Final" })
+            {
+                var image = Resources.Load<Texture2D>($"Victory/Image_{hero}{pose}");
+                check(image != null && image.width * clip.height == image.height * clip.width, hero + " victory " + pose);
+            }
+            check(Resources.Load<Texture2D>($"Victory/Poster/Image_{hero}") != null, hero + " victory name");
+            // Kain's original portraits have no character prefix.
+            string prefix = hero == "Kain" ? "" : hero;
+            for (int place = 2; place <= 4; place++)
+            {
+                var portrait = Resources.Load<Texture2D>($"Victory/Poster/Image_{prefix}Portrait{place}");
+                check(portrait != null && UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(portrait.graphicsFormat),
+                    hero + " transparent portrait " + place);
+            }
+        }
+        foreach (var part in new[] { "Hero", "TornResults", "Rule", "Winner", "HostMark", "Return",
             "Rank1", "Rank2", "Rank3", "Rank4", "Player1", "Player2", "Player3", "Player4", "Com", "Dummy",
-            "WinnerPlayer2", "WinnerPlayer3", "WinnerPlayer4", "WinnerCom", "WinnerDummy", "Portrait2",
-            "Portrait3", "Portrait4", "Draw", "Rematch", "Select" })
+            "WinnerPlayer2", "WinnerPlayer3", "WinnerPlayer4", "WinnerCom", "WinnerDummy", "Draw", "Rematch", "Select" })
             check(Resources.Load<Texture2D>("Victory/Poster/Image_" + part) != null, "victory poster " + part);
         sim.Lobby(); check(sim.state.phase==0 && !sim.state.players[0].ready,"rematch resets readiness");
         check(ArenaSimulation.Platforms(2,5).Count>ArenaSimulation.Platforms(2,7).Count,"fragile platforms disappear");

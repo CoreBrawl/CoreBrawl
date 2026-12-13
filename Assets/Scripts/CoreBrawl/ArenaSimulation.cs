@@ -35,7 +35,7 @@ namespace CoreBrawl
     {
         public Fighter[] players = { new Fighter(), new Fighter { face = -1 } };
         public List<Shot> shots = new List<Shot>();
-        public List<OrinZone> orinZones = new List<OrinZone>();
+        public List<OrinSpell> orinSpells = new List<OrinSpell>();
         public List<Pulse> pulses = new List<Pulse>();
         public List<RingoutBurst> ringouts = new List<RingoutBurst>();
         public int phase, map, winner = -1, eventId;
@@ -111,8 +111,10 @@ namespace CoreBrawl
         }
         public void Lobby()
         {
+            state.orinSpells.Clear();
+            CheckOrinGrab(true);
             state.phase = 0; foreach(var player in state.players) player.ready=false;
-            state.shots.Clear(); state.pulses.Clear(); state.orinZones.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
+            state.shots.Clear(); state.pulses.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
         }
         void Event(string text) { state.notice = text; state.eventId++; }
         void Respawn(int i)
@@ -185,6 +187,7 @@ namespace CoreBrawl
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
             if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
             if (state.phase != 2) return;
+            CheckOrinGrab();
             if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
@@ -192,7 +195,7 @@ namespace CoreBrawl
             else if (state.coreHP <= 0) { state.coreTimer -= dt; if (state.coreTimer <= 0) { state.coreHP = 100; Event("CORE ONLINE  /  LAST HIT CLAIMS IT"); } }
             for(int i=0;i<state.players.Length;i++)
                 if(state.players[i].stocks>0) Move(i,i<inputs.Length?inputs[i]:default,dt);
-            if (state.orinZones.Count != 0) TickOrinZones(dt);
+            if (state.orinSpells.Count != 0) TickOrinSpells(dt);
             for (int n = state.shots.Count - 1; n >= 0; n--)
             {
                 var s = state.shots[n]; float ox = s.x, oy = s.y;
@@ -232,6 +235,8 @@ namespace CoreBrawl
                 if(fighter.placement==-1) fighter.placement=alive+1;
             if(alive==1) state.players[survivor].placement=1;
             if(alive<=1) { state.winner=survivor; state.phase=3; Event(survivor<0?"DRAW":"P"+(survivor+1)+" WINS"); }
+            // Hits or a ring-out can break the link before the next LAN snapshot.
+            CheckOrinGrab(alive<=1);
         }
         static float SegmentDistance(float x, float y, float ax, float ay, float bx, float by)
         {
@@ -392,7 +397,7 @@ namespace CoreBrawl
         }
         void Projectile(int owner, float x, float y, float vx, float vy, float radius, float damage, float force, int style)
         { state.shots.Add(new Shot { owner = owner, x = x, y = y, vx = vx, vy = vy, radius = radius, damage = damage, force = force, style = style, life = 2.4f }); }
-        void Hit(int owner, int victim, float damage, float force, float direction)
+        void Hit(int owner, int victim, float damage, float force, float direction, bool linkingSpell = false)
         {
             var p = state.players[victim]; if (p.stocks<=0 || p.invincible > 0 || p.respawning || p.capturedBy>=0) return;
             if(p.shielding && (state.players[owner].x-p.x)*p.face>=0)
@@ -401,7 +406,7 @@ namespace CoreBrawl
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
             var attacking = state.players[owner];
-            bool linking = training && (
+            bool linking = training && (linkingSpell ||
                 attacking.action == SlashAction && attacking.comboStep < (kainCombat || attacking.job == VesperJob ? 4 : 3)
                 || attacking.action == RuanComboAction && attacking.comboStep < 3
                 || attacking.action == TaekThrustAction && attacking.comboStep == 1);
@@ -412,9 +417,12 @@ namespace CoreBrawl
             }
             p.stun = linking ? .30f : training ? Mathf.Clamp(.14f+Mathf.Abs(p.vx)*.018f,.18f,.85f)
                 : Mathf.Min(.65f, .14f + p.damage / 450);
-            p.invincible = .12f;
+            // Each missile expires on contact. Paired orbs and successive lances may land together.
+            p.invincible = linkingSpell ? 0 : .12f;
             p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
-            Flash(p.x, p.y, .9f, owner); state.eventId++;
+            // Orin already has a spell impact at the point of contact.
+            if (attacking.job != OrinJob) Flash(p.x,p.y,.9f,owner);
+            state.eventId++;
         }
         void CoreHit(int i, float damage, Vector2 direction)
         {
