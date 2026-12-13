@@ -6,13 +6,14 @@ namespace CoreBrawl
     {
         Texture2D inkBackground, inkStage;
         BattleHudArt battleHud;
-        Vector2 cameraCenter = new Vector2(640,360);
+        Vector2 cameraCenter = new Vector2(InkArenaLayout.OriginX,InkArenaLayout.OriginY);
         float cameraZoom = 1;
         float ultimateDim;
         float cameraZoomTarget = 1, cameraZoomVelocity;
         Vector2 cameraVelocity;
         void UpdateArenaCamera(float dt)
         {
+            generatorLift=Mathf.MoveTowards(generatorLift,Simulation.state.coreWindup>0 ? 1 : 0,3.5f*dt);
             var players=Simulation.state.players;
             var a=World(players[0].x,players[0].y);
             var b=World(players[1].x,players[1].y);
@@ -52,12 +53,14 @@ namespace CoreBrawl
                 return;
             }
             cameraZoomTarget=TrainingArenaCamera.TargetZoom(a,b,cameraZoomTarget);
-            cameraZoom=TrainingArenaCamera.SmoothZoom(cameraZoom,cameraZoomTarget,ref cameraZoomVelocity,dt);
-            var center=TrainingArenaCamera.Center((a+b)*.5f,cameraZoom);
+            var smooth=TrainingArenaCamera.SmoothZoom(cameraZoom,cameraZoomTarget,ref cameraZoomVelocity,dt);
+            cameraZoom=TrainingArenaCamera.FitZoom(a,b,smooth);
+            if (cameraZoom<smooth) cameraZoomVelocity=0;
+            var center=TrainingArenaCamera.Center((a+b)*.5f-Vector2.up*36,cameraZoom);
             cameraCenter=Vector2.SmoothDamp(cameraCenter,center,ref cameraVelocity,.6f,Mathf.Infinity,dt);
-            cameraCenter=TrainingArenaCamera.Center(cameraCenter,cameraZoom);
+            cameraCenter=TrainingArenaCamera.Frame(a,b,cameraCenter,cameraZoom);
         }
-        public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null && kainArt != null && kainArt.IsReady;
+        public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null && stadiumCrown != null && kainArt != null && kainArt.IsReady;
 
         void DrawInkFighter(int i,bool hideName=false)
         {
@@ -85,8 +88,11 @@ namespace CoreBrawl
             if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
             if (ComboLab || hideName) return;
             if (casting && p.ultimateConnected && p.job!=0 && !vesper) return;
+            var labelMatrix=GUI.matrix;
+            if(cameraZoom<1) GUIUtility.ScaleAroundPivot(Vector2.one/Mathf.Max(.5f,cameraZoom),new Vector2(pos.x,pos.y-62));
             Box(pos.x-25,pos.y-82,58,20,ink);
             Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
+            GUI.matrix=labelMatrix;
             if(showHitboxes)
             {
                 Box(pos.x-InkArenaLayout.ScaleX*.5f,pos.y-33.8f,InkArenaLayout.ScaleX,67.6f,new Color(.1f,.8f,1,.18f));
@@ -141,22 +147,14 @@ namespace CoreBrawl
                 else RuanTigerCamera(summon,ref center,ref zoom);
                 center = TrainingArenaCamera.Center(center,zoom);
             }
+            DrawStadiumCrowd(center,zoom,state.time);
             GUI.matrix=sceneMatrix*TrainingArenaCamera.Matrix(center,zoom);
             if(hitFlash>0)
             {
                 float shake=hitFlash/.13f;
                 GUI.matrix=GUI.matrix*Matrix4x4.Translate(new Vector3(Mathf.Sin(state.time*125)*3*shake,Mathf.Cos(state.time*91)*2*shake,0));
             }
-            GUI.DrawTexture(new Rect(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight),inkBackground,ScaleMode.StretchToFill);
-            GUI.DrawTexture(new Rect(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight),inkStage,ScaleMode.StretchToFill,true);
-            // Subtle embers move independently of the printed environment.
-            for(int i=0;i<18;i++)
-            {
-                float t=state.time*.23f+i*.71f;
-                float x=(180+i*54+Mathf.Sin(t*3)*22)*1.5f;
-                float y=(540-Mathf.Repeat(t*54,370))*1.5f;
-                Box(x,y,2,3,new Color(1,.27f,.02f,.28f+.2f*Mathf.Sin(t)));
-            }
+            DrawStadiumRing();
             // Dim the complete map before drawing combat objects, fighters and HUD.
             Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();

@@ -15,7 +15,7 @@ namespace CoreBrawl
                 foreach(var burst in Simulation.state.ringouts)
                 {
                     var projected=TrainingArenaCamera.Matrix(cameraCenter,cameraZoom).MultiplyPoint3x4(World(burst.x,burst.y));
-                    bool side=Mathf.Abs(burst.x)>InkArenaLayout.Width*.5f+4;
+                    bool side=Mathf.Abs(burst.x)>InkArenaLayout.RingoutX;
                     Vector2 origin=side ? new Vector2(burst.x<0?0:1280,Mathf.Clamp(projected.y,120,550))
                         : new Vector2(Mathf.Clamp(projected.x,100,1180),burst.y>11?0:720);
                     float angle=side ? (burst.x<0?90:-90) : burst.y>11?180:0;

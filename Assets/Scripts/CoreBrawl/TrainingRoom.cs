@@ -66,6 +66,7 @@ namespace CoreBrawl
         {
             var room=new GameObject("Controller_LanArenaView").AddComponent<TrainingRoom>();
             room.networkSession=session; room.Simulation=session.Simulation;
+            room.cameraCenter=TrainingArenaCamera.Center(room.World(0,room.Simulation.state.players[0].y),room.cameraZoom);
             foreach (var p in room.Simulation.state.players)
                 if (p.stocks>0) room.PrepareFighterArt(p.job);
             room.BotEnabled=false; room.InArena=true;
@@ -110,6 +111,7 @@ namespace CoreBrawl
             coreArt = new UltimateCoreArt();
             inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
             inkStage = Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
+            stadiumCrown = Resources.Load<Sprite>("CharacterSelect/Image_HostCrown");
             oldFixedDelta = Time.fixedDeltaTime;
             Time.fixedDeltaTime = 1f / 60;
             audioSource = gameObject.AddComponent<AudioSource>();
@@ -188,6 +190,7 @@ namespace CoreBrawl
             fighterSfx.Reset(state);
             heardRingouts.Clear();
             ultimateDim=0;
+            generatorLift=0;
             cameraZoom = cameraZoomTarget = 1;
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
             cameraCenter = TrainingArenaCamera.Center(World(0,-1.35f),cameraZoom);
