@@ -126,7 +126,17 @@ function runFfmpeg(args) {
   });
 }
 
-function syncAudio() {
+function probeMediaDuration(filePath) {
+  const out = execFileSync(
+    'ffprobe',
+    ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', filePath],
+    { encoding: 'utf8' },
+  ).trim();
+  const parsed = Number.parseFloat(out);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+function syncAudio(cinematicMeta) {
   ensureDir(audioRawDir);
   ensureDir(audioSfxDir);
 
@@ -179,26 +189,55 @@ function syncAudio() {
     path.join(audioDir, 'bgm_showcase.wav'),
   ]);
 
-  // 시네마틱 오프닝 전용 BGM (21.3초): Title 빌드업(0~14.8s) -> Battle 클라이맥스(14.2~18.4s) -> Title 피날레(17.8~21.3s)
+  // 시네마틱 오프닝 전용 동적 BGM: Cut1~6 빌드업 -> Cut7 클라이맥스 -> Cut8 타이틀 피날레
+  const d = cinematicMeta.durations;
+  const climaxStartFrames =
+    d.cinematic_01_gate +
+    d.cinematic_02_kain +
+    d.cinematic_03_vesper +
+    d.cinematic_04_orin +
+    d.cinematic_05_ruan +
+    d.cinematic_06_taek;
+  const climaxStartSec = climaxStartFrames / 30;
+  const coreDurSec = d.cinematic_07_core / 30;
+  const outroDurSec = cinematicMeta.outroFrames / 30;
+  const totalSec = cinematicMeta.totalFrames / 30 + 0.3;
+
+  const seg0Dur = (climaxStartSec + 0.6).toFixed(2);
+  const seg1Dur = (coreDurSec + 1.2).toFixed(2);
+  const seg2Dur = (outroDurSec + 1.2).toFixed(2);
+  const fadeOutStart = Math.max(0.5, outroDurSec - 0.8).toFixed(2);
+
   runFfmpeg([
     '-stream_loop', '-1', '-i', bgmTitle,
     '-stream_loop', '-1', '-i', bgmBattle,
     '-stream_loop', '-1', '-i', bgmTitle,
     '-filter_complex',
     [
-      '[0:a]atrim=0:14.8,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.6,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[c0]',
-      '[1:a]atrim=0:4.6,asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[c1]',
-      '[2:a]atrim=0:3.9,asetpts=PTS-STARTPTS,afade=t=out:st=2.2:d=1.7,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[c2]',
+      `[0:a]atrim=0:${seg0Dur},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.6,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[c0]`,
+      `[1:a]atrim=0:${seg1Dur},asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[c1]`,
+      `[2:a]atrim=0:${seg2Dur},asetpts=PTS-STARTPTS,afade=t=out:st=${fadeOutStart}:d=1.8,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[c2]`,
       '[c0][c1]acrossfade=d=0.6:c1=tri:c2=tri[c01]',
-      '[c01][c2]acrossfade=d=0.6:c1=tri:c2=tri,atrim=0:21.3,volume=0.78[out]',
+      `[c01][c2]acrossfade=d=0.6:c1=tri:c2=tri,atrim=0:${totalSec.toFixed(2)},volume=0.78[out]`,
     ].join(';'),
     '-map', '[out]',
     '-ar', '48000', '-ac', '2', '-sample_fmt', 's16',
     path.join(audioDir, 'bgm_cinematic.wav'),
   ]);
 
-  console.log(`[sync-assets] ${audioRef} 오디오 추출 및 BGM/SFX 정규화 완료 -> public/audio/`);
+  console.log(`[sync-assets] ${audioRef} 오디오 추출 및 BGM/SFX 정규화 완료 (cinematic ${totalSec.toFixed(2)}s)`);
 }
+
+const DEFAULT_CINEMATIC_FRAMES = {
+  cinematic_01_gate: 114,
+  cinematic_02_kain: 90,
+  cinematic_03_vesper: 90,
+  cinematic_04_orin: 90,
+  cinematic_05_ruan: 90,
+  cinematic_06_taek: 90,
+  cinematic_07_core: 105,
+};
+const CINEMATIC_OUTRO_FRAMES = 105;
 
 function writeSlotManifest(dir, knownSlots, options = {}) {
   ensureDir(dir);
@@ -223,6 +262,26 @@ function writeSlotManifest(dir, knownSlots, options = {}) {
     }
     manifest.keyframes = keyframes;
   }
+  if (options.defaultFrames) {
+    const durations = {};
+    let sum = 0;
+    for (const name of knownSlots) {
+      const mp4Path = path.join(dir, `${name}.mp4`);
+      let frames = options.defaultFrames[name] ?? 90;
+      if (manifest[name]) {
+        const sec = probeMediaDuration(mp4Path);
+        if (sec > 0) {
+          frames = Math.min(300, Math.max(60, Math.floor((sec - 0.02) * 30)));
+        }
+      }
+      durations[name] = frames;
+      sum += frames;
+    }
+    const outroFrames = options.outroFrames ?? 105;
+    manifest.durations = durations;
+    manifest.outroFrames = outroFrames;
+    manifest.totalFrames = sum + outroFrames;
+  }
   const manifestPath = path.join(dir, 'manifest.json');
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   return manifest;
@@ -230,7 +289,6 @@ function writeSlotManifest(dir, knownSlots, options = {}) {
 
 function main() {
   copyUnityAssets();
-  syncAudio();
   const gp = writeSlotManifest(gameplayDir, ['clip_combat_1', 'clip_combat_2', 'clip_core_ult', 'clip_victory']);
   const ai = writeSlotManifest(aiClipsDir, ['ink_bg', 'core_burst']);
   const cin = writeSlotManifest(
@@ -244,8 +302,14 @@ function main() {
       'cinematic_06_taek',
       'cinematic_07_core',
     ],
-    { includeKeyframes: true, publicPrefix: 'cinematic/' },
+    {
+      includeKeyframes: true,
+      publicPrefix: 'cinematic/',
+      defaultFrames: DEFAULT_CINEMATIC_FRAMES,
+      outroFrames: CINEMATIC_OUTRO_FRAMES,
+    },
   );
+  syncAudio(cin);
   console.log('[sync-assets] 슬롯 매니페스트:', { gameplay: gp, aiClips: ai, cinematic: cin });
 }
 

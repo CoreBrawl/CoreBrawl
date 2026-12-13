@@ -1,5 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
+import cinematicManifest from '../public/cinematic/manifest.json';
 import { CoreBrawlCinematic } from './compositions/CoreBrawlCinematic';
 import { CoreBrawlOpening } from './compositions/CoreBrawlOpening';
 import { CoreBrawlShowcase } from './compositions/CoreBrawlShowcase';
@@ -37,7 +38,10 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="CoreBrawlCinematic"
         component={CoreBrawlCinematic}
-        durationInFrames={CINEMATIC_DURATION_FRAMES}
+        durationInFrames={
+          (cinematicManifest as { totalFrames?: number }).totalFrames ??
+          CINEMATIC_DURATION_FRAMES
+        }
         fps={VIDEO_FPS}
         width={VIDEO_WIDTH}
         height={VIDEO_HEIGHT}

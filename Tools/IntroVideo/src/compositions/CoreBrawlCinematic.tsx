@@ -45,10 +45,55 @@ type CinematicKey =
   | 'cinematic_06_taek'
   | 'cinematic_07_core';
 
-function getKeyframePath(key: CinematicKey): string {
-  const kf = (cinematicManifest as { keyframes?: Record<string, string> }).keyframes;
-  return kf?.[key] ?? '';
+interface CinematicManifestShape {
+  keyframes?: Record<string, string>;
+  durations?: Record<string, number>;
+  outroFrames?: number;
+  totalFrames?: number;
+  [key: string]: unknown;
 }
+
+const manifest = cinematicManifest as CinematicManifestShape;
+
+function getKeyframePath(key: CinematicKey): string {
+  return manifest.keyframes?.[key] ?? '';
+}
+
+function getSlotDuration(key: CinematicKey, fallback: number): number {
+  return manifest.durations?.[key] ?? fallback;
+}
+
+// 매니페스트의 실제 클립 길이를 기반으로 Cut 1~8 시작/종료 프레임을 동적 계산
+const TIMELINE = (() => {
+  const gateDur = getSlotDuration('cinematic_01_gate', 114);
+  const fighterDurs = CINEMATIC_SLOTS.map((key) => getSlotDuration(key, 90));
+  const coreDur = getSlotDuration('cinematic_07_core', 105);
+  const outroDur = manifest.outroFrames ?? 105;
+
+  let cursor = 0;
+  const gateFrom = cursor;
+  cursor += gateDur;
+
+  const fighterRanges = fighterDurs.map((duration) => {
+    const range = { from: cursor, duration };
+    cursor += duration;
+    return range;
+  });
+
+  const coreFrom = cursor;
+  cursor += coreDur;
+
+  const outroFrom = cursor;
+  cursor += outroDur;
+
+  return {
+    gate: { from: gateFrom, duration: gateDur },
+    fighters: fighterRanges,
+    core: { from: coreFrom, duration: coreDur },
+    outro: { from: outroFrom, duration: outroDur },
+    totalFrames: cursor,
+  };
+})();
 
 interface SubtitleCue {
   from: number;
@@ -60,76 +105,56 @@ interface SubtitleCue {
 
 const SUBTITLES: readonly SubtitleCue[] = [
   {
-    from: 14,
-    duration: 96,
+    from: TIMELINE.gate.from + 14,
+    duration: Math.max(30, TIMELINE.gate.duration - 18),
     ko: '지하 인더스트리얼 콜로세움 — 다섯 명의 도전자가 모인다',
     en: 'THE UNDERGROUND COLOSSEUM OPENS ITS GATES',
     accent: PALETTE.burntOrange,
   },
+  ...FIGHTERS.map((f, idx) => ({
+    from: TIMELINE.fighters[idx].from,
+    duration: TIMELINE.fighters[idx].duration,
+    ko: `${f.name} — "${f.storyKo}"`,
+    en: f.storyEn,
+    accent: f.accent,
+  })),
   {
-    from: 114,
-    duration: 66,
-    ko: `KAIN — "${FIGHTERS[0].storyKo}"`,
-    en: FIGHTERS[0].storyEn,
-    accent: FIGHTERS[0].accent,
-  },
-  {
-    from: 180,
-    duration: 66,
-    ko: `VESPER — "${FIGHTERS[1].storyKo}"`,
-    en: FIGHTERS[1].storyEn,
-    accent: FIGHTERS[1].accent,
-  },
-  {
-    from: 246,
-    duration: 66,
-    ko: `ORIN — "${FIGHTERS[2].storyKo}"`,
-    en: FIGHTERS[2].storyEn,
-    accent: FIGHTERS[2].accent,
-  },
-  {
-    from: 312,
-    duration: 66,
-    ko: `RUAN — "${FIGHTERS[3].storyKo}"`,
-    en: FIGHTERS[3].storyEn,
-    accent: FIGHTERS[3].accent,
-  },
-  {
-    from: 378,
-    duration: 66,
-    ko: `TAEK — "${FIGHTERS[4].storyKo}"`,
-    en: FIGHTERS[4].storyEn,
-    accent: FIGHTERS[4].accent,
-  },
-  {
-    from: 444,
-    duration: 88,
+    from: TIMELINE.core.from,
+    duration: Math.max(30, TIMELINE.core.duration - 4),
     ko: '오직 최후의 1인만이 코어를 차지한다',
     en: 'ONLY ONE SURVIVOR CLAIMS THE CORE',
     accent: PALETTE.burntOrange,
   },
 ];
 
-// Cut 1 [0~114f / 0.0~3.8s]: 콜로세움 진입 (MP4 > 키프레임 크레인 돌리인 > 게이트 폴백)
+// Cut 1: 콜로세움 진입 (MP4 > 키프레임 크레인 돌리인 > 게이트 폴백)
 const ColosseumGateScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
   const keyframe = getKeyframePath('cinematic_01_gate');
 
   const fadeIn = interpolate(frame, [0, 16], [0, 1], { extrapolateRight: 'clamp' });
-  const craneScale = interpolate(frame, [0, 114], [1.05, 1.24]);
-  const craneY = interpolate(frame, [0, 114], [-10, 26]);
-  const gateOpen = interpolate(frame, [12, 68], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const dollyScale = interpolate(frame, [0, 114], [1.0, 1.24]);
-  const lightFlood = interpolate(frame, [10, 56, 114], [0.1, 0.95, 0.45]);
+  const craneScale = interpolate(frame, [0, durationInFrames], [1.05, 1.24]);
+  const craneY = interpolate(frame, [0, durationInFrames], [-10, 26]);
+  const gateOpen = interpolate(
+    frame,
+    [12, Math.min(durationInFrames - 10, 68)],
+    [0, 1],
+    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
+  );
+  const dollyScale = interpolate(frame, [0, durationInFrames], [1.0, 1.24]);
+  const lightFlood = interpolate(
+    frame,
+    [10, Math.floor(durationInFrames * 0.5), durationInFrames],
+    [0.1, 0.95, 0.45],
+  );
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#090807', overflow: 'hidden', opacity: fadeIn }}>
       <SlotMedia
-        enabled={Boolean(cinematicManifest.cinematic_01_gate)}
+        enabled={Boolean(manifest.cinematic_01_gate)}
         srcPath="cinematic/cinematic_01_gate.mp4"
+        style={{ transform: 'scale(1.09)' }}
         fallback={
           keyframe ? (
             <AbsoluteFill>
@@ -144,7 +169,6 @@ const ColosseumGateScene: React.FC = () => {
                   transform: `translateY(${craneY}px) scale(${craneScale})`,
                 }}
               />
-              {/* 따뜻한 중앙 볼류메트릭 비네트 */}
               <AbsoluteFill
                 style={{
                   background:
@@ -175,7 +199,7 @@ const ColosseumGateScene: React.FC = () => {
                   height: '100%',
                   objectFit: 'cover',
                   opacity: 0.85,
-                  transform: `scale(${interpolate(frame, [0, 114], [1.06, 1.38])})`,
+                  transform: `scale(${interpolate(frame, [0, durationInFrames], [1.06, 1.38])})`,
                 }}
               />
               <AbsoluteFill
@@ -217,7 +241,6 @@ const ColosseumGateScene: React.FC = () => {
         }
       />
 
-      {/* 상단 좌측 로케이션 배지 */}
       <div
         style={{
           position: 'absolute',
@@ -242,7 +265,7 @@ const ColosseumGateScene: React.FC = () => {
   );
 };
 
-// Cut 2~6 [각 66f / 2.2s]: 5인 사연 몽타주 컷
+// Cut 2~6: 5인 사연 몽타주 컷
 const FighterStoryCut: React.FC<{
   fighter: FighterSpec;
   index: number;
@@ -261,19 +284,17 @@ const FighterStoryCut: React.FC<{
   const shutterFlash = interpolate(frame, [0, 4], [0.55, 0], {
     extrapolateRight: 'clamp',
   });
-  const enabled = Boolean(
-    cinematicManifest[slotKey as keyof typeof cinematicManifest],
-  );
+  const enabled = Boolean(manifest[slotKey]);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#0D0C0A', overflow: 'hidden' }}>
       <SlotMedia
         enabled={enabled}
         srcPath={`cinematic/${slotKey}.mp4`}
+        style={{ transform: 'scale(1.09)' }}
         fallback={
           keyframe ? (
             <AbsoluteFill>
-              {/* 풀블리드 16:9 제미나이 키프레임 + 시네마틱 딥 줌/패럴랙스 */}
               <Img
                 src={staticFile(keyframe)}
                 style={{
@@ -285,7 +306,6 @@ const FighterStoryCut: React.FC<{
                   transform: `translateX(${parallaxX}px) scale(${deepZoom})`,
                 }}
               />
-              {/* 캐릭터 포인트 컬러 림 글로우 */}
               <AbsoluteFill
                 style={{
                   background: `radial-gradient(ellipse at ${
@@ -293,7 +313,6 @@ const FighterStoryCut: React.FC<{
                   } 46%, ${fighter.accent}18 0%, rgba(13,12,10,0.42) 72%, rgba(13,12,10,0.78) 100%)`,
                 }}
               />
-              {/* 컷 전환 4프레임 셔터 플래시 */}
               <AbsoluteFill
                 style={{
                   backgroundColor: PALETTE.warmCream,
@@ -349,7 +368,6 @@ const FighterStoryCut: React.FC<{
         }
       />
 
-      {/* 좌상단 콤팩트 네임태그 (얼굴 영역을 가리지 않도록 상단 여백 배치) */}
       <div
         style={{
           position: 'absolute',
@@ -402,14 +420,18 @@ const FighterStoryCut: React.FC<{
   );
 };
 
-// Cut 7 [444~534f / 14.8~17.8s]: 코어 각성 클라이맥스
+// Cut 7: 코어 각성 클라이맥스
 const CoreClimaxScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
   const keyframe = getKeyframePath('cinematic_07_core');
-  const intensity = interpolate(frame, [0, 55, 90], [0.45, 0.85, 1], {
-    extrapolateRight: 'clamp',
-  });
-  const rushScale = interpolate(frame, [0, 90], [1.05, 1.32]);
+  const intensity = interpolate(
+    frame,
+    [0, Math.floor(durationInFrames * 0.6), durationInFrames],
+    [0.45, 0.85, 1],
+    { extrapolateRight: 'clamp' },
+  );
+  const rushScale = interpolate(frame, [0, durationInFrames], [1.05, 1.32]);
   const shakeX = Math.sin(frame * 2.9) * intensity * 14;
   const shakeY = Math.cos(frame * 3.5) * intensity * 14;
   const ringScale = interpolate((frame % 26) / 26, [0, 1], [0.55, 1.75]);
@@ -418,8 +440,9 @@ const CoreClimaxScene: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: PALETTE.inkBlack, overflow: 'hidden' }}>
       <SlotMedia
-        enabled={Boolean(cinematicManifest.cinematic_07_core)}
+        enabled={Boolean(manifest.cinematic_07_core)}
         srcPath="cinematic/cinematic_07_core.mp4"
+        style={{ transform: 'scale(1.09)' }}
         fallback={
           keyframe ? (
             <AbsoluteFill
@@ -438,7 +461,6 @@ const CoreClimaxScene: React.FC = () => {
                   transform: `scale(${rushScale})`,
                 }}
               />
-              {/* 중앙 주황 충격파 링 */}
               <div
                 style={{
                   position: 'absolute',
@@ -455,7 +477,6 @@ const CoreClimaxScene: React.FC = () => {
                   boxShadow: `0 0 40px ${PALETTE.burntOrange}`,
                 }}
               />
-              {/* 강렬한 코어 비네트 */}
               <AbsoluteFill
                 style={{
                   background:
@@ -474,7 +495,7 @@ const CoreClimaxScene: React.FC = () => {
                   height: '100%',
                   objectFit: 'cover',
                   opacity: 0.45,
-                  transform: `scale(${interpolate(frame, [0, 90], [1.05, 1.3])})`,
+                  transform: `scale(${interpolate(frame, [0, durationInFrames], [1.05, 1.3])})`,
                 }}
               />
               <UltimateCorePulse intensity={intensity} size={520} shakeAmount={20} />
@@ -517,14 +538,15 @@ const CoreClimaxScene: React.FC = () => {
         }
       />
 
-      {/* 마지막 10프레임 화이트아웃 플래시 -> Cut 8 종이 찢기로 이어짐 */}
       <AbsoluteFill
         style={{
           backgroundColor: PALETTE.warmCream,
-          opacity: interpolate(frame, [80, 90], [0, 0.88], {
-            extrapolateLeft: 'clamp',
-            extrapolateRight: 'clamp',
-          }),
+          opacity: interpolate(
+            frame,
+            [Math.max(0, durationInFrames - 10), durationInFrames],
+            [0, 0.88],
+            { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
+          ),
         }}
       />
     </AbsoluteFill>
@@ -534,8 +556,9 @@ const CoreClimaxScene: React.FC = () => {
 // 시네마스코프 상·하 레터박스 + 하단 사연 자막 바
 const LetterboxAndSubtitles: React.FC = () => {
   const frame = useCurrentFrame();
+  const outroFrom = TIMELINE.outro.from;
 
-  const openProgress = interpolate(frame, [534, 560], [0, 1], {
+  const openProgress = interpolate(frame, [outroFrom, outroFrom + 26], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -618,49 +641,55 @@ const LetterboxAndSubtitles: React.FC = () => {
 
 export const CoreBrawlCinematic: React.FC = () => {
   const frame = useCurrentFrame();
-  const tearProgress = interpolate(frame, [534, 566], [0, 1], {
+  const outroFrom = TIMELINE.outro.from;
+  const tearProgress = interpolate(frame, [outroFrom, outroFrom + 32], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+
+  const fighterSfx = [
+    'audio/sfx/SFX_Kain_Slash1.wav',
+    'audio/sfx/SFX_Vesper_Slash1.wav',
+    'audio/sfx/UI_Confirm.wav',
+    'audio/sfx/SFX_Kain_SlashFinish.wav',
+    'audio/sfx/SFX_PaperTearShort.wav',
+  ] as const;
 
   return (
     <AbsoluteFill style={{ backgroundColor: PALETTE.inkBlack }}>
       <PosterFontSetup />
 
-      {/* 21.3초 시네마틱 마스터 BGM */}
+      {/* 동적 길이 시네마틱 마스터 BGM */}
       <Audio src={staticFile('audio/bgm_cinematic.wav')} volume={0.95} />
 
       {/* 컷 전환 · 게이트 · 코어 · 종이 찢기 SFX */}
-      <Sequence from={12} durationInFrames={55}>
+      <Sequence from={TIMELINE.gate.from + 12} durationInFrames={55}>
         <Audio src={staticFile('audio/sfx/SFX_Kain_UltOpen.wav')} volume={0.62} />
       </Sequence>
-      <Sequence from={114} durationInFrames={24}>
-        <Audio src={staticFile('audio/sfx/SFX_Kain_Slash1.wav')} volume={0.65} />
-      </Sequence>
-      <Sequence from={180} durationInFrames={24}>
-        <Audio src={staticFile('audio/sfx/SFX_Vesper_Slash1.wav')} volume={0.65} />
-      </Sequence>
-      <Sequence from={246} durationInFrames={24}>
-        <Audio src={staticFile('audio/sfx/UI_Confirm.wav')} volume={0.68} />
-      </Sequence>
-      <Sequence from={312} durationInFrames={24}>
-        <Audio src={staticFile('audio/sfx/SFX_Kain_SlashFinish.wav')} volume={0.68} />
-      </Sequence>
-      <Sequence from={378} durationInFrames={24}>
-        <Audio src={staticFile('audio/sfx/SFX_PaperTearShort.wav')} volume={0.72} />
-      </Sequence>
-      <Sequence from={444} durationInFrames={50}>
+      {FIGHTERS.map((f, idx) => (
+        <Sequence
+          key={`sfx-${f.id}`}
+          from={TIMELINE.fighters[idx].from}
+          durationInFrames={24}
+        >
+          <Audio src={staticFile(fighterSfx[idx])} volume={0.68} />
+        </Sequence>
+      ))}
+      <Sequence from={TIMELINE.core.from} durationInFrames={50}>
         <Audio src={staticFile('audio/sfx/SFX_Ringout.wav')} volume={0.75} />
       </Sequence>
-      <Sequence from={500} durationInFrames={50}>
+      <Sequence
+        from={Math.max(TIMELINE.core.from, TIMELINE.core.from + TIMELINE.core.duration - 34)}
+        durationInFrames={50}
+      >
         <Audio src={staticFile('audio/sfx/SFX_Kain_UltFinish.wav')} volume={0.82} />
       </Sequence>
-      <Sequence from={534} durationInFrames={60}>
+      <Sequence from={outroFrom} durationInFrames={60}>
         <Audio src={staticFile('audio/sfx/UI_PaperTear.wav')} volume={0.85} />
       </Sequence>
 
       {/* Cut 1: 콜로세움 진입 */}
-      <Sequence from={0} durationInFrames={114}>
+      <Sequence from={TIMELINE.gate.from} durationInFrames={TIMELINE.gate.duration}>
         <ColosseumGateScene />
       </Sequence>
 
@@ -668,8 +697,8 @@ export const CoreBrawlCinematic: React.FC = () => {
       {FIGHTERS.map((fighter, idx) => (
         <Sequence
           key={fighter.id}
-          from={114 + idx * 66}
-          durationInFrames={66}
+          from={TIMELINE.fighters[idx].from}
+          durationInFrames={TIMELINE.fighters[idx].duration}
         >
           <FighterStoryCut
             fighter={fighter}
@@ -680,16 +709,16 @@ export const CoreBrawlCinematic: React.FC = () => {
       ))}
 
       {/* Cut 7: 코어 각성 클라이맥스 */}
-      <Sequence from={444} durationInFrames={90}>
+      <Sequence from={TIMELINE.core.from} durationInFrames={TIMELINE.core.duration}>
         <CoreClimaxScene />
       </Sequence>
 
       {/* Cut 8: 사선 종이 찢기 -> Title.unity 정합 타이틀 */}
-      <Sequence from={534} durationInFrames={96}>
+      <Sequence from={outroFrom} durationInFrames={TIMELINE.outro.duration}>
         <PosterLogoOutro mode="title-match" />
       </Sequence>
 
-      {frame >= 534 && frame < 568 && (
+      {frame >= outroFrom && frame < outroFrom + 34 && (
         <PaperTearTransition
           progress={tearProgress}
           coverColor={PALETTE.inkBlack}
@@ -697,10 +726,10 @@ export const CoreBrawlCinematic: React.FC = () => {
         />
       )}
 
-      {frame < 594 && (
+      {frame < TIMELINE.totalFrames - 36 && (
         <PaperGrainOverlay
-          tone={frame < 534 ? 'dark' : 'light'}
-          grainOpacity={frame < 534 ? 0.06 : 0.04}
+          tone={frame < outroFrom ? 'dark' : 'light'}
+          grainOpacity={frame < outroFrom ? 0.06 : 0.04}
           showFrameBorder={false}
         />
       )}
