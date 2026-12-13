@@ -54,34 +54,40 @@ public static class RuanTigerLabChecks
         var sim=Match(face,ArenaSimulation.RuanTigerReach-.05f);
         var p=sim.state.players[0];
         var target=sim.state.players[1];
-        float[] damage={8,14,20,26,60};
+        float[] damage={8,11,14,17,20,23,26,29,32,60};
+        Check(ArenaSimulation.RuanTigerClawCount==damage.Length-2,"eight claw strikes between stomp and roar");
         int hits=0;
-        for (int i=0;i<4/dt;i++)
+        for (int i=0;i<(ArenaSimulation.RuanTigerEnd+1)/dt;i++)
         {
             float before=target.damage;
             // Keep I held. A single press must never start a second attack.
             Tick(sim,ArenaSimulation.Ultimate,dt);
             if (i==0) Check(p.action==ArenaSimulation.RuanStompAction,"ground cast without a core");
-            if (before==target.damage) continue;
-            Check(hits<damage.Length && target.damage==damage[hits],$"damage at hit {hits+1}");
-            float at=hits==0 ? ArenaSimulation.RuanTigerGrab :
-                hits==4 ? ArenaSimulation.RuanTigerFinish : ArenaSimulation.RuanTigerClaw(hits-1);
-            Check(p.actionAge>=at && p.actionAge<at+dt+.0001f && sim.state.hitStop>0,$"timing at hit {hits+1}");
-            if (hits<4)
+            if (p.actionAge>=ArenaSimulation.RuanTigerGrab && p.actionAge<ArenaSimulation.RuanTigerFinish)
             {
-                Check(target.capturedBy==0 && p.ultimateTarget==1 && p.ultimateHits==hits,"grab and three claws");
-                if (hits>0) Check(Mathf.Abs(target.x-p.ultimateX)<.01f && Mathf.Abs(target.y-p.ultimateY)<.01f,
-                    "claws connect at the same capture point");
+                Check(p.ultimateConnected && target.capturedBy==0 && p.ultimateTarget==1,"hold through the entire flurry");
+                if (p.actionAge>=ArenaSimulation.RuanTigerLock)
+                    Check(Mathf.Abs(target.x-p.ultimateX)<.01f && Mathf.Abs(target.y-p.ultimateY)<.01f,
+                        "capture point stays fixed between claws and through hit stop");
             }
+            if (before==target.damage) continue;
+            Check(target.damage==damage[hits],$"damage at hit {hits+1}");
+            bool finisher=hits==damage.Length-1;
+            float at=hits==0 ? ArenaSimulation.RuanTigerGrab :
+                finisher ? ArenaSimulation.RuanTigerFinish : ArenaSimulation.RuanTigerClaw(hits-1);
+            Check(p.actionAge>=at && p.actionAge<at+dt+.0001f && sim.state.hitStop>0,$"timing at hit {hits+1}");
+            if (!finisher)
+                Check(!p.actionHit && p.ultimateHits==hits,$"claw count after hit {hits+1}");
             else
-                Check(target.capturedBy==-1 && p.ultimateTarget==-1 && target.vx*face>10 && target.vy>0,
+                Check(p.actionHit && target.capturedBy==-1 && p.ultimateTarget==-1 && target.vx*face>10 && target.vy>0,
                     "release and launch on the final roar");
             hits++;
-            if (hits==5) break;
+            if (finisher) break;
         }
-        Check(hits==5,"all five impacts");
-        for (int i=0;i<.65f/dt;i++) Tick(sim,ArenaSimulation.Ultimate,dt);
-        Check(p.action==0 && !p.ultimateConnected && target.capturedBy==-1,"held input ends cleanly");
+        Check(hits==damage.Length,"all ten impacts");
+        float recovery=ArenaSimulation.RuanTigerEnd-ArenaSimulation.RuanTigerFinish+.22f;
+        for (int i=0;i<recovery/dt;i++) Tick(sim,ArenaSimulation.Ultimate,dt);
+        Check(p.action==0 && !p.ultimateConnected && p.ultimateHits==0 && target.capturedBy==-1,"held input ends cleanly");
         Tick(sim,0,dt);
         Tick(sim,ArenaSimulation.Ultimate,dt);
         Check(p.action==ArenaSimulation.RuanStompAction,"fresh input can repeat the lab ultimate");
@@ -123,6 +129,18 @@ public static class RuanTigerLabChecks
             "interrupted during hit stop");
 
         sim=Grab();
+        p=sim.state.players[0];
+        var victim=sim.state.players[1];
+        for (int i=0;i<(ArenaSimulation.RuanTigerEnd+1)/Dt && p.ultimateHits<7;i++) Tick(sim);
+        Check(p.ultimateHits==7 && victim.damage==29 && sim.state.hitStop>0,"seventh claw before interruption");
+        p.stun=.2f;
+        Tick(sim);
+        Check(p.action==0 && !p.ultimateConnected && p.ultimateHits==0 && p.ultimateTarget==-1 && victim.capturedBy==-1,
+            "stun releases the victim even during late hit stop");
+        for (int i=0;i<ArenaSimulation.RuanTigerEnd/Dt;i++) Tick(sim);
+        Check(victim.damage==29 && victim.capturedBy==-1,"no delayed claw or roar after cancellation");
+
+        sim=Grab();
         sim.state.players[1].capturedBy=2;
         Tick(sim);
         Check(sim.state.players[0].ultimateTarget==-1 && sim.state.players[1].capturedBy==2,
@@ -153,6 +171,6 @@ public static class RuanTigerLabChecks
         Tick(regular,ArenaSimulation.Ultimate);
         for (int i=0;i<45;i++) Tick(regular);
         Check(!regular.state.players[0].ultimate && regular.state.players[1].damage==36,"original stomp remains intact");
-        Debug.Log("Core Brawl: Ruan dash, tiger grab, claws, launch, release and lab isolation passed.");
+        Debug.Log("Core Brawl: Ruan dash, tiger grab, eight claws, launch, interruption and lab isolation passed.");
     }
 }
