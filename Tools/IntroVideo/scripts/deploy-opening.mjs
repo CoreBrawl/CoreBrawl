@@ -8,12 +8,15 @@ const __dirname = path.dirname(__filename);
 const introRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(introRoot, '..', '..');
 
-const renderedOpening = path.join(introRoot, 'out', 'CoreBrawl_Opening.mp4');
+const sourceArg = process.argv[2];
+const renderedOpening = sourceArg
+  ? path.resolve(introRoot, sourceArg)
+  : path.join(introRoot, 'out', 'CoreBrawl_Opening.mp4');
 const targetDir = path.join(repoRoot, 'Assets', 'StreamingAssets', 'Video');
 const targetOpening = path.join(targetDir, 'CoreBrawl_Opening.mp4');
 
 if (!fs.existsSync(renderedOpening)) {
-  throw new Error(`렌더링된 오프닝 파일을 찾을 수 없습니다: ${renderedOpening}`);
+  throw new Error(`배포할 오프닝 파일을 찾을 수 없습니다: ${renderedOpening}`);
 }
 
 fs.mkdirSync(targetDir, { recursive: true });
@@ -24,4 +27,4 @@ execFileSync(
 );
 
 const bytes = fs.statSync(targetOpening).size;
-console.log(`[deploy-opening] 배포 완료: ${targetOpening} (${(bytes / (1024 * 1024)).toFixed(2)} MB)`);
+console.log(`[deploy-opening] 배포 완료: ${renderedOpening} -> ${targetOpening} (${(bytes / (1024 * 1024)).toFixed(2)} MB)`);

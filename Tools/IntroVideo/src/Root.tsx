@@ -1,8 +1,10 @@
 import React from 'react';
 import { Composition } from 'remotion';
+import { CoreBrawlCinematic } from './compositions/CoreBrawlCinematic';
 import { CoreBrawlOpening } from './compositions/CoreBrawlOpening';
 import { CoreBrawlShowcase } from './compositions/CoreBrawlShowcase';
 import {
+  CINEMATIC_DURATION_FRAMES,
   OPENING_DURATION_FRAMES,
   SHOWCASE_DURATION_FRAMES,
   VIDEO_FPS,
@@ -31,6 +33,14 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{
           showcaseTagline: '2–4P LAN INK PLATFORM BRAWLER',
         }}
+      />
+      <Composition
+        id="CoreBrawlCinematic"
+        component={CoreBrawlCinematic}
+        durationInFrames={CINEMATIC_DURATION_FRAMES}
+        fps={VIDEO_FPS}
+        width={VIDEO_WIDTH}
+        height={VIDEO_HEIGHT}
       />
     </>
   );

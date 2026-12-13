@@ -7,7 +7,9 @@
     "sync-assets": "node scripts/sync-assets.mjs",
     "studio": "remotion studio src/index.ts",
     "render:opening": "remotion render src/index.ts CoreBrawlOpening out/CoreBrawl_Opening.mp4 --codec=h264 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --crf=20 && node scripts/deploy-opening.mjs",
-    "render:showcase": "remotion render src/index.ts CoreBrawlShowcase out/CoreBrawl_Showcase.mp4 --codec=h264 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --crf=18"
+    "render:showcase": "remotion render src/index.ts CoreBrawlShowcase out/CoreBrawl_Showcase.mp4 --codec=h264 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --crf=18",
+    "render:cinematic": "remotion render src/index.ts CoreBrawlCinematic out/CoreBrawl_Cinematic.mp4 --codec=h264 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --crf=19",
+    "deploy:cinematic-opening": "node scripts/deploy-opening.mjs out/CoreBrawl_Cinematic.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.549",

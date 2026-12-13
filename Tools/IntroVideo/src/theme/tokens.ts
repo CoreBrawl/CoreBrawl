@@ -4,6 +4,7 @@ export const VIDEO_FPS = 30;
 
 export const OPENING_DURATION_FRAMES = 330; // 11.0초 @ 30fps
 export const SHOWCASE_DURATION_FRAMES = 1140; // 38.0초 @ 30fps
+export const CINEMATIC_DURATION_FRAMES = 630; // 21.0초 @ 30fps
 
 export const PALETTE = {
   inkBlack: '#11100E',
@@ -32,6 +33,8 @@ export interface FighterSpec {
   illustration: string;
   portrait: string;
   align: 'left' | 'right';
+  storyKo: string;
+  storyEn: string;
 }
 
 export const FIGHTERS: readonly FighterSpec[] = [
@@ -44,6 +47,8 @@ export const FIGHTERS: readonly FighterSpec[] = [
     illustration: 'game/characters/Image_KainIllustration.png',
     portrait: 'game/characters/Image_KainPortrait.png',
     align: 'right',
+    storyKo: '무너진 구역을 되찾기 위해',
+    storyEn: 'TO RECLAIM WHAT FELL',
   },
   {
     id: 'vesper',
@@ -54,6 +59,8 @@ export const FIGHTERS: readonly FighterSpec[] = [
     illustration: 'game/characters/Image_VesperIllustration.png',
     portrait: 'game/characters/Image_VesperPortrait.png',
     align: 'left',
+    storyKo: '이 족쇄를 영원히 끊기 위해',
+    storyEn: 'TO SEVER EVERY CHAIN',
   },
   {
     id: 'orin',
@@ -64,6 +71,8 @@ export const FIGHTERS: readonly FighterSpec[] = [
     illustration: 'game/characters/Image_OrinIllustration.png',
     portrait: 'game/characters/Image_OrinPortrait.png',
     align: 'right',
+    storyKo: '코어의 진실을 밝히기 위해',
+    storyEn: "TO UNCOVER THE CORE'S TRUTH",
   },
   {
     id: 'ruan',
@@ -74,6 +83,8 @@ export const FIGHTERS: readonly FighterSpec[] = [
     illustration: 'game/characters/Image_RuanIllustration.png',
     portrait: 'game/characters/Image_RuanPortrait.png',
     align: 'left',
+    storyKo: '규칙을 부수고 살아남기 위해',
+    storyEn: 'TO SHATTER THEIR RULES',
   },
   {
     id: 'taek',
@@ -84,6 +95,8 @@ export const FIGHTERS: readonly FighterSpec[] = [
     illustration: 'game/characters/Image_TaekIllustration.png',
     portrait: 'game/characters/Image_TaekPortrait.png',
     align: 'right',
+    storyKo: '꺾인 이름을 증명하기 위해',
+    storyEn: 'TO PROVE A FALLEN NAME',
   },
 ] as const;
 
