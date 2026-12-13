@@ -122,11 +122,78 @@ public static class TaekComboLabChecks
         Check(attacker.grounded && !attacker.diving && dive.state.players[1].damage==24,"shockwave on landing");
     }
 
+    static void CheckDragon(int face)
+    {
+        var sim = Match(face,3.4f);
+        var p = sim.state.players[0];
+        var target = sim.state.players[1];
+        int events = 0;
+        for (int tick=0;tick<240;tick++)
+        {
+            float before = target.damage;
+            sim.Tick(Dt,new Controls(0,tick==0 ? ArenaSimulation.Ultimate : 0),default);
+            if (tick==0) Check(p.action==ArenaSimulation.TaekDragonAction,"lab casts without a core");
+            if (target.damage!=before)
+            {
+                Check(sim.state.hitStop>0,"dragon contact pauses");
+                if (p.actionHit)
+                {
+                    Check(target.capturedBy<0 && p.ultimateTarget<0 && p.ultimateHits==8,"release before launch");
+                    Check(target.damage==60 && target.vx*face>10 && target.vy>0,"single outward finish");
+                }
+                else
+                {
+                    Check(target.capturedBy==0 && p.ultimateTarget==1 && p.ultimateConnected,"dragon hold");
+                    Check(target.damage==8+events*3 && p.ultimateHits==events,"ordered dragon strikes");
+                    if (events>0)
+                        Check(Mathf.Abs(target.x-p.ultimateX)<.01f && Mathf.Abs(target.y-p.ultimateY)<.01f,
+                            "strikes track the capture point");
+                }
+                events++;
+            }
+            if (p.action==0) break;
+        }
+        Check(p.action==0 && events==10 && target.capturedBy<0 && !p.ultimateConnected,"dragon cleanup");
+
+        foreach (float gap in new[] {-1f,ArenaSimulation.TaekDragonReach+.05f})
+        {
+            var miss = Match(face,gap);
+            miss.Tick(Dt,new Controls(0,ArenaSimulation.Ultimate),default);
+            for (int i=0;i<60;i++) Tick(miss,false);
+            Check(miss.state.players[0].action==0 && miss.state.players[1].damage==0 &&
+                miss.state.players[1].capturedBy<0,"miss ends without a grab");
+        }
+        var cancel = Match(face,3);
+        cancel.Tick(Dt,new Controls(0,ArenaSimulation.Ultimate),default);
+        for (int i=0;i<33;i++) Tick(cancel,false);
+        Check(cancel.state.players[1].capturedBy==0,"interrupt setup");
+        cancel.state.players[0].stun=.3f;
+        Tick(cancel,false);
+        Check(cancel.state.players[1].capturedBy<0 && cancel.state.players[0].ultimateTarget<0,
+            "interrupt frees both fighters");
+    }
+
+    static void CheckDash(int face)
+    {
+        var sim = Match(face,5.4f);
+        var p = sim.state.players[0];
+        float start = p.x;
+        sim.Tick(Dt,new Controls(0,ArenaSimulation.Dash),default);
+        Check(p.action==ArenaSimulation.DodgeAction && p.invincible>0,"dash opening");
+        for (int i=0;i<16 && p.action!=0;i++) Tick(sim,false);
+        Check(p.action==0 && Mathf.Abs((p.x-start)*face-ArenaSimulation.TaekDashTravel)<.001f &&
+            p.invincible<=0 && sim.state.players[1].damage==0,"dash travel and recovery");
+        sim.Tick(Dt,new Controls(0,ArenaSimulation.Dash),default);
+        Check(p.action==0,"dash cooldown");
+    }
+
     [MenuItem("Core Brawl/Check Taek Combo Lab")]
     public static void RunChecks()
     {
         foreach (int face in new[] { 1, -1 })
         {
+            CheckDash(face);
+            CheckDragon(face);
             Chain(face, 1, 2);
             Chain(face, 3.1f, 2);
             Chain(face, 3.1f, 12);
@@ -156,6 +223,6 @@ public static class TaekComboLabChecks
         for (int i = 0; i <= 20; i++) Tick(late, i == 0 || i == 20);
         Check(late.state.players[0].comboStep == 2, "tap during recovery grace");
         CheckSmashes();
-        Debug.Log("Core Brawl: Taek lab combo, smashes, recovery and landing passed.");
+        Debug.Log("Core Brawl: Taek lab combo, smashes, dash and Azure Dragon passed.");
     }
 }
