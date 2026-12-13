@@ -12,26 +12,27 @@ namespace CoreBrawl
         public static int RuanTigerClawCount => tigerClaws.Length;
         public static float RuanTigerClaw(int index) => tigerClaws[index];
 
-        void StartRuanTiger(Fighter p)
+        // Ruan's tiger and Taek's dragon share the grab and strike timing, with distinct anchors.
+        void StartMeleeSummon(Fighter p,int action,float distance,float lift)
         {
-            ClearGrabAction(p,RuanStompAction);
-            BeginWarrior(p,RuanStompAction);
+            ClearGrabAction(p,action);
+            BeginWarrior(p,action);
             p.ultimate=false;
             p.ruanLaunchTarget=-1;
             p.queuedHits=0;
             p.originX=p.x;
             p.originY=p.y;
-            p.ultimateX=p.x+4*p.face;
+            p.ultimateX=p.x+distance*p.face;
             // A stomp at the very edge must not drag a captive beyond the ring-out boundary.
             if (state.map==InkArenaLayout.MapId)
             {
                 const float limit=InkArenaLayout.Width*.5f+3;
                 p.ultimateX=Mathf.Clamp(p.ultimateX,-limit,limit);
             }
-            p.ultimateY=p.y+1.35f;
+            p.ultimateY=p.y+lift;
         }
 
-        void GrabRuanTiger(int slot,Fighter p)
+        void GrabMeleeSummon(int slot,Fighter p)
         {
             float nearest=RuanTigerReach;
             for (int i=0;i<state.players.Length;i++)
@@ -55,11 +56,11 @@ namespace CoreBrawl
             state.eventId++;
         }
 
-        void AdvanceRuanTiger(int slot,Fighter p,float old)
+        void AdvanceMeleeSummon(int slot,Fighter p,float old)
         {
             float age=p.actionAge;
             // Sample once at the stomp. A late arrival must not start a delayed grab.
-            if (old<RuanTigerGrab && age>=RuanTigerGrab) GrabRuanTiger(slot,p);
+            if (old<RuanTigerGrab && age>=RuanTigerGrab) GrabMeleeSummon(slot,p);
             if (p.ultimateTarget>=0)
             {
                 var target=state.players[p.ultimateTarget];
@@ -89,7 +90,7 @@ namespace CoreBrawl
             if (age>=(p.ultimateConnected ? RuanTigerEnd : RuanTigerMiss))
             {
                 p.ruanLaunchTarget=-1;
-                ClearGrabAction(p,RuanStompAction);
+                ClearGrabAction(p,p.action);
             }
         }
     }

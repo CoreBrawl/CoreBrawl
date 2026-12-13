@@ -118,7 +118,7 @@ namespace CoreBrawl
 
             if (victim!=null)
             {
-                if (p.ultimateTarget>=0 || p.actionHit) DrawTigerCaptive(p,victim);
+                if (p.ultimateTarget>=0 || p.actionHit) DrawSummonCaptive(p,victim,new Color(.34f,.03f,.02f));
                 else if (ruanLab) DrawLabDummy(victim);
             }
 
@@ -201,7 +201,7 @@ namespace CoreBrawl
             RuanStamp(3,bite,burst,burst,side,1-Ramp(.014f,.095f,since));
         }
 
-        void DrawTigerCaptive(Fighter p,Fighter victim)
+        void DrawSummonCaptive(Fighter p,Fighter victim,Color hitColor)
         {
             int hit = p.ultimateHits;
             float elapsed = p.actionAge-(p.actionHit ? ArenaSimulation.RuanTigerFinish :
@@ -230,7 +230,7 @@ namespace CoreBrawl
                 edge.position += new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(1.35f+.55f*recoil);
                 GUI.DrawTextureWithTexCoords(edge,mask,uv,true);
             }
-            GUI.color = Color.Lerp(ink,new Color(.34f,.03f,.02f),recoil);
+            GUI.color = Color.Lerp(ink,hitColor,recoil);
             GUI.DrawTextureWithTexCoords(rect,mask,uv,true);
             GUI.color = previous;
             GUI.matrix = matrix;

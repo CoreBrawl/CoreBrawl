@@ -11,11 +11,13 @@ namespace CoreBrawl
         public readonly RenderTexture warrior, panel, opponentPanel, vesper, vesperPanel, vesperRoll, orin, orinPanel, orinRoll;
         internal RenderTexture ruan, ruanPanel, ruanRoll, ruanCombo, ruanSmash, ruanTiger;
         public bool IsReady => normal!=null && damaged!=null && critical!=null && warrior!=null && panel!=null && opponentPanel!=null;
-        public UltimateCoreArt()
+        internal readonly RenderTexture taekDragon;
+        public UltimateCoreArt(Texture2D taekDragonPoses=null)
         {
             var shader=Resources.Load<Shader>("UltimateCore/Shader_Silhouette");
             if(shader==null || !shader.isSupported) return;
             var material=new Material(shader);
+            taekDragon=Silhouette(taekDragonPoses,material);
             warrior=Silhouette("TrainingInk/Sprite_InkWarrior",material);
             vesper=Silhouette("Vesper/Sprite_Vesper",material);
             vesperRoll=Silhouette("Vesper/Sprite_VesperDoubleJump",material);
@@ -61,7 +63,7 @@ namespace CoreBrawl
         public Texture2D Core(float health) => DamageStage(health)==0 ? normal : DamageStage(health)==1 ? damaged : critical;
         public void Dispose()
         {
-            foreach(var texture in new[]{warrior,panel,opponentPanel,vesper,vesperPanel,vesperRoll,orin,orinPanel,orinRoll,ruan,ruanPanel,ruanRoll,ruanCombo,ruanSmash,ruanTiger})
+            foreach(var texture in new[]{warrior,panel,opponentPanel,vesper,vesperPanel,vesperRoll,orin,orinPanel,orinRoll,ruan,ruanPanel,ruanRoll,ruanCombo,ruanSmash,ruanTiger,taekDragon})
                 if(texture!=null) { texture.Release(); UnityEngine.Object.DestroyImmediate(texture); }
         }
     }

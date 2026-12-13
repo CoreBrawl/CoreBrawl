@@ -165,6 +165,11 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   orinLab: 0
   ruanLab: 0
+  taekDragonPoses: {fileID: 2800000, guid: 5808cd61dcc943e79e821f744115aa2b, type: 3}
+  taekDragonFx: {fileID: 2800000, guid: 199806ec4e654eacb7a339111d2f7dbb, type: 3}
+  taekDragonSpirit: {fileID: 2800000, guid: 2217209970584d7d977ac3085cc1cc04, type: 3}
+  taekDragonRush: {fileID: 2800000, guid: b96da7674d8042689e8c7ca9fda8c599, type: 3}
+  taekDragonMoon: {fileID: 2800000, guid: 82effa1af5294f3a8e10ff78c110369f, type: 3}
   taekComboLab: 1
   taekComboPoses: {fileID: 2800000, guid: 6b4acaa2957044e2a553b95cd77fdf58, type: 3}
   taekComboFx: {fileID: 2800000, guid: 4b577a551fd5465981891113b43b39a5, type: 3}

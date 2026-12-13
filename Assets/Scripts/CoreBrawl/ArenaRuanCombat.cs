@@ -92,13 +92,21 @@ namespace CoreBrawl
         {
             if ((pressed & Ultimate)!=0 && p.grounded && (p.ultimate || ruanComboLab))
             {
-                StartRuanTiger(p);
+                StartMeleeSummon(p,RuanStompAction,4,1.35f);
                 return true;
             }
             if (TryStartMeleeSmash(p,pressed)) return true;
             if ((pressed & Attack)==0 || p.attackCD>0) return false;
             BeginMeleeCombo(p,RuanComboAction);
             return true;
+        }
+
+        static void AdvanceMeleeDash(Fighter p,float old)
+        {
+            if (old==0) { p.originX=p.x; p.originY=p.y; }
+            p.vx=0;
+            p.x=p.originX+p.face*Mathf.SmoothStep(0,RuanDashTravel,p.actionAge/RuanDashDuration);
+            if (p.actionAge>=RuanDashDuration) { p.action=0; p.actionAge=0; }
         }
 
         void AdvanceRuan(int slot,Fighter p,float dt)
@@ -108,13 +116,10 @@ namespace CoreBrawl
             switch (p.action)
             {
                 case DodgeAction:
-                    if (old==0) { p.originX=p.x; p.originY=p.y; }
-                    p.vx=0;
-                    p.x=p.originX+p.face*Mathf.SmoothStep(0,RuanDashTravel,p.actionAge/RuanDashDuration);
-                    if (p.actionAge>=RuanDashDuration) { p.action=0; p.actionAge=0; }
+                    AdvanceMeleeDash(p,old);
                     break;
                 case RuanStompAction:
-                    AdvanceRuanTiger(slot,p,old);
+                    AdvanceMeleeSummon(slot,p,old);
                     break;
                 case RushAction:
                 case UpSmashAction:

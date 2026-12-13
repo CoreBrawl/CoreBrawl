@@ -13,7 +13,7 @@ namespace CoreBrawl
 
         static readonly string[] taekPreviews = {
             "1  THRUST", "2  LOW SWEEP", "3  WHEEL STRIKE", "4  BREAKER", "5  COMBO",
-            "6  SIDE", "7  UP", "8  DOWN"
+            "6  SIDE", "7  UP", "8  DOWN", "9  ULT", "0  DASH"
         };
         static readonly Color taekBlue = new Color(.14f,.28f,.56f);
         static readonly Color taekHover = new Color(.10f,.18f,.32f);

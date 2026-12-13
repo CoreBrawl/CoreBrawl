@@ -19,6 +19,14 @@ namespace CoreBrawl
         public const float TaekSideReach = 6.6f, TaekUpReach = 3.45f, TaekDownRadius = 5.2f;
         public const float TaekSideStart = .05f, TaekSideEnd = .26f, TaekSideTravel = 3.8f;
 
+        // The lab shares Ruan's clock so the dragon, grab and hit pauses stay in sync.
+        public const int TaekDragonAction = 20;
+        public const float TaekDashDuration = RuanDashDuration, TaekDashTravel = RuanDashTravel;
+        public const float TaekDragonReach = RuanTigerReach, TaekDragonGrab = RuanTigerGrab, TaekDragonLock = RuanTigerLock;
+        public const float TaekDragonFinish = RuanTigerFinish, TaekDragonEnd = RuanTigerEnd, TaekDragonMiss = RuanTigerMiss;
+        public static int TaekDragonHitCount => RuanTigerClawCount;
+        public static float TaekDragonHit(int index) => RuanTigerClaw(index);
+
         static readonly (float contact, float duration, float reach, float bottom, float top,
             float damage, float force, float pause)[] taekStrikes =
         {
@@ -49,13 +57,18 @@ namespace CoreBrawl
 
         bool TryStartTaek(Fighter fighter,int pressed)
         {
-            if ((pressed & Ultimate) != 0 && fighter.ultimate && fighter.grounded)
+            bool lab = IsTaekLab(fighter);
+            if ((pressed & Ultimate) != 0 && fighter.grounded && (fighter.ultimate || lab))
             {
-                BeginWarrior(fighter,TaekOverheadAction);
-                fighter.ultimate = false;
+                if (lab) StartMeleeSummon(fighter,TaekDragonAction,4.5f,1.5f);
+                else
+                {
+                    BeginWarrior(fighter,TaekOverheadAction);
+                    fighter.ultimate = false;
+                }
                 return true;
             }
-            if (IsTaekLab(fighter) && TryStartMeleeSmash(fighter,pressed)) return true;
+            if (lab && TryStartMeleeSmash(fighter,pressed)) return true;
             if ((pressed & (Special | UpSmash | DownSmash)) != 0 && fighter.specialCD <= 0 && fighter.grounded)
             {
                 BeginWarrior(fighter,TaekSweepAction);
@@ -63,7 +76,7 @@ namespace CoreBrawl
                 return true;
             }
             if ((pressed & Attack) == 0 || fighter.attackCD > 0) return false;
-            if (IsTaekLab(fighter)) BeginMeleeCombo(fighter,TaekThrustAction);
+            if (lab) BeginMeleeCombo(fighter,TaekThrustAction);
             else
             {
                 BeginWarrior(fighter,TaekThrustAction);
@@ -77,9 +90,11 @@ namespace CoreBrawl
             var fighter = state.players[slot];
             float old = fighter.actionAge;
             fighter.actionAge += dt;
-            if (IsTaekLabStrike(fighter))
+            if (IsTaekLab(fighter))
             {
-                if (fighter.action == TaekThrustAction) AdvanceTaekCombo(slot,fighter);
+                if (fighter.action == DodgeAction) AdvanceMeleeDash(fighter,old);
+                else if (fighter.action == TaekDragonAction) AdvanceMeleeSummon(slot,fighter,old);
+                else if (fighter.action == TaekThrustAction) AdvanceTaekCombo(slot,fighter);
                 else AdvanceMeleeSmash(slot,fighter,old);
                 return;
             }

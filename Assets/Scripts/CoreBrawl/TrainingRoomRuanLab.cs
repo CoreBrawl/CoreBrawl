@@ -81,6 +81,11 @@ namespace CoreBrawl
 
         void DrawMeleeLabFighters(Fighter player,Fighter dummy)
         {
+            if (taekComboLab && player.action==ArenaSimulation.TaekDragonAction)
+            {
+                DrawTaekDragon(player,dummy);
+                return;
+            }
             if (ruanLab && player.action==ArenaSimulation.RuanStompAction)
             {
                 DrawRuanTiger(player,dummy);
