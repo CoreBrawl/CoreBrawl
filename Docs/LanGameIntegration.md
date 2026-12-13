@@ -26,6 +26,8 @@
 
 ## 검증 도구
 
+- 호스트는 60Hz로 케인과 베스퍼의 동작별 효과음을 판정하고, 30Hz로 보내는 전투 상태에 그동안 발생한 소리를 담는다. 호스트와 참가자는 각 묶음을 한 번씩 재생한다. 오린은 캐릭터 전용 효과음 없이 공용 음악과 경기장 효과음만 사용한다.
+- `GameAudioChecks.RunChecks`는 공격 직후 피격으로 동작이 끊겨도 효과음이 한 번 전달되는지 검사한다. `-lanSmoke` 실행 로그의 `[LAN audio]` 항목에서 배경음악과 효과음 재생 요청을 확인할 수 있다.
 - `LanGameIntegrationSetup.RunChecks`: 기존 케인 검사와 4인 근접 공격, 탈락, 최종 생존자 판정, 입력 검증을 실행한다.
 - `Temp/LanGame.request`에 `player`를 쓰면 열린 에디터가 프리팹 생성·검사·Windows 빌드를 수행한다. 결과는 `Temp/LanGame.result`, `Builds/build-result.txt`에 남는다.
 - 빌드의 `-lanSmoke -coreHost -corePlayers 2 -coreReport <경로>`와 `-lanSmoke -coreJoin 127.0.0.1 -corePlayers 2 -coreReport <경로>`를 함께 실행하면 실제 프로세스 간 자동 검사를 수행한다. 4인 검사는 `-corePlayers 4`로 호스트 1개와 클라이언트 3개를 실행한다.

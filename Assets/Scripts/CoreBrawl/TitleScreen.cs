@@ -39,6 +39,7 @@ namespace CoreBrawl
 
         void OnEnable()
         {
+            GameMusic.Play(GameMusic.Title);
             age = 0;
             confirmation = 0;
             modeBlend = 0;
@@ -95,6 +96,7 @@ namespace CoreBrawl
             {
                 if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 {
+                    UiSounds.Play(UiSound.Back);
                     var modes = modeSelection.GetComponent<ModeSelectionScreen>();
                     if (modes != null && modes.IsJoinDialogOpen) modes.CloseJoinDialog();
                     else if (modes != null && modes.IsLanVisible) modes.ReturnToModes();
@@ -108,6 +110,7 @@ namespace CoreBrawl
                 || (Gamepad.current != null && (Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame));
             if (age < 1.8f || Time.unscaledTime < ignoreInputUntil || !pressed) return;
             confirmation = 1;
+            if (modeSelection == null) UiSounds.Play(UiSound.Confirm);
             if (modeSelection != null) ShowModeSelection();
             else if (startRequested.GetPersistentEventCount() > 0) startRequested.Invoke();
             else promptText.text = "모드 선택 화면은 다음 단계에서 연결됩니다";
@@ -119,9 +122,11 @@ namespace CoreBrawl
             if (paperTearShader != null && paperTearShader.isSupported)
             {
                 transitioning = true;
+                UiSounds.PlayPaperTear(tearDuration);
                 StartCoroutine(TearToModes());
                 return;
             }
+            UiSounds.Play(UiSound.Confirm);
             IsModeSelectionVisible = true;
             startRequested.Invoke();
         }

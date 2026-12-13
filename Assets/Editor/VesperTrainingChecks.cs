@@ -125,8 +125,46 @@ public static class VesperTrainingChecks
     }
 
     [MenuItem("Core Brawl/Check Vesper Training")]
+    static void CheckSfx()
+    {
+        var kit = FighterSfx.Vesper;
+        foreach (string clip in kit.Clips)
+            Check(Resources.Load<AudioClip>(kit.Clip(clip))!=null,"sound clip "+clip);
+        var heard = new System.Collections.Generic.HashSet<string>();
+        var cues = new System.Collections.Generic.List<FighterSfx.Cue>();
+        void Run(ArenaSimulation sim,int ticks,int buttons,int every=1)
+        {
+            var sfx = new FighterSfx();
+            sfx.Observe(sim.state,cues);
+            for (int i=0;i<ticks;i++)
+            {
+                Frames(sim,1,i%every==0 ? buttons : 0);
+                sfx.Observe(sim.state,cues);
+            }
+            foreach (var cue in cues) heard.Add(cue.clip);
+            cues.Clear();
+        }
+        bool Heard(params string[] names) { foreach (string name in names) if (!heard.Contains(kit.Clip(name))) return false; return true; }
+        Run(Match(2.4f),150,ArenaSimulation.Attack,6);
+        Check(Heard(FighterSfx.Slash1, FighterSfx.Slash2, FighterSfx.SlashFinish, FighterSfx.Hit, FighterSfx.SmashHit),"four-hit combo sounds");
+        heard.Clear();
+        Run(Match(8),20,ArenaSimulation.Dash,40);
+        Check(heard.SetEquals(new[] { kit.Clip(FighterSfx.Dash) }),"dash sound only");
+        heard.Clear();
+        var jump = Match(8);
+        Frames(jump,1,ArenaSimulation.Jump);
+        Frames(jump,8);
+        Run(jump,6,ArenaSimulation.Jump,10);
+        Check(Heard(FighterSfx.Roll),"double-jump roll sound");
+        heard.Clear();
+        var eclipse = Match(3);
+        eclipse.state.players[0].ultimate = true;
+        Run(eclipse,240,ArenaSimulation.Ultimate,300);
+        Check(Heard(kit.ultimateStart, FighterSfx.Hit, kit.ultimateCut, FighterSfx.UltimateFinish),"Eclipse Break sounds");
+    }
     public static void RunChecks()
     {
+        CheckSfx();
         CheckDoubleJump();
         CheckEclipse();
         Check(new BattleHudArt().VesperReady,"Vesper HUD plate and printed name load");

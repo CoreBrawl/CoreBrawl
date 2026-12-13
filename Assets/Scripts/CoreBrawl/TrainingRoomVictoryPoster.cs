@@ -33,13 +33,14 @@ namespace CoreBrawl
         bool PosterButton(string key, Rect area)
         {
             var hit = area;
-            if (area.Contains(Event.current.mousePosition))
+            bool hover = area.Contains(Event.current.mousePosition);
+            if (hover)
             {
                 area.x += 5;
                 Box(area.x + 15, area.yMax - 4, area.width - 30, 3, orange);
             }
             Print(key, area, ScaleMode.ScaleToFit);
-            return GUI.Button(hit, GUIContent.none, GUIStyle.none);
+            return GuiButton(hit, key, hover);
         }
 
         void DrawVictoryPoster()

@@ -36,10 +36,10 @@ namespace CoreBrawl
             Refresh();
             var k=Keyboard.current;
             if(k==null || !Application.isFocused) return;
-            if(k.escapeKey.wasPressedThisFrame) Back();
-            if(k.digit1Key.wasPressedThisFrame) SelectKain();
-            if(k.digit2Key.wasPressedThisFrame) SelectVesper();
-            if(k.digit3Key.wasPressedThisFrame) SelectOrin();
+            if(k.escapeKey.wasPressedThisFrame) { UiSounds.Play(UiSound.Back); Back(); return; }
+            if(k.digit1Key.wasPressedThisFrame) { UiSounds.Play(UiSound.Click); SelectKain(); }
+            if(k.digit2Key.wasPressedThisFrame) { UiSounds.Play(UiSound.Click); SelectVesper(); }
+            if(k.digit3Key.wasPressedThisFrame) { UiSounds.Play(UiSound.Click); SelectOrin(); }
         }
         public void PreviewKain() => preview=LobbyRules.Kain;
         public void PreviewVesper() => preview=LobbyRules.Vesper;
