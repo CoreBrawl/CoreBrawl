@@ -56,6 +56,72 @@ public static class TaekComboLabChecks
         Check(hits == 4 && p.action == 0 && p.queuedHits == 0, "buffer consumed once per tap");
     }
 
+    static void CheckSmashes()
+    {
+        var moves = new[] {
+            (button:ArenaSimulation.Special, action:ArenaSimulation.RushAction, reach:ArenaSimulation.TaekSideReach, damage:22),
+            (button:ArenaSimulation.UpSmash, action:ArenaSimulation.UpSmashAction, reach:ArenaSimulation.TaekUpReach, damage:20),
+            (button:ArenaSimulation.DownSmash, action:ArenaSimulation.DownSmashAction, reach:ArenaSimulation.TaekDownRadius, damage:24)
+        };
+        foreach (var move in moves)
+        foreach (int face in new[] { 1, -1 })
+        foreach (float distance in new[] { 1, move.reach-.05f, move.reach+.05f, -3 })
+        {
+            var sim = Match(face,distance);
+            var p = sim.state.players[0];
+            var dummy = sim.state.players[1];
+            bool hit = distance<=move.reach && (distance>0 || move.button==ArenaSimulation.DownSmash);
+            string label = $"smash {move.action} face {face} at {distance}";
+            for (int i=0;i<60;i++)
+            {
+                float before = dummy.damage;
+                sim.Tick(Dt,new Controls(0,i==0 ? move.button : 0),default);
+                if (i==0) Check(p.action==move.action,label+" starts");
+                if (!hit) Check(sim.state.hitStop==0 && p.ruanContactAge==0,label+" misses cleanly");
+                if (dummy.damage!=before)
+                {
+                    Check(hit && before==0 && dummy.damage==move.damage && sim.state.hitStop>0,label+" hits once");
+                    Check(p.ruanContactAge==p.actionAge && Mathf.Abs(p.ruanContactX-face*distance*.5f)<.01f,label+" impact");
+                    Check(move.button==ArenaSimulation.UpSmash ? dummy.vy>Mathf.Abs(dummy.vx) :
+                        dummy.vx*face*distance>0,label+" launches");
+                    if (move.button==ArenaSimulation.Special && distance>6)
+                        Check(p.actionAge>ArenaSimulation.TaekSideContact,label+" waits for staff");
+                }
+                if (p.action==0) break;
+            }
+            Check(p.action==0 && dummy.damage==(hit ? move.damage : 0),label+" finishes");
+            if (move.button==ArenaSimulation.Special)
+                Check(Mathf.Abs((p.x-p.originX)*face-ArenaSimulation.TaekSideTravel)<.01f,label+" travel");
+        }
+
+        var air = Match(1,5);
+        var fighter = air.state.players[0];
+        fighter.y=1;
+        fighter.grounded=false;
+        fighter.jumps=2;
+        air.Tick(Dt,new Controls(0,ArenaSimulation.UpSmash),default);
+        for (int i=0;i<60 && fighter.action!=0;i++) Tick(air,false);
+        Check(fighter.y>3 && fighter.recoveryUsed && fighter.specialCD<=0,"recovery after two jumps");
+        air.Tick(Dt,new Controls(0,ArenaSimulation.UpSmash),default);
+        Check(fighter.action==0,"no repeated recovery in the air");
+        for (int i=0;i<90 && !fighter.grounded;i++) Tick(air,false);
+        Check(fighter.grounded && !fighter.recoveryUsed,"landing restores recovery");
+
+        var dive = Match(1,3);
+        var attacker = dive.state.players[0];
+        attacker.x=-3;
+        attacker.y=1.3f;
+        attacker.grounded=false;
+        dive.Tick(Dt,new Controls(0,ArenaSimulation.DownSmash|ArenaSimulation.Drop),default);
+        Check(attacker.diving,"plunge begins");
+        for (int i=0;i<60 && !attacker.grounded;i++)
+        {
+            Check(dive.state.players[1].damage==0 && dive.state.hitStop==0,"no airborne shockwave");
+            Tick(dive,false);
+        }
+        Check(attacker.grounded && !attacker.diving && dive.state.players[1].damage==24,"shockwave on landing");
+    }
+
     [MenuItem("Core Brawl/Check Taek Combo Lab")]
     public static void RunChecks()
     {
@@ -89,6 +155,7 @@ public static class TaekComboLabChecks
         var late = Match(1, 3.1f);
         for (int i = 0; i <= 20; i++) Tick(late, i == 0 || i == 20);
         Check(late.state.players[0].comboStep == 2, "tap during recovery grace");
-        Debug.Log("Core Brawl: Taek lab chain, buffering, facing, hit stop and reach passed.");
+        CheckSmashes();
+        Debug.Log("Core Brawl: Taek lab combo, smashes, recovery and landing passed.");
     }
 }
