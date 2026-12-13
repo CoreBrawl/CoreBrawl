@@ -161,8 +161,11 @@ namespace CoreBrawl
                 var p = state.players[i];
                 p.x = i == 0 ? (SelectedJob == ArenaSimulation.OrinJob ? -4 : -2) : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
-            if (vesperLab) state.players[0].x = -.6f;
-            if (SelectedJob > 0 && !orinLab) state.players[0].ultimate = true;
+            if (vesperLab)
+            {
+                state.players[0].x = -.6f;
+                state.players[0].ultimate = true;
+            }
             ultimateDim=0;
             cameraZoom = cameraZoomTarget = 1;
             cameraZoomVelocity = 0; cameraVelocity = Vector2.zero;
