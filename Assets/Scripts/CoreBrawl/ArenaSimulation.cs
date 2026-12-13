@@ -190,6 +190,7 @@ namespace CoreBrawl
             if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
             if (state.phase != 2) return;
             CheckOrinGrab();
+            if (ruanComboLab) BufferRuanCombo(inputs,dt);
             if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
@@ -410,7 +411,7 @@ namespace CoreBrawl
             var attacking = state.players[owner];
             bool linking = training && (linkingSpell ||
                 attacking.action == SlashAction && attacking.comboStep < (kainCombat || attacking.job == VesperJob ? 4 : 3)
-                || attacking.action == RuanComboAction && attacking.comboStep < 3
+                || attacking.action == RuanComboAction && attacking.comboStep < (ruanComboLab ? 4 : 3)
                 || attacking.action == TaekThrustAction && attacking.comboStep == 1);
             if (training)
             {

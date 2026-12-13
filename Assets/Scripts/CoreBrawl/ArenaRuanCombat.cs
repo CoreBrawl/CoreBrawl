@@ -10,9 +10,77 @@ namespace CoreBrawl
         public const float RuanStompRange = 3.6f;
         const float CounterRange = 2.8f, CounterHeight = 1.5f;
 
+        // Only the standalone lab opts in. Normal matches keep the three-hit chain.
+        public bool ruanComboLab;
+        static readonly (float contact, float duration, float reach, float damage, float force, float pause)[] ruanStrikes =
+        {
+            (.08f, .20f, 1.65f,  5, 2,   .025f), // Jab
+            (.09f, .22f, 1.75f,  7, 2.2f,.033f), // Elbow
+            (.12f, .26f, 2.05f,  9, 2.5f,.043f), // Roundhouse
+            (.14f, .36f, 2.25f, 15, 9,   .075f)  // Twin palms
+        };
+
+        public static float RuanComboContact(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].contact;
+        public static float RuanComboDuration(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].duration;
+
+        void BufferRuanCombo(Controls[] inputs,float dt)
+        {
+            for (int i=0;i<state.players.Length;i++)
+            {
+                var p=state.players[i];
+                if (p.job!=RuanJob) continue;
+                if (p.action==RuanComboAction)
+                {
+                    int attack=i<inputs.Length ? inputs[i].buttons & Attack : 0;
+                    if (attack!=0 && (p.previous & Attack)==0)
+                        p.queuedHits=Mathf.Min(4-p.comboStep,p.queuedHits+1);
+                    // MoveTrainingFighter is skipped during hit stop. Consume each tap just once.
+                    if (state.hitStop>0) p.previous=(p.previous & ~Attack) | attack;
+                }
+                else if (p.action==0 && state.hitStop<=0 && p.comboWindow>0)
+                {
+                    p.comboWindow=Mathf.Max(0,p.comboWindow-dt);
+                    if (p.comboWindow==0) ClearCombo(p);
+                }
+            }
+        }
+
+        void AdvanceRuanCombo(int slot,Fighter p)
+        {
+            var strike=ruanStrikes[p.comboStep-1];
+            if (!p.actionHit && p.actionAge>=strike.contact)
+            {
+                p.actionHit=true;
+                int before=state.eventId;
+                Melee(slot,strike.reach,strike.damage,strike.force);
+                if (state.eventId!=before) state.hitStop=strike.pause;
+            }
+            if (p.actionAge<strike.duration) return;
+            p.actionAge=0;
+            if (p.comboStep<4 && p.queuedHits>0)
+            {
+                p.queuedHits--;
+                p.comboStep++;
+                p.actionHit=false;
+                return;
+            }
+            p.action=0;
+            if (p.comboStep<4) p.comboWindow=.24f;
+            else ClearCombo(p);
+        }
+
         bool TryStartRuan(int slot,int pressed)
         {
             var p = state.players[slot];
+            if (ruanComboLab)
+            {
+                if ((pressed & Attack)==0 || p.attackCD>0) return false;
+                int step=p.comboWindow>0 ? Mathf.Min(4,p.comboStep+1) : 1;
+                BeginWarrior(p,RuanComboAction);
+                p.comboStep=step;
+                p.queuedHits=0;
+                return true;
+            }
             if ((pressed & Ultimate) != 0 && p.ultimate && p.grounded)
             {
                 BeginWarrior(p,RuanStompAction);
@@ -53,6 +121,7 @@ namespace CoreBrawl
             switch (p.action)
             {
                 case RuanComboAction:
+                    if (ruanComboLab) { AdvanceRuanCombo(slot,p); return; }
                     duration = p.comboStep == 3 ? .38f : .23f;
                     if ((pressed & Attack) != 0 && p.comboStep < 3 && p.actionAge > .045f)
                         p.comboQueued = true;

@@ -1,0 +1,111 @@
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    public sealed partial class TrainingRoom
+    {
+        [Header("Ruan combo lab")]
+        [SerializeField] bool ruanLab;
+        [SerializeField] Texture2D ruanComboPoses;
+        [SerializeField] Texture2D ruanComboFx;
+
+        const float ruanLabOffset = .65f;
+        static readonly string[] ruanPreviews = {
+            "1   JAB", "2   ELBOW", "3   ROUNDHOUSE", "4   TWIN PALMS", "5   FULL COMBO"
+        };
+        static readonly Color ruanRed = new Color(.72f,.14f,.12f);
+        static readonly Color ruanHover = new Color(.44f,.10f,.09f);
+
+        // The body uses 320px cells. Each 768 x 512 ink stamp has its own impact point.
+        // Both coordinate systems start at the top left, before facing is applied.
+        static readonly (Vector2 limb, Vector2 flash, Vector2 size, float stepIn)[] ruanHits =
+        {
+            (new Vector2(267,149), new Vector2(630,257), new Vector2(75,49),  3),
+            (new Vector2(236,154), new Vector2(537,246), new Vector2(86,61), 15),
+            (new Vector2(260,115), new Vector2(636,205), new Vector2(122,92), 15),
+            (new Vector2(256,147), new Vector2(410,246), new Vector2(148,99),  9)
+        };
+
+        void FrameRuanLab(Fighter player,Fighter dummy,ref Vector2 center,ref float zoom)
+        {
+            var from = World(player.x,player.y);
+            var to = World(dummy.x,dummy.y);
+            var floor = World(0,-1.35f);
+            float rise = Mathf.Max(0,floor.y-Mathf.Min(from.y,to.y));
+            // Hold the framing through all four strikes. Widen only for jumps and long launches.
+            zoom = Mathf.Min(2.85f,Mathf.Min(488/(rise+130),1100/(Mathf.Abs(from.x-to.x)+170)));
+            center = new Vector2((from.x+to.x)*.5f,floor.y-26-rise*.5f);
+        }
+
+        void DrawRuanLabFighters(Fighter player,Fighter dummy)
+        {
+            var target = World(dummy.x,dummy.y);
+            // Hold the receiving pose through impact. Recoil starts when the hit stop releases.
+            bool impact = dummy.stun>0 && Simulation.state.hitStop>0;
+            var dummyTint = Color.Lerp(new Color(.27f,.25f,.23f,.64f),new Color(.24f,.13f,.11f,.88f),Ramp(.03f,.13f,hitFlash));
+            float elapsed = dummy.stun>0 ? comboAge : Simulation.state.time;
+            sprite.Draw(target.x,target.y+33.8f,InkArenaLayout.FighterSize,dummy.face,
+                impact ? "Idle" : sprite.Animation(dummy),elapsed,dummyTint,coreArt.warrior);
+            if (player.action!=ArenaSimulation.RuanComboAction)
+            {
+                DrawInkFighter(0);
+                return;
+            }
+
+            int step = player.comboStep;
+            var hit = ruanHits[step-1];
+            float contact = ArenaSimulation.RuanComboContact(step);
+            float t = player.actionAge-contact;
+            float recovery = ArenaSimulation.RuanComboDuration(step)-contact;
+            float follow = t/recovery;
+            float drive = Ramp(-contact,0,t)*(1-Ramp(.24f,.95f,follow));
+            var pos = World(player.x,player.y);
+            pos.x += player.face*hit.stepIn*drive;
+            float feet = pos.y+33.8f;
+            const float size = InkArenaLayout.FighterSize;
+            var point = new Vector2(pos.x+player.face*(hit.limb.x-160)*size/320,
+                feet+(hit.limb.y-288)*size/320);
+            // Put the trailing ink behind the head and the contact spark in front of the limb.
+            float split = step==4 ? 0 : hit.flash.x/768-.14f;
+            if (split>0) DrawRuanBrush(step,player.face,point,t,follow,0,split);
+            if (step==2 || step==3)
+            {
+                int column = t<0 ? 0 : follow<.54f ? 1 : 2;
+                var uv = new Rect(column/3f,step==2 ? .5f : 0,1f/3f,.5f);
+                WarriorSprite.DrawCell(ruanComboPoses,uv,pos.x,feet,size,player.face,Color.white);
+            }
+            else
+            {
+                int frame = step==1
+                    ? t<-.045f ? 12 : t<0 ? 13 : follow<.59f ? 14 : 17
+                    : t<-.075f ? 18 : t<0 ? 19 : follow<.65f ? 20 : 21;
+                ruanSprite.Draw(pos.x,feet,size,player.face,"Slash",0,Color.white,frameOverride:frame);
+            }
+            DrawRuanBrush(step,player.face,point,t,follow,split,1);
+        }
+
+        void DrawRuanBrush(int step,int face,Vector2 point,float t,float follow,float from,float to)
+        {
+            var hit = ruanHits[step-1];
+            float lead = step==3 ? .07f : .043f;
+            if (t<=-lead || follow>=.89f) return;
+            // Reveal the dry brush from the trailing end. The pale spark reaches the limb on contact.
+            float reveal = Ramp(-lead,0,t);
+            float fade = Ramp(.24f,.89f,follow);
+            float start = Mathf.Max(from,fade*.42f);
+            float end = Mathf.Min(to,t<0 ? reveal*hit.flash.x/768 : 1);
+            if (end<=start) return;
+            float scale = 1+.10f*Ramp(0,.55f,follow);
+            Vector2 size = hit.size*scale;
+            float x = point.x+face*(start-hit.flash.x/768)*size.x;
+            float w = size.x*(end-start);
+            var dest = new Rect(face>0 ? x : x-w,point.y-hit.flash.y/512*size.y,w,size.y);
+            float u = (step-1)%2*.5f;
+            var uv = new Rect(u+(face>0 ? start : end)*.5f,step<=2 ? .5f : 0,face*(end-start)*.5f,.5f);
+            var previous = GUI.color;
+            GUI.color = new Color(.94f,.86f,.76f,reveal*(1-fade));
+            GUI.DrawTextureWithTexCoords(dest,ruanComboFx,uv,true);
+            GUI.color = previous;
+        }
+    }
+}
