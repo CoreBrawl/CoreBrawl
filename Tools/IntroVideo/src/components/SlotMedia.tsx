@@ -4,7 +4,7 @@ import { AbsoluteFill, OffthreadVideo, staticFile } from 'remotion';
 interface SlotMediaProps {
   enabled: boolean;
   srcPath: string;
-  volume?: number;
+  volume?: number | ((frame: number) => number);
   playbackRate?: number;
   style?: React.CSSProperties;
   fallback: React.ReactNode;

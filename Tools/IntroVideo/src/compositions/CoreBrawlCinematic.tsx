@@ -63,6 +63,30 @@ function getSlotDuration(key: CinematicKey, fallback: number): number {
   return manifest.durations?.[key] ?? fallback;
 }
 
+function fadeEnvelope(
+  frame: number,
+  totalFrames: number,
+  fadeInFrames: number,
+  fadeOutFrames: number,
+): number {
+  const fadeIn =
+    fadeInFrames > 0
+      ? interpolate(frame, [0, fadeInFrames], [0, 1], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : 1;
+  const fadeOutStart = Math.max(fadeInFrames, totalFrames - fadeOutFrames);
+  const fadeOut =
+    fadeOutFrames > 0
+      ? interpolate(frame, [fadeOutStart, totalFrames], [1, 0], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : 1;
+  return Math.min(fadeIn, fadeOut);
+}
+
 // 매니페스트의 실제 클립 길이를 기반으로 Cut 1~8 시작/종료 프레임을 동적 계산
 const TIMELINE = (() => {
   const gateDur = getSlotDuration('cinematic_01_gate', 114);
@@ -154,6 +178,7 @@ const ColosseumGateScene: React.FC = () => {
       <SlotMedia
         enabled={Boolean(manifest.cinematic_01_gate)}
         srcPath="cinematic/cinematic_01_gate.mp4"
+        volume={(f) => fadeEnvelope(f, durationInFrames, 12, 15) * 1.0}
         style={{ transform: 'scale(1.09)' }}
         fallback={
           keyframe ? (
@@ -291,6 +316,7 @@ const FighterStoryCut: React.FC<{
       <SlotMedia
         enabled={enabled}
         srcPath={`cinematic/${slotKey}.mp4`}
+        volume={(f) => fadeEnvelope(f, durationInFrames, 10, 12) * 0.9}
         style={{ transform: 'scale(1.09)' }}
         fallback={
           keyframe ? (
@@ -442,6 +468,7 @@ const CoreClimaxScene: React.FC = () => {
       <SlotMedia
         enabled={Boolean(manifest.cinematic_07_core)}
         srcPath="cinematic/cinematic_07_core.mp4"
+        volume={(f) => fadeEnvelope(f, durationInFrames, 8, 12) * 1.0}
         style={{ transform: 'scale(1.09)' }}
         fallback={
           keyframe ? (
@@ -655,16 +682,45 @@ export const CoreBrawlCinematic: React.FC = () => {
     'audio/sfx/SFX_PaperTearShort.wav',
   ] as const;
 
+  const bgmVolumeAt = (f: number): number => {
+    const isVeoActiveAt = (pos: number): boolean => {
+      if (pos < TIMELINE.fighters[0].from) return Boolean(manifest.cinematic_01_gate);
+      for (let i = 0; i < CINEMATIC_SLOTS.length; i++) {
+        const r = TIMELINE.fighters[i];
+        if (pos >= r.from && pos < r.from + r.duration) {
+          return Boolean(manifest[CINEMATIC_SLOTS[i]]);
+        }
+      }
+      if (pos < TIMELINE.outro.from) return Boolean(manifest.cinematic_07_core);
+      return false;
+    };
+
+    // Cut 7·8 구간은 풀 볼륨, Veo 실영상 구간은 함성·현장음이 돋보이도록 0.48로 덕킹
+    const target = isVeoActiveAt(f) ? 0.48 : 0.85;
+    if (f >= TIMELINE.core.from - 8 && f < TIMELINE.core.from + 8) {
+      const startVol = isVeoActiveAt(TIMELINE.core.from - 9) ? 0.48 : 0.85;
+      const endVol = isVeoActiveAt(TIMELINE.core.from + 9) ? 0.48 : 0.85;
+      return interpolate(f, [TIMELINE.core.from - 8, TIMELINE.core.from + 8], [startVol, endVol], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      });
+    }
+    return target;
+  };
+
   return (
     <AbsoluteFill style={{ backgroundColor: PALETTE.inkBlack }}>
       <PosterFontSetup />
 
-      {/* 동적 길이 시네마틱 마스터 BGM */}
-      <Audio src={staticFile('audio/bgm_cinematic.wav')} volume={0.95} />
+      {/* 동적 길이 시네마틱 마스터 BGM (Veo 실영상 구간 자동 덕킹) */}
+      <Audio
+        src={staticFile('audio/bgm_cinematic.wav')}
+        volume={(f) => bgmVolumeAt(f)}
+      />
 
       {/* 컷 전환 · 게이트 · 코어 · 종이 찢기 SFX */}
       <Sequence from={TIMELINE.gate.from + 12} durationInFrames={55}>
-        <Audio src={staticFile('audio/sfx/SFX_Kain_UltOpen.wav')} volume={0.62} />
+        <Audio src={staticFile('audio/sfx/SFX_Kain_UltOpen.wav')} volume={0.38} />
       </Sequence>
       {FIGHTERS.map((f, idx) => (
         <Sequence
@@ -672,7 +728,7 @@ export const CoreBrawlCinematic: React.FC = () => {
           from={TIMELINE.fighters[idx].from}
           durationInFrames={24}
         >
-          <Audio src={staticFile(fighterSfx[idx])} volume={0.68} />
+          <Audio src={staticFile(fighterSfx[idx])} volume={0.38} />
         </Sequence>
       ))}
       <Sequence from={TIMELINE.core.from} durationInFrames={50}>
