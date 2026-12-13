@@ -67,7 +67,7 @@ namespace CoreBrawl
             var room=new GameObject("Controller_LanArenaView").AddComponent<TrainingRoom>();
             room.networkSession=session; room.Simulation=session.Simulation;
             foreach (var p in room.Simulation.state.players)
-                if (p.job==ArenaSimulation.RuanJob && p.stocks>0) room.coreArt.PrepareRuan(room.ruanArt);
+                if (p.stocks>0) room.PrepareFighterArt(p.job);
             room.BotEnabled=false; room.InArena=true;
             GameMusic.Play(GameMusic.Battle);
             return room;
@@ -102,12 +102,13 @@ namespace CoreBrawl
             ruanSprite = new WarriorSprite("Ruan/Sprite_Ruan");
             ruanRoll = Resources.Load<Texture2D>("Ruan/Sprite_RuanDoubleJump");
             ruanHurt = Resources.Load<Texture2D>("Ruan/Sprite_RuanUltimateHurt");
+            taekArt = Resources.Load<TaekCombatArt>("Taek/Art_TaekCombat");
             taekSprite = new WarriorSprite("Taek/Sprite_Taek");
             taekRoll = Resources.Load<Texture2D>("Taek/Sprite_TaekDoubleJump");
             taekHurt = Resources.Load<Texture2D>("Taek/Sprite_TaekUltimateHurt");
             kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
             battleHud = new BattleHudArt();
-            coreArt = new UltimateCoreArt(taekComboLab ? taekDragonPoses : null);
+            coreArt = new UltimateCoreArt();
             inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
             inkStage = Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
             oldFixedDelta = Time.fixedDeltaTime;
@@ -141,10 +142,15 @@ namespace CoreBrawl
             // Submit must target START MATCH after confirmation, not toggle the portrait again.
             if (SelectionReady) selection.startButton.Select();
         }
+        void PrepareFighterArt(int job)
+        {
+            if (job==ArenaSimulation.RuanJob) coreArt.PrepareRuan(ruanArt);
+            else if (job==ArenaSimulation.TaekJob) coreArt.PrepareTaek(taekArt);
+        }
         public void EnterRoom()
         {
             if (!SelectionReady) return;
-            if (SelectedJob==ArenaSimulation.RuanJob) coreArt.PrepareRuan(ruanArt);
+            PrepareFighterArt(SelectedJob);
             InArena = true; paused = false; ResetTraining();
             if (selection != null) selection.gameObject.SetActive(false);
         }
@@ -260,8 +266,7 @@ namespace CoreBrawl
             { networkSession.Submit(new Controls(move,buttons)); bufferedButtons=0; return; }
             var player = Simulation.state.players[0];
             if(Simulation.state.hitStop<=0) bufferedButtons=0;
-            else if ((SelectedJob==ArenaSimulation.RuanJob && player.action==ArenaSimulation.RuanComboAction) ||
-                     (taekComboLab && player.action==ArenaSimulation.TaekThrustAction))
+            else if (ArenaSimulation.IsMeleeCombo(player))
                 bufferedButtons &= ~ArenaSimulation.Attack;
             Step(new Controls(move, buttons), Time.fixedDeltaTime * labSpeed);
         }
@@ -284,8 +289,9 @@ namespace CoreBrawl
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
             if (ComboLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
             bool fighterHit = PlayFighterSfx();
-            bool silentPreview = taekComboLab && (p.action == ArenaSimulation.TaekDragonAction || p.action == ArenaSimulation.DodgeAction);
-            if(previousCoreHP>Simulation.state.coreHP && p.job!=ArenaSimulation.RuanJob && !silentPreview)
+            bool silentMelee = p.job == ArenaSimulation.RuanJob || p.job == ArenaSimulation.TaekJob &&
+                (p.action == ArenaSimulation.TaekDragonAction || p.action == ArenaSimulation.DodgeAction);
+            if(previousCoreHP>Simulation.state.coreHP && !silentMelee)
             {
                 audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
                 audioSource.PlayOneShot(impact);
@@ -296,7 +302,7 @@ namespace CoreBrawl
             if (target.damage > lastDamage)
             {
                 comboAge = 0; hitFlash = .13f;
-                if (!fighterHit && !silentPreview && p.job != ArenaSimulation.OrinJob && p.job != ArenaSimulation.RuanJob)
+                if (!fighterHit && !silentMelee && p.job != ArenaSimulation.OrinJob)
                 {
                     audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
                     audioSource.PlayOneShot(impact);

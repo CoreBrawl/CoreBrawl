@@ -9,7 +9,7 @@ public static class TaekTrainingChecks
 
     static ArenaSimulation Match(float opponentX)
     {
-        var sim = new ArenaSimulation { training = true, kainCombat = true };
+        var sim = new ArenaSimulation { training = true, kainCombat = true, floatingCore = true };
         sim.state.map = InkArenaLayout.MapId;
         sim.state.players[0].job = ArenaSimulation.TaekJob;
         sim.StartMatch();
@@ -64,68 +64,60 @@ public static class TaekTrainingChecks
         Tick(jump,12);
         Check(!taek.grounded && taek.rollAge < 0,"roll ends before landing");
 
-        var sim = Match(2);
-        int seen = 0;
-        for (int i = 0; i < 67; i++)
+        Check(Resources.Load<TaekCombatArt>("Taek/Art_TaekCombat")?.IsReady == true,
+            "all nine textures are shared by the lab and game");
+        TaekComboLabChecks.CheckMainCombat();
+        CheckCoreAndDragon();
+        Debug.Log("Core Brawl: Taek training, core ownership, Azure Dragon and release passed.");
+    }
+
+    static void CheckCoreAndDragon()
+    {
+        var sim = Match(8);
+        var state = sim.state;
+        var caster = state.players[0];
+        var target = state.players[1];
+        Tick(sim,1,ArenaSimulation.Ultimate);
+        Check(!caster.ultimate && caster.action==0,"main game requires a core");
+        state.coreX=1.5f;
+        state.coreY=-.5f;
+        state.coreHP=1;
+        Tick(sim,1,ArenaSimulation.Attack);
+        for (int i=0; i<20 && state.coreHP>0; i++) Tick(sim,1);
+        Check(state.coreOwner==0 && caster.ultimate && state.coreHP==0 && KainVfxTimeline.KeepsArenaDim(caster),
+            "staff claims the core independently of fighter contact");
+        for (int i=0; i<30 && caster.action!=0; i++) Tick(sim,1);
+
+        target.job=ArenaSimulation.TaekJob;
+        target.x=3.4f;
+        Tick(sim,1,ArenaSimulation.Ultimate);
+        Check(!caster.ultimate && caster.action==ArenaSimulation.TaekDragonAction,"cast consumes the core");
+        int impacts=0;
+        for (int i=0; i<240 && caster.action!=0; i++)
         {
-            Tick(sim,1,i == 0 || i == 6 ? ArenaSimulation.Attack : 0);
-            int frame = TrainingRoom.TaekActionFrame(sim.state.players[0]);
-            if (frame < 0) continue;
-            Check(frame >= 12 && frame <= 17,"thrust stays within Slash");
-            seen |= 1 << (frame-12);
-            if (frame == 14 || frame == 17)
-                Check(sim.state.players[1].damage == (frame == 14 ? 7 : 19),"contact pose matches damage");
+            Check(state.coreOwner==0 && state.coreHP==0 && state.coreWindup==0 && KainVfxTimeline.KeepsArenaDim(caster),
+                "dragon keeps the arena dim and blocks new cores");
+            float before=target.damage;
+            Tick(sim,1);
+            if (target.damage==before) continue;
+            impacts++;
+            if (impacts<10) Check(target.capturedBy==0 && caster.ultimateTarget==1,"mirror match grab");
+            else Check(target.capturedBy<0 && caster.ultimateTarget<0 && target.vx>0 && target.vy>0,"finish releases target");
         }
-        Check(seen == 0b111111,"both thrusts show all six frames");
-        Check(sim.state.players[1].damage == 19,"buffered thrusts connect for 7 + 12");
-
-        sim = Match(2.8f);
-        Tick(sim,1,ArenaSimulation.Attack);
-        Tick(sim,30);
-        Check(sim.state.players[1].damage == 0,"first thrust cannot hit beyond the tip");
-
-        sim = Match(-2.5f);
-        var player = sim.state.players[0];
-        player.face = -1;
-        Tick(sim,1,ArenaSimulation.Attack);
-        Tick(sim,11);
-        var mirrored = sim.state.players[1];
-        Check(mirrored.damage == 7 && mirrored.x < -2.5f,$"mirrored thrust moves the target left (damage {mirrored.damage}, x {mirrored.x})");
-
-        sim = Match(-2.5f);
-        Tick(sim,1,ArenaSimulation.Special);
-        Tick(sim,35);
-        Check(sim.state.players[1].damage == 0,"sweep does not reach behind Taek");
-
-        sim = Match(3);
-        Tick(sim,1,ArenaSimulation.Special);
-        Tick(sim,35);
-        Check(sim.state.players[1].damage == 16 && sim.state.players[0].specialCD > 0,"sweep reaches the far end of the staff once");
-
-        sim = Match(2.5f);
-        Tick(sim,1,ArenaSimulation.Special,ArenaSimulation.Jump);
-        Tick(sim,36);
-        Check(sim.state.players[1].damage == 0,"low sweep can be jumped");
-
-        sim = Match(2.5f);
-        player = sim.state.players[0];
-        player.ultimate = true;
+        Check(impacts==10 && target.damage==60 && caster.action==0 && !KainVfxTimeline.KeepsArenaDim(caster),
+            "ten hits and recovery");
+        Tick(sim,1);
+        Check(state.coreOwner==-1 && state.coreTimer>=15 && state.coreTimer<=25,"new core delay after recovery");
         Tick(sim,1,ArenaSimulation.Ultimate);
-        Tick(sim,17);
-        Check(!player.ultimate && sim.state.players[1].damage == 0,"overhead uses the core and has a visible windup");
-        Tick(sim,45);
-        Check(sim.state.players[1].damage == 34,"overhead hits only once");
+        Check(caster.action==0,"no repeat without another core");
 
-        sim = Match(1.15f);
-        player = sim.state.players[0];
-        player.ultimate = true;
-        sim.state.players[1].job = 1;
-        Tick(sim,1,ArenaSimulation.Ultimate);
-        Tick(sim,7);
-        Tick(sim,1,0,ArenaSimulation.Attack);
-        Tick(sim,50);
-        Check(player.damage > 0 && sim.state.players[1].damage == 0,"a close hit interrupts the overhead windup");
-        Debug.Log("Core Brawl: Taek thrust reach, combo, sweep, overhead and art checks passed.");
+        var miss=Match(8);
+        caster=miss.state.players[0];
+        caster.ultimate=true;
+        Tick(miss,1,ArenaSimulation.Ultimate);
+        Check(!caster.ultimate && caster.action==ArenaSimulation.TaekDragonAction,"miss still consumes charge");
+        Tick(miss,70);
+        Check(caster.action==0 && miss.state.players[1].damage==0,"miss recovers without hitting a distant fighter");
     }
 
     public static void PrepareAndBuild()

@@ -96,12 +96,13 @@ namespace CoreBrawl
             OrinStar(1,center,diameter*1.2f,diameter*.32f,p.face*(13+burst*11),fade);
         }
 
-        (WarriorSprite actor,RenderTexture mask) CaptiveArt(Fighter victim) => victim.job switch
+        (WarriorSprite actor,RenderTexture mask,float size) CaptiveArt(Fighter victim) => victim.job switch
         {
-            ArenaSimulation.OrinJob => (orinSprite,coreArt.orin),
-            ArenaSimulation.VesperJob => (vesperSprite,coreArt.vesper),
-            ArenaSimulation.RuanJob => (ruanSprite,coreArt.ruan),
-            _ => (sprite,coreArt.warrior)
+            ArenaSimulation.OrinJob => (orinSprite,coreArt.orin,InkArenaLayout.FighterSize),
+            ArenaSimulation.VesperJob => (vesperSprite,coreArt.vesper,InkArenaLayout.FighterSize),
+            ArenaSimulation.RuanJob => (ruanSprite,coreArt.ruan,InkArenaLayout.FighterSize),
+            ArenaSimulation.TaekJob => (taekSprite,coreArt.taek,TaekFighterSize),
+            _ => (sprite,coreArt.warrior,InkArenaLayout.FighterSize)
         };
 
         void DrawOrinCaptive(Fighter caster,Fighter victim)
@@ -112,17 +113,17 @@ namespace CoreBrawl
             float recoil = caster.ultimateHits==0 ? 0 : 1-Ramp(0,.16f,elapsed);
             float angle = caster.face*(Mathf.Sin(caster.actionAge*6)*13 + (caster.ultimateHits%2==0 ? 24 : -24)*recoil);
             GUI.matrix = matrix*Matrix4x4.Translate(pos)*Matrix4x4.Rotate(Quaternion.Euler(0,0,angle))*Matrix4x4.Translate(-pos);
-            var (actor,mask) = CaptiveArt(victim);
+            var (actor,mask,size) = CaptiveArt(victim);
             if (mask!=null)
             {
                 for (int i=0; i<8; i++)
                 {
                     float a = i*Mathf.PI/4;
                     var edge = pos+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(1.65f+recoil);
-                    actor.Draw(edge.x,edge.y+33.8f,InkArenaLayout.FighterSize,victim.face,"Hurt",elapsed,paper,mask);
+                    actor.Draw(edge.x,edge.y+33.8f,size,victim.face,"Hurt",elapsed,paper,mask);
                 }
             }
-            actor.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,victim.face,"Hurt",elapsed,Color.white);
+            actor.Draw(pos.x,pos.y+33.8f,size,victim.face,"Hurt",elapsed,Color.white);
             GUI.matrix = matrix;
         }
 

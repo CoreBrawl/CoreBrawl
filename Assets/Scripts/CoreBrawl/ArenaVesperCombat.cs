@@ -44,14 +44,13 @@ namespace CoreBrawl
                 bool consumed = p.job switch
                 {
                     OrinJob => TryStartOrin(p,pressed),
-                    RuanJob => TryStartRuan(p,pressed),
-                    TaekJob => TryStartTaek(p,pressed),
+                    RuanJob or TaekJob => TryStartMelee(p,pressed),
                     _ => TryStartVesper(slot,pressed)
                 };
                 if (!consumed && (pressed & Dash) != 0 && p.dashCD <= 0)
                 {
                     BeginWarrior(p,DodgeAction);
-                    if (orin || taek) p.vx = p.face*(orin ? 15 : 16);
+                    if (orin) p.vx = p.face*15;
                     p.invincible = Mathf.Max(p.invincible,.13f);
                     p.dashCD = orin ? 1 : .75f;
                 }
@@ -71,8 +70,7 @@ namespace CoreBrawl
             {
                 p.rollAge = -1;
                 if (orin) AdvanceOrin(slot,dt);
-                else if (ruan) AdvanceRuan(slot,p,dt);
-                else if (taek) AdvanceTaek(slot,pressed,dt);
+                else if (ruan || taek) AdvanceMelee(slot,p,dt);
                 else AdvanceVesper(slot,p,dt);
             }
             if (p.job == VesperJob && p.action == CrossSealAction) return;
@@ -85,7 +83,7 @@ namespace CoreBrawl
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
             if (p.grounded) p.rollAge = -1;
-            if (p.grounded && (ruan || IsTaekLab(p)))
+            if (p.grounded && (ruan || taek))
             {
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
                 if (p.diving) LandMeleeSmash(slot,p);

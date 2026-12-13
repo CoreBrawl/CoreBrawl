@@ -19,7 +19,7 @@ namespace CoreBrawl
             var area = new Rect(face>0 ? x : x-width,point.y-height*anchor.y/512,width,height);
             var color = GUI.color;
             GUI.color = new Color(.94f,.90f,.85f,opacity);
-            GUI.DrawTextureWithTexCoords(area,taekSmashFx,uv,true);
+            GUI.DrawTextureWithTexCoords(area,taekArt.smashFx,uv,true);
             GUI.color = color;
         }
 
@@ -94,7 +94,8 @@ namespace CoreBrawl
                 }
             }
             var pose = new Rect(column*.25f,(2-row)/3f,.25f,1f/3);
-            WarriorSprite.DrawCell(taekSmashPoses,pose,feet.x,feet.y,TaekFighterSize,face,tint);
+            DrawUltimateOutline(p,pos,"DashSlash",age,rollUv:pose,poseMask:coreArt.taekSmash);
+            WarriorSprite.DrawCell(taekArt.smashPoses,pose,feet.x,feet.y,TaekFighterSize,face,tint);
         }
     }
 }

@@ -20,13 +20,17 @@ namespace CoreBrawl
         public static float RuanComboDuration(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].duration;
         public static float RuanComboReach(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].reach;
 
+        // The host and local input queues must consume the same taps during hit stop.
+        public static bool IsMeleeCombo(Fighter p) =>
+            p.job==RuanJob && p.action==RuanComboAction || p.job==TaekJob && p.action==TaekThrustAction;
+
         void BufferMeleeCombos(Controls[] inputs,float dt)
         {
             for (int i=0;i<state.players.Length;i++)
             {
                 var p=state.players[i];
-                if (p.job!=RuanJob && !(taekComboLab && p.job==TaekJob)) continue;
-                if (p.action==(p.job==RuanJob ? RuanComboAction : TaekThrustAction))
+                if (p.job!=RuanJob && p.job!=TaekJob) continue;
+                if (IsMeleeCombo(p))
                 {
                     int attack=i<inputs.Length ? inputs[i].buttons & Attack : 0;
                     if (attack!=0 && (p.previous & Attack)==0)
@@ -88,16 +92,18 @@ namespace CoreBrawl
             p.ruanContactAge=p.actionAge;
         }
 
-        bool TryStartRuan(Fighter p,int pressed)
+        bool TryStartMelee(Fighter p,int pressed)
         {
-            if ((pressed & Ultimate)!=0 && p.grounded && (p.ultimate || ruanComboLab))
+            bool taek=p.job==TaekJob;
+            if ((pressed & Ultimate)!=0 && p.grounded && (p.ultimate || (taek ? taekComboLab : ruanComboLab)))
             {
-                StartMeleeSummon(p,RuanStompAction,4,1.35f);
+                if (taek) StartMeleeSummon(p,TaekDragonAction,4.5f,1.5f);
+                else StartMeleeSummon(p,RuanStompAction,4,1.35f);
                 return true;
             }
             if (TryStartMeleeSmash(p,pressed)) return true;
             if ((pressed & Attack)==0 || p.attackCD>0) return false;
-            BeginMeleeCombo(p,RuanComboAction);
+            BeginMeleeCombo(p,taek ? TaekThrustAction : RuanComboAction);
             return true;
         }
 
@@ -109,7 +115,7 @@ namespace CoreBrawl
             if (p.actionAge>=RuanDashDuration) { p.action=0; p.actionAge=0; }
         }
 
-        void AdvanceRuan(int slot,Fighter p,float dt)
+        void AdvanceMelee(int slot,Fighter p,float dt)
         {
             float old=p.actionAge;
             p.actionAge+=dt;
@@ -119,6 +125,7 @@ namespace CoreBrawl
                     AdvanceMeleeDash(p,old);
                     break;
                 case RuanStompAction:
+                case TaekDragonAction:
                     AdvanceMeleeSummon(slot,p,old);
                     break;
                 case RushAction:
@@ -128,6 +135,9 @@ namespace CoreBrawl
                     break;
                 case RuanComboAction:
                     AdvanceRuanCombo(slot,p);
+                    break;
+                case TaekThrustAction:
+                    AdvanceTaekCombo(slot,p);
                     break;
             }
         }

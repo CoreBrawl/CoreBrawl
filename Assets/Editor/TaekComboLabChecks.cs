@@ -12,10 +12,10 @@ public static class TaekComboLabChecks
         if (!valid) throw new Exception("Taek combo lab: " + detail);
     }
 
-    static ArenaSimulation Match(int face, float distance)
+    static ArenaSimulation Match(int face, float distance, bool lab=true)
     {
-        var sim = new ArenaSimulation { training = true, kainCombat = true, taekComboLab = true };
-        sim.state.map = ArenaSimulation.VesperLabMap;
+        var sim = new ArenaSimulation { training = true, kainCombat = true, taekComboLab = lab };
+        sim.state.map = lab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
         sim.state.players[0].job = ArenaSimulation.TaekJob;
         sim.StartMatch();
         sim.state.phase = 2;
@@ -35,9 +35,9 @@ public static class TaekComboLabChecks
     static void Tick(ArenaSimulation sim, bool tap)
         => sim.Tick(Dt, new Controls(0, tap ? ArenaSimulation.Attack : 0), default);
 
-    static void Chain(int face, float distance, int interval)
+    static void Chain(int face, float distance, int interval, bool lab=true)
     {
-        var sim = Match(face, distance);
+        var sim = Match(face, distance, lab);
         var p = sim.state.players[0];
         var target = sim.state.players[1];
         int[] totals = { 6, 13, 22, 37 };
@@ -56,7 +56,7 @@ public static class TaekComboLabChecks
         Check(hits == 4 && p.action == 0 && p.queuedHits == 0, "buffer consumed once per tap");
     }
 
-    static void CheckSmashes()
+    static void CheckSmashes(bool lab=true)
     {
         var moves = new[] {
             (button:ArenaSimulation.Special, action:ArenaSimulation.RushAction, reach:ArenaSimulation.TaekSideReach, damage:22),
@@ -67,7 +67,7 @@ public static class TaekComboLabChecks
         foreach (int face in new[] { 1, -1 })
         foreach (float distance in new[] { 1, move.reach-.05f, move.reach+.05f, -3 })
         {
-            var sim = Match(face,distance);
+            var sim = Match(face,distance,lab);
             var p = sim.state.players[0];
             var dummy = sim.state.players[1];
             bool hit = distance<=move.reach && (distance>0 || move.button==ArenaSimulation.DownSmash);
@@ -94,7 +94,7 @@ public static class TaekComboLabChecks
                 Check(Mathf.Abs((p.x-p.originX)*face-ArenaSimulation.TaekSideTravel)<.01f,label+" travel");
         }
 
-        var air = Match(1,5);
+        var air = Match(1,5,lab);
         var fighter = air.state.players[0];
         fighter.y=1;
         fighter.grounded=false;
@@ -107,7 +107,7 @@ public static class TaekComboLabChecks
         for (int i=0;i<90 && !fighter.grounded;i++) Tick(air,false);
         Check(fighter.grounded && !fighter.recoveryUsed,"landing restores recovery");
 
-        var dive = Match(1,3);
+        var dive = Match(1,3,lab);
         var attacker = dive.state.players[0];
         attacker.x=-3;
         attacker.y=1.3f;
@@ -173,9 +173,9 @@ public static class TaekComboLabChecks
             "interrupt frees both fighters");
     }
 
-    static void CheckDash(int face)
+    static void CheckDash(int face, bool lab=true)
     {
-        var sim = Match(face,5.4f);
+        var sim = Match(face,5.4f,lab);
         var p = sim.state.players[0];
         float start = p.x;
         sim.Tick(Dt,new Controls(0,ArenaSimulation.Dash),default);
@@ -185,6 +185,17 @@ public static class TaekComboLabChecks
             p.invincible<=0 && sim.state.players[1].damage==0,"dash travel and recovery");
         sim.Tick(Dt,new Controls(0,ArenaSimulation.Dash),default);
         Check(p.action==0,"dash cooldown");
+    }
+
+    public static void CheckMainCombat()
+    {
+        foreach (int face in new[] { 1, -1 })
+        {
+            Chain(face,3.1f,2,lab:false);
+            Chain(face,3.1f,12,lab:false);
+            CheckDash(face,lab:false);
+        }
+        CheckSmashes(lab:false);
     }
 
     [MenuItem("Core Brawl/Check Taek Combo Lab")]

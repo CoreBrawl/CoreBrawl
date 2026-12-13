@@ -19,7 +19,7 @@ namespace CoreBrawl
                 if (p.ultimateTarget<0)
                 {
                     // A reset or interruption may also happen during wind-up or after launch.
-                    if (IsTaekLab(p) && (p.action==TaekDragonAction || p.ruanLaunchTarget>=0) &&
+                    if (p.job==TaekJob && (p.action==TaekDragonAction || p.ruanLaunchTarget>=0) &&
                         (cancel || p.action!=TaekDragonAction || p.stun>0 || p.stocks<=0 || p.respawning))
                     {
                         p.ruanLaunchTarget=-1;
@@ -30,7 +30,7 @@ namespace CoreBrawl
                 int action;
                 if (p.job==OrinJob) action=GravityWellAction;
                 else if (p.job==RuanJob) action=RuanStompAction;
-                else if (IsTaekLab(p)) action=TaekDragonAction;
+                else if (p.job==TaekJob) action=TaekDragonAction;
                 else continue;
                 if (p.ultimateTarget>=state.players.Length) { ClearGrabAction(p,action); continue; }
                 var target = state.players[p.ultimateTarget];

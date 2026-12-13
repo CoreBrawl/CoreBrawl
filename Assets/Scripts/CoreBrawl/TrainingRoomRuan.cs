@@ -55,10 +55,11 @@ namespace CoreBrawl
             return distance>0 ? distance : reach;
         }
 
-        Fighter TigerCaster()
+        Fighter SummonCaster()
         {
             foreach (var p in Simulation.state.players)
-                if (p.job==ArenaSimulation.RuanJob && p.stocks>0 && p.action==ArenaSimulation.RuanStompAction)
+                if (p.stocks>0 && (p.job==ArenaSimulation.RuanJob || p.job==ArenaSimulation.TaekJob)
+                    && KainVfxTimeline.CastingUltimate(p))
                     return p;
             return null;
         }

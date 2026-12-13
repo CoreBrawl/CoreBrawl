@@ -9,7 +9,7 @@ namespace CoreBrawl
         public const float RuanSideReach=5.8f, RuanUpReach=3.25f, RuanDownRadius=5.2f;
         const float kickStart=.06f, kickEnd=.30f, kickTravel=3.6f;
 
-        // Ruan and the Taek lab use the same single-contact, recovery and landing rules.
+        // Ruan and Taek use the same single-contact, recovery and landing rules.
         bool TryStartMeleeSmash(Fighter p,int pressed)
         {
             if ((pressed & (Special | UpSmash | DownSmash))==0) return false;

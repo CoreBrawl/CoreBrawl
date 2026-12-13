@@ -211,11 +211,17 @@ namespace CoreBrawl
             float angle = p.actionHit ? 26*(1-Ramp(.09f,.4f,elapsed)) : 5+(hit%2==0 ? 10 : -12)*recoil;
             if (hit>0 && !p.actionHit)
                 pivot += new Vector2(p.face*(hit%2==0 ? -4 : 4),-3)*recoil;
-            // Keep the ground shadow of the original 320px cell out of the airborne silhouette.
-            var (actor,mask) = CaptiveArt(victim);
+            var (actor,mask,size) = CaptiveArt(victim);
             bool alternate = hit>0 && hit%2!=0 && !p.actionHit;
-            var uv = actor.FrameUv(actor.FrameAt("Hurt",alternate ? 1 : 0,false));
-            const float crop = 285f/320, size = InkArenaLayout.FighterSize;
+            int frame = actor.FrameAt("Hurt",alternate ? 1 : 0,false);
+            if (mask==null)
+            {
+                actor.Draw(pivot.x,pivot.y+46.8f,size,-p.face,"Hurt",elapsed,paper,frameOverride:frame);
+                return;
+            }
+            // The 320px sheets have a ground shadow. Taek's 384px hurt cells end at the feet.
+            var uv = actor.FrameUv(frame);
+            float crop = victim.job==ArenaSimulation.TaekJob ? 1 : 285f/320;
             uv.yMin += (1-crop)*uv.height;
             if (p.face>0) { uv.x+=uv.width; uv.width=-uv.width; }
             var matrix = GUI.matrix;

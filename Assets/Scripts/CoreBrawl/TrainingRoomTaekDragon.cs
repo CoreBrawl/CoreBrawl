@@ -4,23 +4,12 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
-        [Header("Taek / Azure Dragon")]
-        [SerializeField] Texture2D taekDragonPoses;
-        [SerializeField] Texture2D taekDragonFx;
-        [SerializeField] Texture2D taekDragonSpirit;
-        [SerializeField] Texture2D taekDragonRush;
-        [SerializeField] Texture2D taekDragonMoon;
-
         // Rows are dash, summoning and release. The last two rows share the staff's ground pivot.
-        void DragonPose(int frame,Vector2 feet,int face,float outline=0,float ghost=0)
+        static Rect DragonPoseUv(int frame) => new Rect(frame%4*.25f,(2-frame/4)/3f,.25f,1f/3);
+
+        void DragonPose(int frame,Vector2 feet,int face,Color tint,float outline=0)
         {
-            var uv = new Rect(frame%4*.25f,(2-frame/4)/3f,.25f,1f/3);
-            if (ghost>0)
-            {
-                if (coreArt.taekDragon!=null)
-                    WarriorSprite.DrawCell(coreArt.taekDragon,uv,feet.x,feet.y,TaekFighterSize,face,Fade(taekBlue,ghost));
-                return;
-            }
+            var uv = DragonPoseUv(frame);
             if (outline>0 && coreArt.taekDragon!=null)
             {
                 for (int i=0;i<6;i++)
@@ -30,16 +19,16 @@ namespace CoreBrawl
                         feet.y+1.4f*Mathf.Sin(a),TaekFighterSize,face,Fade(paper,outline));
                 }
             }
-            WarriorSprite.DrawCell(taekDragonPoses,uv,feet.x,feet.y,TaekFighterSize,face,Color.white);
+            WarriorSprite.DrawCell(taekArt.dragonPoses,uv,feet.x,feet.y,TaekFighterSize,face,tint);
         }
 
         void DragonInk(int cell,Vector2 center,float w,float h,int face,float angle,float alpha)
         {
             var uv = new Rect(cell%2*.5f,cell<2 ? .5f : 0,.5f,.5f);
-            KainCombatArt.Texture(taekDragonFx,center,w,h,face,face*angle,alpha,uv);
+            KainCombatArt.Texture(taekArt.dragonFx,center,w,h,face,face*angle,alpha,uv);
         }
 
-        void DrawTaekDash(Fighter p)
+        void DrawTaekDash(Fighter p,Color tint)
         {
             float t = p.actionAge/ArenaSimulation.TaekDashDuration;
             float wake = Ramp(0,.25f,t)*(1-Ramp(.59f,1,t));
@@ -49,14 +38,17 @@ namespace CoreBrawl
             float width = Mathf.Abs(feet.x-start.x)+92;
             DragonInk(0,mid+new Vector2(-p.face*15,-39),width,110,p.face,0,wake);
             DragonInk(0,mid+new Vector2(-p.face*3,-6),width+18,26,p.face,-2,wake*.87f);
-            for (int i=3;i>0;i--)
+            for (int i=3;coreArt.taekDragon!=null && i>0;i--)
             {
                 float past = t-.15f*i;
                 if (past<=0) continue;
                 var pivot = Vector2.Lerp(start,feet,Ramp(0,1,past)/Ramp(0,1,t));
-                DragonPose(past<.18f ? 0 : 1,pivot,p.face,ghost:wake*(4-i)*.19f);
+                WarriorSprite.DrawCell(coreArt.taekDragon,DragonPoseUv(past<.18f ? 0 : 1),
+                    pivot.x,pivot.y,TaekFighterSize,p.face,Fade(taekBlue,wake*(4-i)*.19f));
             }
-            DragonPose(t<.2f ? 0 : t<.46f ? 1 : t<.79f ? 2 : 3,feet,p.face,wake*.72f);
+            int frame = t<.2f ? 0 : t<.46f ? 1 : t<.79f ? 2 : 3;
+            DrawUltimateOutline(p,World(p.x,p.y),"DashSlash",p.actionAge,rollUv:DragonPoseUv(frame),poseMask:coreArt.taekDragon);
+            DragonPose(frame,feet,p.face,tint,wake*.72f);
         }
 
         static float DragonFocus(Fighter p)
@@ -91,7 +83,7 @@ namespace CoreBrawl
             var old = GUI.color;
             GUI.color = Fade(Color.white,open*focus);
             float extra = 100*(1-open)+32*surge;
-            GUI.DrawTexture(new Rect(-extra,-extra*.5625f,1280+2*extra,720+1.125f*extra),taekDragonMoon);
+            GUI.DrawTexture(new Rect(-extra,-extra*.5625f,1280+2*extra,720+1.125f*extra),taekArt.dragonMoon);
             GUI.color = old;
             float hush = Ramp(-.29f,-.09f,t)*(1-Ramp(-.09f,0,t));
             Box(0,0,1280,720,Fade(taekHover,.73f*hush));
@@ -159,7 +151,7 @@ namespace CoreBrawl
             if (victim!=null)
             {
                 if (p.ultimateTarget>=0 || p.actionHit) DrawSummonCaptive(p,victim,p.actionHit ? ink : taekBlue);
-                else DrawLabDummy(victim);
+                else if (taekComboLab) DrawLabDummy(victim);
             }
 
             int count = p.ultimateHits;
@@ -173,7 +165,7 @@ namespace CoreBrawl
                 else if (count==ArenaSimulation.TaekDragonHitCount) frame = t<-.105f ? 7 : 9;
                 else frame = count%2==0 ? 4 : 7;
             }
-            DragonPose(frame,feet,face,DragonFocus(p));
+            DragonPose(frame,feet,face,Color.white,DragonFocus(p));
             if (!p.ultimateConnected) return;
             if (count==0)
             {
@@ -212,7 +204,7 @@ namespace CoreBrawl
             var center = jaw+new Vector2(-face*.4f*width,.075f*width);
             var full = new Rect(0,0,1,1);
             float charge = Ramp(-.108f,-.008f,t);
-            KainCombatArt.Texture(taekDragonSpirit,center,width,width*.563f,face,
+            KainCombatArt.Texture(taekArt.dragonSpirit,center,width,width*.563f,face,
                 face*(17*(1-rise)+beat*2+pull*2),rise*(1-charge),full);
             if (t<-.12f) return;
 
@@ -222,7 +214,7 @@ namespace CoreBrawl
             var strike = mark+new Vector2(face*(-162*(1-charge)+313*sprint),-42*(1-charge)-113*sprint);
             // Mouth center on the straight dragon is at (90%,58%) of its own sheet.
             var body = strike-new Vector2(face*.4f*size,.045f*size);
-            KainCombatArt.Texture(taekDragonRush,body,size,size*.563f,face,face*5*sprint,alpha,full);
+            KainCombatArt.Texture(taekArt.dragonRush,body,size,size*.563f,face,face*5*sprint,alpha,full);
         }
     }
 }

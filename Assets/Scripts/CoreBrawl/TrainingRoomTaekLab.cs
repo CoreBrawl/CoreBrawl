@@ -6,10 +6,6 @@ namespace CoreBrawl
     {
         [Header("Taek combo lab")]
         [SerializeField] bool taekComboLab;
-        [SerializeField] Texture2D taekComboPoses;
-        [SerializeField] Texture2D taekComboFx;
-        [SerializeField] Texture2D taekSmashPoses;
-        [SerializeField] Texture2D taekSmashFx;
 
         static readonly string[] taekPreviews = {
             "1  THRUST", "2  LOW SWEEP", "3  WHEEL STRIKE", "4  BREAKER", "5  COMBO",
@@ -27,6 +23,26 @@ namespace CoreBrawl
             (new Vector2(360,338), new Vector2(470,411), new Vector2(202,154), 25)
         };
 
+        // Follow the farthest valid contact, independent of player slot, then hold it through knockback.
+        float TaekTrailReach(Fighter player)
+        {
+            float reach = ArenaSimulation.TaekComboReach(player.comboStep);
+            if (player.ruanContactAge>0)
+                return Mathf.Clamp((player.ruanContactX-player.x)*player.face,0,reach);
+            if (player.actionHit) return reach;
+            var state = Simulation.state;
+            float distance = 0;
+            foreach (var other in state.players)
+            {
+                if (other==player || other.stocks<=0 || other.respawning || other.capturedBy>=0 || other.invincible>0) continue;
+                if (ArenaSimulation.InTaekComboRange(player,other.x,other.y))
+                    distance = Mathf.Max(distance,(other.x-player.x)*player.face);
+            }
+            if (distance==0 && state.coreHP>0 && ArenaSimulation.InTaekComboRange(player,state.coreX,state.coreY,.3f))
+                distance = Mathf.Clamp((state.coreX-player.x)*player.face,0,reach);
+            return distance>0 ? distance : reach;
+        }
+
         void DrawTaekCombo(Fighter player,Vector2 pos,Color tint)
         {
             int step = player.comboStep;
@@ -38,11 +54,7 @@ namespace CoreBrawl
             int face = player.face;
             const float pixel = TaekFighterSize/384;
             float tip = (hit.tip.x-192)*pixel;
-            float reach = ArenaSimulation.TaekComboReach(step);
-            // Pin the leading edge to the contact point when the dummy starts to fly away.
-            float target = player.ruanContactAge>0 ? player.ruanContactX : Simulation.state.players[1].x;
-            float distance = (target-player.x)*face;
-            if (distance <= 0 || distance > reach) distance = reach;
+            float distance = TaekTrailReach(player);
             float drive = Mathf.Clamp(distance*InkArenaLayout.ScaleX-tip,0,hit.drive);
             float offset = drive * Ramp(.1f,1,windup)*(1-Ramp(.35f,1,recovery));
             float feet = pos.y+33.8f;
@@ -61,7 +73,9 @@ namespace CoreBrawl
                 GUI.color = oldColor;
             }
             var uv = new Rect(pose*.25f,1-step*.25f,.25f,.25f);
-            WarriorSprite.DrawCell(taekComboPoses,uv,pos.x+face*offset,feet,TaekFighterSize,face,tint);
+            pos.x += face*offset;
+            DrawUltimateOutline(player,pos,"Slash",player.actionAge,rollUv:uv,poseMask:coreArt.taekCombo);
+            WarriorSprite.DrawCell(taekArt.comboPoses,uv,pos.x,feet,TaekFighterSize,face,tint);
         }
 
         void DrawTaekTrail(int step,int face,Vector2 point,Vector2 size,float progress,float fade,float extra)
@@ -81,7 +95,7 @@ namespace CoreBrawl
             var uv = new Rect(face>0 ? u : u+.5f,step<=2 ? .5f : 0,face*.5f,.5f);
             var area = new Rect(face>0 ? x : x-size.x,y,size.x,size.y);
             if (step<=2) area.x-=face*wind*size.x*.48f;
-            GUI.DrawTextureWithTexCoords(area,taekComboFx,uv,true);
+            GUI.DrawTextureWithTexCoords(area,taekArt.comboFx,uv,true);
             GUI.matrix = matrix;
 
             // Bridge longer reaches with only the dry bristles from the thrust, without a second spark.
@@ -90,7 +104,7 @@ namespace CoreBrawl
             float height = Mathf.Min(43,length*.72f);
             var trail = new Rect(face>0 ? point.x-length : point.x,point.y-height*.5f,length,height);
             var streak = new Rect(face>0 ? .05f : .39f,.5f,face*.34f,.5f);
-            GUI.DrawTextureWithTexCoords(trail,taekComboFx,streak,true);
+            GUI.DrawTextureWithTexCoords(trail,taekArt.comboFx,streak,true);
         }
     }
 }
