@@ -5,7 +5,6 @@ import {
   Img,
   Sequence,
   interpolate,
-  spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
@@ -37,6 +36,20 @@ const CINEMATIC_SLOTS = [
   'cinematic_06_taek',
 ] as const;
 
+type CinematicKey =
+  | 'cinematic_01_gate'
+  | 'cinematic_02_kain'
+  | 'cinematic_03_vesper'
+  | 'cinematic_04_orin'
+  | 'cinematic_05_ruan'
+  | 'cinematic_06_taek'
+  | 'cinematic_07_core';
+
+function getKeyframePath(key: CinematicKey): string {
+  const kf = (cinematicManifest as { keyframes?: Record<string, string> }).keyframes;
+  return kf?.[key] ?? '';
+}
+
 interface SubtitleCue {
   from: number;
   duration: number;
@@ -47,8 +60,8 @@ interface SubtitleCue {
 
 const SUBTITLES: readonly SubtitleCue[] = [
   {
-    from: 18,
-    duration: 92,
+    from: 14,
+    duration: 96,
     ko: '지하 인더스트리얼 콜로세움 — 다섯 명의 도전자가 모인다',
     en: 'THE UNDERGROUND COLOSSEUM OPENS ITS GATES',
     accent: PALETTE.burntOrange,
@@ -97,10 +110,14 @@ const SUBTITLES: readonly SubtitleCue[] = [
   },
 ];
 
-// Cut 1 [0~114f / 0.0~3.8s]: 어두운 지하 게이트 개방 -> 콜로세움 내부 돌리인
+// Cut 1 [0~114f / 0.0~3.8s]: 콜로세움 진입 (MP4 > 키프레임 크레인 돌리인 > 게이트 폴백)
 const ColosseumGateScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const keyframe = getKeyframePath('cinematic_01_gate');
 
+  const fadeIn = interpolate(frame, [0, 16], [0, 1], { extrapolateRight: 'clamp' });
+  const craneScale = interpolate(frame, [0, 114], [1.05, 1.24]);
+  const craneY = interpolate(frame, [0, 114], [-10, 26]);
   const gateOpen = interpolate(frame, [12, 68], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -109,78 +126,94 @@ const ColosseumGateScene: React.FC = () => {
   const lightFlood = interpolate(frame, [10, 56, 114], [0.1, 0.95, 0.45]);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#090807', overflow: 'hidden' }}>
+    <AbsoluteFill style={{ backgroundColor: '#090807', overflow: 'hidden', opacity: fadeIn }}>
       <SlotMedia
         enabled={Boolean(cinematicManifest.cinematic_01_gate)}
         srcPath="cinematic/cinematic_01_gate.mp4"
         fallback={
-          <AbsoluteFill>
-            {/* 콜로세움 내부 배경 3D 돌리인 시뮬레이션 */}
-            <Img
-              src={staticFile('game/arena/Arena_Background.png')}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                transform: `scale(${dollyScale})`,
-                filter: `brightness(${0.55 + gateOpen * 0.45}) contrast(115%)`,
-              }}
-            />
-            <Img
-              src={staticFile('game/arena/Arena_Stage.png')}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                opacity: 0.85,
-                transform: `scale(${interpolate(frame, [0, 114], [1.06, 1.38])})`,
-              }}
-            />
-
-            {/* 게이트 틈새로 쏟아지는 스포트라이트 */}
-            <AbsoluteFill
-              style={{
-                background: `radial-gradient(ellipse at 50% 48%, rgba(234,90,28,${lightFlood * 0.55}) 0%, rgba(239,232,216,${lightFlood * 0.25}) 28%, rgba(9,8,7,0.75) 74%)`,
-                mixBlendMode: 'screen',
-              }}
-            />
-
-            {/* 좌측 강철 게이트 도어 */}
-            <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                width: '50.5%',
-                height: '100%',
-                background:
-                  'linear-gradient(90deg, #0C0B0A 0%, #1F1C18 88%, #3B3229 100%)',
-                borderRight: '6px solid #EA5A1C',
-                transform: `translateX(${-gateOpen * 102}%)`,
-                boxShadow: '20px 0 60px rgba(0,0,0,0.9)',
-              }}
-            />
-
-            {/* 우측 강철 게이트 도어 */}
-            <div
-              style={{
-                position: 'absolute',
-                right: 0,
-                top: 0,
-                width: '50.5%',
-                height: '100%',
-                background:
-                  'linear-gradient(270deg, #0C0B0A 0%, #1F1C18 88%, #3B3229 100%)',
-                borderLeft: '6px solid #EA5A1C',
-                transform: `translateX(${gateOpen * 102}%)`,
-                boxShadow: '-20px 0 60px rgba(0,0,0,0.9)',
-              }}
-            />
-          </AbsoluteFill>
+          keyframe ? (
+            <AbsoluteFill>
+              <Img
+                src={staticFile(keyframe)}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  transform: `translateY(${craneY}px) scale(${craneScale})`,
+                }}
+              />
+              {/* 따뜻한 중앙 볼류메트릭 비네트 */}
+              <AbsoluteFill
+                style={{
+                  background:
+                    'radial-gradient(ellipse at 50% 48%, rgba(234,90,28,0.16) 0%, rgba(9,8,7,0.48) 76%, rgba(9,8,7,0.85) 100%)',
+                }}
+              />
+            </AbsoluteFill>
+          ) : (
+            <AbsoluteFill>
+              <Img
+                src={staticFile('game/arena/Arena_Background.png')}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  transform: `scale(${dollyScale})`,
+                  filter: `brightness(${0.55 + gateOpen * 0.45}) contrast(115%)`,
+                }}
+              />
+              <Img
+                src={staticFile('game/arena/Arena_Stage.png')}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  opacity: 0.85,
+                  transform: `scale(${interpolate(frame, [0, 114], [1.06, 1.38])})`,
+                }}
+              />
+              <AbsoluteFill
+                style={{
+                  background: `radial-gradient(ellipse at 50% 48%, rgba(234,90,28,${lightFlood * 0.55}) 0%, rgba(239,232,216,${lightFlood * 0.25}) 28%, rgba(9,8,7,0.75) 74%)`,
+                  mixBlendMode: 'screen',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: 0,
+                  width: '50.5%',
+                  height: '100%',
+                  background:
+                    'linear-gradient(90deg, #0C0B0A 0%, #1F1C18 88%, #3B3229 100%)',
+                  borderRight: '6px solid #EA5A1C',
+                  transform: `translateX(${-gateOpen * 102}%)`,
+                  boxShadow: '20px 0 60px rgba(0,0,0,0.9)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 0,
+                  width: '50.5%',
+                  height: '100%',
+                  background:
+                    'linear-gradient(270deg, #0C0B0A 0%, #1F1C18 88%, #3B3229 100%)',
+                  borderLeft: '6px solid #EA5A1C',
+                  transform: `translateX(${gateOpen * 102}%)`,
+                  boxShadow: '-20px 0 60px rgba(0,0,0,0.9)',
+                }}
+              />
+            </AbsoluteFill>
+          )
         }
       />
 
@@ -188,16 +221,16 @@ const ColosseumGateScene: React.FC = () => {
       <div
         style={{
           position: 'absolute',
-          left: 64,
-          top: 122,
+          left: 56,
+          top: 116,
           backgroundColor: 'rgba(17,16,14,0.82)',
           borderLeft: `6px solid ${PALETTE.burntOrange}`,
-          padding: '8px 18px',
+          padding: '7px 16px',
           fontFamily: FONT_FAMILY_DISPLAY,
-          fontSize: 20,
-          letterSpacing: 4,
+          fontSize: 18,
+          letterSpacing: 3.5,
           color: PALETTE.parchment,
-          opacity: interpolate(frame, [20, 40], [0, 1], {
+          opacity: interpolate(frame, [16, 36], [0, 1], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           }),
@@ -216,19 +249,18 @@ const FighterStoryCut: React.FC<{
   slotKey: (typeof CINEMATIC_SLOTS)[number];
 }> = ({ fighter, index, slotKey }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { durationInFrames } = useVideoConfig();
 
-  const enter = spring({
-    frame,
-    fps,
-    config: { damping: 16, stiffness: 190 },
-  });
-  const slowZoom = interpolate(frame, [0, durationInFrames], [1.03, 1.15]);
-  const panX = interpolate(
+  const keyframe = getKeyframePath(slotKey);
+  const deepZoom = interpolate(frame, [0, durationInFrames], [1.05, 1.15]);
+  const parallaxX = interpolate(
     frame,
     [0, durationInFrames],
-    [index % 2 === 0 ? -18 : 18, index % 2 === 0 ? 18 : -18],
+    [index % 2 === 0 ? -14 : 14, index % 2 === 0 ? 14 : -14],
   );
+  const shutterFlash = interpolate(frame, [0, 4], [0.55, 0], {
+    extrapolateRight: 'clamp',
+  });
   const enabled = Boolean(
     cinematicManifest[slotKey as keyof typeof cinematicManifest],
   );
@@ -239,75 +271,96 @@ const FighterStoryCut: React.FC<{
         enabled={enabled}
         srcPath={`cinematic/${slotKey}.mp4`}
         fallback={
-          <AbsoluteFill>
-            {/* 어두운 아레나 배경 */}
-            <Img
-              src={staticFile('game/arena/Arena_Background.png')}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                opacity: 0.28,
-                filter: 'grayscale(100%) contrast(130%)',
-              }}
-            />
-
-            {/* 캐릭터 시그니처 컬러 스포트라이트 */}
-            <AbsoluteFill
-              style={{
-                background: `radial-gradient(circle at ${
-                  index % 2 === 0 ? '42%' : '58%'
-                } 46%, ${fighter.accent}44 0%, rgba(13,12,10,0.92) 66%)`,
-              }}
-            />
-
-            {/* 시네마틱 프레임 속 일러스트 딥 줌 폴백 */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: '110px 120px 110px 120px',
-                border: `3px solid ${fighter.accent}`,
-                boxShadow: `0 24px 60px rgba(0,0,0,0.85), 14px 14px 0px ${fighter.accent}`,
-                overflow: 'hidden',
-                backgroundColor: PALETTE.parchment,
-                transform: `scale(${interpolate(enter, [0, 1], [0.95, 1])})`,
-              }}
-            >
+          keyframe ? (
+            <AbsoluteFill>
+              {/* 풀블리드 16:9 제미나이 키프레임 + 시네마틱 딥 줌/패럴랙스 */}
               <Img
-                src={staticFile(fighter.illustration)}
+                src={staticFile(keyframe)}
                 style={{
+                  position: 'absolute',
+                  inset: 0,
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  objectPosition: '36% center',
-                  transform: `translateX(${panX}px) scale(${slowZoom})`,
+                  transform: `translateX(${parallaxX}px) scale(${deepZoom})`,
+                }}
+              />
+              {/* 캐릭터 포인트 컬러 림 글로우 */}
+              <AbsoluteFill
+                style={{
+                  background: `radial-gradient(ellipse at ${
+                    index % 2 === 0 ? '35%' : '65%'
+                  } 46%, ${fighter.accent}18 0%, rgba(13,12,10,0.42) 72%, rgba(13,12,10,0.78) 100%)`,
+                }}
+              />
+              {/* 컷 전환 4프레임 셔터 플래시 */}
+              <AbsoluteFill
+                style={{
+                  backgroundColor: PALETTE.warmCream,
+                  opacity: shutterFlash,
+                  pointerEvents: 'none',
+                }}
+              />
+            </AbsoluteFill>
+          ) : (
+            <AbsoluteFill>
+              <Img
+                src={staticFile('game/arena/Arena_Background.png')}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  opacity: 0.28,
+                  filter: 'grayscale(100%) contrast(130%)',
                 }}
               />
               <AbsoluteFill
                 style={{
-                  background:
-                    'linear-gradient(180deg, rgba(17,16,14,0.12) 0%, rgba(17,16,14,0) 45%, rgba(17,16,14,0.62) 100%)',
+                  background: `radial-gradient(circle at ${
+                    index % 2 === 0 ? '42%' : '58%'
+                  } 46%, ${fighter.accent}44 0%, rgba(13,12,10,0.92) 66%)`,
                 }}
               />
-            </div>
-          </AbsoluteFill>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: '110px 120px 110px 120px',
+                  border: `3px solid ${fighter.accent}`,
+                  boxShadow: `0 24px 60px rgba(0,0,0,0.85), 14px 14px 0px ${fighter.accent}`,
+                  overflow: 'hidden',
+                  backgroundColor: PALETTE.parchment,
+                }}
+              >
+                <Img
+                  src={staticFile(fighter.illustration)}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: '36% center',
+                    transform: `translateX(${parallaxX}px) scale(${deepZoom})`,
+                  }}
+                />
+              </div>
+            </AbsoluteFill>
+          )
         }
       />
 
-      {/* 좌상단 미니 파이터 네임태그 (AI 클립 재생 시에도 동일 위치 유지) */}
+      {/* 좌상단 콤팩트 네임태그 (얼굴 영역을 가리지 않도록 상단 여백 배치) */}
       <div
         style={{
           position: 'absolute',
-          left: 64,
-          top: 122,
+          left: 44,
+          top: 112,
           display: 'flex',
           alignItems: 'center',
-          gap: 14,
-          backgroundColor: 'rgba(17,16,14,0.86)',
-          borderLeft: `8px solid ${fighter.accent}`,
-          padding: '10px 22px',
+          gap: 10,
+          backgroundColor: 'rgba(17,16,14,0.82)',
+          borderLeft: `6px solid ${fighter.accent}`,
+          padding: '7px 16px',
           opacity: interpolate(frame, [0, 8], [0, 1], {
             extrapolateRight: 'clamp',
           }),
@@ -316,9 +369,9 @@ const FighterStoryCut: React.FC<{
         <span
           style={{
             fontFamily: FONT_FAMILY_DISPLAY,
-            fontSize: 22,
+            fontSize: 18,
             color: fighter.accent,
-            letterSpacing: 3,
+            letterSpacing: 2.5,
           }}
         >
           0{index + 1}
@@ -326,9 +379,9 @@ const FighterStoryCut: React.FC<{
         <span
           style={{
             fontFamily: FONT_FAMILY_DISPLAY,
-            fontSize: 30,
+            fontSize: 24,
             color: PALETTE.parchment,
-            letterSpacing: 3,
+            letterSpacing: 2.5,
           }}
         >
           {fighter.name}
@@ -337,9 +390,9 @@ const FighterStoryCut: React.FC<{
           style={{
             fontFamily: FONT_FAMILY_BODY,
             fontWeight: 700,
-            fontSize: 18,
+            fontSize: 15,
             color: 'rgba(239,232,216,0.72)',
-            letterSpacing: 2,
+            letterSpacing: 1.5,
           }}
         >
           // {fighter.title}
@@ -352,9 +405,15 @@ const FighterStoryCut: React.FC<{
 // Cut 7 [444~534f / 14.8~17.8s]: 코어 각성 클라이맥스
 const CoreClimaxScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const keyframe = getKeyframePath('cinematic_07_core');
   const intensity = interpolate(frame, [0, 55, 90], [0.45, 0.85, 1], {
     extrapolateRight: 'clamp',
   });
+  const rushScale = interpolate(frame, [0, 90], [1.05, 1.32]);
+  const shakeX = Math.sin(frame * 2.9) * intensity * 14;
+  const shakeY = Math.cos(frame * 3.5) * intensity * 14;
+  const ringScale = interpolate((frame % 26) / 26, [0, 1], [0.55, 1.75]);
+  const ringOpacity = interpolate((frame % 26) / 26, [0, 0.25, 1], [0, 0.78, 0]);
 
   return (
     <AbsoluteFill style={{ backgroundColor: PALETTE.inkBlack, overflow: 'hidden' }}>
@@ -362,59 +421,103 @@ const CoreClimaxScene: React.FC = () => {
         enabled={Boolean(cinematicManifest.cinematic_07_core)}
         srcPath="cinematic/cinematic_07_core.mp4"
         fallback={
-          <AbsoluteFill>
-            <Img
-              src={staticFile('game/arena/Arena_Background.png')}
+          keyframe ? (
+            <AbsoluteFill
               style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                opacity: 0.45,
-                transform: `scale(${interpolate(frame, [0, 90], [1.05, 1.3])})`,
-              }}
-            />
-            <UltimateCorePulse intensity={intensity} size={520} shakeAmount={20} />
-
-            {/* 하단 5인 포트레이트 스트립 */}
-            <div
-              style={{
-                position: 'absolute',
-                left: '50%',
-                bottom: 122,
-                transform: 'translateX(-50%)',
-                display: 'flex',
-                gap: 18,
-                opacity: interpolate(frame, [10, 28], [0, 0.92], {
-                  extrapolateLeft: 'clamp',
-                  extrapolateRight: 'clamp',
-                }),
+                transform: `translate(${shakeX}px, ${shakeY}px)`,
               }}
             >
-              {FIGHTERS.map((f) => (
-                <div
-                  key={f.id}
-                  style={{
-                    width: 84,
-                    height: 84,
-                    border: `3px solid ${f.accent}`,
-                    backgroundColor: PALETTE.inkBlack,
-                    overflow: 'hidden',
-                    boxShadow: `4px 4px 0px ${f.accent}`,
-                  }}
-                >
-                  <Img
-                    src={staticFile(f.portrait)}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </div>
-              ))}
-            </div>
-          </AbsoluteFill>
+              <Img
+                src={staticFile(keyframe)}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  transform: `scale(${rushScale})`,
+                }}
+              />
+              {/* 중앙 주황 충격파 링 */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '48%',
+                  width: 560,
+                  height: 560,
+                  marginLeft: -280,
+                  marginTop: -280,
+                  borderRadius: '50%',
+                  border: `8px solid ${PALETTE.burntOrange}`,
+                  transform: `scale(${ringScale})`,
+                  opacity: ringOpacity,
+                  boxShadow: `0 0 40px ${PALETTE.burntOrange}`,
+                }}
+              />
+              {/* 강렬한 코어 비네트 */}
+              <AbsoluteFill
+                style={{
+                  background:
+                    'radial-gradient(circle at center, rgba(234,90,28,0.22) 0%, rgba(17,16,14,0.58) 78%)',
+                }}
+              />
+            </AbsoluteFill>
+          ) : (
+            <AbsoluteFill>
+              <Img
+                src={staticFile('game/arena/Arena_Background.png')}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  opacity: 0.45,
+                  transform: `scale(${interpolate(frame, [0, 90], [1.05, 1.3])})`,
+                }}
+              />
+              <UltimateCorePulse intensity={intensity} size={520} shakeAmount={20} />
+
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  bottom: 122,
+                  transform: 'translateX(-50%)',
+                  display: 'flex',
+                  gap: 18,
+                  opacity: interpolate(frame, [10, 28], [0, 0.92], {
+                    extrapolateLeft: 'clamp',
+                    extrapolateRight: 'clamp',
+                  }),
+                }}
+              >
+                {FIGHTERS.map((f) => (
+                  <div
+                    key={f.id}
+                    style={{
+                      width: 84,
+                      height: 84,
+                      border: `3px solid ${f.accent}`,
+                      backgroundColor: PALETTE.inkBlack,
+                      overflow: 'hidden',
+                      boxShadow: `4px 4px 0px ${f.accent}`,
+                    }}
+                  >
+                    <Img
+                      src={staticFile(f.portrait)}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </AbsoluteFill>
+          )
         }
       />
 
+      {/* 마지막 10프레임 화이트아웃 플래시 -> Cut 8 종이 찢기로 이어짐 */}
       <AbsoluteFill
         style={{
           backgroundColor: PALETTE.warmCream,
@@ -432,7 +535,6 @@ const CoreClimaxScene: React.FC = () => {
 const LetterboxAndSubtitles: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // 534~564f(Cut 8 종이 찢기 직후)에 레터박스가 위아래로 열림
   const openProgress = interpolate(frame, [534, 560], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -453,7 +555,6 @@ const LetterboxAndSubtitles: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
-      {/* 상단 레터박스 */}
       <div
         style={{
           position: 'absolute',
@@ -467,7 +568,6 @@ const LetterboxAndSubtitles: React.FC = () => {
         }}
       />
 
-      {/* 하단 레터박스 + 사연 자막 영역 */}
       <div
         style={{
           position: 'absolute',

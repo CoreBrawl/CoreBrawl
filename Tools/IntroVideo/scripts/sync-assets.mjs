@@ -200,12 +200,28 @@ function syncAudio() {
   console.log(`[sync-assets] ${audioRef} 오디오 추출 및 BGM/SFX 정규화 완료 -> public/audio/`);
 }
 
-function writeSlotManifest(dir, knownSlots) {
+function writeSlotManifest(dir, knownSlots, options = {}) {
   ensureDir(dir);
   const manifest = {};
   for (const name of knownSlots) {
     const fileName = `${name}.mp4`;
     manifest[name] = fs.existsSync(path.join(dir, fileName));
+  }
+  if (options.includeKeyframes) {
+    const keyframes = {};
+    const prefix = options.publicPrefix ?? '';
+    for (const name of knownSlots) {
+      let found = '';
+      for (const ext of ['.webp', '.png', '.jpg', '.jpeg']) {
+        const candidate = `${name}${ext}`;
+        if (fs.existsSync(path.join(dir, candidate))) {
+          found = `${prefix}${candidate}`;
+          break;
+        }
+      }
+      keyframes[name] = found;
+    }
+    manifest.keyframes = keyframes;
   }
   const manifestPath = path.join(dir, 'manifest.json');
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
@@ -217,15 +233,19 @@ function main() {
   syncAudio();
   const gp = writeSlotManifest(gameplayDir, ['clip_combat_1', 'clip_combat_2', 'clip_core_ult', 'clip_victory']);
   const ai = writeSlotManifest(aiClipsDir, ['ink_bg', 'core_burst']);
-  const cin = writeSlotManifest(cinematicDir, [
-    'cinematic_01_gate',
-    'cinematic_02_kain',
-    'cinematic_03_vesper',
-    'cinematic_04_orin',
-    'cinematic_05_ruan',
-    'cinematic_06_taek',
-    'cinematic_07_core',
-  ]);
+  const cin = writeSlotManifest(
+    cinematicDir,
+    [
+      'cinematic_01_gate',
+      'cinematic_02_kain',
+      'cinematic_03_vesper',
+      'cinematic_04_orin',
+      'cinematic_05_ruan',
+      'cinematic_06_taek',
+      'cinematic_07_core',
+    ],
+    { includeKeyframes: true, publicPrefix: 'cinematic/' },
+  );
   console.log('[sync-assets] 슬롯 매니페스트:', { gameplay: gp, aiClips: ai, cinematic: cin });
 }
 
