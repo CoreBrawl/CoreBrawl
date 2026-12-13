@@ -94,7 +94,7 @@ public static class CoreBrawlBuild
         check(ranked.state.winner==-1 && ranked.state.players[0].placement==1 && ranked.state.players[1].placement==1
             && ranked.state.players[2].placement==0,"draw excludes unused seats");
         check(Resources.Load<Texture2D>("Victory/Image_GameSet")!=null && Shader.Find("CoreBrawl/UI/PaperTear")!=null,"victory assets");
-        foreach (var hero in new[] { "Kain", "Vesper", "Orin", "Ruan" })
+        foreach (var hero in new[] { "Kain", "Vesper", "Orin", "Ruan", "Taek" })
         {
             var clip = Resources.Load<UnityEngine.Video.VideoClip>($"Victory/Clip_{hero}Victory");
             check(clip != null && clip.frameCount > 1, hero + " victory clip");
@@ -104,12 +104,7 @@ public static class CoreBrawlBuild
                 check(image != null && image.width * clip.height == image.height * clip.width, hero + " victory " + pose);
             }
             check(Resources.Load<Texture2D>($"Victory/Poster/Image_{hero}") != null, hero + " victory name");
-        }
-        var taekFinal = Resources.Load<Texture2D>("Victory/Image_TaekFinal");
-        check(taekFinal != null && taekFinal.width == 2 * taekFinal.height &&
-            Resources.Load<Texture2D>("Victory/Poster/Image_Taek") != null, "Taek victory pose and name");
-        foreach (var hero in new[] { "Kain", "Vesper", "Orin", "Ruan", "Taek" })
-        {
+
             // Kain's original portraits have no character prefix.
             string prefix = hero == "Kain" ? "" : hero;
             for (int place = 2; place <= 4; place++)

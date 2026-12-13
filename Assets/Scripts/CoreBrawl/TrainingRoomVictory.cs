@@ -41,9 +41,7 @@ namespace CoreBrawl
             {
                 int job = state.players[state.winner].job;
                 victoryHero = VictoryHeroName(job);
-                // Taek currently has an illustrated victory pose only.
-                if (job == ArenaSimulation.TaekJob) openingPose = Resources.Load<Texture2D>("Victory/Image_TaekFinal");
-                else if (victoryHero.Length > 0) PrepareVictoryClip();
+                if (victoryHero.Length > 0) PrepareVictoryClip();
             }
             victoryAge += Time.unscaledDeltaTime;
             if (!playedTear && victoryTear != null && victoryAge >= tearAt)
