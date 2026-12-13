@@ -100,7 +100,7 @@ namespace CoreBrawl
             taekSprite = new WarriorSprite("Taek/Sprite_Taek",16);
             kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
             battleHud = new BattleHudArt();
-            coreArt = new UltimateCoreArt();
+            coreArt = new UltimateCoreArt(ruanLab);
             inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
             inkStage = Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
             oldFixedDelta = Time.fixedDeltaTime;

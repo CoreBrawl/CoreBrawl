@@ -6,8 +6,10 @@ namespace CoreBrawl
     {
         public const float RuanDashDuration=.18f, RuanDashTravel=3.2f;
         public const float RuanTigerReach=6.5f, RuanTigerGrab=.34f, RuanTigerLock=.64f;
-        public const float RuanTigerFinish=1.43f, RuanTigerEnd=1.86f, RuanTigerMiss=.87f;
-        static readonly float[] tigerClaws = { .71f, .91f, 1.11f };
+        public const float RuanTigerFinish=2.18f, RuanTigerEnd=2.61f, RuanTigerMiss=.87f;
+        // The second four-strike flurry accelerates, then leaves a beat for the final palm thrust.
+        static readonly float[] tigerClaws = { .70f, .88f, 1.05f, 1.21f, 1.46f, 1.60f, 1.74f, 1.88f };
+        public static int RuanTigerClawCount => tigerClaws.Length;
         public static float RuanTigerClaw(int index) => tigerClaws[index];
 
         static void StartRuanTiger(Fighter p)
@@ -59,15 +61,15 @@ namespace CoreBrawl
                 while (p.ultimateHits<tigerClaws.Length && age>=tigerClaws[p.ultimateHits])
                 {
                     p.ultimateHits++;
-                    target.damage+=6;
-                    state.hitStop=.045f;
+                    target.damage+=3;
+                    state.hitStop=p.ultimateHits%4==0 ? .045f : .025f;
                     state.eventId++;
                 }
                 if (age>=RuanTigerFinish)
                 {
                     // Release before Hit so the normal percent-based knockback applies once.
                     target.capturedBy=-1;
-                    Hit(slot,p.ultimateTarget,34,15.5f,p.face);
+                    Hit(slot,p.ultimateTarget,28,15.5f,p.face);
                     p.ultimateTarget=-1;
                     p.actionHit=true;
                     state.hitStop=.12f;

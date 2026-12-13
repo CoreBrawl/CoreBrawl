@@ -99,7 +99,7 @@ namespace CoreBrawl
             float age = p.actionAge, stomp = age-ArenaSimulation.RuanTigerGrab;
             float t = age-ArenaSimulation.RuanTigerFinish;
             var feet = World(p.x,p.y-.65f);
-            var foot = feet+new Vector2(35*face,0);
+            var foot = feet+new Vector2(9*face,0);
             var bite = World(p.ultimateX,p.ultimateY)+new Vector2(0,-13);
             float charge = Ramp(0,.31f,age);
             float ring = 102+65*charge+160*Ramp(0,.36f,stomp);
@@ -117,24 +117,11 @@ namespace CoreBrawl
             if (p.ultimateTarget==1 || p.actionHit) DrawTigerCaptive(p,dummy);
             else DrawRuanDummy(dummy);
 
-            float end = p.ultimateConnected ? ArenaSimulation.RuanTigerEnd : ArenaSimulation.RuanTigerMiss;
-            int pose = age<.13f || age>end-.13f ? 4 : stomp<0 ? 5 : stomp<.18f || t>=0 ? 6 : 7;
-            TigerPose(pose,feet+new Vector2(face*1.6f,-1),face,Fade(paper,TigerFocus(p)));
-            TigerPose(pose,feet,face,Color.white);
+            DrawTigerCaster(p,feet,stomp,t);
             if (!p.ultimateConnected) return;
             if (stomp<.17f)
                 RuanStamp(3,World(dummy.x,dummy.y),125,113,face,1-Ramp(.025f,.17f,stomp));
-            if (p.ultimateHits>0 && t<0)
-            {
-                int i = p.ultimateHits-1;
-                float since = age-ArenaSimulation.RuanTigerClaw(i);
-                float slash = Ramp(0,.14f,since);
-                int side = i==1 ? -face : face;
-                float width = (i==2 ? 174 : 138)+41*slash;
-                var trail = bite+new Vector2(side*(slash*17-3),slash*14);
-                TigerInk(1,trail,width,147,side,i==2 ? 34 : -11,1-Ramp(.045f,.18f,since));
-                RuanStamp(3,bite,100,100,side,1-Ramp(.02f,.12f,since));
-            }
+            if (p.ultimateHits>0 && t<0) DrawTigerClaws(p,bite);
             if (t>=0)
             {
                 float wave = Ramp(0,.34f,t);
@@ -144,16 +131,83 @@ namespace CoreBrawl
             }
         }
 
+        // Pairs of windup and contact frames on the original Ruan sheet, timed by the actual hits.
+        static readonly (int windup,int strike,float angle)[] tigerStrikes = {
+            (13,14, -9), (13,15, 18), (12,14,-32), (13,16, 37),
+            (13,15, 26), (12,14, -8), (13,15,-25), (12,16, 42)
+        };
+
+        void DrawTigerCaster(Fighter p,Vector2 feet,float stomp,float t)
+        {
+            const float size = InkArenaLayout.FighterSize;
+            float age = p.actionAge;
+            if (age>=.14f && stomp<0)
+            {
+                TigerPose(5,feet,p.face,Color.white);
+                return;
+            }
+            if (stomp>=0 && stomp<.17f)
+            {
+                // The down smash's planted fist matches the ground break. Recover before the first claw.
+                var uv = new Rect((stomp<.09f ? 1 : 2)/3f,0,1f/3,1f/3);
+                WarriorSprite.DrawCell(ruanSmashPoses,uv,feet.x,feet.y,size,p.face,Color.white);
+                return;
+            }
+
+            int frame = age<.07f ? 1 : 2;
+            if (p.ultimateConnected)
+            {
+                int count = p.ultimateHits;
+                if (t>=0)
+                    frame = t<.24f ? 20 : t<.33f ? 19 : 21;
+                else if (count>0 && age-ArenaSimulation.RuanTigerClaw(count-1)<.083f)
+                    frame = tigerStrikes[count-1].strike;
+                else if (count==ArenaSimulation.RuanTigerClawCount)
+                    frame = t<-.12f ? 18 : 19;
+                else if (count%4!=0 || age>=ArenaSimulation.RuanTigerClaw(count)-.094f)
+                    frame = tigerStrikes[count].windup;
+                else frame = count==0 ? 2 : 17;
+            }
+            // A narrow paper edge on the lit side keeps the arms legible over the tiger's mane.
+            float edge = Ramp(.39f,.62f,age)*(1-Ramp(.15f,.36f,t));
+            if (p.ultimateConnected && coreArt.ruan!=null && edge>0)
+            {
+                ruanSprite.Draw(feet.x+1.4f*p.face,feet.y-1.4f,size,p.face,"Slash",0,Fade(paper,.98f*edge),coreArt.ruan,frame);
+                ruanSprite.Draw(feet.x-1.25f*p.face,feet.y,size,p.face,"Slash",0,Fade(ruanRed,.9f*edge),coreArt.ruan,frame);
+            }
+            ruanSprite.Draw(feet.x,feet.y,size,p.face,"Slash",0,Color.white,frameOverride:frame);
+        }
+
+        void DrawTigerClaws(Fighter p,Vector2 bite)
+        {
+            int i = p.ultimateHits-1;
+            float since = p.actionAge-ArenaSimulation.RuanTigerClaw(i);
+            bool heavy = i%4==3;
+            float duration = heavy ? .19f : .13f;
+            if (since>=duration) return;
+            float slash = Ramp(0,duration,since);
+            int side = i%2==0 ? p.face : -p.face;
+            float width = (heavy ? 172 : 126)+35*slash;
+            Vector2 trail = bite+new Vector2(side*(slash*23-4),slash*17);
+            float opacity = 1-Ramp(.021f,duration,since);
+            TigerInk(1,trail,width,heavy ? 155 : 124,side,tigerStrikes[i].angle,opacity);
+            if (heavy) TigerInk(1,bite,width*.88f,148,-side,14,.75f*opacity);
+            float burst = heavy ? 135 : 95;
+            RuanStamp(3,bite,burst,burst,side,1-Ramp(.014f,.095f,since));
+        }
+
         void DrawTigerCaptive(Fighter p,Fighter dummy)
         {
             int hit = p.ultimateHits;
             float elapsed = p.actionAge-(p.actionHit ? ArenaSimulation.RuanTigerFinish :
                 hit==0 ? ArenaSimulation.RuanTigerGrab : ArenaSimulation.RuanTigerClaw(hit-1));
-            float recoil = 1-Ramp(.02f,.17f,elapsed);
+            float recoil = 1-Ramp(.012f,.13f,elapsed);
             var pivot = World(dummy.x,dummy.y)-Vector2.up*13;
-            float angle = p.actionHit ? 32+Ramp(0,.38f,elapsed)*42 : 10+(hit%2==0 ? 21 : -32)*recoil;
+            float angle = p.actionHit ? 26*(1-Ramp(.09f,.4f,elapsed)) : 5+(hit%2==0 ? 10 : -12)*recoil;
+            if (hit>0 && !p.actionHit)
+                pivot += new Vector2(p.face*(hit%2==0 ? -4 : 4),-3)*recoil;
             // Keep the ground shadow of the original 320px cell out of the airborne silhouette.
-            var uv = sprite.FrameUv(hit%2==0 || p.actionHit ? 22 : 23);
+            var uv = sprite.FrameUv(hit>0 && hit%2!=0 && !p.actionHit ? 23 : 22);
             const float crop = 285f/320, size = InkArenaLayout.FighterSize;
             uv.yMin += (1-crop)*uv.height;
             if (p.face>0) { uv.x+=uv.width; uv.width=-uv.width; }
@@ -166,7 +220,7 @@ namespace CoreBrawl
             {
                 float a = i*Mathf.PI/4;
                 var edge = rect;
-                edge.position += new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(1.8f+recoil);
+                edge.position += new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(1.35f+.55f*recoil);
                 GUI.DrawTextureWithTexCoords(edge,coreArt.warrior,uv,true);
             }
             GUI.color = Color.Lerp(ink,new Color(.34f,.03f,.02f),recoil);
@@ -178,14 +232,15 @@ namespace CoreBrawl
         void DrawTigerSpirit(Fighter p,Vector2 bite,float t)
         {
             float emerge = Ramp(ArenaSimulation.RuanTigerGrab,ArenaSimulation.RuanTigerLock,p.actionAge);
-            float recoil = p.ultimateHits>0 ? 1-Ramp(0,.16f,p.actionAge-ArenaSimulation.RuanTigerClaw(p.ultimateHits-1)) : 0;
+            float recoil = p.ultimateHits>0 ? 1-Ramp(.01f,.13f,p.actionAge-ArenaSimulation.RuanTigerClaw(p.ultimateHits-1)) : 0;
             float breath = Ramp(-.25f,-.05f,t)*(1-Ramp(-.05f,.015f,t));
             float surge = Ramp(-.055f,.04f,t);
             float fade = 1-Ramp(.085f,.35f,t);
             int face = p.face;
             // The jaw sits at 84% across and 53% down the print. Keep it on the capture point.
-            float width = 194+186*emerge+8*recoil+44*surge;
-            var jaw = bite+new Vector2(face*(-140*(1-emerge)-23*breath+7*recoil+70*Ramp(0,.32f,t)),65*(1-emerge)-9*surge);
+            float width = 194+186*emerge+6*recoil+44*surge;
+            float biteHeight = p.ultimateHits%2==0 ? -5 : 5;
+            var jaw = bite+new Vector2(face*(-140*(1-emerge)-23*breath+11*recoil+70*Ramp(0,.32f,t)),65*(1-emerge)+biteHeight*recoil-9*surge);
             var center = jaw-new Vector2(face*.34f*width,.02f*width);
             float seal = width*.87f;
             TigerInk(2,center,seal,seal,face,12*p.actionAge,.58f*emerge*fade);
