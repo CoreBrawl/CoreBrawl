@@ -7,16 +7,16 @@ namespace CoreBrawl
         void TigerPose(int frame,Vector2 feet,int face,Color tint)
         {
             var uv = new Rect(frame%4*.25f,frame<4 ? .5f : 0,.25f,.5f);
-            WarriorSprite.DrawCell(ruanTigerPoses,uv,feet.x,feet.y,InkArenaLayout.FighterSize,face,tint);
+            WarriorSprite.DrawCell(ruanArt.tigerPoses,uv,feet.x,feet.y,InkArenaLayout.FighterSize,face,tint);
         }
 
         void TigerInk(int cell,Vector2 point,float w,float h,int face,float angle,float opacity)
         {
             var uv = new Rect(cell%2*.5f,cell<2 ? .5f : 0,.5f,.5f);
-            KainCombatArt.Texture(ruanTigerFx,point,w,h,face,face*angle,opacity,uv);
+            KainCombatArt.Texture(ruanArt.tigerFx,point,w,h,face,face*angle,opacity,uv);
         }
 
-        void DrawRuanDash(Fighter p)
+        void DrawRuanDash(Fighter p,Color tint)
         {
             float t = p.actionAge/ArenaSimulation.RuanDashDuration;
             var start = World(p.originX,p.originY-.65f);
@@ -34,7 +34,9 @@ namespace CoreBrawl
                 var ghost = Vector2.Lerp(start,feet,Ramp(0,1,past)/Ramp(0,1,t));
                 TigerPose(past<.22f ? 0 : 1,ghost,p.face,Fade(ruanRed,opacity*(4-i)*.2f));
             }
-            TigerPose(t<.22f ? 0 : t<.53f ? 1 : t<.8f ? 2 : 3,feet,p.face,Color.white);
+            int frame = t<.22f ? 0 : t<.53f ? 1 : t<.8f ? 2 : 3;
+            DrawUltimateOutline(p,World(p.x,p.y),"DashSlash",p.actionAge,rollUv:new Rect(frame*.25f,.5f,.25f,.5f),poseMask:coreArt.ruanTiger);
+            TigerPose(frame,feet,p.face,tint);
         }
 
         static float TigerFocus(Fighter p)
@@ -93,7 +95,7 @@ namespace CoreBrawl
             Box(0,718-height,1280,2,ruanRed);
         }
 
-        void DrawRuanTiger(Fighter p,Fighter dummy)
+        void DrawRuanTiger(Fighter p,Fighter victim)
         {
             int face = p.face;
             float age = p.actionAge, stomp = age-ArenaSimulation.RuanTigerGrab;
@@ -114,13 +116,16 @@ namespace CoreBrawl
             }
             if (p.ultimateConnected) DrawTigerSpirit(p,bite,t);
 
-            if (p.ultimateTarget==1 || p.actionHit) DrawTigerCaptive(p,dummy);
-            else DrawRuanDummy(dummy);
+            if (victim!=null)
+            {
+                if (p.ultimateTarget>=0 || p.actionHit) DrawTigerCaptive(p,victim);
+                else if (ruanLab) DrawRuanDummy(victim);
+            }
 
             DrawTigerCaster(p,feet,stomp,t);
             if (!p.ultimateConnected) return;
-            if (stomp<.17f)
-                RuanStamp(3,World(dummy.x,dummy.y),125,113,face,1-Ramp(.025f,.17f,stomp));
+            if (victim!=null && stomp<.17f)
+                RuanStamp(3,World(victim.x,victim.y),125,113,face,1-Ramp(.025f,.17f,stomp));
             if (p.ultimateHits>0 && t<0) DrawTigerClaws(p,bite);
             if (t>=0)
             {
@@ -150,7 +155,7 @@ namespace CoreBrawl
             {
                 // The down smash's planted fist matches the ground break. Recover before the first claw.
                 var uv = new Rect((stomp<.09f ? 1 : 2)/3f,0,1f/3,1f/3);
-                WarriorSprite.DrawCell(ruanSmashPoses,uv,feet.x,feet.y,size,p.face,Color.white);
+                WarriorSprite.DrawCell(ruanArt.smashPoses,uv,feet.x,feet.y,size,p.face,Color.white);
                 return;
             }
 
@@ -196,18 +201,20 @@ namespace CoreBrawl
             RuanStamp(3,bite,burst,burst,side,1-Ramp(.014f,.095f,since));
         }
 
-        void DrawTigerCaptive(Fighter p,Fighter dummy)
+        void DrawTigerCaptive(Fighter p,Fighter victim)
         {
             int hit = p.ultimateHits;
             float elapsed = p.actionAge-(p.actionHit ? ArenaSimulation.RuanTigerFinish :
                 hit==0 ? ArenaSimulation.RuanTigerGrab : ArenaSimulation.RuanTigerClaw(hit-1));
             float recoil = 1-Ramp(.012f,.13f,elapsed);
-            var pivot = World(dummy.x,dummy.y)-Vector2.up*13;
+            var pivot = World(victim.x,victim.y)-Vector2.up*13;
             float angle = p.actionHit ? 26*(1-Ramp(.09f,.4f,elapsed)) : 5+(hit%2==0 ? 10 : -12)*recoil;
             if (hit>0 && !p.actionHit)
                 pivot += new Vector2(p.face*(hit%2==0 ? -4 : 4),-3)*recoil;
             // Keep the ground shadow of the original 320px cell out of the airborne silhouette.
-            var uv = sprite.FrameUv(hit>0 && hit%2!=0 && !p.actionHit ? 23 : 22);
+            var (actor,mask) = CaptiveArt(victim);
+            bool alternate = hit>0 && hit%2!=0 && !p.actionHit;
+            var uv = actor.FrameUv(actor.FrameAt("Hurt",alternate ? 1 : 0,false));
             const float crop = 285f/320, size = InkArenaLayout.FighterSize;
             uv.yMin += (1-crop)*uv.height;
             if (p.face>0) { uv.x+=uv.width; uv.width=-uv.width; }
@@ -221,10 +228,10 @@ namespace CoreBrawl
                 float a = i*Mathf.PI/4;
                 var edge = rect;
                 edge.position += new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(1.35f+.55f*recoil);
-                GUI.DrawTextureWithTexCoords(edge,coreArt.warrior,uv,true);
+                GUI.DrawTextureWithTexCoords(edge,mask,uv,true);
             }
             GUI.color = Color.Lerp(ink,new Color(.34f,.03f,.02f),recoil);
-            GUI.DrawTextureWithTexCoords(rect,coreArt.warrior,uv,true);
+            GUI.DrawTextureWithTexCoords(rect,mask,uv,true);
             GUI.color = previous;
             GUI.matrix = matrix;
         }
@@ -244,7 +251,7 @@ namespace CoreBrawl
             var center = jaw-new Vector2(face*.34f*width,.02f*width);
             float seal = width*.87f;
             TigerInk(2,center,seal,seal,face,12*p.actionAge,.58f*emerge*fade);
-            KainCombatArt.Texture(ruanTigerHead,center,width,width*2/3,face,face*(emerge-1)*21,emerge*fade,new Rect(0,0,1,1));
+            KainCombatArt.Texture(ruanArt.tigerHead,center,width,width*2/3,face,face*(emerge-1)*21,emerge*fade,new Rect(0,0,1,1));
         }
     }
 }

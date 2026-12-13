@@ -18,16 +18,18 @@ namespace CoreBrawl
             var rect = new Rect(point.x-anchor.x*width,point.y-anchor.y*height,width,height);
             var previous = GUI.color;
             GUI.color = new Color(.94f,.86f,.76f,opacity);
-            GUI.DrawTextureWithTexCoords(rect,ruanSmashFx,uv,true);
+            GUI.DrawTextureWithTexCoords(rect,ruanArt.smashFx,uv,true);
             GUI.color = previous;
         }
 
-        void DrawRuanSmash(Fighter player,Fighter dummy)
+        void DrawRuanSmash(Fighter player,Color tint)
         {
             int face = player.face;
             float age = player.actionAge;
             var feet = World(player.x,player.y-.65f);
-            var contact = World(dummy.x,dummy.y);
+            var contact = World(player.ruanContactX,player.ruanContactY);
+            float elapsed = age-player.ruanContactAge;
+            float flash = player.ruanContactAge>0 ? 1-Ramp(.025f,.13f,elapsed) : 0;
             const float size = InkArenaLayout.FighterSize;
             const float pixel = size/320;
             int row, column;
@@ -42,7 +44,6 @@ namespace CoreBrawl
                     float fade = 1-Ramp(.095f,.235f,t);
                     float travel = Mathf.Abs(player.x-player.originX)*InkArenaLayout.ScaleX;
                     var heel = feet+new Vector2(face*(115*pixel+9),-130*pixel);
-                    contact = heel;
                     // The trailing end stays near the launch point until the kick retracts.
                     RuanStamp(0,heel,(122+travel)*thrust*fade,160*thrust,face,thrust*fade);
                     break;
@@ -63,8 +64,8 @@ namespace CoreBrawl
                     contact.y -= 21;
                     // Bridge a long-range launch to the outside of the rising arc.
                     float gap = (contact.x-fist.x)*face;
-                    if (player.actionHit && hitFlash>0 && gap>54)
-                        DrawRuanBrush(1,face,contact,new Vector2(gap*1.45f,52),0,comboAge/.14f,0,.78f);
+                    if (flash>0 && gap>54)
+                        DrawRuanBrush(1,face,contact,new Vector2(gap*1.45f,52),0,elapsed/.14f,0,.78f);
                     break;
                 }
                 default:
@@ -84,9 +85,9 @@ namespace CoreBrawl
             }
 
             var uv = new Rect(column/3f,(2-row)/3f,1f/3f,1f/3f);
-            WarriorSprite.DrawCell(ruanSmashPoses,uv,feet.x,feet.y,size,face,Color.white);
-            if (!player.actionHit || hitFlash<=0 || dummy.stun<=0) return;
-            float flash = Ramp(0,.10f,hitFlash);
+            DrawUltimateOutline(player,World(player.x,player.y),"DashSlash",age,rollUv:uv,poseMask:coreArt.ruanSmash);
+            WarriorSprite.DrawCell(ruanArt.smashPoses,uv,feet.x,feet.y,size,face,tint);
+            if (flash<=0) return;
             float burst = 110+48*(1-flash);
             RuanStamp(3,contact,burst,burst,face,flash);
         }

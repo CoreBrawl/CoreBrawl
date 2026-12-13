@@ -35,9 +35,9 @@ public static class RuanComboLabChecks
     static void Step(ArenaSimulation sim,bool attack=false)
         => sim.Tick(Dt,new Controls(0,attack ? ArenaSimulation.Attack : 0),default);
 
-    static void CheckChain(int face,float distance)
+    static void CheckChain(int face,float distance,bool lab=true)
     {
-        var sim=Match(face);
+        var sim=Match(face,lab);
         var player=sim.state.players[0];
         var dummy=sim.state.players[1];
         dummy.x=player.x+face*distance;
@@ -68,7 +68,7 @@ public static class RuanComboLabChecks
         player.comboStep=step-1;
         player.comboWindow=.25f;
         for (int tick=0;tick<20 && !player.actionHit;tick++) Step(sim,tick==0);
-        Check(player.comboStep==step && player.actionHit && (dummy.damage>0)==shouldHit
+        Check(player.comboStep==step && player.actionHit && (dummy.damage>0)==shouldHit && (player.ruanContactAge>0)==shouldHit
             && (sim.state.hitStop>0)==shouldHit,$"step {step}, facing {face}, distance {distance}, expected hit {shouldHit}");
     }
 
@@ -79,6 +79,7 @@ public static class RuanComboLabChecks
         {
             CheckChain(face,1.3f);
             CheckChain(face,3.1f);
+            CheckChain(face,3.1f,lab:false);
             for (int step=1;step<=4;step++)
             {
                 float reach=ArenaSimulation.RuanComboReach(step);
@@ -110,10 +111,6 @@ public static class RuanComboLabChecks
         }
         Check(sim.state.players[1].damage==0,"melee cannot reach a distant dummy");
 
-        sim=Match(lab:false);
-        for (int i=0;i<65;i++) Step(sim,i==0 || i==7 || i==21);
-        Check(sim.state.players[1].damage==27 && sim.state.players[0].comboStep==0,
-            "regular training keeps its original 6 + 8 + 13 chain");
-        Debug.Log("Core Brawl: Ruan combo timing, buffering, reach, launch and training isolation passed.");
+        Debug.Log("Core Brawl: Ruan four-hit combo timing, buffering, reach and launch passed in training and lab.");
     }
 }

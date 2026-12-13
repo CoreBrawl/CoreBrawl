@@ -6,18 +6,8 @@ namespace CoreBrawl
     {
         [Header("Ruan combo lab")]
         [SerializeField] bool ruanLab;
-        [SerializeField] Texture2D ruanComboPoses;
-        [SerializeField] Texture2D ruanComboFx;
-        [Header("Ruan smash lab")]
-        [SerializeField] Texture2D ruanSmashPoses;
-        [SerializeField] Texture2D ruanSmashFx;
-        [Header("Ruan dash and tiger")]
-        [SerializeField] Texture2D ruanTigerPoses;
-        [SerializeField] Texture2D ruanTigerFx;
-        [SerializeField] Texture2D ruanTigerHead;
 
         const float ruanLabOffset = 1.45f;
-        float ruanTargetGap;
         static readonly string[] ruanPreviews = {
             "1  JAB", "2  ELBOW", "3  ROUNDHOUSE", "4  TWIN PALMS", "5  COMBO",
             "6  SIDE", "7  UP", "8  DOWN", "9  ULT", "0  DASH"
@@ -61,22 +51,7 @@ namespace CoreBrawl
                 return;
             }
             DrawRuanDummy(dummy);
-            if (player.action==ArenaSimulation.DodgeAction)
-            {
-                DrawRuanDash(player);
-                return;
-            }
-            if (LabSmashPreview(player)!=0)
-            {
-                DrawRuanSmash(player,dummy);
-                return;
-            }
-            if (player.action!=ArenaSimulation.RuanComboAction)
-            {
-                DrawInkFighter(0);
-                return;
-            }
-            DrawRuanCombo(player);
+            DrawInkFighter(0);
         }
 
         void DrawRuanDummy(Fighter dummy)
@@ -90,7 +65,7 @@ namespace CoreBrawl
                 impact ? "Idle" : sprite.Animation(dummy),elapsed,dummyTint,coreArt.warrior);
         }
 
-        void DrawRuanCombo(Fighter player)
+        void DrawRuanCombo(Fighter player,Color tint)
         {
             int step = player.comboStep;
             var hit = ruanHits[step-1];
@@ -104,8 +79,7 @@ namespace CoreBrawl
             float feet = pos.y+33.8f;
             const float size = InkArenaLayout.FighterSize;
             float limb = (hit.limb.x-160)*size/320;
-            float reach = ArenaSimulation.RuanComboReach(step);
-            float distance = ruanTargetGap>0 ? Mathf.Min(ruanTargetGap,reach) : reach;
+            float distance = RuanTrailReach(player);
             float extension = Mathf.Max(0,distance*InkArenaLayout.ScaleX-hit.stepIn-limb);
             var point = new Vector2(pos.x+player.face*(limb+extension),
                 feet+(hit.limb.y-288)*size/320);
@@ -117,14 +91,16 @@ namespace CoreBrawl
             {
                 int column = t<0 ? 0 : follow<.54f ? 1 : 2;
                 var uv = new Rect(column/3f,step==2 ? .5f : 0,1f/3f,.5f);
-                WarriorSprite.DrawCell(ruanComboPoses,uv,pos.x,feet,size,player.face,Color.white);
+                DrawUltimateOutline(player,pos,"Slash",0,rollUv:uv,poseMask:coreArt.ruanCombo);
+                WarriorSprite.DrawCell(ruanArt.comboPoses,uv,pos.x,feet,size,player.face,tint);
             }
             else
             {
                 int frame = step==1
                     ? t<-.045f ? 12 : t<0 ? 13 : follow<.59f ? 14 : 17
                     : t<-.075f ? 18 : t<0 ? 19 : follow<.65f ? 20 : 21;
-                ruanSprite.Draw(pos.x,feet,size,player.face,"Slash",0,Color.white,frameOverride:frame);
+                DrawUltimateOutline(player,pos,"Slash",0,frame);
+                ruanSprite.Draw(pos.x,feet,size,player.face,"Slash",0,tint,frameOverride:frame);
             }
             // At long range, join the limb to the curved strike with the jab's ink trail only.
             if (step>1 && extension>0)
@@ -155,7 +131,7 @@ namespace CoreBrawl
             var uv = new Rect(u+(face>0 ? start : end)*.5f,step<=2 ? .5f : 0,face*(end-start)*.5f,.5f);
             var previous = GUI.color;
             GUI.color = new Color(.94f,.86f,.76f,reveal*(1-fade));
-            GUI.DrawTextureWithTexCoords(dest,ruanComboFx,uv,true);
+            GUI.DrawTextureWithTexCoords(dest,ruanArt.comboFx,uv,true);
             GUI.color = previous;
         }
     }

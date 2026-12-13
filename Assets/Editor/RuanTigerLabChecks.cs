@@ -35,9 +35,9 @@ public static class RuanTigerLabChecks
     static void Tick(ArenaSimulation sim,int buttons=0,float dt=Dt,int other=0)
         => sim.Tick(dt,new Controls(0,buttons),new Controls(0,other));
 
-    static void Dash(int face,float dt)
+    static void Dash(int face,float dt,bool lab)
     {
-        var sim=Match(face);
+        var sim=Match(face,lab:lab);
         var p=sim.state.players[0];
         float start=p.x;
         Tick(sim,ArenaSimulation.Dash,dt);
@@ -106,6 +106,21 @@ public static class RuanTigerLabChecks
         Check(p.action==0 && !p.ultimateConnected,"miss recovers before the finisher");
     }
 
+    static void EdgeGrab(int face)
+    {
+        var sim=Match(face,lab:false);
+        var caster=sim.state.players[0];
+        var victim=sim.state.players[1];
+        caster.ultimate=true;
+        // Both fighters are still supported by the platform's small edge tolerance.
+        caster.x=face*(InkArenaLayout.Width*.5f+.05f);
+        victim.x=caster.x+face*.1f;
+        Tick(sim,ArenaSimulation.Ultimate);
+        for (int i=0;i<210 && caster.ultimateHits<ArenaSimulation.RuanTigerClawCount;i++) Tick(sim);
+        Check(victim.capturedBy==0 && victim.damage==32 && victim.stocks==3,
+            "capture at the stage edge cannot cause a ring-out before the roar");
+    }
+
     static ArenaSimulation Grab()
     {
         var sim=Match(players:3);
@@ -152,10 +167,16 @@ public static class RuanTigerLabChecks
     {
         foreach (int face in new[]{1,-1})
         {
-            foreach (float dt in new[]{Dt,Dt*.5f}) { Dash(face,dt); Tiger(face,dt); }
+            foreach (float dt in new[]{Dt,Dt*.5f})
+            {
+                Dash(face,dt,lab:true);
+                Dash(face,dt,lab:false);
+                Tiger(face,dt);
+            }
             Miss(face,-2);
             Miss(face,ArenaSimulation.RuanTigerReach+.05f);
             Miss(face,2.9f,ArenaSimulation.Shield);
+            EdgeGrab(face);
         }
         Interrupt();
         var air=Match();
@@ -163,14 +184,21 @@ public static class RuanTigerLabChecks
         air.state.players[0].y=1;
         Tick(air,ArenaSimulation.Ultimate);
         Check(air.state.players[0].action==0,"cannot stomp in the air");
-        var regular=Match(lab:false);
+        var regular=Match(gap:-2,lab:false);
+        var fighter=regular.state.players[0];
         Tick(regular,ArenaSimulation.Ultimate);
-        Check(regular.state.players[0].action==0,"non-lab ultimate requires a core");
+        Check(fighter.action==0,"non-lab ultimate requires a core");
+        fighter.ultimate=true;
+        fighter.grounded=false;
+        fighter.y=1;
         Tick(regular);
-        regular.state.players[0].ultimate=true;
         Tick(regular,ArenaSimulation.Ultimate);
-        for (int i=0;i<45;i++) Tick(regular);
-        Check(!regular.state.players[0].ultimate && regular.state.players[1].damage==36,"original stomp remains intact");
+        Check(fighter.action==0 && fighter.ultimate,"airborne input preserves the core");
+        for (int i=0;i<90 && !fighter.grounded;i++) Tick(regular);
+        Tick(regular,ArenaSimulation.Ultimate);
+        Check(fighter.action==ArenaSimulation.RuanStompAction && !fighter.ultimate,"a missed cast still consumes the core");
+        for (int i=0;i<60;i++) Tick(regular);
+        Check(fighter.action==0 && regular.state.players[1].damage==0,"no rear hit from the old ground wave");
         Debug.Log("Core Brawl: Ruan dash, tiger grab, eight claws, launch, interruption and lab isolation passed.");
     }
 }

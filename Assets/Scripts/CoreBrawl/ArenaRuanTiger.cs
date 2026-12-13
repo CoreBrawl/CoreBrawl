@@ -12,14 +12,22 @@ namespace CoreBrawl
         public static int RuanTigerClawCount => tigerClaws.Length;
         public static float RuanTigerClaw(int index) => tigerClaws[index];
 
-        static void StartRuanTiger(Fighter p)
+        void StartRuanTiger(Fighter p)
         {
             ClearGrabAction(p,RuanStompAction);
             BeginWarrior(p,RuanStompAction);
+            p.ultimate=false;
+            p.ruanLaunchTarget=-1;
             p.queuedHits=0;
             p.originX=p.x;
             p.originY=p.y;
             p.ultimateX=p.x+4*p.face;
+            // A stomp at the very edge must not drag a captive beyond the ring-out boundary.
+            if (state.map==InkArenaLayout.MapId)
+            {
+                const float limit=InkArenaLayout.Width*.5f+3;
+                p.ultimateX=Mathf.Clamp(p.ultimateX,-limit,limit);
+            }
             p.ultimateY=p.y+1.35f;
         }
 
@@ -55,6 +63,7 @@ namespace CoreBrawl
             if (p.ultimateTarget>=0)
             {
                 var target=state.players[p.ultimateTarget];
+                if (target.capturedBy!=slot) return;
                 float pull=Mathf.SmoothStep(0,1,Mathf.InverseLerp(RuanTigerGrab,RuanTigerLock,age));
                 target.x=Mathf.Lerp(target.originX,p.ultimateX,pull);
                 target.y=Mathf.Lerp(target.originY,p.ultimateY,pull);
@@ -69,6 +78,8 @@ namespace CoreBrawl
                 {
                     // Release before Hit so the normal percent-based knockback applies once.
                     target.capturedBy=-1;
+                    // Keep the launched fighter visible in the cut-in without extending the grab.
+                    p.ruanLaunchTarget=p.ultimateTarget;
                     Hit(slot,p.ultimateTarget,28,15.5f,p.face);
                     p.ultimateTarget=-1;
                     p.actionHit=true;
@@ -76,7 +87,10 @@ namespace CoreBrawl
                 }
             }
             if (age>=(p.ultimateConnected ? RuanTigerEnd : RuanTigerMiss))
+            {
+                p.ruanLaunchTarget=-1;
                 ClearGrabAction(p,RuanStompAction);
+            }
         }
     }
 }

@@ -64,6 +64,8 @@ namespace CoreBrawl
         {
             var room=new GameObject("Controller_LanArenaView").AddComponent<TrainingRoom>();
             room.networkSession=session; room.Simulation=session.Simulation;
+            foreach (var p in room.Simulation.state.players)
+                if (p.job==ArenaSimulation.RuanJob && p.stocks>0) room.coreArt.PrepareRuan(room.ruanArt);
             room.BotEnabled=false; room.InArena=true;
             GameMusic.Play(GameMusic.Battle);
             return room;
@@ -94,13 +96,14 @@ namespace CoreBrawl
             orinDash = Resources.Load<Texture2D>("TrainingInk/Sprite_OrinDash");
             orinRoll = Resources.Load<Texture2D>("Orin/Sprite_OrinDoubleJump");
             orinHurt = Resources.Load<Texture2D>("Orin/Sprite_OrinUltimateHurt");
+            ruanArt = Resources.Load<RuanCombatArt>("Ruan/Art_RuanCombat");
             ruanSprite = new WarriorSprite("Ruan/Sprite_Ruan");
             ruanRoll = Resources.Load<Texture2D>("Ruan/Sprite_RuanDoubleJump");
             ruanHurt = Resources.Load<Texture2D>("Ruan/Sprite_RuanUltimateHurt");
             taekSprite = new WarriorSprite("Taek/Sprite_Taek",16);
             kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
             battleHud = new BattleHudArt();
-            coreArt = new UltimateCoreArt(ruanLab);
+            coreArt = new UltimateCoreArt();
             inkBackground = Resources.Load<Texture2D>("TrainingInk/Arena_Background");
             inkStage = Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
             oldFixedDelta = Time.fixedDeltaTime;
@@ -136,6 +139,7 @@ namespace CoreBrawl
         public void EnterRoom()
         {
             if (!SelectionReady) return;
+            if (SelectedJob==ArenaSimulation.RuanJob) coreArt.PrepareRuan(ruanArt);
             InArena = true; paused = false; ResetTraining();
             if (selection != null) selection.gameObject.SetActive(false);
         }
@@ -249,7 +253,7 @@ namespace CoreBrawl
             if(IsNetwork)
             { networkSession.Submit(new Controls(move,buttons)); bufferedButtons=0; return; }
             if(Simulation.state.hitStop<=0) bufferedButtons=0;
-            else if (ruanLab) bufferedButtons &= ~ArenaSimulation.Attack;
+            else if (SelectedJob==ArenaSimulation.RuanJob && Simulation.state.players[0].action==ArenaSimulation.RuanComboAction) bufferedButtons &= ~ArenaSimulation.Attack;
             Step(new Controls(move, buttons), Time.fixedDeltaTime * labSpeed);
         }
 
@@ -268,13 +272,10 @@ namespace CoreBrawl
             }
             var p = Simulation.state.players[0];
             float previousCoreHP=Simulation.state.coreHP;
-            // Freeze the brush length at contact, before knockback moves the target.
-            if (ruanLab && p.action==ArenaSimulation.RuanComboAction && !p.actionHit)
-                ruanTargetGap = (Simulation.state.players[1].x-p.x)*p.face;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
             if (ComboLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
             bool fighterHit = PlayFighterSfx();
-            if(previousCoreHP>Simulation.state.coreHP)
+            if(previousCoreHP>Simulation.state.coreHP && p.job!=ArenaSimulation.RuanJob)
             {
                 audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
                 audioSource.PlayOneShot(impact);
@@ -285,7 +286,7 @@ namespace CoreBrawl
             if (target.damage > lastDamage)
             {
                 comboAge = 0; hitFlash = .13f;
-                if (!fighterHit && p.job != ArenaSimulation.OrinJob && !(ruanLab && p.action==ArenaSimulation.RuanStompAction))
+                if (!fighterHit && p.job != ArenaSimulation.OrinJob && p.job != ArenaSimulation.RuanJob)
                 {
                     audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
                     audioSource.PlayOneShot(impact);

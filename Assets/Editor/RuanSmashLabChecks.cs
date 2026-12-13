@@ -34,20 +34,22 @@ public static class RuanSmashLabChecks
 
     static void Tick(ArenaSimulation sim,int input=0) => sim.Tick(Dt,new Controls(0,input),default);
 
-    static void CheckStrike(int face,int button,int action,float distance,int expected)
+    static void CheckStrike(int face,int button,int action,float distance,int expected,bool lab=true)
     {
-        var sim=Match(face,distance);
+        var sim=Match(face,distance,lab);
         var ruan=sim.state.players[0];
         var dummy=sim.state.players[1];
-        string label=$"action {action}, face {face}, distance {distance}";
+        string label=$"action {action}, face {face}, distance {distance}, lab {lab}";
         for (int tick=0;tick<50;tick++)
         {
             float before=dummy.damage;
             Tick(sim,tick==0 ? button : 0);
             if (tick==0) Check(ruan.action==action,label+" starts");
-            if (expected==0) Check(sim.state.hitStop==0,label+" miss has no hit stop");
+            if (expected==0) Check(sim.state.hitStop==0 && ruan.ruanContactAge==0,label+" miss has no hit stop or contact");
             if (dummy.damage==before) continue;
             Check(before==0 && dummy.damage==expected && sim.state.hitStop>0,label+" hits once");
+            Check(ruan.ruanContactAge==ruan.actionAge && Mathf.Abs(ruan.ruanContactX-face*distance)<.01f &&
+                Mathf.Abs(ruan.ruanContactY+1.35f)<.01f,label+" contact matches the target before launch");
             if (button==ArenaSimulation.UpSmash)
                 Check(dummy.vy>Mathf.Abs(dummy.vx) && ruan.vy>0,label+" lifts the target");
             else
@@ -57,9 +59,9 @@ public static class RuanSmashLabChecks
         if (button==ArenaSimulation.Special) Check(ruan.x*face>2,label+" travels forward");
     }
 
-    static void CheckRecovery()
+    static void CheckRecovery(bool lab)
     {
-        var sim=Match(1,5);
+        var sim=Match(1,5,lab);
         var ruan=sim.state.players[0];
         ruan.y=1;
         ruan.grounded=false;
@@ -76,9 +78,9 @@ public static class RuanSmashLabChecks
         Check(ruan.action==ArenaSimulation.UpSmashAction,"uppercut works after landing");
     }
 
-    static void CheckDive()
+    static void CheckDive(bool lab)
     {
-        var sim=Match(1,0);
+        var sim=Match(1,0,lab);
         var ruan=sim.state.players[0];
         var dummy=sim.state.players[1];
         ruan.x=-3; // Clear the raised platform on the way down.
@@ -107,16 +109,17 @@ public static class RuanSmashLabChecks
             foreach (int face in new[]{1,-1})
             {
                 CheckStrike(face,attack.button,attack.action,2.9f,attack.damage);
+                CheckStrike(face,attack.button,attack.action,2.9f,attack.damage,lab:false);
                 CheckStrike(face,attack.button,attack.action,attack.reach-.05f,attack.damage);
                 CheckStrike(face,attack.button,attack.action,attack.reach+.05f,0);
                 CheckStrike(face,attack.button,attack.action,-2.9f,attack.button==ArenaSimulation.DownSmash ? attack.damage : 0);
             }
-            var regular=Match(1,2.9f,false);
-            Tick(regular,attack.button);
-            Check(regular.state.players[0].action==ArenaSimulation.RuanGuardAction,"regular training retains guard");
         }
-        CheckRecovery();
-        CheckDive();
-        Debug.Log("Core Brawl: Ruan smashes, range, recovery, plunge and regular guard passed.");
+        foreach (bool lab in new[]{true,false})
+        {
+            CheckRecovery(lab);
+            CheckDive(lab);
+        }
+        Debug.Log("Core Brawl: Ruan smashes, range, recovery and plunge passed in training and lab.");
     }
 }

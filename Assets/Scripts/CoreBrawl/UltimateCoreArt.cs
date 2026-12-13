@@ -8,15 +8,15 @@ namespace CoreBrawl
         public readonly Texture2D normal=Resources.Load<Texture2D>("UltimateCore/Sprite_UltimateCore");
         public readonly Texture2D damaged=Resources.Load<Texture2D>("UltimateCore/Sprite_UltimateCore_Damaged");
         public readonly Texture2D critical=Resources.Load<Texture2D>("UltimateCore/Sprite_UltimateCore_Critical");
-        public readonly RenderTexture warrior, panel, opponentPanel, vesper, vesperPanel, vesperRoll, orin, orinPanel, orinRoll, ruan;
+        public readonly RenderTexture warrior, panel, opponentPanel, vesper, vesperPanel, vesperRoll, orin, orinPanel, orinRoll;
+        internal RenderTexture ruan, ruanPanel, ruanRoll, ruanCombo, ruanSmash, ruanTiger;
         public bool IsReady => normal!=null && damaged!=null && critical!=null && warrior!=null && panel!=null && opponentPanel!=null;
-        public UltimateCoreArt(bool ruanLab=false)
+        public UltimateCoreArt()
         {
             var shader=Resources.Load<Shader>("UltimateCore/Shader_Silhouette");
             if(shader==null || !shader.isSupported) return;
             var material=new Material(shader);
             warrior=Silhouette("TrainingInk/Sprite_InkWarrior",material);
-            if(ruanLab) ruan=Silhouette("Ruan/Sprite_Ruan",material);
             vesper=Silhouette("Vesper/Sprite_Vesper",material);
             vesperRoll=Silhouette("Vesper/Sprite_VesperDoubleJump",material);
             vesperPanel=Silhouette("BattleHud/Image_VesperHud",material);
@@ -27,9 +27,28 @@ namespace CoreBrawl
             opponentPanel=Silhouette("BattleHud/Image_KainHudCOM",material);
             UnityEngine.Object.DestroyImmediate(material);
         }
-        static RenderTexture Silhouette(string path,Material material)
+        // Only matches with Ruan need the additional pose masks.
+        internal void PrepareRuan(RuanCombatArt ruanArt)
         {
-            var source=Resources.Load<Texture2D>(path);
+            if(ruan!=null || ruanArt==null || !ruanArt.IsReady) return;
+            var shader=Resources.Load<Shader>("UltimateCore/Shader_Silhouette");
+            if(shader==null || !shader.isSupported) return;
+            var material=new Material(shader);
+            try
+            {
+                ruan=Silhouette("Ruan/Sprite_Ruan",material);
+                ruanRoll=Silhouette("Ruan/Sprite_RuanDoubleJump",material);
+                ruanPanel=Silhouette("BattleHud/Image_RuanHud",material);
+                ruanCombo=Silhouette(ruanArt.comboPoses,material);
+                ruanSmash=Silhouette(ruanArt.smashPoses,material);
+                ruanTiger=Silhouette(ruanArt.tigerPoses,material);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(material); }
+        }
+        static RenderTexture Silhouette(string path,Material material)
+            => Silhouette(Resources.Load<Texture2D>(path),material);
+        static RenderTexture Silhouette(Texture2D source,Material material)
+        {
             if(source==null) return null;
             var result=new RenderTexture(source.width,source.height,0,RenderTextureFormat.ARGB32);
             result.name="Texture_UltimateSilhouette"; result.Create();
@@ -42,7 +61,7 @@ namespace CoreBrawl
         public Texture2D Core(float health) => DamageStage(health)==0 ? normal : DamageStage(health)==1 ? damaged : critical;
         public void Dispose()
         {
-            foreach(var texture in new[]{warrior,panel,opponentPanel,vesper,vesperPanel,vesperRoll,orin,orinPanel,orinRoll,ruan})
+            foreach(var texture in new[]{warrior,panel,opponentPanel,vesper,vesperPanel,vesperRoll,orin,orinPanel,orinRoll,ruan,ruanPanel,ruanRoll,ruanCombo,ruanSmash,ruanTiger})
                 if(texture!=null) { texture.Release(); UnityEngine.Object.DestroyImmediate(texture); }
         }
     }

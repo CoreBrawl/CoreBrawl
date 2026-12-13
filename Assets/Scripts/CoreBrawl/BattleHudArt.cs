@@ -116,6 +116,10 @@ namespace CoreBrawl
         public void RuanFighter(float x,Fighter fighter)
             => FighterPoster(x,fighter,ruanPlate,ruanName,new Color(1,.39f,.43f));
 
+        // Reuse the alpha cutout to the left of the damage strip in Image_RuanHud.
+        public void RuanPortrait(Rect area)
+            => GUI.DrawTextureWithTexCoords(area,ruanPlate,new Rect(.044f,.55f,.192f,.45f));
+
         public void TaekFighter(float x,Fighter fighter)
             => FighterPoster(x,fighter,taekPlate,taekName,TaekAccent);
 

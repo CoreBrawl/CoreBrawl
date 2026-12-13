@@ -52,16 +52,18 @@ namespace CoreBrawl
                 }
             }
         }
-        void DrawUltimateOutline(Fighter p,Vector2 pos,string animation,float elapsed,int frame=-1,Rect? rollUv=null)
+        void DrawUltimateOutline(Fighter p,Vector2 pos,string animation,float elapsed,int frame=-1,Rect? rollUv=null,Texture poseMask=null)
         {
             if(coreArt==null || !p.ultimate) return;
             bool vesper = p.job==ArenaSimulation.VesperJob;
             bool orin = p.job==ArenaSimulation.OrinJob;
-            var sheet = orin ? orinSprite : vesper ? vesperSprite : sprite;
-            var mask = orin ? (rollUv.HasValue ? coreArt.orinRoll : coreArt.orin)
+            bool ruan = p.job==ArenaSimulation.RuanJob;
+            var sheet = ruan ? ruanSprite : orin ? orinSprite : vesper ? vesperSprite : sprite;
+            var mask = ruan ? (poseMask!=null ? poseMask : rollUv.HasValue ? coreArt.ruanRoll : coreArt.ruan)
+                : orin ? (rollUv.HasValue ? coreArt.orinRoll : coreArt.orin)
                 : vesper ? (rollUv.HasValue ? coreArt.vesperRoll : coreArt.vesper) : coreArt.warrior;
             if(mask==null) return;
-            if(!vesper && !orin) frame=KainCombatArt.Pose(p);
+            if(!vesper && !orin && !ruan) frame=KainCombatArt.Pose(p);
             float time=Simulation.state.time;
             float strength=.7f+.2f*Mathf.Sin(time*3);
             // A broad dim aura, colored edge, and fine hot edge share the exact animation frame.
@@ -70,7 +72,7 @@ namespace CoreBrawl
             {
                 float a=k*Mathf.PI/4;
                 float radius=layer==0 ? 6 : layer==1 ? 3.3f : 1.3f;
-                Color color=layer==2 ? bladeLight : orin ? amethyst : vesper ? jade : orange;
+                Color color=layer==2 ? bladeLight : ruan ? ruanRed : orin ? amethyst : vesper ? jade : orange;
                 float alpha=layer==0 ? .09f : layer==1 ? strength*.8f : .75f;
                 float x=pos.x+Mathf.Cos(a)*radius, feet=pos.y+33.8f+Mathf.Sin(a)*radius;
                 if (rollUv.HasValue)
@@ -99,9 +101,9 @@ namespace CoreBrawl
         void AuraStroke(Fighter p,Vector2 from,Vector2 to,float width,float alpha)
         {
             if (p.job==ArenaSimulation.VesperJob) JadeStroke(from,to,width,alpha);
-            else if (p.job==ArenaSimulation.OrinJob)
+            else if (p.job==ArenaSimulation.OrinJob || p.job==ArenaSimulation.RuanJob)
             {
-                Stroke(from,to,width*2.8f,Fade(amethyst,alpha*.3f));
+                Stroke(from,to,width*2.8f,Fade(p.job==ArenaSimulation.RuanJob ? ruanRed : amethyst,alpha*.3f));
                 Stroke(from,to,width,Fade(amber,alpha));
             }
             else Beam(from,to,width,alpha);
@@ -112,7 +114,8 @@ namespace CoreBrawl
             if(!p.ultimate || coreArt==null) return;
             bool vesper = p.job==ArenaSimulation.VesperJob;
             bool orin = p.job==ArenaSimulation.OrinJob;
-            var texture=orin ? coreArt.orinPanel : vesper ? coreArt.vesperPanel : opponent ? coreArt.opponentPanel : coreArt.panel;
+            bool ruan = p.job==ArenaSimulation.RuanJob;
+            var texture=ruan ? coreArt.ruanPanel : orin ? coreArt.orinPanel : vesper ? coreArt.vesperPanel : opponent ? coreArt.opponentPanel : coreArt.panel;
             if(texture==null) return;
             float time=Simulation.state.time;
             var old=GUI.color;
@@ -120,7 +123,7 @@ namespace CoreBrawl
             {
                 for(int layer=0;layer<2;layer++)
                 {
-                    GUI.color=Fade(orin ? amethyst : vesper ? jade : orange,layer==0 ? .12f : .7f+.18f*Mathf.Sin(time*3));
+                    GUI.color=Fade(ruan ? ruanRed : orin ? amethyst : vesper ? jade : orange,layer==0 ? .12f : .7f+.18f*Mathf.Sin(time*3));
                     for(int i=0;i<8;i++)
                     {
                         float a=i*Mathf.PI/4, radius=layer==0?7:3;

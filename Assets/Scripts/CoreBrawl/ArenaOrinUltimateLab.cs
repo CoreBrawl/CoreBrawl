@@ -19,7 +19,7 @@ namespace CoreBrawl
                 if (p.ultimateTarget<0) continue;
                 int action;
                 if (p.job==OrinJob) action=GravityWellAction;
-                else if (ruanComboLab && p.job==RuanJob) action=RuanStompAction;
+                else if (p.job==RuanJob) action=RuanStompAction;
                 else continue;
                 if (p.ultimateTarget>=state.players.Length) { ClearGrabAction(p,action); continue; }
                 var target = state.players[p.ultimateTarget];
