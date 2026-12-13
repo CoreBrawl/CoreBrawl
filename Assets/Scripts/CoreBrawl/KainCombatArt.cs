@@ -7,6 +7,8 @@ namespace CoreBrawl
     {
         [Header("Combo, side/up/down smash, ultimate opening/rush/finish")]
         public Texture2D[] effects;
+        [Header("Dash, impact, debris and sun")]
+        public Texture2D inkFx, ultimateBackdrop;
         [Header("Character pose sheets")]
         public Texture2D roll, hurt;
         public bool IsReady => effects!=null && effects.Length==10 && System.Array.TrueForAll(effects,t=>t!=null) && roll!=null && hurt!=null;

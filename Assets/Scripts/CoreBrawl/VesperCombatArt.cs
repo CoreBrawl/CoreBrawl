@@ -4,6 +4,8 @@ namespace CoreBrawl
 {
     public sealed class VesperCombatArt : ScriptableObject
     {
+        [Header("Dash, impact, leaves and seal")]
+        public Texture2D inkFx, ultimateBackdrop;
         [Header("Eclipse Break")]
         public Texture2D eclipseDagger, eclipseSeal, eclipseBreak;
         [Header("Side, up, down")]

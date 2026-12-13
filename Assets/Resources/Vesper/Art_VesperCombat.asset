@@ -24,3 +24,5 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 2474c5baeec6420eada5e1466c617b5a, type: 3}
   - {fileID: 2800000, guid: a466f4b53e554877a0d97c4dd9a4c27f, type: 3}
   - {fileID: 2800000, guid: 04ab1c81e58241ef849adb0173023cd2, type: 3}
+  inkFx: {fileID: 2800000, guid: 0f587b88e06445f0880a9304c6c809d0, type: 3}
+  ultimateBackdrop: {fileID: 2800000, guid: 66c61b3e2de94151a5744380c199049f, type: 3}

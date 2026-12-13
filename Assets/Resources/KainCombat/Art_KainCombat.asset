@@ -25,3 +25,5 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 1de9eedba725e41499a92fe73160de60, type: 3}
   roll: {fileID: 2800000, guid: 4be11308637e2ce4fb2e71f0f8d54b99, type: 3}
   hurt: {fileID: 2800000, guid: ab18cb0073d267041877c614481ba72b, type: 3}
+  inkFx: {fileID: 2800000, guid: 541543b69319410599395956f7a61f02, type: 3}
+  ultimateBackdrop: {fileID: 2800000, guid: 2fe11900a4c243d78da75da9b6f2dedc, type: 3}

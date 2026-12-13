@@ -60,6 +60,14 @@ public static class KainCombatIntegrationChecks
         for(int i=0;i<names.Length;i++) art.effects[i]=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_"+names[i]+".png");
         art.roll=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainDoubleJump.png");
         art.hurt=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainUltimateHurt.png");
+        var inkFx=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainInkFX.png");
+        var backdrop=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Image_KainSunderedSun.png");
+        Check(inkFx!=null && inkFx.width==2*768 && inkFx.height==2*512 &&
+            UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(inkFx.graphicsFormat),
+            "Kain ink sheet needs four transparent 768x512 cells");
+        Check(backdrop!=null && Mathf.Abs(backdrop.width-backdrop.height*16f/9f)<=2f,"Sundered Sun 16:9 backdrop");
+        art.inkFx=inkFx;
+        art.ultimateBackdrop=backdrop;
         EditorUtility.SetDirty(art); AssetDatabase.SaveAssets();
         Check(art.IsReady,"All ten effects and both pose sheets referenced for builds");
         for(int hit=0;hit<4;hit++)
