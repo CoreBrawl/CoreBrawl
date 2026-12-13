@@ -107,7 +107,7 @@ namespace CoreBrawl
                 int direction=p.action==DownSmashAction ? (target.x<p.x ? -1 : 1) : p.face;
                 Hit(slot,i,damage,force,direction);
                 if (target.damage==before) continue;
-                if (p.action==UpSmashAction)
+                if (p.action==UpSmashAction && !IsCastingUltimate(target))
                 {
                     target.vy=7+Mathf.Abs(target.vx);
                     target.vx*=.22f;

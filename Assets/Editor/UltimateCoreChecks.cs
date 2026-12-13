@@ -28,9 +28,68 @@ public static class UltimateCoreChecks
         sim.state.shots.Add(new Shot {owner=owner,x=sim.state.coreX-direction*.1f,y=sim.state.coreY,vx=direction,radius=.2f,damage=damage,life=1});
         sim.Tick(.01f,default,default);
     }
+    static ArenaSimulation ThreePlayers(int job)
+    {
+        var sim=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true};
+        sim.state.map=InkArenaLayout.MapId; sim.StartMatch(3); sim.state.phase=2;
+        foreach(var player in sim.state.players)
+        {
+            player.y=-1.35f; player.grounded=true; player.invincible=0;
+        }
+        var caster=sim.state.players[0];
+        caster.job=job; caster.ultimate=true; caster.x=0;
+        sim.state.players[1].x=job==ArenaSimulation.OrinJob ? 4 : 2;
+        sim.state.players[2].x=-12;
+        return sim;
+    }
+    static void CheckCast(int job,float dealt,bool invulnerable)
+    {
+        const float dt=1f/60;
+        var sim=ThreePlayers(job);
+        var p=sim.state.players[0]; var victim=sim.state.players[1];
+        var inputs=new Controls[3];
+        void Shoot() => sim.state.shots.Add(new Shot {owner=2,x=p.x,y=p.y,radius=.4f,damage=9,force=11,vx=1,life=.1f});
+
+        inputs[0]=new Controls(0,ArenaSimulation.Ultimate);
+        Shoot(); sim.Tick(dt,inputs); inputs[0]=default;
+        Check(ArenaSimulation.IsCastingUltimate(p) && !p.ultimate,"startup survives a hit, job "+job);
+        bool flurry=false,recovery=false;
+        for(int frame=0;frame<300 && p.action!=0;frame++)
+        {
+            if(sim.state.hitStop<=0 && !flurry && victim.capturedBy==0 && p.ultimateHits>0)
+            { Shoot(); flurry=true; }
+            if(sim.state.hitStop<=0 && flurry && !recovery && victim.capturedBy<0)
+            { Shoot(); recovery=true; }
+            sim.Tick(dt,inputs);
+            Check(p.stun<=0 && p.vx==0,"hit cannot stun or launch the caster, job "+job);
+        }
+        Check(flurry && recovery && p.action==0 && victim.capturedBy<0 && victim.damage==dealt,
+            "one complete ultimate and release, job "+job);
+        Check(p.damage==(invulnerable ? 0 : 27),"preserve damage and existing invulnerability, job "+job);
+        p.ultimate=true; Shoot(); sim.Tick(dt,inputs);
+        Check(p.stun>0 && p.vx>0,"holding a core after recovery provides no armor, job "+job);
+    }
+    static void CheckUpSmash(int attacker)
+    {
+        var sim=ThreePlayers(ArenaSimulation.RuanJob);
+        var p=sim.state.players[0]; var other=sim.state.players[2];
+        other.job=attacker; other.x=-.8f; other.face=1;
+        var inputs=new Controls[]{new Controls(0,ArenaSimulation.Ultimate),default,new Controls(0,ArenaSimulation.UpSmash)};
+        sim.Tick(1f/60,inputs);
+        for(int i=0;i<16 && p.damage==0;i++) sim.Tick(1f/60,default,default);
+        Check(p.damage>0 && p.action==ArenaSimulation.RuanStompAction && p.vx==0 && p.vy==0 && p.stun<=0,
+            "up smash damages without overriding armor, attacker "+attacker);
+    }
     [MenuItem("Core Brawl/Check Ultimate Core")]
     public static void RunChecks()
     {
+        CheckCast(0,68,true);
+        CheckCast(ArenaSimulation.VesperJob,68,true);
+        CheckCast(ArenaSimulation.OrinJob,50,false);
+        CheckCast(ArenaSimulation.RuanJob,60,false);
+        CheckCast(ArenaSimulation.TaekJob,60,false);
+        foreach(int attackerJob in new[]{ArenaSimulation.OrinJob,ArenaSimulation.RuanJob,ArenaSimulation.TaekJob})
+            CheckUpSmash(attackerJob);
         var sim=Fresh();
         Check(sim.state.coreTimer>=15 && sim.state.coreTimer<=25,"Initial randomized delay");
         Check(!sim.state.players[0].ultimate && !sim.state.players[1].ultimate,"No starting ultimate");

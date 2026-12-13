@@ -406,27 +406,47 @@ namespace CoreBrawl
         }
         void Projectile(int owner, float x, float y, float vx, float vy, float radius, float damage, float force, int style)
         { state.shots.Add(new Shot { owner = owner, x = x, y = y, vx = vx, vy = vy, radius = radius, damage = damage, force = force, style = style, life = 2.4f }); }
+        // Protection follows the current move, not core ownership or a successful grab.
+        public static bool IsCastingUltimate(Fighter p) =>
+            p.job==0 && p.action==UltimateAction ||
+            p.job==VesperJob && p.action==CrossSealAction ||
+            p.job==OrinJob && p.action==GravityWellAction ||
+            p.job==RuanJob && p.action==RuanStompAction ||
+            p.job==TaekJob && p.action==TaekDragonAction;
+
+        static bool CanGrab(Fighter target) =>
+            target.stocks>0 && !target.respawning && target.invincible<=0 &&
+            target.capturedBy<0 && !IsCastingUltimate(target);
+
         void Hit(int owner, int victim, float damage, float force, float direction, bool linkingSpell = false)
         {
             var p = state.players[victim]; if (p.stocks<=0 || p.invincible > 0 || p.respawning || p.capturedBy>=0) return;
             if(p.shielding && (state.players[owner].x-p.x)*p.face>=0)
             { p.vx=direction*2; Flash(p.x,p.y,.6f,victim); state.hitStop=.025f; return; }
-            p.damage += damage; float power = force * (1 + p.damage / 65);
-            p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
+            p.damage += damage;
             var attacking = state.players[owner];
-            bool linking = training && (linkingSpell ||
-                attacking.action == SlashAction && attacking.comboStep < (kainCombat || attacking.job == VesperJob ? 4 : 3)
-                || IsMeleeCombo(attacking) && attacking.comboStep < 4);
-            if (training)
+            // Super armor keeps the caster's motion and captive while preserving damage and hit feedback.
+            if (!IsCastingUltimate(p))
             {
-                var launch=TrainingLaunch(p.damage,force,direction,linking);
-                p.vx=launch.x; p.vy=launch.y;
+                bool linking = training && (linkingSpell ||
+                    attacking.action == SlashAction && attacking.comboStep < (kainCombat || attacking.job == VesperJob ? 4 : 3)
+                    || IsMeleeCombo(attacking) && attacking.comboStep < 4);
+                if (training)
+                {
+                    var launch=TrainingLaunch(p.damage,force,direction,linking);
+                    p.vx=launch.x; p.vy=launch.y;
+                }
+                else
+                {
+                    float power = force * (1 + p.damage / 65);
+                    p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
+                }
+                p.stun = linking ? .30f : training ? Mathf.Clamp(.14f+Mathf.Abs(p.vx)*.018f,.18f,.85f)
+                    : Mathf.Min(.65f, .14f + p.damage / 450);
+                p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
             }
-            p.stun = linking ? .30f : training ? Mathf.Clamp(.14f+Mathf.Abs(p.vx)*.018f,.18f,.85f)
-                : Mathf.Min(.65f, .14f + p.damage / 450);
             // Each missile expires on contact. Paired orbs and successive lances may land together.
             p.invincible = linkingSpell ? 0 : .12f;
-            p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
             // Store the impact before knockback moves the target away from the strike.
             if (attacking.job is RuanJob or TaekJob)
             {

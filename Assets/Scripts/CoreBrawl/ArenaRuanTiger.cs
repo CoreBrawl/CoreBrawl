@@ -38,7 +38,7 @@ namespace CoreBrawl
             for (int i=0;i<state.players.Length;i++)
             {
                 var other=state.players[i];
-                if (i==slot || other.stocks<=0 || other.respawning || other.invincible>0 || other.capturedBy>=0) continue;
+                if (i==slot || !CanGrab(other)) continue;
                 float forward=(other.x-p.originX)*p.face;
                 if (forward<0 || forward>nearest || Mathf.Abs(other.y-p.originY)>=1.75f) continue;
                 if (other.shielding && (p.x-other.x)*other.face>=0) continue;
