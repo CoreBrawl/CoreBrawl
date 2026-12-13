@@ -12,8 +12,8 @@ namespace CoreBrawl
             var p = state.players[slot];
             bool remoteMotion = ownerMovement != null && ownerMovement[slot] && OwnerMotion.CanMove(p);
             bool orin = p.job == OrinJob;
-            bool hasRoll = orin || p.job == VesperJob;
             bool ruan = p.job == RuanJob;
+            bool hasRoll = orin || ruan || p.job == VesperJob;
             bool taek = p.job == TaekJob;
             int pressed = input.buttons & ~p.previous;
             p.previous = input.buttons;
@@ -45,14 +45,14 @@ namespace CoreBrawl
                 bool consumed = p.job switch
                 {
                     OrinJob => TryStartOrin(p,pressed),
-                    RuanJob => TryStartRuan(slot,pressed),
+                    RuanJob => TryStartRuan(p,pressed),
                     TaekJob => TryStartTaek(p,pressed),
                     _ => TryStartVesper(slot,pressed)
                 };
                 if (!consumed && (pressed & Dash) != 0 && p.dashCD <= 0)
                 {
                     BeginWarrior(p,DodgeAction);
-                    if (orin || ruan || taek) p.vx = p.face*(orin ? 15 : taek ? 16 : 18);
+                    if (orin || taek) p.vx = p.face*(orin ? 15 : 16);
                     p.invincible = Mathf.Max(p.invincible,.13f);
                     p.dashCD = orin ? 1 : .75f;
                 }
@@ -72,7 +72,7 @@ namespace CoreBrawl
             {
                 if (hasRoll) p.rollAge = -1;
                 if (orin) AdvanceOrin(slot,dt);
-                else if (ruan) AdvanceRuan(slot,pressed,dt);
+                else if (ruan) AdvanceRuan(slot,p,dt);
                 else if (taek) AdvanceTaek(slot,pressed,dt);
                 else AdvanceVesper(slot,p,dt);
             }
@@ -86,6 +86,11 @@ namespace CoreBrawl
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
             if (hasRoll && p.grounded) p.rollAge = -1;
+            if (ruan && p.grounded)
+            {
+                if (p.action != UpSmashAction) p.recoveryUsed = false;
+                if (p.diving) LandRuanSmash(slot,p);
+            }
             if (orin && p.grounded)
             {
                 if (p.action != UpSmashAction) p.recoveryUsed = false;

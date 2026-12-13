@@ -96,6 +96,14 @@ namespace CoreBrawl
             OrinStar(1,center,diameter*1.2f,diameter*.32f,p.face*(13+burst*11),fade);
         }
 
+        (WarriorSprite actor,RenderTexture mask) CaptiveArt(Fighter victim) => victim.job switch
+        {
+            ArenaSimulation.OrinJob => (orinSprite,coreArt.orin),
+            ArenaSimulation.VesperJob => (vesperSprite,coreArt.vesper),
+            ArenaSimulation.RuanJob => (ruanSprite,coreArt.ruan),
+            _ => (sprite,coreArt.warrior)
+        };
+
         void DrawOrinCaptive(Fighter caster,Fighter victim)
         {
             var pos = World(victim.x,victim.y);
@@ -104,18 +112,7 @@ namespace CoreBrawl
             float recoil = caster.ultimateHits==0 ? 0 : 1-Ramp(0,.16f,elapsed);
             float angle = caster.face*(Mathf.Sin(caster.actionAge*6)*13 + (caster.ultimateHits%2==0 ? 24 : -24)*recoil);
             GUI.matrix = matrix*Matrix4x4.Translate(pos)*Matrix4x4.Rotate(Quaternion.Euler(0,0,angle))*Matrix4x4.Translate(-pos);
-            var actor = victim.job switch
-            {
-                ArenaSimulation.OrinJob => orinSprite,
-                ArenaSimulation.VesperJob => vesperSprite,
-                _ => sprite
-            };
-            var mask = victim.job switch
-            {
-                ArenaSimulation.OrinJob => coreArt.orin,
-                ArenaSimulation.VesperJob => coreArt.vesper,
-                _ => coreArt.warrior
-            };
+            var (actor,mask) = CaptiveArt(victim);
             if (mask!=null)
             {
                 for (int i=0; i<8; i++)

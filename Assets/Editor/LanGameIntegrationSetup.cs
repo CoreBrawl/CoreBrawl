@@ -47,17 +47,16 @@ public static class LanGameIntegrationSetup
             page.startButton=old.startButton; page.startEnabled=old.startEnabled; page.startDisabled=old.startDisabled; page.selected=old.portraitSelected;
             page.vesperSelected=old.vesperPortraitSelected;
             page.orinSelected=old.orinPortraitSelected;
+            page.ruanSelected=old.ruanPortraitSelected;
             var content=root.transform.Find("Panel_Content");
             foreach(string name in new[]{"Panel_COM","Panel_Unused3","Panel_Unused4"}) UnityEngine.Object.DestroyImmediate(content.Find(name).gameObject);
             var template=content.Find("Panel_Player1").gameObject;
-            foreach (string fighter in new[]{"Ruan","Taek"})
-            {
-                UnityEngine.Object.DestroyImmediate(content.Find("Button_"+fighter).gameObject);
-                UnityEngine.Object.DestroyImmediate(template.transform.Find("Panel_"+fighter+"Artwork").gameObject);
-                UnityEngine.Object.DestroyImmediate(template.transform.Find("Image_"+fighter+"Name").gameObject);
-            }
+            UnityEngine.Object.DestroyImmediate(content.Find("Button_Taek").gameObject);
+            UnityEngine.Object.DestroyImmediate(template.transform.Find("Panel_TaekArtwork").gameObject);
+            UnityEngine.Object.DestroyImmediate(template.transform.Find("Image_TaekName").gameObject);
             page.vesperArtwork=new GameObject[4]; page.vesperNames=new GameObject[4];
             page.orinArtwork=new GameObject[4]; page.orinNames=new GameObject[4];
+            page.ruanArtwork=new GameObject[4]; page.ruanNames=new GameObject[4];
             page.artwork=new GameObject[4]; page.names=new GameObject[4]; page.ready=new GameObject[4]; page.waiting=new GameObject[4]; page.captions=new Text[4];
             page.hostBadges=new GameObject[4]; page.youBadges=new GameObject[4];
             var labels=AssetDatabase.LoadAllAssetsAtPath(folder+"Image_LabelAtlas.png").OfType<Sprite>().ToArray();
@@ -75,6 +74,8 @@ public static class LanGameIntegrationSetup
                 page.vesperNames[i]=slot.transform.Find("Image_VesperName").gameObject;
                 page.orinArtwork[i]=slot.transform.Find("Panel_OrinArtwork").gameObject;
                 page.orinNames[i]=slot.transform.Find("Image_OrinName").gameObject;
+                page.ruanArtwork[i]=slot.transform.Find("Panel_RuanArtwork").gameObject;
+                page.ruanNames[i]=slot.transform.Find("Image_RuanName").gameObject;
                 page.ready[i]=slot.transform.Find("Image_Ready").gameObject;
                 var selecting=slot.transform.Find("Image_Selecting"); if(selecting!=null) UnityEngine.Object.DestroyImmediate(selecting.gameObject);
                 var dots=new GameObject("Image_Waiting",typeof(RectTransform),typeof(Image)); dots.transform.SetParent(slot.transform,false);
@@ -94,9 +95,10 @@ public static class LanGameIntegrationSetup
             page.address.anchoredPosition=new Vector2(87,-76); page.address.sizeDelta=new Vector2(211,22);
             Wire(content.Find("Button_Back").GetComponent<Button>(),page.Back);
             Wire(page.startButton,page.StartMatch);
-            BindPortrait(content,"Kain",455,page.SelectKain,page.PreviewKain,page.EndPreview);
-            BindPortrait(content,"Vesper",585,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
-            BindPortrait(content,"Orin",715,page.SelectOrin,page.PreviewOrin,page.EndOrinPreview);
+            BindPortrait(content,"Kain",390,page.SelectKain,page.PreviewKain,page.EndPreview);
+            BindPortrait(content,"Vesper",520,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
+            BindPortrait(content,"Orin",650,page.SelectOrin,page.PreviewOrin,page.EndOrinPreview);
+            BindPortrait(content,"Ruan",780,page.SelectRuan,page.PreviewRuan,page.EndRuanPreview);
             UnityEngine.Object.DestroyImmediate(old);
             PrefabUtility.SaveAsPrefabAsset(root,folder+"Canvas_LanCharacterSelect.prefab");
         }
@@ -153,6 +155,7 @@ public static class LanGameIntegrationSetup
     public static void RunChecks()
     {
         CheckSelection();
+        CheckRuanNetwork();
         RunCombatChecks();
     }
     [MenuItem("Core Brawl/Check LAN Character Selection")]
@@ -163,6 +166,8 @@ public static class LanGameIntegrationSetup
             && page.vesperArtwork.All(a=>a!=null) && page.vesperNames.All(a=>a!=null),"Vesper in every seat");
         Require(page.orinSelected!=null && !page.orinSelected.activeSelf && page.orinArtwork.Length==4 && page.orinNames.Length==4,
             "Orin selection and four seats");
+        Require(page.ruanSelected!=null && !page.ruanSelected.activeSelf && page.ruanArtwork.Length==4 && page.ruanNames.Length==4,
+            "Ruan selection and four seats");
         for(int i=0;i<4;i++)
         {
             var seat=page.transform.Find("Panel_Content/Panel_Player"+(i+1));
@@ -170,10 +175,14 @@ public static class LanGameIntegrationSetup
                 && page.orinArtwork[i].GetComponentInChildren<Image>(true).sprite!=null
                 && page.orinNames[i].transform.parent==seat && !page.orinNames[i].activeSelf && page.orinNames[i].GetComponent<Image>().sprite!=null,
                 "Orin artwork and name in seat "+(i+1));
+            Require(page.ruanArtwork[i].transform.parent==seat && !page.ruanArtwork[i].activeSelf
+                && page.ruanArtwork[i].GetComponentInChildren<Image>(true).sprite!=null
+                && page.ruanNames[i].transform.parent==seat && !page.ruanNames[i].activeSelf && page.ruanNames[i].GetComponent<Image>().sprite!=null,
+                "Ruan artwork and name in seat "+(i+1));
         }
         Require(page.address.anchoredPosition==new Vector2(87,-76) && page.address.sizeDelta==new Vector2(211,22),"Host IP under crown");
-        float x=455;
-        foreach(string fighter in new[]{"Kain","Vesper","Orin"})
+        float x=390;
+        foreach(string fighter in new[]{"Kain","Vesper","Orin","Ruan"})
         {
             var button=page.transform.Find("Panel_Content/Button_"+fighter).GetComponent<Button>();
             Require(button.image.sprite!=null && ((RectTransform)button.transform).anchoredPosition==new Vector2(x,-570)
@@ -191,8 +200,72 @@ public static class LanGameIntegrationSetup
             }
         }
         Require(LanArenaSession.FighterJob(LobbyRules.Kain)==0 && LanArenaSession.FighterJob(LobbyRules.Vesper)==ArenaSimulation.VesperJob
-            && LanArenaSession.FighterJob(LobbyRules.Orin)==ArenaSimulation.OrinJob,"LAN lobby to arena mapping");
+            && LanArenaSession.FighterJob(LobbyRules.Orin)==ArenaSimulation.OrinJob
+            && LanArenaSession.FighterJob(LobbyRules.Ruan)==ArenaSimulation.RuanJob,"LAN lobby to arena mapping");
         Debug.Log("LAN character selection checks PASS");
+    }
+    [MenuItem("Core Brawl/Check LAN Ruan Authority")]
+    public static void CheckRuanNetwork()
+    {
+        const float dt=1f/60;
+        const int guest=3;
+        var seats=new LobbyRules();
+        seats.Join(0); seats.Join(guest);
+        Require(seats.SetJob(guest,LobbyRules.Ruan) && seats.SetReady(guest,true) && seats.SetReady(0,true)
+            && seats.AllReady && !seats.SetJob(guest,LobbyRules.JobCount),"guest can select Ruan and ready up");
+        var sim=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true,ownerMovement=new bool[4]};
+        sim.state.map=InkArenaLayout.MapId;
+        sim.StartMatch(4); sim.state.phase=2;
+        sim.ownerMovement[guest]=true;
+        var actor=sim.state.players[guest];
+        actor.job=LanArenaSession.FighterJob(seats.Jobs[guest]);
+        actor.x=5; actor.y=-1.35f; actor.grounded=true; actor.invincible=0;
+        var previous=JsonUtility.FromJson<MatchState>(JsonUtility.ToJson(sim.state));
+        var inputs=new Controls[4];
+        var sounds=new FighterSfx(); sounds.Reset(sim.state);
+        void Tick()
+        {
+            bool frozen=sim.state.hitStop>0;
+            actor.previous&=ArenaSimulation.Shield|ArenaSimulation.Drop;
+            sim.Tick(dt,inputs);
+            inputs[guest]=LanArenaSession.RemainingInput(inputs[guest],actor,frozen);
+            sounds.Observe(sim.state,sim.state.fighterSounds);
+        }
+
+        inputs[guest]=LanArenaSession.Sanitize(-1,ArenaSimulation.Dash,0);
+        sim.StepOwnerMovement(guest,inputs[guest],dt);
+        Require(actor.action==0 && actor.face==-1,"guest sends facing without a second local dash");
+        float start=actor.x;
+        Tick();
+        Require(actor.action==ArenaSimulation.DodgeAction && !OwnerMotion.CanMove(actor)
+            && !OwnerMotion.Preserve(previous,sim.state,guest),"dash cannot be rewound by the owner");
+        for(int i=0;i<20 && actor.action!=0;i++) Tick();
+        Require(Mathf.Abs(start-actor.x-ArenaSimulation.RuanDashTravel)<.01f && OwnerMotion.CanMove(actor),
+            "one host dash restores movement");
+
+        inputs[guest]=LanArenaSession.Sanitize(0,ArenaSimulation.Attack,0);
+        Tick();
+        sim.state.hitStop=.045f;
+        inputs[guest]=LanArenaSession.Sanitize(0,ArenaSimulation.Attack,ArenaSimulation.Shield);
+        for(int i=0;i<4;i++) Tick();
+        Require(actor.queuedHits==1 && inputs[guest].buttons==ArenaSimulation.Shield,
+            "one frozen tap queues one follow-up and preserves held buttons");
+        inputs[guest]=default;
+        for(int i=0;i<50 && actor.action!=0;i++) Tick();
+        Require(actor.action==0 && actor.comboStep==2,"no repeated third strike");
+
+        var victim=sim.state.players[0];
+        victim.x=actor.x-2; victim.y=actor.y; victim.invincible=0;
+        actor.ultimate=true; sim.state.coreOwner=guest;
+        inputs[guest]=LanArenaSession.Sanitize(0,ArenaSimulation.Ultimate,0);
+        for(int i=0;i<180 && actor.ultimateHits<8;i++) Tick();
+        var snapshot=JsonUtility.FromJson<MatchState>(JsonUtility.ToJson(sim.state));
+        var tiger=snapshot.players[guest];
+        Require(tiger.ultimateHits==8 && tiger.ultimateTarget==0 && snapshot.players[0].capturedBy==guest
+            && snapshot.players[0].damage==32 && !OwnerMotion.CanMove(snapshot.players[0]) && !OwnerMotion.CanMove(tiger)
+            && Mathf.Abs(tiger.ultimateX-snapshot.players[0].x)<.01f,"guest tiger and host captive survive the LAN snapshot");
+        Require(snapshot.fighterSounds.Count==0,"Ruan emits no LAN fighter cues");
+        Debug.Log("LAN Ruan movement, one-tap buffering, capture and silent snapshot checks PASS");
     }
     static void RunCombatChecks()
     {

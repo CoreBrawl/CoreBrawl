@@ -32,6 +32,7 @@ namespace CoreBrawl
         {
             LobbyRules.Vesper => ArenaSimulation.VesperJob,
             LobbyRules.Orin => ArenaSimulation.OrinJob,
+            LobbyRules.Ruan => ArenaSimulation.RuanJob,
             _ => 0
         };
         public void Open()
@@ -64,6 +65,14 @@ namespace CoreBrawl
         { if(IsHost && lobby.FindSlot(client)>=0) loaded.Add(client); }
         public static Controls Sanitize(float move,int pressed,int held)
         { return new Controls(float.IsNaN(move)||float.IsInfinity(move)?0:Mathf.Clamp(move,-1,1),(pressed&pressedMask)|(held&heldMask)); }
+        public static Controls RemainingInput(Controls input,Fighter fighter,bool wasFrozen)
+        {
+            if(!wasFrozen) return new Controls(input.move,input.buttons&heldMask);
+            // BufferRuanCombo reads attack edges even on frozen ticks. Do not replay a queued tap.
+            if(fighter.job==ArenaSimulation.RuanJob && fighter.action==ArenaSimulation.RuanComboAction)
+                input.buttons&=~ArenaSimulation.Attack;
+            return input;
+        }
         public void ReceiveInput(ulong client,float move,int pressed,int held,string motionJson)
         {
             int slot=lobby.FindSlot(client);
@@ -134,7 +143,7 @@ namespace CoreBrawl
                 if(loadAge>15) lobby.EndArena();
                 return;
             }
-            bool consume=Simulation.state.hitStop<=0;
+            bool wasFrozen=Simulation.state.hitStop>0;
             for(int i=0;i<4;i++)
             {
                 if(Time.unscaledTime-receivedAt[i]>.3f) inputs[i]=default;
@@ -151,7 +160,7 @@ namespace CoreBrawl
             for(int i=0;i<4;i++)
                 if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
                 { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
-            if(consume) for(int i=0;i<4;i++) inputs[i]=new Controls(inputs[i].move,inputs[i].buttons&heldMask);
+            for(int i=0;i<4;i++) inputs[i]=RemainingInput(inputs[i],Simulation.state.players[i],wasFrozen);
             snapshotClock+=Time.fixedDeltaTime;
             // Flush the last hit and ring-out before the host starts victory music in Update.
             if(snapshotClock>=1f/30 || (wasFighting && Simulation.state.phase==3))

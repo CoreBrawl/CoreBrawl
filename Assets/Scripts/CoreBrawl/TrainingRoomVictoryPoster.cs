@@ -7,6 +7,16 @@ namespace CoreBrawl
     {
         // Positions follow the 1672 x 941 printed master so the tear and headline stay registered.
         readonly Dictionary<string, Texture2D> posterArt = new Dictionary<string, Texture2D>();
+        Texture2D ruanWinner, ruanWinnerName;
+
+        void DrawRuanWinner()
+        {
+            if (ruanWinner == null) ruanWinner = Resources.Load<Texture2D>("CharacterSelect/Image_RuanIllustration");
+            if (ruanWinnerName == null) ruanWinnerName = Resources.Load<Texture2D>("CharacterSelect/Image_RuanName");
+            GUI.DrawTexture(new Rect(0,0,1672,941),resultsPaper);
+            GUI.DrawTextureWithTexCoords(new Rect(0,0,1302,760),ruanWinner,new Rect(.017f,.061f,.78f,.91f));
+            GUI.DrawTexture(new Rect(150,738,420,210),ruanWinnerName,ScaleMode.ScaleToFit);
+        }
 
         Texture2D PosterImage(string key)
         {
@@ -59,17 +69,12 @@ namespace CoreBrawl
                 else
                 {
                     int job = state.players[state.winner].job;
-                    (WarriorSprite fighter,string name) = job switch
-                    {
-                        ArenaSimulation.TaekJob => (taekSprite,"TAEK"),
-                        ArenaSimulation.RuanJob => (ruanSprite,"RUAN"),
-                        _ => (null,null)
-                    };
-                    if (fighter != null)
+                    if (job == ArenaSimulation.RuanJob) DrawRuanWinner();
+                    else if (job == ArenaSimulation.TaekJob)
                     {
                         GUI.DrawTexture(new Rect(0,0,1672,941),resultsPaper);
-                        fighter.Draw(515,715,970,1,"Idle",0,Color.white);
-                        Text(name,135,744,690,102,ink,true);
+                        taekSprite.Draw(515,715,970,1,"Idle",0,Color.white);
+                        Text("TAEK",135,744,690,102,ink,true);
                     }
                     else
                     {
@@ -111,8 +116,9 @@ namespace CoreBrawl
                         float left = 1170 - row * 30 * scale;
                         Print("Rank"+place,new Rect(left,y+24*scale,150,136*scale),ScaleMode.ScaleToFit);
                         int job = state.players[slot].job;
-                        if (job == ArenaSimulation.VesperJob || job == ArenaSimulation.OrinJob)
-                            Print(VictoryHeroName(job)+"Portrait"+Mathf.Clamp(place,2,4),
+                        string portraitHero = job == ArenaSimulation.RuanJob ? "Ruan" : VictoryHeroName(job);
+                        if (portraitHero.Length > 0 && job != 0)
+                            Print(portraitHero+"Portrait"+Mathf.Clamp(place,2,4),
                                 new Rect(left+150,y+12*scale,242,160*scale),ScaleMode.ScaleToFit);
                         else
                             Print("Portrait"+(2+row%3),new Rect(left+124,y,266,176*scale),ScaleMode.ScaleToFit);
