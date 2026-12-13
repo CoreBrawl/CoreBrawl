@@ -11,7 +11,8 @@ namespace CoreBrawl
         public const float CoreWindup = 1.5f;
         float NextCoreDelay() => 15 + (float)coreRandom.NextDouble()*10;
         static bool HoldsCore(Fighter p) => p.ultimate || p.job==OrinJob && p.action==GravityWellAction
-            || p.job==RuanJob && p.action==RuanStompAction;
+            || p.job==RuanJob && p.action==RuanStompAction
+            || p.job==TaekJob && p.action==TaekDragonAction;
         void TickCore(float dt)
         {
             state.coreHitFlash=Mathf.Max(0,state.coreHitFlash-dt);

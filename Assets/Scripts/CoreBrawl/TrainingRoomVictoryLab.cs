@@ -35,9 +35,12 @@ namespace CoreBrawl
             if (Simulation.state.phase == 3) ResetVictoryLab();
             victoryLabPreview = preview;
             var players = Simulation.state.players;
-            // Orin shares P1 with Vesper. Show all three Orin portraits in this preview.
-            if (preview == 2)
-                foreach (var player in players) player.job = ArenaSimulation.OrinJob;
+            if (preview >= 2)
+            {
+                int job = preview == 2 ? ArenaSimulation.OrinJob :
+                    preview == 3 ? ArenaSimulation.RuanJob : ArenaSimulation.TaekJob;
+                foreach (var player in players) player.job = job;
+            }
 
             // Cross the real blast boundary so the simulation decides the winner and rankings.
             int loser = preview == 1 ? 0 : 1;
@@ -63,17 +66,21 @@ namespace CoreBrawl
             else if (keys.digit1Key.wasPressedThisFrame) PlayVictoryLab(0);
             else if (keys.digit2Key.wasPressedThisFrame) PlayVictoryLab(1);
             else if (keys.digit3Key.wasPressedThisFrame) PlayVictoryLab(2);
+            else if (keys.digit4Key.wasPressedThisFrame) PlayVictoryLab(3);
+            else if (keys.digit5Key.wasPressedThisFrame) PlayVictoryLab(4);
         }
 
         void DrawVictoryLabButtons()
         {
-            Box(236,40,808,110,ink);
+            Box(236,40,808,170,ink);
             Text("VICTORY PREVIEW",258,53,460,17,paper,true);
             if (Button("1    VESPER WINS",256,85,248,48,true)) PlayVictoryLab(0);
             Box(514,83,252,52,paper);
             if (Button("2    KAIN WINS",516,85,248,48)) PlayVictoryLab(1);
             Box(774,83,252,52,paper);
             if (Button("3    ORIN WINS",776,85,248,48)) PlayVictoryLab(2);
+            if (Button("4    RUAN WINS",386,145,248,48)) PlayVictoryLab(3);
+            if (Button("5    TAEK WINS",646,145,248,48)) PlayVictoryLab(4);
         }
     }
 }

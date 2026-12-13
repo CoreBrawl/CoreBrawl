@@ -33,6 +33,7 @@ namespace CoreBrawl
             LobbyRules.Vesper => ArenaSimulation.VesperJob,
             LobbyRules.Orin => ArenaSimulation.OrinJob,
             LobbyRules.Ruan => ArenaSimulation.RuanJob,
+            LobbyRules.Taek => ArenaSimulation.TaekJob,
             _ => 0
         };
         public void Open()
@@ -68,8 +69,8 @@ namespace CoreBrawl
         public static Controls RemainingInput(Controls input,Fighter fighter,bool wasFrozen)
         {
             if(!wasFrozen) return new Controls(input.move,input.buttons&heldMask);
-            // BufferRuanCombo reads attack edges even on frozen ticks. Do not replay a queued tap.
-            if(fighter.job==ArenaSimulation.RuanJob && fighter.action==ArenaSimulation.RuanComboAction)
+            // BufferMeleeCombos reads attack edges even on frozen ticks. Do not replay a queued tap.
+            if(ArenaSimulation.IsMeleeCombo(fighter))
                 input.buttons&=~ArenaSimulation.Attack;
             return input;
         }

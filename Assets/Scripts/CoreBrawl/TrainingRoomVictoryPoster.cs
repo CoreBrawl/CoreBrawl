@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CoreBrawl
@@ -7,17 +7,6 @@ namespace CoreBrawl
     {
         // Positions follow the 1672 x 941 printed master so the tear and headline stay registered.
         readonly Dictionary<string, Texture2D> posterArt = new Dictionary<string, Texture2D>();
-        Texture2D ruanWinner, ruanWinnerName;
-
-        void DrawRuanWinner()
-        {
-            if (ruanWinner == null) ruanWinner = Resources.Load<Texture2D>("CharacterSelect/Image_RuanIllustration");
-            if (ruanWinnerName == null) ruanWinnerName = Resources.Load<Texture2D>("CharacterSelect/Image_RuanName");
-            GUI.DrawTexture(new Rect(0,0,1672,941),resultsPaper);
-            GUI.DrawTextureWithTexCoords(new Rect(0,0,1302,760),ruanWinner,new Rect(.017f,.061f,.78f,.91f));
-            GUI.DrawTexture(new Rect(150,738,420,210),ruanWinnerName,ScaleMode.ScaleToFit);
-        }
-
         Texture2D PosterImage(string key)
         {
             if (!posterArt.TryGetValue(key, out var image))
@@ -69,35 +58,25 @@ namespace CoreBrawl
                 else
                 {
                     int job = state.players[state.winner].job;
-                    if (job == ArenaSimulation.RuanJob) DrawRuanWinner();
-                    else if (job == ArenaSimulation.TaekJob)
+                    Texture frame = openingPose;
+                    if (heldVictoryFrame != null) frame = heldVictoryFrame;
+                    else if (startedClip && victoryPlayer != null && victoryPlayer.texture != null)
+                        frame = victoryPlayer.texture;
+                    if (job == 0)
                     {
-                        GUI.DrawTexture(new Rect(0,0,1672,941),resultsPaper);
-                        taekSprite.Draw(515,715,970,1,"Idle",0,Color.white);
-                        Text("TAEK",135,744,690,102,ink,true);
+                        if (frame != null) GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
+                        Print("Kain",new Rect(136,698,572,243));
                     }
                     else
                     {
-                        Texture frame = openingPose;
-                        if (heldVictoryFrame != null) frame = heldVictoryFrame;
-                        else if (startedClip && victoryPlayer != null && victoryPlayer.texture != null)
-                            frame = victoryPlayer.texture;
-                        if (job == ArenaSimulation.VesperJob || job == ArenaSimulation.OrinJob)
-                        {
-                            // Both 2:1 clips frame the face between WINNER and the diagonal tear.
-                            if (frame != null) GUI.DrawTextureWithTexCoords(new Rect(0,0,1302,941),frame,
-                                new Rect(106f/1882,0,1302f/1882,1));
-                            float time = heldVictoryFrame != null || victoryPlayer == null ? 3f : (float)victoryPlayer.time;
-                            float reveal = Mathf.SmoothStep(0,1,(time-.95f)/.32f);
-                            float x = Mathf.Lerp(-660,161,reveal);
-                            if (reveal > 0) Print(victoryHero, job == ArenaSimulation.OrinJob
-                                ? new Rect(x,692,572,243) : new Rect(x,708,657,219));
-                        }
-                        else
-                        {
-                            if (frame != null) GUI.DrawTexture(new Rect(0,0,1302,941),frame,ScaleMode.ScaleAndCrop);
-                            Print("Kain",new Rect(136,698,572,243));
-                        }
+                        // The 2:1 artwork places the face between WINNER and the torn edge.
+                        if (frame != null) GUI.DrawTextureWithTexCoords(new Rect(0,0,1302,941),frame,
+                            new Rect(106f/1882,0,1302f/1882,1));
+                        float time = heldVictoryFrame != null || victoryPlayer == null ? 3f : (float)victoryPlayer.time;
+                        float reveal = Mathf.SmoothStep(0,1,(time-.95f)/.32f);
+                        float x = Mathf.Lerp(-660,161,reveal);
+                        if (reveal > 0) Print(victoryHero, job == ArenaSimulation.VesperJob
+                            ? new Rect(x,708,657,219) : new Rect(x,692,572,243));
                     }
                     Print("Winner",new Rect(0,0,509,236));
                     string tag = state.winner == 0 ? "HostMark" : "Winner"+PosterPlayer(state.winner);
@@ -116,7 +95,7 @@ namespace CoreBrawl
                         float left = 1170 - row * 30 * scale;
                         Print("Rank"+place,new Rect(left,y+24*scale,150,136*scale),ScaleMode.ScaleToFit);
                         int job = state.players[slot].job;
-                        string portraitHero = job == ArenaSimulation.RuanJob ? "Ruan" : VictoryHeroName(job);
+                        string portraitHero = VictoryHeroName(job);
                         if (portraitHero.Length > 0 && job != 0)
                             Print(portraitHero+"Portrait"+Mathf.Clamp(place,2,4),
                                 new Rect(left+150,y+12*scale,242,160*scale),ScaleMode.ScaleToFit);

@@ -26,7 +26,8 @@ namespace CoreBrawl
                 }
             }
             Fighter ultimate=null;
-            foreach(var p in players) if(p.job!=ArenaSimulation.OrinJob && p.job!=ArenaSimulation.RuanJob && KainVfxTimeline.CastingUltimate(p)) { ultimate=p; break; }
+            foreach(var p in players)
+                if ((p.job==0 || p.job==ArenaSimulation.VesperJob) && KainVfxTimeline.CastingUltimate(p)) { ultimate=p; break; }
             if(ultimate!=null)
             {
                 bool eclipse=ultimate.job==ArenaSimulation.VesperJob;
@@ -69,7 +70,7 @@ namespace CoreBrawl
             if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
             Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
             bool casting = KainVfxTimeline.CastingUltimate(p);
-            if(!casting && !(ruan && p.action==ArenaSimulation.DodgeAction) && p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
+            if(!casting && !((ruan || taek) && p.action==ArenaSimulation.DodgeAction) && p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
             if(p.respawning) DrawRespawnPlatform(pos);
             if (!vesper && !orin && !ruan && !taek) DrawUltimateOutline(p,pos,animation,elapsed);
             if(p.shielding) tint=new Color(.5f,.8f,1);
@@ -99,8 +100,7 @@ namespace CoreBrawl
 
         void DrawPlayerHud(float x,Fighter player)
         {
-            if (player.job == 0 || player.job == ArenaSimulation.VesperJob || player.job == ArenaSimulation.OrinJob || player.job == ArenaSimulation.RuanJob)
-                DrawUltimatePanel(x,player,false);
+            DrawUltimatePanel(x,player,false);
 
             switch (player.job)
             {
@@ -118,12 +118,13 @@ namespace CoreBrawl
             var me=state.players[0]; var target=state.players[1];
             var sceneMatrix=GUI.matrix;
             var caster = OrinCaster();
-            var tiger = TigerCaster();
-            int tigerVictim = tiger==null ? -1 : tiger.actionHit ? tiger.ruanLaunchTarget : tiger.ultimateTarget;
-            if (tigerVictim>=0)
+            var summon = SummonCaster();
+            bool dragon = summon!=null && summon.job==ArenaSimulation.TaekJob;
+            int summonVictim = summon==null ? -1 : summon.actionHit ? summon.ruanLaunchTarget : summon.ultimateTarget;
+            if (summonVictim>=0)
             {
-                var victim = state.players[tigerVictim];
-                if (victim.stocks<=0 || victim.respawning || tiger.actionHit && victim.stun<=0) tigerVictim=-1;
+                var victim = state.players[summonVictim];
+                if (victim.stocks<=0 || victim.respawning || summon.actionHit && victim.stun<=0) summonVictim=-1;
             }
             var center = cameraCenter;
             float zoom = cameraZoom;
@@ -132,9 +133,10 @@ namespace CoreBrawl
                 OrinWellCamera(caster,ref center,ref zoom);
                 center = TrainingArenaCamera.Center(center,zoom);
             }
-            else if (tiger != null)
+            else if (summon != null)
             {
-                RuanTigerCamera(tiger,ref center,ref zoom);
+                if (dragon) TaekDragonCamera(summon,ref center,ref zoom);
+                else RuanTigerCamera(summon,ref center,ref zoom);
                 center = TrainingArenaCamera.Center(center,zoom);
             }
             GUI.matrix=sceneMatrix*TrainingArenaCamera.Matrix(center,zoom);
@@ -156,12 +158,13 @@ namespace CoreBrawl
             // Dim the complete map before drawing combat objects, fighters and HUD.
             Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();
-            if (caster != null || tiger != null)
+            if (caster != null || summon != null)
             {
                 var arena = GUI.matrix;
                 GUI.matrix = sceneMatrix;
                 if (caster != null) DrawOrinSky(caster);
-                else DrawTigerBackdrop(tiger);
+                else if (dragon) DrawDragonBackdrop(summon);
+                else DrawTigerBackdrop(summon);
                 GUI.matrix = arena;
             }
             DrawSwordEchoes();
@@ -173,21 +176,30 @@ namespace CoreBrawl
                     if (p.action == ArenaSimulation.GravityWellAction) DrawOrinWell(p);
                     else DrawOrinSmash(p);
                 }
+            // The staff trail and Taek's pose share a pivot. Draw them over the target, as in the lab.
+            for(int pass=0;pass<2;pass++)
             for(int i=0;i<state.players.Length;i++)
             {
-                // Draw the tiger, the captive and the caster together in the same order for every slot.
-                if (state.players[i]==tiger || tigerVictim==i) continue;
-                if (caster != null && caster.ultimateTarget == i) DrawOrinCaptive(caster,state.players[i]);
+                // Each summon draws its own captive and caster once, independent of slot order.
+                var fighter = state.players[i];
+                if (fighter==summon || summonVictim==i) continue;
+                bool staff = fighter.job==ArenaSimulation.TaekJob &&
+                    (fighter.action==ArenaSimulation.TaekThrustAction || LabSmashPreview(fighter)!=0);
+                if (pass!=(staff ? 1 : 0)) continue;
+                if (caster != null && caster.ultimateTarget == i) DrawOrinCaptive(caster,fighter);
                 else DrawInkFighter(i);
             }
-            if (tiger!=null)
-                DrawRuanTiger(tiger,tigerVictim>=0 ? state.players[tigerVictim] : null);
+            if (summon!=null)
+            {
+                var victim = summonVictim>=0 ? state.players[summonVictim] : null;
+                if (dragon) DrawTaekDragon(summon,victim);
+                else DrawRuanTiger(summon,victim);
+            }
             // Attack trails sit above both actors, matching the preview renderer sorting order.
             foreach(var p in state.players)
             {
                 if (p.job == ArenaSimulation.VesperJob) DrawVesperEffects(p);
                 else if (p.job == ArenaSimulation.OrinJob) DrawOrinHighlights(p);
-                else if (p.job == ArenaSimulation.TaekJob) DrawTaekEffects(p);
                 else if (p.job==0) kainArt.DrawEffects(p,state);
             }
             DrawOrinSpells();
@@ -203,8 +215,9 @@ namespace CoreBrawl
                     Box(0,0,1280,720,new Color(1,.88f,.7f,KainVfxTimeline.FinishFlash(p.actionAge,p.ultimateConnected)));
                 else if (p.action == ArenaSimulation.CrossSealAction && p.ultimateConnected) DrawEclipseFlash(p);
             if (caster != null && caster.ultimateConnected) DrawOrinBars(caster);
-            if (tiger != null) DrawTigerBars(tiger);
-            if(battleHud != null && battleHud.IsReady && !(tiger!=null && tiger.ultimateConnected && state.phase==2))
+            if (dragon) DrawDragonBars(summon);
+            else if (summon != null) DrawTigerBars(summon);
+            if(battleHud != null && battleHud.IsReady && !(summon!=null && summon.ultimateConnected && state.phase==2))
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
                 battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
@@ -243,7 +256,7 @@ namespace CoreBrawl
                     if(Button("캐릭터 선택",725,375,225,31)) ReturnToSelection();
                     string attacks = me.job switch
                     {
-                        ArenaSimulation.TaekJob => "J 봉 2연격 · K 하단 쓸기 · I 내려찍기",
+                        ArenaSimulation.TaekJob => "J 장봉 4타 · K 옆 · W/S+K 상/하 스매시 · I 청룡 (지상)",
                         ArenaSimulation.RuanJob => "J 4타 · K 옆 · W/S+K 상/하 스매시 · I 먹호랑이 (지상)",
                         ArenaSimulation.OrinJob => "J 마법 4타 · K 옆 · W/S+K 상/하 스매시 · I 별 붕괴",
                         ArenaSimulation.VesperJob => "J 4타 · K 스매시 · W/S+K 상/하 · I 이클립스 브레이크",

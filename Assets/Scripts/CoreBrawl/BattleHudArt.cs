@@ -126,10 +126,12 @@ namespace CoreBrawl
             Paper(new Rect(x+130,545,66,33));
             Label("P1",new Rect(x+140,549,24,25));
             Number(Damage(fighter.damage),new Rect(x+142,597,128,36),color);
-            var nameArea = new Rect(x+142,650,name.rect.width/name.rect.height*19,19);
+            bool taek = name == taekName;
+            float nameHeight = taek ? 18 : 19;
+            var nameArea = new Rect(x+142,taek ? 647 : 650,name.rect.width/name.rect.height*nameHeight,nameHeight);
             if (name == ruanName) nameArea.position += new Vector2(10,-2);
             Draw(name,nameArea,Color.white);
-            Number(Lives(fighter.stocks,false),new Rect(x+282,648,65,20),new Color(.08f,.07f,.06f));
+            Number(Lives(fighter.stocks,false),new Rect(x+282,taek ? 647 : 648,65,taek ? 18 : 20),new Color(.08f,.07f,.06f));
         }
 
         public void Fighter(float x,Fighter fighter,bool opponent,bool unlimited,bool botActive=true)

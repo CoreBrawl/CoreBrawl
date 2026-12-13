@@ -20,13 +20,17 @@ namespace CoreBrawl
         public static float RuanComboDuration(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].duration;
         public static float RuanComboReach(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].reach;
 
-        void BufferRuanCombo(Controls[] inputs,float dt)
+        // The host and local input queues must consume the same taps during hit stop.
+        public static bool IsMeleeCombo(Fighter p) =>
+            p.job==RuanJob && p.action==RuanComboAction || p.job==TaekJob && p.action==TaekThrustAction;
+
+        void BufferMeleeCombos(Controls[] inputs,float dt)
         {
             for (int i=0;i<state.players.Length;i++)
             {
                 var p=state.players[i];
-                if (p.job!=RuanJob) continue;
-                if (p.action==RuanComboAction)
+                if (p.job!=RuanJob && p.job!=TaekJob) continue;
+                if (IsMeleeCombo(p))
                 {
                     int attack=i<inputs.Length ? inputs[i].buttons & Attack : 0;
                     if (attack!=0 && (p.previous & Attack)==0)
@@ -51,7 +55,19 @@ namespace CoreBrawl
                 Melee(slot,strike.reach,strike.damage,strike.force);
                 if (p.ruanContactAge>0) state.hitStop=strike.pause;
             }
-            if (p.actionAge<strike.duration) return;
+            if (p.actionAge>=strike.duration) FinishMeleeStep(p);
+        }
+
+        static void BeginMeleeCombo(Fighter p,int action)
+        {
+            int step=p.comboWindow>0 ? Mathf.Min(4,p.comboStep+1) : 1;
+            BeginWarrior(p,action);
+            p.comboStep=step;
+            p.queuedHits=0;
+        }
+
+        static void FinishMeleeStep(Fighter p)
+        {
             p.actionAge=0;
             if (p.comboStep<4 && p.queuedHits>0)
             {
@@ -66,66 +82,62 @@ namespace CoreBrawl
             else ClearCombo(p);
         }
 
-        static void RecordRuanContact(Fighter p,float x,float y)
+        static void RecordMeleeContact(Fighter p,float x,float y)
         {
             // A single trail should reach the farthest fighter hit, regardless of slot order.
-            float origin=p.action==RuanComboAction ? p.x : p.originX;
+            float origin=p.action==RuanComboAction || p.action==TaekThrustAction ? p.x : p.originX;
             if (p.ruanContactAge>0 && Mathf.Abs(p.ruanContactX-origin)>=Mathf.Abs(x-origin)) return;
             p.ruanContactX=x;
             p.ruanContactY=y;
             p.ruanContactAge=p.actionAge;
         }
 
-        bool TryStartRuan(Fighter p,int pressed)
+        bool TryStartMelee(Fighter p,int pressed)
         {
-            if ((pressed & Ultimate)!=0 && p.grounded && (p.ultimate || ruanComboLab))
+            bool taek=p.job==TaekJob;
+            if ((pressed & Ultimate)!=0 && p.grounded && (p.ultimate || (taek ? taekComboLab : ruanComboLab)))
             {
-                StartRuanTiger(p);
+                if (taek) StartMeleeSummon(p,TaekDragonAction,4.5f,1.5f);
+                else StartMeleeSummon(p,RuanStompAction,4,1.35f);
                 return true;
             }
-            if ((pressed & (Special | UpSmash | DownSmash))!=0)
-            {
-                int action=(pressed & DownSmash)!=0 ? DownSmashAction :
-                    (pressed & UpSmash)!=0 ? UpSmashAction : RushAction;
-                if (p.specialCD<=0 && (action!=UpSmashAction || !p.recoveryUsed))
-                {
-                    StartKain(p,action);
-                    p.originX=p.x;
-                    p.originY=p.y;
-                    if (p.diving || action==UpSmashAction) p.vy=0;
-                }
-                return true;
-            }
+            if (TryStartMeleeSmash(p,pressed)) return true;
             if ((pressed & Attack)==0 || p.attackCD>0) return false;
-            int step=p.comboWindow>0 ? Mathf.Min(4,p.comboStep+1) : 1;
-            BeginWarrior(p,RuanComboAction);
-            p.comboStep=step;
-            p.queuedHits=0;
+            BeginMeleeCombo(p,taek ? TaekThrustAction : RuanComboAction);
             return true;
         }
 
-        void AdvanceRuan(int slot,Fighter p,float dt)
+        static void AdvanceMeleeDash(Fighter p,float old)
+        {
+            if (old==0) { p.originX=p.x; p.originY=p.y; }
+            p.vx=0;
+            p.x=p.originX+p.face*Mathf.SmoothStep(0,RuanDashTravel,p.actionAge/RuanDashDuration);
+            if (p.actionAge>=RuanDashDuration) { p.action=0; p.actionAge=0; }
+        }
+
+        void AdvanceMelee(int slot,Fighter p,float dt)
         {
             float old=p.actionAge;
             p.actionAge+=dt;
             switch (p.action)
             {
                 case DodgeAction:
-                    if (old==0) { p.originX=p.x; p.originY=p.y; }
-                    p.vx=0;
-                    p.x=p.originX+p.face*Mathf.SmoothStep(0,RuanDashTravel,p.actionAge/RuanDashDuration);
-                    if (p.actionAge>=RuanDashDuration) { p.action=0; p.actionAge=0; }
+                    AdvanceMeleeDash(p,old);
                     break;
                 case RuanStompAction:
-                    AdvanceRuanTiger(slot,p,old);
+                case TaekDragonAction:
+                    AdvanceMeleeSummon(slot,p,old);
                     break;
                 case RushAction:
                 case UpSmashAction:
                 case DownSmashAction:
-                    AdvanceRuanSmash(slot,p,old);
+                    AdvanceMeleeSmash(slot,p,old);
                     break;
                 case RuanComboAction:
                     AdvanceRuanCombo(slot,p);
+                    break;
+                case TaekThrustAction:
+                    AdvanceTaekCombo(slot,p);
                     break;
             }
         }

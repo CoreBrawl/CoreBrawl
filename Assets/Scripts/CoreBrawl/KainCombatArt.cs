@@ -45,9 +45,9 @@ namespace CoreBrawl
         public bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos)
             => DrawSpecialPose(p,state,pos,roll,hurt,Color.white);
 
-        internal static bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos,Texture2D roll,Texture2D hurt,Color tint)
+        internal static bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos,Texture2D roll,Texture2D hurt,Color tint,
+            float size=InkArenaLayout.FighterSize)
         {
-            float size=InkArenaLayout.FighterSize;
             if(p.capturedBy>=0)
             {
                 if(hurt==null) return false;

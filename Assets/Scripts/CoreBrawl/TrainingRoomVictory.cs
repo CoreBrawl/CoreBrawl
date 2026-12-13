@@ -23,6 +23,8 @@ namespace CoreBrawl
             0 => "Kain",
             ArenaSimulation.VesperJob => "Vesper",
             ArenaSimulation.OrinJob => "Orin",
+            ArenaSimulation.RuanJob => "Ruan",
+            ArenaSimulation.TaekJob => "Taek",
             _ => string.Empty
         };
 
@@ -37,7 +39,8 @@ namespace CoreBrawl
             if (!playedVictoryMusic) { playedVictoryMusic = true; GameMusic.Play(GameMusic.Victory, false, .3f, GameMusic.Results); }
             if (state.winner >= 0 && victoryHero == null)
             {
-                victoryHero = VictoryHeroName(state.players[state.winner].job);
+                int job = state.players[state.winner].job;
+                victoryHero = VictoryHeroName(job);
                 if (victoryHero.Length > 0) PrepareVictoryClip();
             }
             victoryAge += Time.unscaledDeltaTime;

@@ -12,7 +12,8 @@ namespace CoreBrawl
             "6  SIDE", "7  UP", "8  DOWN", "9  ULT"
         };
         GUIStyle labButtonLabel;
-        string[] LabPreviews => ruanLab ? ruanPreviews : orinPreviews;
+        static readonly float[] taekButtonWidths = { 91, 111, 133, 98, 84, 74, 61, 83, 65, 84 };
+        string[] LabPreviews => taekComboLab ? taekPreviews : ruanLab ? ruanPreviews : orinPreviews;
 
         // Use the actual combat clock and dummy for previews as well as manual input.
         void PreviewLabAttack(int step)
@@ -27,7 +28,15 @@ namespace CoreBrawl
                 player.comboStep = step - 1;
                 player.comboWindow = .25f;
             }
-            else if (step == 6) button = ArenaSimulation.Special;
+            else if (step == 6)
+            {
+                if (taekComboLab)
+                {
+                    player.x = -2.8f;
+                    dummy.x = 2.8f;
+                }
+                button = ArenaSimulation.Special;
+            }
             else if (step == 7)
             {
                 player.x = -.65f;
@@ -36,12 +45,28 @@ namespace CoreBrawl
             }
             else if (step == 8)
             {
-                player.x = 0;
-                dummy.x = 2.75f;
+                if (taekComboLab)
+                {
+                    // Start clear of the raised platform so the dive lands on the dummy's floor.
+                    player.x = -2.6f;
+                    player.y = 1.3f;
+                    player.grounded = false;
+                    player.jumps = 1;
+                }
+                else player.x = 0;
+                dummy.x = player.x+2.75f;
                 button = ArenaSimulation.DownSmash;
             }
-            else if (step == 9) button = ArenaSimulation.Ultimate;
-            else if (ruanLab && step == 10)
+            else if (step == 9)
+            {
+                if (taekComboLab)
+                {
+                    player.x = -1.7f;
+                    dummy.x = 1.7f;
+                }
+                button = ArenaSimulation.Ultimate;
+            }
+            else if (MeleeLab && step == 10)
             {
                 player.x = -2.7f;
                 dummy.x = 2.7f;
@@ -74,11 +99,12 @@ namespace CoreBrawl
         {
             var rect = new Rect(x,650,width,42);
             bool hover = rect.Contains(Event.current.mousePosition);
-            var fill = ruanLab ? active ? ruanRed : hover ? ruanHover : smash ? new Color(.22f,.09f,.08f) : ink
+            var fill = taekComboLab ? active ? taekBlue : hover ? taekHover : smash ? new Color(.07f,.12f,.21f) : ink
+                : ruanLab ? active ? ruanRed : hover ? ruanHover : smash ? new Color(.22f,.09f,.08f) : ink
                 : active ? amber : hover ? amethyst : smash ? new Color(.24f,.13f,.28f) : ink;
             Box(x,650,width,42,fill);
             labButtonLabel ??= new GUIStyle(label) { alignment=TextAnchor.MiddleCenter, fontStyle=FontStyle.Bold, fontSize=13, wordWrap=false };
-            labButtonLabel.normal.textColor = !ruanLab && (active || hover) ? ink : paper;
+            labButtonLabel.normal.textColor = !MeleeLab && (active || hover) ? ink : paper;
             GUI.Label(rect,caption,labButtonLabel);
             return GUI.Button(rect,GUIContent.none,GUIStyle.none);
         }
@@ -96,9 +122,11 @@ namespace CoreBrawl
             float rise = (highest+1.35f)*InkArenaLayout.ScaleY;
             float zoom = Mathf.Min(1.80f-.27f*lift,520/(rise+118));
             var center = World(0,-1.35f) + Vector2.down*Mathf.Max(57+56*lift,rise+74-252/zoom);
-            if (ruanLab) FrameRuanLab(player,dummy,ref center,ref zoom);
+            if (MeleeLab) FrameMeleeLab(player,dummy,ref center,ref zoom);
             bool tiger = ruanLab && player.action==ArenaSimulation.RuanStompAction;
             if (tiger) RuanTigerCamera(player,ref center,ref zoom);
+            bool dragon = taekComboLab && player.action==ArenaSimulation.TaekDragonAction;
+            if (dragon) TaekDragonCamera(player,ref center,ref zoom);
             bool casting = orinLab && player.action==ArenaSimulation.GravityWellAction;
             bool cinematic = casting && player.ultimateConnected;
             if (casting) OrinWellCamera(player,ref center,ref zoom);
@@ -124,18 +152,19 @@ namespace CoreBrawl
                     Box(left.x,left.y+4,width,1,Fade(ink,.4f));
                 }
             }
-            if (casting || tiger)
+            if (casting || tiger || dragon)
             {
                 var arena = GUI.matrix;
                 GUI.matrix = matrix;
                 if (tiger) DrawTigerBackdrop(player);
+                else if (dragon) DrawDragonBackdrop(player);
                 else DrawOrinSky(player);
                 GUI.matrix = arena;
             }
             DrawSwordEchoes();
             if (casting) DrawOrinWell(player);
             else if (orinLab) DrawOrinSmash(player);
-            if (ruanLab) DrawRuanLabFighters(player,dummy);
+            if (MeleeLab) DrawMeleeLabFighters(player,dummy);
             else
             {
                 if (casting && player.ultimateTarget==1) DrawOrinCaptive(player,dummy);
@@ -145,9 +174,10 @@ namespace CoreBrawl
                 DrawOrinSpells();
             }
             GUI.matrix = matrix;
-            if (tiger && !paused)
+            if ((tiger || dragon) && !paused)
             {
-                DrawTigerBars(player);
+                if (dragon) DrawDragonBars(player);
+                else DrawTigerBars(player);
                 return;
             }
             if (cinematic && !paused && player.actionAge < ArenaSimulation.OrinWellEnd-.05f)
@@ -156,19 +186,24 @@ namespace CoreBrawl
                 return;
             }
             Box(0,0,1280,83,ink);
-            Box(0,83,1280,3,ruanLab ? ruanRed : new Color(.37f,.18f,.46f));
-            Text(ruanLab ? "RUAN  /  COMBAT FX LAB" : "ORIN  /  COMBAT FX LAB",32,13,420,24,paper,true);
-            Text("A D   Move     W   Jump x2     S   Drop     J   Combo     K   Side     W+K   Up     S+K   Down     I   Ult     L   Dash     H   Shield",32,46,970,15,paper);
-            var accent = ruanLab ? new Color(.96f,.39f,.31f) : amethyst;
+            Box(0,83,1280,3,taekComboLab ? taekBlue : ruanLab ? ruanRed : new Color(.37f,.18f,.46f));
+            string title = taekComboLab ? "TAEK  /  COMBAT FX LAB" : ruanLab ? "RUAN  /  COMBAT FX LAB" : "ORIN  /  COMBAT FX LAB";
+            Text(title,32,13,420,24,paper,true);
+            string controls = taekComboLab
+                ? "A D   Move     W   Jump x2     S   Drop     J   4-Hit Combo     K   Side     W+K   Up     S+K   Down     I   Ult     L   Dash     H   Shield"
+                : "A D   Move     W   Jump x2     S   Drop     J   Combo     K   Side     W+K   Up     S+K   Down     I   Ult     L   Dash     H   Shield";
+            Text(controls,32,46,970,15,paper);
+            var accent = taekComboLab ? BattleHudArt.TaekAccent : ruanLab ? new Color(.96f,.39f,.31f) : amethyst;
             Text("DUMMY",1020,34,90,15,accent,true);
-            battleHud.Number(BattleHudArt.Damage(dummy.damage),new Rect(1100,25,144,34),hitFlash>0 ? (ruanLab ? accent : amber) : paper);
-            int active = casting || tiger ? 9 : ruanLab && player.action==ArenaSimulation.DodgeAction ? 10 :
-                player.action==ArenaSimulation.ArcSparkAction || player.action==ArenaSimulation.RuanComboAction
+            battleHud.Number(BattleHudArt.Damage(dummy.damage),new Rect(1100,25,144,34),hitFlash>0 ? (MeleeLab ? accent : amber) : paper);
+            int active = casting || tiger || dragon ? 9 : MeleeLab && player.action==ArenaSimulation.DodgeAction ? 10 :
+                player.action==ArenaSimulation.ArcSparkAction || player.action==ArenaSimulation.RuanComboAction ||
+                (taekComboLab && player.action==ArenaSimulation.TaekThrustAction)
                 ? player.comboStep : LabSmashPreview(player);
             float x = 32;
             for (int i=0; i<LabPreviews.Length; i++)
             {
-                float width = ruanLab ? ruanButtonWidths[i] : i<5 ? 111 : 83;
+                float width = taekComboLab ? taekButtonWidths[i] : ruanLab ? ruanButtonWidths[i] : i<5 ? 111 : 83;
                 if (LabButton(x,width,LabPreviews[i],active==i+1,i>=5)) PreviewLabAttack(i+1);
                 x += width+5;
             }

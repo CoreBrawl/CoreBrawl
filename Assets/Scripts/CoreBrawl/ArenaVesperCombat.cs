@@ -13,7 +13,6 @@ namespace CoreBrawl
             bool remoteMotion = ownerMovement != null && ownerMovement[slot] && OwnerMotion.CanMove(p);
             bool orin = p.job == OrinJob;
             bool ruan = p.job == RuanJob;
-            bool hasRoll = orin || ruan || p.job == VesperJob;
             bool taek = p.job == TaekJob;
             int pressed = input.buttons & ~p.previous;
             p.previous = input.buttons;
@@ -23,7 +22,7 @@ namespace CoreBrawl
             p.invincible -= dt;
             p.stun -= dt;
             p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
-            if (hasRoll && p.rollAge >= 0)
+            if (p.rollAge >= 0)
             {
                 p.rollAge += dt;
                 if (p.grounded || p.capturedBy >= 0 || p.stun > 0 || KainComboFxPreview.DoubleJumpFrame(p.rollAge) < 0)
@@ -45,14 +44,13 @@ namespace CoreBrawl
                 bool consumed = p.job switch
                 {
                     OrinJob => TryStartOrin(p,pressed),
-                    RuanJob => TryStartRuan(p,pressed),
-                    TaekJob => TryStartTaek(p,pressed),
+                    RuanJob or TaekJob => TryStartMelee(p,pressed),
                     _ => TryStartVesper(slot,pressed)
                 };
                 if (!consumed && (pressed & Dash) != 0 && p.dashCD <= 0)
                 {
                     BeginWarrior(p,DodgeAction);
-                    if (orin || taek) p.vx = p.face*(orin ? 15 : 16);
+                    if (orin) p.vx = p.face*15;
                     p.invincible = Mathf.Max(p.invincible,.13f);
                     p.dashCD = orin ? 1 : .75f;
                 }
@@ -60,7 +58,7 @@ namespace CoreBrawl
                 {
                     if ((pressed & Jump) != 0 && p.jumps < 2)
                     {
-                        if (hasRoll && !p.grounded) p.rollAge = 0;
+                        if (!p.grounded) p.rollAge = 0;
                         p.vy = 11.8f; p.jumps++; p.grounded = false;
                     }
                     else if ((input.buttons & Drop) != 0 && p.grounded && p.y-.65f > -1.9f)
@@ -70,10 +68,9 @@ namespace CoreBrawl
             if (p.shielding) p.vx = Mathf.MoveTowards(p.vx,0,dt*55);
             if (p.action != 0)
             {
-                if (hasRoll) p.rollAge = -1;
+                p.rollAge = -1;
                 if (orin) AdvanceOrin(slot,dt);
-                else if (ruan) AdvanceRuan(slot,p,dt);
-                else if (taek) AdvanceTaek(slot,pressed,dt);
+                else if (ruan || taek) AdvanceMelee(slot,p,dt);
                 else AdvanceVesper(slot,p,dt);
             }
             if (p.job == VesperJob && p.action == CrossSealAction) return;
@@ -85,11 +82,11 @@ namespace CoreBrawl
             }
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
-            if (hasRoll && p.grounded) p.rollAge = -1;
-            if (ruan && p.grounded)
+            if (p.grounded) p.rollAge = -1;
+            if (p.grounded && (ruan || taek))
             {
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
-                if (p.diving) LandRuanSmash(slot,p);
+                if (p.diving) LandMeleeSmash(slot,p);
             }
             if (orin && p.grounded)
             {
