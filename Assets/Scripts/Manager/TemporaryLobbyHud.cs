@@ -7,7 +7,7 @@ namespace CoreBrawl
     // shortcut: IMGUI placeholder with English text (no Korean font in IMGUI); team member 3's character select screen replaces it.
     public sealed class TemporaryLobbyHud : MonoBehaviour
     {
-        static readonly string[] JobNames = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
+        static readonly string[] JobNames = { "KAIN", "VESPER", "ORIN", "RUAN" };
         static readonly string[] MapNames = { "BASIC" };
         static readonly string[] TeamNames = { "TEAM A", "TEAM B" };
 

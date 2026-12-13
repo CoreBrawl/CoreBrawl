@@ -36,7 +36,8 @@ namespace CoreBrawl
         {
             var args=Environment.GetCommandLineArgs();
             path=Argument(args,"-coreReport");
-            lobbyJob=args.Contains("-lanOrin") ? LobbyRules.Orin : args.Contains("-lanVesper") ? LobbyRules.Vesper : LobbyRules.Kain;
+            lobbyJob=args.Contains("-lanRuan") ? LobbyRules.Ruan : args.Contains("-lanOrin") ? LobbyRules.Orin :
+                args.Contains("-lanVesper") ? LobbyRules.Vesper : LobbyRules.Kain;
             verifyVictoryFrame=args.Contains("-verifyVictoryFrame");
             expected=int.TryParse(Argument(args,"-corePlayers"),out var count)?count:2;
         }
