@@ -44,6 +44,20 @@ public static class TaekTrainingChecks
         Check(sprite.IsValid && sprite.FrameAt("Run",.1f,true) == 3
             && sprite.FrameAt("Slash",.16f,false) == 9,"Aseprite poses and timing load");
         Check(new BattleHudArt().TaekReady,"name and HUD portrait are available");
+        var roll = Resources.Load<Texture2D>("Taek/Sprite_TaekDoubleJump");
+        var hurt = Resources.Load<Texture2D>("Taek/Sprite_TaekUltimateHurt");
+        Check(roll != null && roll.width == 1152 && roll.height == 768,"six air jump frames");
+        Check(hurt != null && hurt.width == 1536 && hurt.height == 384,"four capture frames");
+
+        var jump = Match(3);
+        var taek = jump.state.players[0];
+        Tick(jump,1,ArenaSimulation.Jump);
+        Check(taek.jumps == 1 && taek.rollAge < 0,"first jump keeps the normal pose");
+        Tick(jump,2);
+        Tick(jump,1,ArenaSimulation.Jump);
+        Check(taek.jumps == 2 && taek.rollAge == 0,"second jump starts the roll");
+        Tick(jump,12);
+        Check(!taek.grounded && taek.rollAge < 0,"roll ends before landing");
 
         var sim = Match(2);
         Tick(sim,1,ArenaSimulation.Attack);

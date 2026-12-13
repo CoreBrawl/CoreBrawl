@@ -4,8 +4,11 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
+        const float TaekFighterSize = 158;
         WarriorSprite taekSprite;
-        public bool TaekReady => taekSprite != null && taekSprite.IsValid && battleHud != null && battleHud.TaekReady;
+        Texture2D taekRoll, taekHurt;
+        public bool TaekReady => taekSprite != null && taekSprite.IsValid && taekRoll != null && taekHurt != null
+            && battleHud != null && battleHud.TaekReady;
 
         string TaekPose(Fighter fighter) => fighter.action switch
         {
@@ -16,6 +19,7 @@ namespace CoreBrawl
 
         void DrawTaekFighter(Fighter fighter,Vector2 position,Color tint)
         {
+            if (KainCombatArt.DrawSpecialPose(fighter,Simulation.state,position,taekRoll,taekHurt,tint,TaekFighterSize)) return;
             float age = fighter.action == 0 ? Simulation.state.time : fighter.actionAge;
             int frame = fighter.action switch
             {
@@ -25,7 +29,7 @@ namespace CoreBrawl
                 ArenaSimulation.DodgeAction => 7,
                 _ => -1
             };
-            taekSprite.Draw(position.x,position.y+33.8f,158,fighter.face,TaekPose(fighter),age,tint,null,frame);
+            taekSprite.Draw(position.x,position.y+33.8f,TaekFighterSize,fighter.face,TaekPose(fighter),age,tint,null,frame);
         }
 
         static int TaekThrustFrame(Fighter fighter)

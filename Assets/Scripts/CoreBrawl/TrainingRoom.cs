@@ -101,6 +101,8 @@ namespace CoreBrawl
             ruanRoll = Resources.Load<Texture2D>("Ruan/Sprite_RuanDoubleJump");
             ruanHurt = Resources.Load<Texture2D>("Ruan/Sprite_RuanUltimateHurt");
             taekSprite = new WarriorSprite("Taek/Sprite_Taek",16);
+            taekRoll = Resources.Load<Texture2D>("Taek/Sprite_TaekDoubleJump");
+            taekHurt = Resources.Load<Texture2D>("Taek/Sprite_TaekUltimateHurt");
             kainArt = Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
             battleHud = new BattleHudArt();
             coreArt = new UltimateCoreArt();
