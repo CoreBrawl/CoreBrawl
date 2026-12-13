@@ -95,19 +95,7 @@ namespace CoreBrawl
                 StartRuanTiger(p);
                 return true;
             }
-            if ((pressed & (Special | UpSmash | DownSmash))!=0)
-            {
-                int action=(pressed & DownSmash)!=0 ? DownSmashAction :
-                    (pressed & UpSmash)!=0 ? UpSmashAction : RushAction;
-                if (p.specialCD<=0 && (action!=UpSmashAction || !p.recoveryUsed))
-                {
-                    StartKain(p,action);
-                    p.originX=p.x;
-                    p.originY=p.y;
-                    if (p.diving || action==UpSmashAction) p.vy=0;
-                }
-                return true;
-            }
+            if (TryStartMeleeSmash(p,pressed)) return true;
             if ((pressed & Attack)==0 || p.attackCD>0) return false;
             BeginMeleeCombo(p,RuanComboAction);
             return true;
@@ -131,7 +119,7 @@ namespace CoreBrawl
                 case RushAction:
                 case UpSmashAction:
                 case DownSmashAction:
-                    AdvanceRuanSmash(slot,p,old);
+                    AdvanceMeleeSmash(slot,p,old);
                     break;
                 case RuanComboAction:
                     AdvanceRuanCombo(slot,p);

@@ -25,6 +25,11 @@ namespace CoreBrawl
                 DrawTaekCombo(fighter,position,tint);
                 return;
             }
+            if (taekComboLab && LabSmashPreview(fighter)!=0)
+            {
+                DrawTaekSmash(fighter,position,tint);
+                return;
+            }
             float age = fighter.action == 0 ? Simulation.state.time : fighter.actionAge;
             taekSprite.Draw(position.x,position.y+33.8f,TaekFighterSize,fighter.face,TaekPose(fighter),age,tint,null,TaekActionFrame(fighter));
         }

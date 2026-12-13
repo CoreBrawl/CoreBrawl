@@ -236,7 +236,7 @@ namespace CoreBrawl
             // Keep short key presses between render and physics ticks.
             bool up=k.wKey.isPressed || k.upArrowKey.isPressed;
             bool down=k.sKey.isPressed || k.downArrowKey.isPressed;
-            bool smash = !taekComboLab && k.kKey.wasPressedThisFrame;
+            bool smash = k.kKey.wasPressedThisFrame;
             if((k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) && !smash) bufferedButtons|=ArenaSimulation.Jump;
             if(k.lKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Dash;
             if(k.jKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Attack;

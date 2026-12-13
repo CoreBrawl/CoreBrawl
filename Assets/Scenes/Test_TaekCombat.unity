@@ -163,9 +163,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d73bc5daabba0654dbc2fd9dffdb9434, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  orinLab: 0
+  ruanLab: 0
   taekComboLab: 1
   taekComboPoses: {fileID: 2800000, guid: 6b4acaa2957044e2a553b95cd77fdf58, type: 3}
   taekComboFx: {fileID: 2800000, guid: 4b577a551fd5465981891113b43b39a5, type: 3}
+  taekSmashPoses: {fileID: 2800000, guid: 8c591af2a4db4260b547b45f82ea630d, type: 3}
+  taekSmashFx: {fileID: 2800000, guid: 1fc7bfa04e3f403392b37a316bf6dcf8, type: 3}
+  vesperLab: 0
+  victoryLab: 0
 --- !u!1 &768033697
 GameObject:
   m_ObjectHideFlags: 0

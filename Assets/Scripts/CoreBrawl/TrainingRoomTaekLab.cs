@@ -8,9 +8,12 @@ namespace CoreBrawl
         [SerializeField] bool taekComboLab;
         [SerializeField] Texture2D taekComboPoses;
         [SerializeField] Texture2D taekComboFx;
+        [SerializeField] Texture2D taekSmashPoses;
+        [SerializeField] Texture2D taekSmashFx;
 
         static readonly string[] taekPreviews = {
-            "1  THRUST", "2  LOW SWEEP", "3  WHEEL STRIKE", "4  BREAKER", "5  COMBO"
+            "1  THRUST", "2  LOW SWEEP", "3  WHEEL STRIKE", "4  BREAKER", "5  COMBO",
+            "6  SIDE", "7  UP", "8  DOWN"
         };
         static readonly Color taekBlue = new Color(.14f,.28f,.56f);
         static readonly Color taekHover = new Color(.10f,.18f,.32f);

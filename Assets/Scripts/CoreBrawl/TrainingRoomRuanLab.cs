@@ -35,12 +35,48 @@ namespace CoreBrawl
             // Hold the framing through all four strikes. Widen only for jumps and long launches.
             zoom = Mathf.Min(2.85f,Mathf.Min(488/(rise+130),1100/(Mathf.Abs(from.x-to.x)+170)));
             center = new Vector2((from.x+to.x)*.5f,floor.y-26-rise*.5f);
+            if (taekComboLab) FrameTaekSmashLab(player,from,to,rise,ref center,ref zoom);
             if (ruanLab && player.action==ArenaSimulation.DownSmashAction)
             {
                 float wide = Ramp(0,ArenaSimulation.RuanDownContact,player.actionAge)*(1-Ramp(.30f,ArenaSimulation.RuanDownDuration,player.actionAge));
                 center.x = Mathf.Lerp(center.x,from.x,wide);
                 zoom = Mathf.Lerp(zoom,Mathf.Min(zoom,2.32f),wide);
             }
+        }
+
+        static void FrameTaekSmashLab(Fighter player,Vector2 from,Vector2 to,float rise,ref Vector2 center,ref float zoom)
+        {
+            float age = player.actionAge;
+            float weight, left, right;
+            if (player.action==ArenaSimulation.UpSmashAction)
+            {
+                weight = Ramp(0,ArenaSimulation.TaekUpContact,age)*(1-Ramp(.34f,ArenaSimulation.TaekUpDuration,age));
+                center.y -= 12*weight;
+                zoom = Mathf.Lerp(zoom,Mathf.Min(zoom,488/(rise+150)),weight);
+                return;
+            }
+            if (player.action==ArenaSimulation.RushAction)
+            {
+                // Keep the original brush tail and the final tip in view as the fighter dashes.
+                float start = InkArenaLayout.World(player.originX,player.originY).x;
+                float tail = start-player.face*90;
+                float tip = start+player.face*(ArenaSimulation.TaekSideReach*InkArenaLayout.ScaleX+50);
+                left = Mathf.Min(tail,tip);
+                right = Mathf.Max(tail,tip);
+                weight = Ramp(0,ArenaSimulation.TaekSideContact,age)*(1-Ramp(ArenaSimulation.TaekSideEnd,ArenaSimulation.TaekSideDuration,age));
+            }
+            else if (player.action==ArenaSimulation.DownSmashAction)
+            {
+                float radius = 1.15f*ArenaSimulation.TaekDownRadius*InkArenaLayout.ScaleX;
+                left = from.x-radius;
+                right = from.x+radius;
+                weight = Ramp(0,ArenaSimulation.TaekDownContact,age)*(1-Ramp(.30f,ArenaSimulation.TaekDownDuration,age));
+            }
+            else return;
+            left = Mathf.Min(left,to.x-80);
+            right = Mathf.Max(right,to.x+80);
+            center.x = Mathf.Lerp(center.x,(left+right)*.5f,weight);
+            zoom = Mathf.Lerp(zoom,Mathf.Min(zoom,1100/(right-left)),weight);
         }
 
         void DrawMeleeLabFighters(Fighter player,Fighter dummy)

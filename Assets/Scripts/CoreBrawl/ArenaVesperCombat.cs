@@ -85,10 +85,10 @@ namespace CoreBrawl
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
             if (p.grounded) p.rollAge = -1;
-            if (ruan && p.grounded)
+            if (p.grounded && (ruan || IsTaekLab(p)))
             {
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
-                if (p.diving) LandRuanSmash(slot,p);
+                if (p.diving) LandMeleeSmash(slot,p);
             }
             if (orin && p.grounded)
             {

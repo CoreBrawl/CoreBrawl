@@ -27,7 +27,15 @@ namespace CoreBrawl
                 player.comboStep = step - 1;
                 player.comboWindow = .25f;
             }
-            else if (step == 6) button = ArenaSimulation.Special;
+            else if (step == 6)
+            {
+                if (taekComboLab)
+                {
+                    player.x = -2.8f;
+                    dummy.x = 2.8f;
+                }
+                button = ArenaSimulation.Special;
+            }
             else if (step == 7)
             {
                 player.x = -.65f;
@@ -36,8 +44,16 @@ namespace CoreBrawl
             }
             else if (step == 8)
             {
-                player.x = 0;
-                dummy.x = 2.75f;
+                if (taekComboLab)
+                {
+                    // Start clear of the raised platform so the dive lands on the dummy's floor.
+                    player.x = -2.6f;
+                    player.y = 1.3f;
+                    player.grounded = false;
+                    player.jumps = 1;
+                }
+                else player.x = 0;
+                dummy.x = player.x+2.75f;
                 button = ArenaSimulation.DownSmash;
             }
             else if (step == 9) button = ArenaSimulation.Ultimate;
@@ -74,7 +90,7 @@ namespace CoreBrawl
         {
             var rect = new Rect(x,650,width,42);
             bool hover = rect.Contains(Event.current.mousePosition);
-            var fill = taekComboLab ? active ? taekBlue : hover ? taekHover : ink
+            var fill = taekComboLab ? active ? taekBlue : hover ? taekHover : smash ? new Color(.07f,.12f,.21f) : ink
                 : ruanLab ? active ? ruanRed : hover ? ruanHover : smash ? new Color(.22f,.09f,.08f) : ink
                 : active ? amber : hover ? amethyst : smash ? new Color(.24f,.13f,.28f) : ink;
             Box(x,650,width,42,fill);
@@ -161,7 +177,7 @@ namespace CoreBrawl
             string title = taekComboLab ? "TAEK  /  COMBAT FX LAB" : ruanLab ? "RUAN  /  COMBAT FX LAB" : "ORIN  /  COMBAT FX LAB";
             Text(title,32,13,420,24,paper,true);
             string controls = taekComboLab
-                ? "A D   Move     W   Jump x2     S   Drop     J   4-Hit Combo     L   Dash     H   Shield"
+                ? "A D   Move     W   Jump x2     S   Drop     J   4-Hit Combo     K   Side     W+K   Up     S+K   Down     L   Dash     H   Shield"
                 : "A D   Move     W   Jump x2     S   Drop     J   Combo     K   Side     W+K   Up     S+K   Down     I   Ult     L   Dash     H   Shield";
             Text(controls,32,46,970,15,paper);
             var accent = taekComboLab ? BattleHudArt.TaekAccent : ruanLab ? new Color(.96f,.39f,.31f) : amethyst;
@@ -174,7 +190,7 @@ namespace CoreBrawl
             float x = 32;
             for (int i=0; i<LabPreviews.Length; i++)
             {
-                float width = taekComboLab ? 182 : ruanLab ? ruanButtonWidths[i] : i<5 ? 111 : 83;
+                float width = taekComboLab ? (i<5 ? 126 : 88) : ruanLab ? ruanButtonWidths[i] : i<5 ? 111 : 83;
                 if (LabButton(x,width,LabPreviews[i],active==i+1,i>=5)) PreviewLabAttack(i+1);
                 x += width+5;
             }
