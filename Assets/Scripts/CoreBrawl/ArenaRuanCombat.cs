@@ -75,6 +75,11 @@ namespace CoreBrawl
             var p = state.players[slot];
             if (ruanComboLab)
             {
+                if ((pressed & Ultimate)!=0 && p.grounded)
+                {
+                    StartRuanTiger(p);
+                    return true;
+                }
                 if ((pressed & (Special | UpSmash | DownSmash))!=0)
                 {
                     int action=(pressed & DownSmash)!=0 ? DownSmashAction :
@@ -135,6 +140,15 @@ namespace CoreBrawl
             float duration;
             switch (p.action)
             {
+                case DodgeAction when ruanComboLab:
+                    if (old==0) { p.originX=p.x; p.originY=p.y; }
+                    p.vx=0;
+                    p.x=p.originX+p.face*Mathf.SmoothStep(0,RuanDashTravel,p.actionAge/RuanDashDuration);
+                    duration=RuanDashDuration;
+                    break;
+                case RuanStompAction when ruanComboLab:
+                    AdvanceRuanTiger(slot,p,old);
+                    return;
                 case RushAction when ruanComboLab:
                 case UpSmashAction when ruanComboLab:
                 case DownSmashAction when ruanComboLab:

@@ -41,6 +41,12 @@ namespace CoreBrawl
                 button = ArenaSimulation.DownSmash;
             }
             else if (step == 9) button = ArenaSimulation.Ultimate;
+            else if (ruanLab && step == 10)
+            {
+                player.x = -2.7f;
+                dummy.x = 2.7f;
+                button = ArenaSimulation.Dash;
+            }
             Step(new Controls(0,button),Time.fixedDeltaTime * labSpeed);
             if (step == 5) player.queuedHits = 3;
         }
@@ -56,7 +62,8 @@ namespace CoreBrawl
             if (keys.spaceKey.wasPressedThisFrame) paused = !paused;
             for (int i = 0; i < LabPreviews.Length; i++)
             {
-                if (!keys[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) continue;
+                var key = i==9 ? Key.Digit0 : (Key)((int)Key.Digit1+i);
+                if (!keys[key].wasPressedThisFrame) continue;
                 PreviewLabAttack(i+1);
                 return true;
             }
@@ -90,6 +97,8 @@ namespace CoreBrawl
             float zoom = Mathf.Min(1.80f-.27f*lift,520/(rise+118));
             var center = World(0,-1.35f) + Vector2.down*Mathf.Max(57+56*lift,rise+74-252/zoom);
             if (ruanLab) FrameRuanLab(player,dummy,ref center,ref zoom);
+            bool tiger = ruanLab && player.action==ArenaSimulation.RuanStompAction;
+            if (tiger) RuanTigerCamera(player,ref center,ref zoom);
             bool casting = orinLab && player.action==ArenaSimulation.GravityWellAction;
             bool cinematic = casting && player.ultimateConnected;
             if (casting) OrinWellCamera(player,ref center,ref zoom);
@@ -115,11 +124,12 @@ namespace CoreBrawl
                     Box(left.x,left.y+4,width,1,Fade(ink,.4f));
                 }
             }
-            if (casting)
+            if (casting || tiger)
             {
                 var arena = GUI.matrix;
                 GUI.matrix = matrix;
-                DrawOrinSky(player);
+                if (tiger) DrawTigerBackdrop(player);
+                else DrawOrinSky(player);
                 GUI.matrix = arena;
             }
             DrawSwordEchoes();
@@ -135,6 +145,11 @@ namespace CoreBrawl
                 DrawOrinSpells();
             }
             GUI.matrix = matrix;
+            if (tiger && !paused)
+            {
+                DrawTigerBars(player);
+                return;
+            }
             if (cinematic && !paused && player.actionAge < ArenaSimulation.OrinWellEnd-.05f)
             {
                 DrawOrinBars(player);
@@ -143,12 +158,12 @@ namespace CoreBrawl
             Box(0,0,1280,83,ink);
             Box(0,83,1280,3,ruanLab ? ruanRed : new Color(.37f,.18f,.46f));
             Text(ruanLab ? "RUAN  /  COMBAT FX LAB" : "ORIN  /  COMBAT FX LAB",32,13,420,24,paper,true);
-            Text(ruanLab ? "A D   Move     W   Jump x2     S   Drop     J   Combo x4     K   Side     W+K   Up     S+K   Down     L   Dash     H   Shield"
-                : "A D   Move     W   Jump x2     S   Drop     J   Combo     K   Side     W+K   Up     S+K   Down     I   Ult     L   Dash     H   Shield",32,46,970,15,paper);
+            Text("A D   Move     W   Jump x2     S   Drop     J   Combo     K   Side     W+K   Up     S+K   Down     I   Ult     L   Dash     H   Shield",32,46,970,15,paper);
             var accent = ruanLab ? new Color(.96f,.39f,.31f) : amethyst;
             Text("DUMMY",1020,34,90,15,accent,true);
             battleHud.Number(BattleHudArt.Damage(dummy.damage),new Rect(1100,25,144,34),hitFlash>0 ? (ruanLab ? accent : amber) : paper);
-            int active = casting ? 9 : player.action==ArenaSimulation.ArcSparkAction || player.action==ArenaSimulation.RuanComboAction
+            int active = casting || tiger ? 9 : ruanLab && player.action==ArenaSimulation.DodgeAction ? 10 :
+                player.action==ArenaSimulation.ArcSparkAction || player.action==ArenaSimulation.RuanComboAction
                 ? player.comboStep : LabSmashPreview(player);
             float x = 32;
             for (int i=0; i<LabPreviews.Length; i++)

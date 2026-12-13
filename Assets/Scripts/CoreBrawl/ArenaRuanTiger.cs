@@ -1,0 +1,80 @@
+using UnityEngine;
+
+namespace CoreBrawl
+{
+    public partial class ArenaSimulation
+    {
+        public const float RuanDashDuration=.18f, RuanDashTravel=3.2f;
+        public const float RuanTigerReach=6.5f, RuanTigerGrab=.34f, RuanTigerLock=.64f;
+        public const float RuanTigerFinish=1.43f, RuanTigerEnd=1.86f, RuanTigerMiss=.87f;
+        static readonly float[] tigerClaws = { .71f, .91f, 1.11f };
+        public static float RuanTigerClaw(int index) => tigerClaws[index];
+
+        static void StartRuanTiger(Fighter p)
+        {
+            ClearGrabAction(p,RuanStompAction);
+            BeginWarrior(p,RuanStompAction);
+            p.queuedHits=0;
+            p.originX=p.x;
+            p.originY=p.y;
+            p.ultimateX=p.x+4*p.face;
+            p.ultimateY=p.y+1.35f;
+        }
+
+        void GrabRuanTiger(int slot,Fighter p)
+        {
+            float nearest=RuanTigerReach;
+            for (int i=0;i<state.players.Length;i++)
+            {
+                var other=state.players[i];
+                if (i==slot || other.stocks<=0 || other.respawning || other.invincible>0 || other.capturedBy>=0) continue;
+                float forward=(other.x-p.originX)*p.face;
+                if (forward<0 || forward>nearest || Mathf.Abs(other.y-p.originY)>=1.75f) continue;
+                if (other.shielding && (p.x-other.x)*other.face>=0) continue;
+                p.ultimateTarget=i;
+                nearest=forward;
+            }
+            if (p.ultimateTarget<0) return;
+            var target=state.players[p.ultimateTarget];
+            BindUltimateTarget(slot,p,target);
+            target.grounded=false;
+            target.rollAge=-1;
+            target.stun=target.actionAge=0;
+            target.damage+=8;
+            state.hitStop=.065f;
+            state.eventId++;
+        }
+
+        void AdvanceRuanTiger(int slot,Fighter p,float old)
+        {
+            float age=p.actionAge;
+            // Sample once at the stomp. A late arrival must not start a delayed grab.
+            if (old<RuanTigerGrab && age>=RuanTigerGrab) GrabRuanTiger(slot,p);
+            if (p.ultimateTarget>=0)
+            {
+                var target=state.players[p.ultimateTarget];
+                float pull=Mathf.SmoothStep(0,1,Mathf.InverseLerp(RuanTigerGrab,RuanTigerLock,age));
+                target.x=Mathf.Lerp(target.originX,p.ultimateX,pull);
+                target.y=Mathf.Lerp(target.originY,p.ultimateY,pull);
+                while (p.ultimateHits<tigerClaws.Length && age>=tigerClaws[p.ultimateHits])
+                {
+                    p.ultimateHits++;
+                    target.damage+=6;
+                    state.hitStop=.045f;
+                    state.eventId++;
+                }
+                if (age>=RuanTigerFinish)
+                {
+                    // Release before Hit so the normal percent-based knockback applies once.
+                    target.capturedBy=-1;
+                    Hit(slot,p.ultimateTarget,34,15.5f,p.face);
+                    p.ultimateTarget=-1;
+                    p.actionHit=true;
+                    state.hitStop=.12f;
+                }
+            }
+            if (age>=(p.ultimateConnected ? RuanTigerEnd : RuanTigerMiss))
+                ClearGrabAction(p,RuanStompAction);
+        }
+    }
+}

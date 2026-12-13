@@ -168,6 +168,9 @@ MonoBehaviour:
   ruanComboFx: {fileID: 2800000, guid: d86bf2273027a564a96f7f037a2f775a, type: 3}
   ruanSmashPoses: {fileID: 2800000, guid: fa1f344296bf4b6c9a7f66df6cf89221, type: 3}
   ruanSmashFx: {fileID: 2800000, guid: 6bfb28a03fd04420b2e25231b006fb5d, type: 3}
+  ruanTigerPoses: {fileID: 2800000, guid: 580d5f445fb04a19871dc386691bada4, type: 3}
+  ruanTigerFx: {fileID: 2800000, guid: 8d15d3871e714fc9b0c443ff9ccc2ac6, type: 3}
+  ruanTigerHead: {fileID: 2800000, guid: 55e182bb0f7c45e4ab54007647b36b0f, type: 3}
 --- !u!1 &768033697
 GameObject:
   m_ObjectHideFlags: 0

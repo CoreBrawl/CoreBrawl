@@ -11,24 +11,28 @@ namespace CoreBrawl
         public static float OrinWellPulse(int index) => orinPulses[index];
 
         // A canceled cast must not detach a target subsequently grabbed by someone else.
-        void CheckOrinGrab(bool cancel=false)
+        void CheckUltimateGrabs(bool cancel=false)
         {
             for (int i=0; i<state.players.Length; i++)
             {
                 var p = state.players[i];
-                if (p.job!=OrinJob || p.ultimateTarget<0) continue;
-                if (p.ultimateTarget>=state.players.Length) { ClearOrinWell(p); continue; }
+                if (p.ultimateTarget<0) continue;
+                int action;
+                if (p.job==OrinJob) action=GravityWellAction;
+                else if (ruanComboLab && p.job==RuanJob) action=RuanStompAction;
+                else continue;
+                if (p.ultimateTarget>=state.players.Length) { ClearGrabAction(p,action); continue; }
                 var target = state.players[p.ultimateTarget];
-                if (!cancel && p.stocks>0 && !p.respawning && p.action==GravityWellAction &&
+                if (!cancel && p.stocks>0 && !p.respawning && p.action==action &&
                     p.ultimateConnected && p.stun<=0 && target.capturedBy==i && target.stocks>0 && !target.respawning) continue;
                 if (target.capturedBy==i) target.capturedBy=-1;
-                ClearOrinWell(p);
+                ClearGrabAction(p,action);
             }
         }
 
-        static void ClearOrinWell(Fighter p)
+        static void ClearGrabAction(Fighter p,int action)
         {
-            if (p.action==GravityWellAction) { p.action=0; p.actionAge=0; }
+            if (p.action==action) { p.action=0; p.actionAge=0; }
             p.ultimateTarget = -1;
             p.ultimateConnected = false;
             p.ultimateHits = 0;
@@ -36,7 +40,7 @@ namespace CoreBrawl
 
         void StartOrinWell(Fighter p)
         {
-            ClearOrinWell(p);
+            ClearGrabAction(p,GravityWellAction);
             BeginWarrior(p,GravityWellAction);
             p.queuedHits = 0;
             p.originX = p.x;
@@ -104,7 +108,7 @@ namespace CoreBrawl
         {
             if (p.actionAge >= (p.ultimateConnected ? OrinWellEnd : OrinMissEnd))
             {
-                ClearOrinWell(p);
+                ClearGrabAction(p,GravityWellAction);
                 return;
             }
             if (!p.ultimateConnected)

@@ -285,7 +285,7 @@ namespace CoreBrawl
             if (target.damage > lastDamage)
             {
                 comboAge = 0; hitFlash = .13f;
-                if (!fighterHit && p.job != ArenaSimulation.OrinJob)
+                if (!fighterHit && p.job != ArenaSimulation.OrinJob && !(ruanLab && p.action==ArenaSimulation.RuanStompAction))
                 {
                     audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
                     audioSource.PlayOneShot(impact);

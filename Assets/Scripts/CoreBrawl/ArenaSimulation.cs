@@ -114,7 +114,7 @@ namespace CoreBrawl
         public void Lobby()
         {
             state.orinSpells.Clear();
-            CheckOrinGrab(true);
+            CheckUltimateGrabs(true);
             state.phase = 0; foreach(var player in state.players) player.ready=false;
             state.shots.Clear(); state.pulses.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
         }
@@ -189,7 +189,7 @@ namespace CoreBrawl
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
             if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
             if (state.phase != 2) return;
-            CheckOrinGrab();
+            CheckUltimateGrabs();
             if (ruanComboLab) BufferRuanCombo(inputs,dt);
             if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
@@ -239,7 +239,7 @@ namespace CoreBrawl
             if(alive==1) state.players[survivor].placement=1;
             if(alive<=1) { state.winner=survivor; state.phase=3; Event(survivor<0?"DRAW":"P"+(survivor+1)+" WINS"); }
             // Hits or a ring-out can break the link before the next LAN snapshot.
-            CheckOrinGrab(alive<=1);
+            CheckUltimateGrabs(alive<=1);
         }
         static float SegmentDistance(float x, float y, float ax, float ay, float bx, float by)
         {

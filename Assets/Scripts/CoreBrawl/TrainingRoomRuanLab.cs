@@ -11,14 +11,18 @@ namespace CoreBrawl
         [Header("Ruan smash lab")]
         [SerializeField] Texture2D ruanSmashPoses;
         [SerializeField] Texture2D ruanSmashFx;
+        [Header("Ruan dash and tiger")]
+        [SerializeField] Texture2D ruanTigerPoses;
+        [SerializeField] Texture2D ruanTigerFx;
+        [SerializeField] Texture2D ruanTigerHead;
 
         const float ruanLabOffset = 1.45f;
         float ruanTargetGap;
         static readonly string[] ruanPreviews = {
             "1  JAB", "2  ELBOW", "3  ROUNDHOUSE", "4  TWIN PALMS", "5  COMBO",
-            "6  SIDE", "7  UP", "8  DOWN"
+            "6  SIDE", "7  UP", "8  DOWN", "9  ULT", "0  DASH"
         };
-        static readonly float[] ruanButtonWidths = { 87, 96, 143, 128, 101, 111, 111, 111 };
+        static readonly float[] ruanButtonWidths = { 69, 83, 136, 115, 88, 76, 65, 87, 67, 90 };
         static readonly Color ruanRed = new Color(.72f,.14f,.12f);
         static readonly Color ruanHover = new Color(.44f,.10f,.09f);
 
@@ -51,13 +55,17 @@ namespace CoreBrawl
 
         void DrawRuanLabFighters(Fighter player,Fighter dummy)
         {
-            var target = World(dummy.x,dummy.y);
-            // Hold the receiving pose through impact. Recoil starts when the hit stop releases.
-            bool impact = dummy.stun>0 && Simulation.state.hitStop>0;
-            var dummyTint = Color.Lerp(new Color(.27f,.25f,.23f,.64f),new Color(.24f,.13f,.11f,.88f),Ramp(.03f,.13f,hitFlash));
-            float elapsed = dummy.stun>0 ? comboAge : Simulation.state.time;
-            sprite.Draw(target.x,target.y+33.8f,InkArenaLayout.FighterSize,dummy.face,
-                impact ? "Idle" : sprite.Animation(dummy),elapsed,dummyTint,coreArt.warrior);
+            if (player.action==ArenaSimulation.RuanStompAction)
+            {
+                DrawRuanTiger(player,dummy);
+                return;
+            }
+            DrawRuanDummy(dummy);
+            if (player.action==ArenaSimulation.DodgeAction)
+            {
+                DrawRuanDash(player);
+                return;
+            }
             if (LabSmashPreview(player)!=0)
             {
                 DrawRuanSmash(player,dummy);
@@ -68,7 +76,22 @@ namespace CoreBrawl
                 DrawInkFighter(0);
                 return;
             }
+            DrawRuanCombo(player);
+        }
 
+        void DrawRuanDummy(Fighter dummy)
+        {
+            var target = World(dummy.x,dummy.y);
+            // Hold the receiving pose through impact. Recoil starts when the hit stop releases.
+            bool impact = dummy.stun>0 && Simulation.state.hitStop>0;
+            var dummyTint = Color.Lerp(new Color(.27f,.25f,.23f,.64f),new Color(.24f,.13f,.11f,.88f),Ramp(.03f,.13f,hitFlash));
+            float elapsed = dummy.stun>0 ? comboAge : Simulation.state.time;
+            sprite.Draw(target.x,target.y+33.8f,InkArenaLayout.FighterSize,dummy.face,
+                impact ? "Idle" : sprite.Animation(dummy),elapsed,dummyTint,coreArt.warrior);
+        }
+
+        void DrawRuanCombo(Fighter player)
+        {
             int step = player.comboStep;
             var hit = ruanHits[step-1];
             float contact = ArenaSimulation.RuanComboContact(step);
