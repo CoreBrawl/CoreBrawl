@@ -19,7 +19,9 @@ namespace CoreBrawl
         public bool SelectionReady => InkAssetsReady && (WarriorSelected || SelectedJob == ArenaSimulation.VesperJob && VesperReady || SelectedJob == ArenaSimulation.OrinJob && OrinReady || SelectedJob == ArenaSimulation.RuanJob && RuanReady || SelectedJob == ArenaSimulation.TaekJob && TaekReady);
         public bool BotEnabled { get; private set; } = true;
         public string CurrentAnimation => InArena ? FighterAnimation(Simulation.state.players[0]) : "Idle";
-        bool ComboLab => orinLab || ruanLab;
+        bool MeleeLab => ruanLab || taekComboLab;
+        bool ComboLab => orinLab || MeleeLab;
+        float DummyOffset => taekComboLab ? 1.55f : ruanLab ? ruanLabOffset : 2;
         bool CombatLab => vesperLab || ComboLab;
 
         LanArenaSession networkSession;
@@ -120,7 +122,8 @@ namespace CoreBrawl
         void Start()
         {
             if (!CombatLab) return;
-            SelectedJob = ruanLab ? ArenaSimulation.RuanJob : orinLab ? ArenaSimulation.OrinJob : ArenaSimulation.VesperJob;
+            SelectedJob = taekComboLab ? ArenaSimulation.TaekJob : ruanLab ? ArenaSimulation.RuanJob :
+                orinLab ? ArenaSimulation.OrinJob : ArenaSimulation.VesperJob;
             BotEnabled = false;
             EnterRoom();
         }
@@ -151,7 +154,7 @@ namespace CoreBrawl
             if (InArena) GameMusic.Play(GameMusic.Battle);
             swordEchoes.Clear(); echoClock = 0;
             Simulation = new ArenaSimulation { training = true, floatingCore = true, kainCombat = true,
-                unlimitedOrinUltimate = orinLab, ruanComboLab = ruanLab };
+                unlimitedOrinUltimate = orinLab, ruanComboLab = ruanLab, taekComboLab = this.taekComboLab };
             Simulation.state.map = CombatLab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
             Simulation.state.players[0].job = SelectedJob < 0 ? 0 : SelectedJob;
             Simulation.StartMatch();
@@ -172,10 +175,10 @@ namespace CoreBrawl
                 state.players[0].x = -.6f;
                 state.players[0].ultimate = true;
             }
-            if (ruanLab)
+            if (MeleeLab)
             {
-                state.players[0].x = -ruanLabOffset;
-                state.players[1].x = ruanLabOffset;
+                state.players[0].x = -DummyOffset;
+                state.players[1].x = DummyOffset;
             }
             fighterSfx.Reset(state);
             heardRingouts.Clear();
@@ -233,11 +236,12 @@ namespace CoreBrawl
             // Keep short key presses between render and physics ticks.
             bool up=k.wKey.isPressed || k.upArrowKey.isPressed;
             bool down=k.sKey.isPressed || k.downArrowKey.isPressed;
-            if((k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) && !k.kKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Jump;
+            bool smash = !taekComboLab && k.kKey.wasPressedThisFrame;
+            if((k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) && !smash) bufferedButtons|=ArenaSimulation.Jump;
             if(k.lKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Dash;
             if(k.jKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Attack;
-            if(k.kKey.wasPressedThisFrame) bufferedButtons|=down?ArenaSimulation.DownSmash:up?ArenaSimulation.UpSmash:ArenaSimulation.Special;
-            if(k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;
+            if(smash) bufferedButtons|=down?ArenaSimulation.DownSmash:up?ArenaSimulation.UpSmash:ArenaSimulation.Special;
+            if(!taekComboLab && k.iKey.wasPressedThisFrame) bufferedButtons|=ArenaSimulation.Ultimate;
         }
 
         void FixedUpdate()
@@ -254,8 +258,11 @@ namespace CoreBrawl
             if(k.hKey.isPressed) buttons|=ArenaSimulation.Shield;
             if(IsNetwork)
             { networkSession.Submit(new Controls(move,buttons)); bufferedButtons=0; return; }
+            var player = Simulation.state.players[0];
             if(Simulation.state.hitStop<=0) bufferedButtons=0;
-            else if (SelectedJob==ArenaSimulation.RuanJob && Simulation.state.players[0].action==ArenaSimulation.RuanComboAction) bufferedButtons &= ~ArenaSimulation.Attack;
+            else if ((SelectedJob==ArenaSimulation.RuanJob && player.action==ArenaSimulation.RuanComboAction) ||
+                     (taekComboLab && player.action==ArenaSimulation.TaekThrustAction))
+                bufferedButtons &= ~ArenaSimulation.Attack;
             Step(new Controls(move, buttons), Time.fixedDeltaTime * labSpeed);
         }
 
@@ -299,9 +306,9 @@ namespace CoreBrawl
             // The stationary target returns after knockback between hits.
             if (!BotEnabled && !target.respawning && target.capturedBy<0 && target.stun <= 0 && target.grounded && Mathf.Abs(target.vx) < .1f && comboAge > 1.2f)
             {
-                target.x = ruanLab ? ruanLabOffset : 2;
+                target.x = DummyOffset;
                 target.y = -1.35f;
-                target.face = ruanLab && p.x > target.x ? 1 : -1;
+                target.face = MeleeLab && p.x > target.x ? 1 : -1;
             }
         }
 

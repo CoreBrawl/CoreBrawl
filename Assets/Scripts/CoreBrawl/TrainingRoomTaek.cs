@@ -20,6 +20,11 @@ namespace CoreBrawl
         void DrawTaekFighter(Fighter fighter,Vector2 position,Color tint)
         {
             if (KainCombatArt.DrawSpecialPose(fighter,Simulation.state,position,taekRoll,taekHurt,tint,TaekFighterSize)) return;
+            if (taekComboLab && fighter.action == ArenaSimulation.TaekThrustAction)
+            {
+                DrawTaekCombo(fighter,position,tint);
+                return;
+            }
             float age = fighter.action == 0 ? Simulation.state.time : fighter.actionAge;
             taekSprite.Draw(position.x,position.y+33.8f,TaekFighterSize,fighter.face,TaekPose(fighter),age,tint,null,TaekActionFrame(fighter));
         }

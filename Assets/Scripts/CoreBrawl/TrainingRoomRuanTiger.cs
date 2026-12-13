@@ -119,7 +119,7 @@ namespace CoreBrawl
             if (victim!=null)
             {
                 if (p.ultimateTarget>=0 || p.actionHit) DrawTigerCaptive(p,victim);
-                else if (ruanLab) DrawRuanDummy(victim);
+                else if (ruanLab) DrawLabDummy(victim);
             }
 
             DrawTigerCaster(p,feet,stomp,t);

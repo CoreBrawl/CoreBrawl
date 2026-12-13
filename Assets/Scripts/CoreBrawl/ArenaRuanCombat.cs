@@ -20,13 +20,13 @@ namespace CoreBrawl
         public static float RuanComboDuration(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].duration;
         public static float RuanComboReach(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].reach;
 
-        void BufferRuanCombo(Controls[] inputs,float dt)
+        void BufferMeleeCombos(Controls[] inputs,float dt)
         {
             for (int i=0;i<state.players.Length;i++)
             {
                 var p=state.players[i];
-                if (p.job!=RuanJob) continue;
-                if (p.action==RuanComboAction)
+                if (p.job!=RuanJob && !(taekComboLab && p.job==TaekJob)) continue;
+                if (p.action==(p.job==RuanJob ? RuanComboAction : TaekThrustAction))
                 {
                     int attack=i<inputs.Length ? inputs[i].buttons & Attack : 0;
                     if (attack!=0 && (p.previous & Attack)==0)
@@ -51,7 +51,19 @@ namespace CoreBrawl
                 Melee(slot,strike.reach,strike.damage,strike.force);
                 if (p.ruanContactAge>0) state.hitStop=strike.pause;
             }
-            if (p.actionAge<strike.duration) return;
+            if (p.actionAge>=strike.duration) FinishMeleeStep(p);
+        }
+
+        static void BeginMeleeCombo(Fighter p,int action)
+        {
+            int step=p.comboWindow>0 ? Mathf.Min(4,p.comboStep+1) : 1;
+            BeginWarrior(p,action);
+            p.comboStep=step;
+            p.queuedHits=0;
+        }
+
+        static void FinishMeleeStep(Fighter p)
+        {
             p.actionAge=0;
             if (p.comboStep<4 && p.queuedHits>0)
             {
@@ -66,10 +78,10 @@ namespace CoreBrawl
             else ClearCombo(p);
         }
 
-        static void RecordRuanContact(Fighter p,float x,float y)
+        static void RecordMeleeContact(Fighter p,float x,float y)
         {
             // A single trail should reach the farthest fighter hit, regardless of slot order.
-            float origin=p.action==RuanComboAction ? p.x : p.originX;
+            float origin=p.action==RuanComboAction || p.action==TaekThrustAction ? p.x : p.originX;
             if (p.ruanContactAge>0 && Mathf.Abs(p.ruanContactX-origin)>=Mathf.Abs(x-origin)) return;
             p.ruanContactX=x;
             p.ruanContactY=y;
@@ -97,10 +109,7 @@ namespace CoreBrawl
                 return true;
             }
             if ((pressed & Attack)==0 || p.attackCD>0) return false;
-            int step=p.comboWindow>0 ? Mathf.Min(4,p.comboStep+1) : 1;
-            BeginWarrior(p,RuanComboAction);
-            p.comboStep=step;
-            p.queuedHits=0;
+            BeginMeleeCombo(p,RuanComboAction);
             return true;
         }
 

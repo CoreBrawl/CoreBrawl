@@ -194,7 +194,7 @@ namespace CoreBrawl
             if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
             if (state.phase != 2) return;
             CheckUltimateGrabs();
-            if (training) BufferRuanCombo(inputs,dt);
+            if (training) BufferMeleeCombos(inputs,dt);
             if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
@@ -413,10 +413,11 @@ namespace CoreBrawl
             p.damage += damage; float power = force * (1 + p.damage / 65);
             p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
             var attacking = state.players[owner];
+            bool taekLabStrike = IsTaekLabStrike(attacking);
             bool linking = training && (linkingSpell ||
                 attacking.action == SlashAction && attacking.comboStep < (kainCombat || attacking.job == VesperJob ? 4 : 3)
                 || attacking.action == RuanComboAction && attacking.comboStep < 4
-                || attacking.action == TaekThrustAction && attacking.comboStep == 1);
+                || attacking.action == TaekThrustAction && attacking.comboStep < (taekLabStrike ? 4 : 2));
             if (training)
             {
                 var launch=TrainingLaunch(p.damage,force,direction,linking);
@@ -427,10 +428,10 @@ namespace CoreBrawl
             // Each missile expires on contact. Paired orbs and successive lances may land together.
             p.invincible = linkingSpell ? 0 : .12f;
             p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
-            // Both Orin and Ruan draw dedicated impacts.
-            if (attacking.job == RuanJob)
+            // The lab uses the same impact snapshot as Ruan, before knockback moves the target.
+            if (attacking.job == RuanJob || taekLabStrike)
             {
-                if (attacking.action!=RuanStompAction) RecordRuanContact(attacking,p.x,p.y);
+                if (attacking.action!=RuanStompAction) RecordMeleeContact(attacking,p.x,p.y);
             }
             else if (attacking.job != OrinJob) Flash(p.x,p.y,.9f,owner);
             state.eventId++;
@@ -439,8 +440,8 @@ namespace CoreBrawl
         {
             if (state.coreHP<=0) return;
             var attacker=state.players[i];
-            if (attacker.job==RuanJob && attacker.ruanContactAge==0)
-                RecordRuanContact(attacker,state.coreX,state.coreY);
+            if ((attacker.job==RuanJob || IsTaekLabStrike(attacker)) && attacker.ruanContactAge==0)
+                RecordMeleeContact(attacker,state.coreX,state.coreY);
             state.coreHP = Mathf.Max(0, state.coreHP - damage); Flash(state.coreX, state.coreY, .9f, 4);
             if (floatingCore)
             {

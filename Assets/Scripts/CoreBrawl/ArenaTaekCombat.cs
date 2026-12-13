@@ -12,6 +12,34 @@ namespace CoreBrawl
         public static float TaekThrustContact(int step) => step == 1 ? .14f : .19f;
         public static float TaekThrustReach(int step) => step == 1 ? 2.65f : 3.15f;
 
+        // Only the standalone lab opts into these four attacks. Main matches keep the two thrusts.
+        public bool taekComboLab;
+        static readonly (float contact, float duration, float reach, float bottom, float top,
+            float damage, float force, float pause)[] taekStrikes =
+        {
+            (.09f, .22f, 3.60f, -.90f, 1.05f,  6,  2,   .03f), // Thrust
+            (.10f, .24f, 3.95f, -.90f,  .62f,  7,  2.2f,.04f), // Low sweep
+            (.13f, .28f, 4.35f,-1.05f, 1.75f,  9,  2.5f,.05f), // Wheel strike
+            (.16f, .38f, 4.85f, -.95f, 1.95f, 15, 10,   .08f)  // Breaker
+        };
+
+        public static float TaekComboContact(int step) => taekStrikes[Mathf.Clamp(step,1,4)-1].contact;
+        public static float TaekComboDuration(int step) => taekStrikes[Mathf.Clamp(step,1,4)-1].duration;
+        public static float TaekComboReach(int step) => taekStrikes[Mathf.Clamp(step,1,4)-1].reach;
+
+        bool IsTaekLabStrike(Fighter p) => training && taekComboLab && p.action == TaekThrustAction;
+
+        void AdvanceTaekCombo(int slot,Fighter fighter)
+        {
+            var strike = taekStrikes[fighter.comboStep-1];
+            if (!fighter.actionHit && fighter.actionAge >= strike.contact)
+            {
+                TaekStrike(slot,strike.reach,strike.bottom,strike.top,strike.damage,strike.force);
+                if (fighter.ruanContactAge > 0) state.hitStop = strike.pause;
+            }
+            if (fighter.actionAge >= strike.duration) FinishMeleeStep(fighter);
+        }
+
         bool TryStartTaek(Fighter fighter,int pressed)
         {
             if ((pressed & Ultimate) != 0 && fighter.ultimate && fighter.grounded)
@@ -27,8 +55,12 @@ namespace CoreBrawl
                 return true;
             }
             if ((pressed & Attack) == 0 || fighter.attackCD > 0) return false;
-            BeginWarrior(fighter,TaekThrustAction);
-            fighter.comboStep = 1;
+            if (training && taekComboLab) BeginMeleeCombo(fighter,TaekThrustAction);
+            else
+            {
+                BeginWarrior(fighter,TaekThrustAction);
+                fighter.comboStep = 1;
+            }
             return true;
         }
 
@@ -36,6 +68,11 @@ namespace CoreBrawl
         {
             var fighter = state.players[slot];
             fighter.actionAge += dt;
+            if (IsTaekLabStrike(fighter))
+            {
+                AdvanceTaekCombo(slot,fighter);
+                return;
+            }
             float duration;
             switch (fighter.action)
             {

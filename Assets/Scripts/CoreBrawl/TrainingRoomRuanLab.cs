@@ -26,7 +26,7 @@ namespace CoreBrawl
             (new Vector2(256,147), new Vector2(410,246), new Vector2(148,99),  9)
         };
 
-        void FrameRuanLab(Fighter player,Fighter dummy,ref Vector2 center,ref float zoom)
+        void FrameMeleeLab(Fighter player,Fighter dummy,ref Vector2 center,ref float zoom)
         {
             var from = World(player.x,player.y);
             var to = World(dummy.x,dummy.y);
@@ -35,7 +35,7 @@ namespace CoreBrawl
             // Hold the framing through all four strikes. Widen only for jumps and long launches.
             zoom = Mathf.Min(2.85f,Mathf.Min(488/(rise+130),1100/(Mathf.Abs(from.x-to.x)+170)));
             center = new Vector2((from.x+to.x)*.5f,floor.y-26-rise*.5f);
-            if (player.action==ArenaSimulation.DownSmashAction)
+            if (ruanLab && player.action==ArenaSimulation.DownSmashAction)
             {
                 float wide = Ramp(0,ArenaSimulation.RuanDownContact,player.actionAge)*(1-Ramp(.30f,ArenaSimulation.RuanDownDuration,player.actionAge));
                 center.x = Mathf.Lerp(center.x,from.x,wide);
@@ -43,23 +43,24 @@ namespace CoreBrawl
             }
         }
 
-        void DrawRuanLabFighters(Fighter player,Fighter dummy)
+        void DrawMeleeLabFighters(Fighter player,Fighter dummy)
         {
-            if (player.action==ArenaSimulation.RuanStompAction)
+            if (ruanLab && player.action==ArenaSimulation.RuanStompAction)
             {
                 DrawRuanTiger(player,dummy);
                 return;
             }
-            DrawRuanDummy(dummy);
+            DrawLabDummy(dummy);
             DrawInkFighter(0);
         }
 
-        void DrawRuanDummy(Fighter dummy)
+        void DrawLabDummy(Fighter dummy)
         {
             var target = World(dummy.x,dummy.y);
             // Hold the receiving pose through impact. Recoil starts when the hit stop releases.
             bool impact = dummy.stun>0 && Simulation.state.hitStop>0;
-            var dummyTint = Color.Lerp(new Color(.27f,.25f,.23f,.64f),new Color(.24f,.13f,.11f,.88f),Ramp(.03f,.13f,hitFlash));
+            var hitTint = taekComboLab ? new Color(.10f,.16f,.30f,.88f) : new Color(.24f,.13f,.11f,.88f);
+            var dummyTint = Color.Lerp(new Color(.27f,.25f,.23f,.64f),hitTint,Ramp(.03f,.13f,hitFlash));
             float elapsed = dummy.stun>0 ? comboAge : Simulation.state.time;
             sprite.Draw(target.x,target.y+33.8f,InkArenaLayout.FighterSize,dummy.face,
                 impact ? "Idle" : sprite.Animation(dummy),elapsed,dummyTint,coreArt.warrior);

@@ -68,7 +68,7 @@ namespace CoreBrawl
         public static Controls RemainingInput(Controls input,Fighter fighter,bool wasFrozen)
         {
             if(!wasFrozen) return new Controls(input.move,input.buttons&heldMask);
-            // BufferRuanCombo reads attack edges even on frozen ticks. Do not replay a queued tap.
+            // BufferMeleeCombos reads attack edges even on frozen ticks. Do not replay a queued tap.
             if(fighter.job==ArenaSimulation.RuanJob && fighter.action==ArenaSimulation.RuanComboAction)
                 input.buttons&=~ArenaSimulation.Attack;
             return input;
