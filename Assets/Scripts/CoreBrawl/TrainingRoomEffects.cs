@@ -5,22 +5,50 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
-        Texture2D dashTrail;
+
+        void DrawBladeBackdrop(Fighter p)
+        {
+            bool eclipse=p.job==ArenaSimulation.VesperJob;
+            float age=p.actionAge;
+            float cover=BladeInk.Cover(age,eclipse);
+            if (cover<=0) return;
+            float t=age-(eclipse ? ArenaSimulation.EclipseFinish : 2.4f);
+            float launch=Ramp(0,.26f,t);
+            float tension=Ramp(-.29f,-.055f,t)*(1-Ramp(-.04f,.075f,t));
+            float edge=BladeInk.Bleed(age,eclipse);
+            var background=eclipse ? vesperArt.ultimateBackdrop : kainArt.ultimateBackdrop;
+            KainCombatArt.Texture(background,new Vector2(640,360),1280+2*edge,720+1.125f*edge,1,0,cover,new Rect(0,0,1,1));
+            Box(0,0,1280,720,Fade(ink,cover*(.13f+.48f*tension)));
+            // Sheet movement and particles follow action time, including hit-stop.
+            for(int i=0;i<24;i++)
+            {
+                float flow=(38+19*(i%4))*age+244*launch;
+                float x=Mathf.Repeat(i*359+flow,1440)-80;
+                float y=Mathf.Repeat(i*619+(eclipse ? 1 : -1)*(age*(26+i%6*11)+105*launch),756)-18;
+                var a=new Vector2(x,y);
+                float size=(eclipse ? 12 : 6)+i%5+launch*(i%4==0 ? 83 : 12);
+                var direction=new Vector2(size,(eclipse ? .36f : -.68f)*size);
+                var color=i%3==0 ? paper : eclipse ? ink : orange;
+                Stroke(a,a+direction,1.2f+i%3,Fade(color,cover*.79f));
+            }
+        }
 
         void DrawDashTrail(Fighter p, Vector2 pos)
         {
-            if (dashTrail == null) return;
-            bool vesper = p.job == ArenaSimulation.VesperJob;
-            float progress = p.actionAge / (vesper ? .14f : .16f);
-            var trail = KainVfxTimeline.Dash(progress);
-            float scale = InkArenaLayout.FighterSize / 3f;
-            var center = pos + new Vector2(p.face * trail.offset.x * scale,-10);
-            var size = trail.size * scale;
-            var previous = GUI.color;
-            GUI.color = Fade(vesper ? jade : orange,trail.alpha);
-            var uv = p.face > 0 ? new Rect(0,0,1,1) : new Rect(1,0,-1,1);
-            GUI.DrawTextureWithTexCoords(new Rect(center-size*.5f,size),dashTrail,uv);
-            GUI.color = previous;
+            bool vesper=p.job==ArenaSimulation.VesperJob;
+            float t=p.actionAge/(vesper ? .14f : .16f);
+            var sample=KainVfxTimeline.Dash(t);
+            var atlas=vesper ? vesperArt.inkFx : kainArt.inkFx;
+            float scale=InkArenaLayout.FighterSize/3;
+            var point=pos+new Vector2(p.face*sample.offset.x*scale,33.8f-sample.offset.y*scale);
+            int direction=vesper ? -p.face : p.face;
+            BladeInk.Stamp(atlas,0,point,sample.size.x*scale,sample.size.y*scale,direction,0,sample.alpha);
+            // Leave the dust at takeoff as the fighter exits the brush stroke.
+            var start=pos+new Vector2(-p.face*p.actionAge*(vesper ? 22 : 18)*InkArenaLayout.ScaleX,31);
+            float airborne=Mathf.Clamp01(t);
+            float h=vesper ? 98 : 48;
+            BladeInk.Stamp(atlas,2,start-Vector2.up*(h*(.29f+.39f*airborne)),91+101*airborne,h,
+                p.face,p.face*(vesper ? -32 : 0),.88f*(1-airborne));
         }
 
         struct SwordEcho
@@ -92,62 +120,10 @@ namespace CoreBrawl
                 }
                 bool vesper = echo.job == ArenaSimulation.VesperJob;
                 var actor = vesper ? vesperSprite : sprite;
-                actor.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,echo.face,"DashSlash",echo.frame,Fade(vesper ? jade : orange,(1-echo.age/.25f)*.4f));
+                float life=1-echo.age/.25f;
+                actor.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,echo.face,"DashSlash",echo.frame,
+                    Fade(vesper ? jade : orange,life*life*(vesper ? .6f : .46f)));
             }
-        }
-        void DrawSwordAction(Fighter p,Vector2 pos)
-        {
-            if(p.action==0) return;
-            int face=p.face;
-            float age=p.actionAge;
-            var hand=pos+new Vector2(face*16,-12);
-            if(p.action==ArenaSimulation.DodgeAction)
-            {
-                float fade=1-age/.18f;
-                for(int i=0;i<3;i++)
-                    Beam(pos+new Vector2(-face*(50+i*12),i*13-16),pos+new Vector2(-face*8,i*13-16),1,fade*.6f);
-                return;
-            }
-            bool ultimate=p.action==ArenaSimulation.UltimateAction;
-            float impact=p.action==ArenaSimulation.RushAction?ArenaSimulation.RushImpact:p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashContact(p):ArenaSimulation.UltimateImpact;
-            if(ultimate && age<impact)
-            {
-                float charge=age/impact;
-                Crescent(hand,face,68-38*charge,68-38*charge,-180,180,4,charge);
-                Crescent(hand,face,85-41*charge,35-17*charge,-180,180,2,charge*.7f);
-                for(int i=0;i<7;i++)
-                {
-                    float a=i*Mathf.PI*2/7+age*8;
-                    var direction=new Vector2(Mathf.Cos(a),Mathf.Sin(a));
-                    Beam(hand+direction*(70-40*charge),hand+direction*(49-29*charge),1.5f,charge);
-                }
-            }
-            if(p.action==ArenaSimulation.RushAction && age>=.12f && age<.4f)
-            {
-                float fade=1-Mathf.InverseLerp(.22f,.4f,age);
-                float reach=ArenaSimulation.RushRange*InkArenaLayout.ScaleX-16;
-                Beam(hand+new Vector2(-face*145,12),hand+new Vector2(face*reach,-4),7,fade);
-                Crescent(pos+new Vector2(-face*35,15),face,42,52,-90,90,5,fade*.8f);
-                BladeSparks(hand,face,age-.12f,reach,fade,14);
-                for(int i=0;i<4;i++)
-                    Stroke(pos+new Vector2(-face*(90+i*14),i*17-30),pos+new Vector2(face*(20+i*8),i*17-34),2,Fade(orange,fade*.65f));
-            }
-            float swing=(age-impact+.04f)/.23f;
-            if(swing<0 || swing>1) return;
-            float strength=Mathf.Sin(Mathf.PI*Mathf.Pow(swing,.65f));
-            bool reverse=p.action==ArenaSimulation.SlashAction && p.comboStep==2;
-            bool finisher=p.action==ArenaSimulation.SlashAction && p.comboStep==3;
-            float head=reverse ? Mathf.Lerp(95,-130,swing) : Mathf.Lerp(-90,135,swing);
-            float arcStart=reverse ? head+145 : head-145;
-            float reachPixels=(p.action==ArenaSimulation.RushAction?ArenaSimulation.RushRange:ArenaSimulation.SlashRange)*InkArenaLayout.ScaleX-16;
-            if(ultimate) reachPixels*=1.35f;
-            float height=ultimate?103:73;
-            Crescent(hand,face,reachPixels,height,arcStart,head,ultimate?16:finisher?15:11,strength);
-            Crescent(hand+new Vector2(-face*7,4),face,reachPixels*.8f,height*.85f,reverse?head+161:head-161,reverse?head+10:head-10,5,strength*.85f);
-            Crescent(hand,face,reachPixels*.95f,height*.97f,reverse?head+140:head-140,head,2,strength);
-            if(age>=impact) BladeSparks(hand,face,age-impact,reachPixels,strength,ultimate||finisher?22:12);
-            if(ultimate || finisher)
-                Beam(hand+new Vector2(-face*38,55),hand+new Vector2(face*reachPixels,-65),4,strength);
         }
         void DrawSwordWave(Shot shot)
         {
@@ -177,19 +153,46 @@ namespace CoreBrawl
         }
         void DrawSwordImpact(Pulse pulse)
         {
+            // Melee and area previews also use style numbers. Only the two hit radii encode a source slot.
+            var players=Simulation.state.players;
+            bool strike=Mathf.Approximately(pulse.radius,.9f) || Mathf.Approximately(pulse.radius,2);
+            if (strike && pulse.style>=0 && pulse.style<players.Length)
+            {
+                int job=players[pulse.style].job;
+                if (job==ArenaSimulation.VesperJob) { DrawVesperImpact(pulse); return; }
+                if (job==0)
+                {
+                    float age=.3f-pulse.life;
+                    bool heavy=pulse.radius>1;
+                    float flash=1-Ramp(.024f,.127f,age);
+                    float width=(heavy ? 214 : 132)*(.77f+.5f*Ramp(0,.096f,age));
+                    var point=World(pulse.x,pulse.y)-Vector2.up*9;
+                    BladeInk.Stamp(kainArt.inkFx,1,point,width,width*.78f,1,-19,flash);
+                    float t=Mathf.Clamp01(age/.275f);
+                    for(int i=0;i<(heavy ? 13 : 8);i++)
+                    {
+                        float a=i*2.4f+.28f;
+                        var ray=new Vector2(Mathf.Cos(a),Mathf.Sin(a));
+                        float reach=(heavy ? 134 : 58)*(1+.18f*(i%3));
+                        var tip=point+ray*(12+reach*t*(2-t))+Vector2.up*(27*t*t);
+                        Stroke(tip-ray*(19*(1-t)),tip,(i%3==0?4:2)*(1-t),Fade(i%3==1 ? ink : orange,1-t));
+                    }
+                    return;
+                }
+            }
             if (pulse.style > 1) return;
             var pos=World(pulse.x,pulse.y);
-            float t=1-pulse.life/.3f, alpha=(1-t)*(1-t);
-            Crescent(pos,1,18+t*62,12+t*40,-180,180,4,alpha*.8f);
+            float progress=1-pulse.life/.3f, alpha=(1-progress)*(1-progress);
+            Crescent(pos,1,18+progress*62,12+progress*40,-180,180,4,alpha*.8f);
             for(int i=0;i<16;i++)
             {
                 float a=i*Mathf.PI*2/16+.37f;
                 var direction=new Vector2(Mathf.Cos(a),Mathf.Sin(a));
-                float radius=(17+t*75)*(i%2==0?1:.63f);
+                float radius=(17+progress*75)*(i%2==0?1:.63f);
                 Beam(pos+direction*radius*.35f,pos+direction*radius,i%2==0?5:2,alpha);
             }
-            Beam(pos+new Vector2(-46,-29)*(1+t),pos+new Vector2(46,29)*(1+t),5,alpha);
-            Beam(pos+new Vector2(-27,37)*(1+t),pos+new Vector2(27,-37)*(1+t),3,alpha);
+            Beam(pos+new Vector2(-46,-29)*(1+progress),pos+new Vector2(46,29)*(1+progress),5,alpha);
+            Beam(pos+new Vector2(-27,37)*(1+progress),pos+new Vector2(27,-37)*(1+progress),3,alpha);
         }
     }
 }

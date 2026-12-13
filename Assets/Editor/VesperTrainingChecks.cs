@@ -172,6 +172,14 @@ public static class VesperTrainingChecks
         Check(art.IsValid && art.FrameAt("Slash",.101f,false)==14,"Aseprite export and contact frame");
         var effects = Resources.Load<VesperCombatArt>("Vesper/Art_VesperCombat");
         Check(effects!=null && effects.IsReady,"shared combo, smash and Eclipse textures");
+        var inkFx = effects.inkFx;
+        var backdrop = effects.ultimateBackdrop;
+        Check(inkFx!=null && AssetDatabase.GetAssetPath(inkFx)=="Assets/Art/Vesper/Sprite_VesperInkFX.png" &&
+            inkFx.width==2*768 && inkFx.height==2*512 &&
+            UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(inkFx.graphicsFormat),
+            "Vesper ink sheet needs four transparent 768x512 cells");
+        Check(backdrop!=null && AssetDatabase.GetAssetPath(backdrop)=="Assets/Art/Vesper/Image_VesperEclipseGrove.png" &&
+            Mathf.Abs(backdrop.width-backdrop.height*16f/9f)<=2f,"Eclipse Grove 16:9 backdrop");
         foreach (int map in new[] { InkArenaLayout.MapId,ArenaSimulation.VesperLabMap })
         foreach (float distance in new[] { 2.4f, 8f })
         {

@@ -226,9 +226,10 @@ namespace CoreBrawl
             {
                 var p = state.players[i];
                 if(p.stocks<=0) continue;
-                if (Mathf.Abs(p.x) > (state.map == InkArenaLayout.MapId ? InkArenaLayout.Width*.5f+4 : 13.8f) || p.y < -7.5f || p.y > 11)
+                if (Mathf.Abs(p.x) > (state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutX : 13.8f) || p.y < -7.5f || p.y > 11)
                 {
-                    Flash(Mathf.Clamp(p.x, -12, 12), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
+                    float flashEdge = state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutX : 12;
+                    Flash(Mathf.Clamp(p.x, -flashEdge, flashEdge), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
                     state.ringouts.Add(new RingoutBurst {x=p.x,y=p.y});
                     p.stocks--;
                     Event("P" + (i + 1) + " RING OUT");

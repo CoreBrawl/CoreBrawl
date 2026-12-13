@@ -233,6 +233,12 @@ namespace CoreBrawl
             float edge=Platforms(state.map,state.time)[0].w*.5f-1;
             if(Mathf.Abs(p.x)>edge || p.y<-2.5f)
             { move=-Mathf.Sign(p.x); buttons=(int)(state.time*6)%2==0?Jump:0; if(p.jumps>=2 && !p.recoveryUsed) buttons|=UpSmash; }
+            else if(state.map==InkArenaLayout.MapId && dy<-1.4f && p.grounded && p.y>-.9f) buttons=Drop;
+            else if(state.map==InkArenaLayout.MapId && dy>1.4f && Mathf.Abs(dx)<7)
+            {
+                // Jump again at the apex to reach the center deck from the ring.
+                if(p.grounded || (p.jumps==1 && p.vy<=.5f)) buttons=Jump;
+            }
             else if(Mathf.Abs(dx)<3 && Mathf.Abs(dy)<1.4f) buttons=p.ultimate?Ultimate:((p.previous&Attack)==0?Attack:0);
             else if(dy>1 && (int)(state.time*4)%3==0) buttons=Jump;
             else if(Mathf.Abs(dx)<5 && Mathf.Abs(dy)<1 && p.specialCD<=0) buttons=Special;

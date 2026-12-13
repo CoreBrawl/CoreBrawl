@@ -43,9 +43,10 @@ public static class UltimateCoreChecks
         Shot(sim,0,13,1); Check(sim.state.coreHP==87 && sim.state.coreVX>0,"Right hit damages and pushes right");
         sim.state.coreVX=0; Shot(sim,1,13,-1);
         Check(sim.state.coreHP==74 && sim.state.coreVX<0,"Left hit pushes left");
-        sim.state.coreX=20; sim.state.coreY=7.5f; sim.state.coreVX=5; sim.state.coreVY=5;
+        const float coreLimit=InkArenaLayout.Width*.5f-1;
+        sim.state.coreX=coreLimit; sim.state.coreY=7.5f; sim.state.coreVX=5; sim.state.coreVY=5;
         sim.Tick(.1f,default,default);
-        Check(sim.state.coreX<=20 && sim.state.coreY<=7.5f,"Core remains reachable inside arena");
+        Check(sim.state.coreX==coreLimit && sim.state.coreY==7.5f,"Core remains reachable inside arena");
         Check(sim.state.coreVX<5,"Hit motion decays");
         sim.state.coreX=0; sim.state.coreY=0;
         Shot(sim,1,100,-1);
@@ -58,7 +59,7 @@ public static class UltimateCoreChecks
         sim.Tick(.01f,default,default);
         Check(!sim.state.players[1].ultimate && sim.state.coreOwner==-1 && sim.state.coreTimer>=15 && sim.state.coreTimer<=25,"Consumption starts a fresh random delay");
         sim=Fresh(); sim.state.coreHP=1; sim.state.coreY=0; Shot(sim,0,2,1);
-        sim.state.players[0].x=30; sim.Tick(.01f,default,default); sim.Tick(.01f,default,default);
+        sim.state.players[0].x=InkArenaLayout.RingoutX+1; sim.Tick(.01f,default,default); sim.Tick(.01f,default,default);
         Check(!sim.state.players[0].ultimate && sim.state.coreOwner==-1 && sim.state.coreTimer>=15,"Ring-out clears ownership and restarts delay");
         sim.StartMatch(); Check(sim.state.coreOwner==-1 && sim.state.coreHP==0 && sim.state.coreBurst==0,"Reset clears core state");
         sim=Fresh(); sim.state.coreHP=100; sim.state.coreX=6; sim.state.coreY=0;
@@ -73,20 +74,23 @@ public static class UltimateCoreChecks
         Check(sim.state.coreHP==0 && (sim.state.players[0].ultimate ^ sim.state.players[1].ultimate),"Two same-tick hits cannot grant two ultimates");
         Check(UltimateCoreArt.DamageStage(100)==0 && UltimateCoreArt.DamageStage(65)==1 && UltimateCoreArt.DamageStage(30)==2,"Damage art thresholds");
         using(var art=new UltimateCoreArt()) Check(art.IsReady,"Core textures and silhouette shader load");
+        sim=Fresh(); sim.state.map=0; sim.state.coreHP=100; sim.state.coreX=20; sim.state.coreVX=5;
+        sim.Tick(.1f,default,default);
+        Check(sim.state.coreX==20,"Legacy map keeps its original core limit");
         // Fixed destinations make wide traversal coverage independent of random target selection.
         foreach(float side in new[] {-1f,1f})
         {
             sim=Fresh(); sim.state.coreHP=100;
             var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
-            typeof(ArenaSimulation).GetField("coreTargetX",flags).SetValue(sim,19f*side);
+            typeof(ArenaSimulation).GetField("coreTargetX",flags).SetValue(sim,(coreLimit-1)*side);
             typeof(ArenaSimulation).GetField("coreTargetY",flags).SetValue(sim,6.8f);
             typeof(ArenaSimulation).GetField("coreTargetAge",flags).SetValue(sim,20f);
-            for(int i=0;i<390;i++) sim.Tick(1f/60,default,default);
-            Check(sim.state.coreX*side>17 && sim.state.coreY>5.5f,"Core travels to outer upper arena before changing destination");
+            for(int i=0;i<900 && sim.state.coreX*side<=coreLimit-3;i++) sim.Tick(1f/60,default,default);
+            Check(sim.state.coreX*side>coreLimit-3 && sim.state.coreY>5.5f,"Core travels to outer upper arena before changing destination");
             for(int i=0;i<3600;i++)
             {
                 sim.Tick(1f/60,default,default);
-                Check(Mathf.Abs(sim.state.coreX)<=20 && sim.state.coreY>=-.5f && sim.state.coreY<=7.5f,"Wandering stays inside bounds");
+                Check(Mathf.Abs(sim.state.coreX)<=coreLimit && sim.state.coreY>=-.5f && sim.state.coreY<=7.5f,"Wandering stays inside bounds");
             }
         }
         BattleHudSetup.RunChecks();

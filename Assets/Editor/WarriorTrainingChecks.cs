@@ -74,7 +74,7 @@ public static class WarriorTrainingChecks
             Check(sim.state.players[player].stocks==3,"training starts with three stocks");
             for(int remaining=2;remaining>=0;remaining--)
             {
-                sim.state.players[player].x=InkArenaLayout.Width*.5f+5; sim.Tick(dt,default,default);
+                sim.state.players[player].x=InkArenaLayout.RingoutX+1; sim.Tick(dt,default,default);
                 Check(sim.state.players[player].stocks==remaining,"ring-out consumes exactly one stock");
                 Check(sim.state.phase==(remaining>0 ? 2 : 3),"last stock ends the match");
                 if(remaining>0) Check(sim.state.players[player].action==0 && sim.state.players[player].damage==0,"respawn clears attacks and damage");
@@ -86,7 +86,7 @@ public static class WarriorTrainingChecks
             sim.StartMatch();
             Check(sim.state.players[0].stocks==3 && sim.state.players[1].stocks==3 && sim.state.phase==1,"restart restores three stocks and countdown");
         }
-        sim=Fresh(); sim.training=false; sim.state.players[0].stocks=1; sim.state.players[0].x=InkArenaLayout.Width*.5f+5; sim.Tick(dt,default,default);
+        sim=Fresh(); sim.training=false; sim.state.players[0].stocks=1; sim.state.players[0].x=InkArenaLayout.RingoutX+1; sim.Tick(dt,default,default);
         Check(sim.state.phase==3,"stock rules remain intact outside training");
         // Regression: the old bot attacked at 2.5 while its actual reach was only 2.1.
         sim=Fresh(2.3f); sim.state.players[0].specialCD=99;
@@ -131,7 +131,19 @@ public static class WarriorTrainingChecks
         Check(sim.state.ringouts.Count==1 && sim.state.ringouts[0].age<.2f,"final knockout slows the burst");
         Wait(sim,120);
         Check(sim.state.ringouts.Count==0 && sim.state.time==finishedTime,"knockout effect expires even after match ends");
-        sim=Fresh(); sim.state.players[0].x=30; sim.Tick(dt,default,default);
+        foreach(float side in new[]{-1f,1f})
+        {
+            sim=Fresh();
+            var fighter=sim.state.players[0];
+            fighter.x=side*(InkArenaLayout.RingoutX-.1f);
+            sim.Tick(dt,default,default);
+            Check(fighter.stocks==3 && !fighter.respawning,"fighter can recover inside the side boundary");
+            fighter.x=side*(InkArenaLayout.RingoutX+.1f);
+            sim.Tick(dt,default,default);
+            Check(fighter.stocks==2 && sim.state.ringouts.Count==1 && sim.state.pulses.Count==1 &&
+                sim.state.pulses[0].x==side*InkArenaLayout.RingoutX,"side knockout flashes at the correct arena boundary");
+        }
+        sim=Fresh(); sim.state.players[0].x=InkArenaLayout.RingoutX+1; sim.Tick(dt,default,default);
         var returning=sim.state.players[0];
         Check(returning.respawning && returning.y==8.5f && returning.stocks==2,"respawn starts above arena on platform");
         float lastY=returning.y;

@@ -21,6 +21,8 @@ namespace CoreBrawl
         [SerializeField] float moveSpeed = 4;
         [SerializeField] float jumpSpeed = 9;
         KainUltimatePreview ultimate;
+        KainCombatArt art;
+        SpriteRenderer backdrop;
         SpriteRenderer dashTrail;
         Sprite dashSprite;
         Sprite[] frames;
@@ -84,10 +86,11 @@ namespace CoreBrawl
                 for(int i=0;i<6;i++)
                     doubleJumpFrames[i]=Sprite.Create(doubleJumpAtlas,new Rect(i%3*320,(1-i/3)*320,320,320),new Vector2(.5f,.1f),320f/3);
             }
-            var ink = Resources.Load<Texture2D>("TrainingInk/Sprite_DashTrail");
+            art=Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
+            var ink=art!=null ? art.inkFx : null;
             if (ink != null)
             {
-                dashSprite = Sprite.Create(ink,new Rect(0,0,ink.width,ink.height),Vector2.one*.5f,ink.height,0,SpriteMeshType.FullRect);
+                dashSprite = Sprite.Create(ink,new Rect(0,ink.height/2,ink.width/2,ink.height/2),Vector2.one*.5f,ink.height/2,0,SpriteMeshType.FullRect);
                 dashTrail = new GameObject("VFX_DashTrail").AddComponent<SpriteRenderer>();
                 dashTrail.transform.SetParent(transform,false);
                 dashTrail.sharedMaterial = fighter.sharedMaterial;
@@ -96,6 +99,17 @@ namespace CoreBrawl
             }
             ultimate=GetComponent<KainUltimatePreview>();
             if(ultimate!=null) ultimate.Initialize(fighter,frames);
+            if(art!=null && art.ultimateBackdrop!=null && previewCamera!=null)
+            {
+                var tex=art.ultimateBackdrop;
+                backdrop=new GameObject("Image_SunderedSun").AddComponent<SpriteRenderer>();
+                backdrop.transform.SetParent(previewCamera.transform,false);
+                backdrop.transform.localPosition=new Vector3(0,0,20);
+                backdrop.sharedMaterial=fighter.sharedMaterial;
+                backdrop.sprite=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),Vector2.one*.5f,tex.height,0,SpriteMeshType.FullRect);
+                backdrop.sortingOrder=-10;
+                backdrop.enabled=false;
+            }
             age=LoopDuration;
             CreateFloor("Line_TestGround",-6,6,-.04f);
             CreateFloor("Line_TestPlatform",-2,2,1.4f);
@@ -394,7 +408,7 @@ namespace CoreBrawl
                     dashTrail.transform.localPosition = new Vector3(facing*trail.offset.x,trail.offset.y,0);
                     dashTrail.transform.localScale = new Vector3(trail.size.x/dashSprite.bounds.size.x,trail.size.y,1);
                     dashTrail.flipX = facing<0;
-                    dashTrail.color = new Color(1,.27f,.025f,trail.alpha);
+                    dashTrail.color = new Color(1,1,1,trail.alpha);
                 }
             }
             fighter.color=shielding?new Color(.5f,.8f,1):Color.white;
@@ -415,10 +429,45 @@ namespace CoreBrawl
                 slash.color=new Color(1,1,1,sample.alpha);
             }
             if(ultimate!=null) ultimate.Render();
+            if(backdrop!=null)
+            {
+                backdrop.enabled=ultimate!=null && ultimate.Capturing;
+                if(backdrop.enabled)
+                {
+                    float t=ultimate.Age;
+                    float h=2*previewCamera.orthographicSize*(1+BladeInk.Bleed(t,false)/640);
+                    float w=h*previewCamera.aspect/backdrop.sprite.bounds.size.x;
+                    backdrop.transform.localScale=new Vector3(w,h,1);
+                    backdrop.color=new Color(.9f,.9f,.9f,BladeInk.Cover(t,false));
+                }
+            }
+        }
+
+        // Project the extra ink layers onto the same sprite pivots as the arena.
+        void DrawInkPreview()
+        {
+            bool cut=ultimate!=null && ultimate.Capturing;
+            int hit=selectedHit<0 ? ActiveHit(age) : selectedHit;
+            float t=HitAge(age,hit,selectedHit);
+            if(!cut && ((manualControl && !attackPlaying) || t<0 || t>=HitDuration(hit))) return;
+            var old=GUI.matrix;
+            var point=previewCamera.WorldToScreenPoint(cut ? ultimate.SunderCenter() : transform.position);
+            float ratio=previewCamera.pixelHeight*3/(2*previewCamera.orthographicSize*InkArenaLayout.FighterSize);
+            GUI.matrix=Matrix4x4.TRS(new Vector3(point.x,Screen.height-point.y,0),Quaternion.identity,new Vector3(ratio,ratio,1));
+            if(cut)
+            {
+                ultimate.DrawSunder(art);
+                GUI.matrix=Matrix4x4.Scale(new Vector3(Screen.width/1280f,Screen.height/720f,1));
+                BladeInk.Bars(ultimate.Age,false);
+            }
+            else art.DrawWind(hit,t,facing,Vector2.zero,downSmashAirborne);
+            GUI.matrix=old;
         }
 
         void OnGUI()
         {
+            if (Event.current.type==EventType.Repaint && art!=null && previewCamera!=null)
+                DrawInkPreview();
             GUI.enabled=ultimate==null || !ultimate.Active;
             GUI.Box(new Rect(16,16,620,360),"KAIN / COMBO FX LAB");
             GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: double jump  S: drop   J x4: combo   H: guard":"J: full combo    1 / 2 / 3 / 4: single hit    Space: pause");
@@ -449,6 +498,7 @@ namespace CoreBrawl
         }
         void OnDestroy()
         {
+            if(backdrop!=null) { Destroy(backdrop.sprite); Destroy(backdrop.gameObject); }
             if(dashSprite!=null) Destroy(dashSprite);
             if(frames!=null) foreach(var frame in frames) if(frame!=null) Destroy(frame);
             if(doubleJumpFrames!=null) foreach(var frame in doubleJumpFrames) if(frame!=null) Destroy(frame);

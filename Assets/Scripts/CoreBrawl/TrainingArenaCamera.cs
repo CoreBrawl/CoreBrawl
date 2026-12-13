@@ -7,6 +7,8 @@ namespace CoreBrawl
     {
         public const float MinZoom = 1280 / InkArenaLayout.CanvasWidth;
         public const float MaxZoom = 1.08f;
+        // The lower HUD begins near y=545. Reserve room for the feet and nameplate.
+        const float headLimit = 265, footLimit = 146;
         public static float Zoom(Vector2 a, Vector2 b)
         {
             float horizontal=1100/(Mathf.Abs(a.x-b.x)+280);
@@ -21,6 +23,24 @@ namespace CoreBrawl
         }
         public static float SmoothZoom(float current,float target,ref float velocity,float dt) =>
             Mathf.SmoothDamp(current,target,ref velocity,target<current ? .95f : 1.35f,.22f,dt);
+
+        // The damped camera normally has room to catch up. Only constrain it if a fighter
+        // would leave the viewport during a fast launch or a sprint in opposite directions.
+        public static float FitZoom(Vector2 a, Vector2 b, float zoom)
+        {
+            float width=Mathf.Max(1,Mathf.Abs(b.x-a.x)), height=Mathf.Max(1,Mathf.Abs(b.y-a.y));
+            return Mathf.Max(MinZoom,Mathf.Min(zoom,Mathf.Min(1180/width,(headLimit+footLimit)/height)));
+        }
+        public static Vector2 Frame(Vector2 a,Vector2 b,Vector2 center,float zoom)
+        {
+            var middle=(a+b)*.5f;
+            float x=Mathf.Max(0,600/zoom-.5f*Mathf.Abs(b.x-a.x));
+            center.x=Mathf.Clamp(center.x,middle.x-x,middle.x+x);
+            float top=Mathf.Max(a.y,b.y)-footLimit/zoom;
+            float bottom=Mathf.Min(a.y,b.y)+headLimit/zoom;
+            center.y=Mathf.Clamp(center.y,top,Mathf.Max(top,bottom));
+            return Center(center,zoom);
+        }
         public static Vector2 Center(Vector2 midpoint,float zoom)
         {
             // Clamp the viewport to the illustrated arena, including its recovery margin.
