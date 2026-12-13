@@ -38,6 +38,8 @@ namespace CoreBrawl
         public List<OrinSpell> orinSpells = new List<OrinSpell>();
         public List<Pulse> pulses = new List<Pulse>();
         public List<RingoutBurst> ringouts = new List<RingoutBurst>();
+        // LAN only. Each reliable snapshot carries the cues since the previous send.
+        public List<FighterSfx.Cue> fighterSounds = new List<FighterSfx.Cue>();
         public int phase, map, winner = -1, eventId;
         public float hitStop;
         public float time, countdown, coreTimer = 12, coreHP;

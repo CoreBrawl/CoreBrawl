@@ -13,6 +13,7 @@ namespace CoreBrawl
         public bool IsHost => lobby.IsServer;
         LobbyManager lobby;
         TrainingRoom view;
+        readonly FighterSfx fighterSfx = new FighterSfx();
         readonly HashSet<ulong> loaded=new HashSet<ulong>();
         readonly Controls[] inputs=new Controls[4];
         readonly float[] receivedAt=new float[4];
@@ -48,6 +49,7 @@ namespace CoreBrawl
                 fighter.stocks=3;
                 fighter.job=FighterJob(seat.JobId);
             }
+            fighterSfx.Reset(Simulation.state);
             view=TrainingRoom.OpenNetwork(this);
             lobby.ArenaLoadedRpc();
         }
@@ -109,6 +111,7 @@ namespace CoreBrawl
                     ?new Vector2(previous.x,previous.y):to[i];
             }
             Simulation.state=next; snapshotAt=Time.unscaledTime; hasSnapshot=true;
+            view.PlayBattleSounds(next.fighterSounds);
         }
         public void Interpolate()
         {
@@ -141,16 +144,22 @@ namespace CoreBrawl
                 if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
                 { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
             }
+            bool wasFighting = Simulation.state.phase == 2;
             Simulation.Tick(Time.fixedDeltaTime,inputs);
+            // A move can start and be interrupted between two 30 Hz snapshots.
+            fighterSfx.Observe(Simulation.state, Simulation.state.fighterSounds);
             for(int i=0;i<4;i++)
                 if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
                 { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
             if(consume) for(int i=0;i<4;i++) inputs[i]=new Controls(inputs[i].move,inputs[i].buttons&heldMask);
             snapshotClock+=Time.fixedDeltaTime;
-            if(snapshotClock>=1f/30)
+            // Flush the last hit and ring-out before the host starts victory music in Update.
+            if(snapshotClock>=1f/30 || (wasFighting && Simulation.state.phase==3))
             {
                 snapshotClock=0;
                 lobby.ArenaSnapshotRpc(JsonUtility.ToJson(Simulation.state));
+                view.PlayBattleSounds(Simulation.state.fighterSounds);
+                Simulation.state.fighterSounds.Clear();
             }
         }
     }
