@@ -81,7 +81,7 @@ namespace CoreBrawl
                 float before = target.damage;
                 Hit(slot,i,damage,force,direction);
                 if (target.damage == before) continue; // A block consumes the contact without a launch.
-                if (p.action == UpSmashAction)
+                if (p.action == UpSmashAction && !IsCastingUltimate(target))
                 {
                     target.vy = 6 + Mathf.Abs(target.vx);
                     target.vx *= .27f;

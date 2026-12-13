@@ -192,12 +192,12 @@ namespace CoreBrawl
                 for(int victim=0;victim<state.players.Length;victim++)
                 {
                     var candidate=state.players[victim];
-                    if(victim==i || candidate.stocks<=0 || candidate.invincible>0 || candidate.respawning || candidate.capturedBy>=0) continue;
+                    if(victim==i || !CanGrab(candidate)) continue;
                     if(!KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(candidate.x,candidate.y,0))) continue;
                     float distance=Mathf.Abs(candidate.x-p.x);
                     if(distance<nearest) { nearest=distance; p.ultimateTarget=victim; target=candidate; }
                 }
-                if(target!=null && target.invincible<=0 && !target.respawning && target.capturedBy<0 &&
+                if(target!=null && CanGrab(target) &&
                     KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(target.x,target.y,0)))
                 {
                     CaptureUltimate(i,p,target);

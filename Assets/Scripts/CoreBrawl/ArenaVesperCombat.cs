@@ -154,7 +154,7 @@ namespace CoreBrawl
             for (int i=0; i<state.players.Length; i++)
             {
                 var other = state.players[i];
-                if (i == slot || other.stocks <= 0 || other.respawning || other.invincible > 0 || other.capturedBy >= 0) continue;
+                if (i == slot || !CanGrab(other)) continue;
                 float dx = Mathf.Abs(other.x-start);
                 if (dx >= distance || SegmentDistance(other.x,other.y,start,p.originY,end,p.originY) >= .8f) continue;
                 nearest = i;

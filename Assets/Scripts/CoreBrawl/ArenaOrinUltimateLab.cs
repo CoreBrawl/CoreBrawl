@@ -74,7 +74,7 @@ namespace CoreBrawl
             for (int i=0;i<state.players.Length;i++)
             {
                 var other = state.players[i];
-                if (i==slot || !OrinCanHit(other) || (other.x-p.originX)*p.face<=0 ||
+                if (i==slot || !CanGrab(other) || (other.x-p.originX)*p.face<=0 ||
                     (other.shielding && (p.x-other.x)*other.face>=0)) continue;
                 float gap = Vector2.Distance(center,new Vector2(other.x,other.y+.12f));
                 if (gap >= distance) continue;
