@@ -12,8 +12,8 @@ namespace CoreBrawl
             var p = state.players[slot];
             bool remoteMotion = ownerMovement != null && ownerMovement[slot] && OwnerMotion.CanMove(p);
             bool orin = p.job == OrinJob;
-            bool hasRoll = orin || p.job == VesperJob;
             bool ruan = p.job == RuanJob;
+            bool hasRoll = orin || ruan || p.job == VesperJob;
             bool taek = p.job == TaekJob;
             int pressed = input.buttons & ~p.previous;
             p.previous = input.buttons;

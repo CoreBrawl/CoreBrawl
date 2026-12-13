@@ -42,6 +42,20 @@ public static class RuanTrainingChecks
         Check(sprite.IsValid && sprite.FrameAt("Slash",.101f,false)==14,"Aseprite sprites load and punch lines up with impact");
         Check(new BattleHudArt().RuanReady,"illustrated HUD and name load");
 
+        var roll=Resources.Load<Texture2D>("Ruan/Sprite_RuanDoubleJump");
+        var hurt=Resources.Load<Texture2D>("Ruan/Sprite_RuanUltimateHurt");
+        Check(roll!=null && roll.width==960 && roll.height==640,"six air jump frames");
+        Check(hurt!=null && hurt.width==1280 && hurt.height==320,"four capture frames");
+        var jump=Match(6);
+        var ruan=jump.state.players[0];
+        Tick(jump,1,ArenaSimulation.Jump);
+        Check(ruan.jumps==1 && ruan.rollAge<0,"first jump keeps the normal pose");
+        Tick(jump,2);
+        Tick(jump,1,ArenaSimulation.Jump);
+        Check(ruan.jumps==2 && ruan.rollAge==0,"second jump starts the roll");
+        Tick(jump,12);
+        Check(ruan.rollAge<0 && !ruan.grounded,"roll finishes in the air");
+
         var sim=Match();
         var fighter=sim.state.players[0];
         var target=sim.state.players[1];

@@ -5,8 +5,10 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         WarriorSprite ruanSprite;
+        Texture2D ruanRoll, ruanHurt;
         static readonly Color scarlet = new Color(1,.23f,.31f);
-        public bool RuanReady => ruanSprite != null && ruanSprite.IsValid && battleHud != null && battleHud.RuanReady;
+        public bool RuanReady => ruanSprite != null && ruanSprite.IsValid && ruanRoll != null && ruanHurt != null
+            && battleHud != null && battleHud.RuanReady;
 
         string RuanPose(Fighter p)
         {
@@ -18,6 +20,7 @@ namespace CoreBrawl
 
         void DrawRuanFighter(Fighter p,Vector2 pos,Color tint)
         {
+            if (KainCombatArt.DrawSpecialPose(p,Simulation.state,pos,ruanRoll,ruanHurt,tint)) return;
             float elapsed = p.action == 0 ? Simulation.state.time : p.actionAge;
             int frame = -1;
             if (p.action == ArenaSimulation.RuanComboAction)
