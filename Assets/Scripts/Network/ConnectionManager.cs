@@ -13,7 +13,7 @@ namespace CoreBrawl
     [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
     public sealed class ConnectionManager : MonoBehaviour
     {
-        static string LanVersion => Application.version+"-lan-kain-vesper-orin-ruan-4";
+        static string LanVersion => Application.version+"-lan-kain-vesper-orin-ruan-taek-5";
         public const ushort Port = 7777;
         // Nine attempts keep a failed join under the 10 seconds promised on the join dialog.
         const int ConnectTimeoutMS = 1000, MaxConnectAttempts = 9, DisconnectTimeoutMS = 5000;

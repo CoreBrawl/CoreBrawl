@@ -13,10 +13,11 @@ namespace CoreBrawl
         public GameObject[] vesperArtwork, vesperNames;
         public GameObject[] orinArtwork, orinNames;
         public GameObject[] ruanArtwork, ruanNames;
+        public GameObject[] taekArtwork, taekNames;
         public Text[] captions;
         public GameObject[] hostBadges, youBadges;
         [Header("Selection and match start")]
-        public GameObject selected, vesperSelected, orinSelected, ruanSelected;
+        public GameObject selected, vesperSelected, orinSelected, ruanSelected, taekSelected;
         public Button startButton;
         public Sprite startEnabled, startDisabled;
         [Header("IP image lettering below crown")]
@@ -42,20 +43,24 @@ namespace CoreBrawl
             if(k.digit2Key.wasPressedThisFrame) { UiSounds.Play(UiSound.Click); SelectVesper(); }
             if(k.digit3Key.wasPressedThisFrame) { UiSounds.Play(UiSound.Click); SelectOrin(); }
             if(k.digit4Key.wasPressedThisFrame) { UiSounds.Play(UiSound.Click); SelectRuan(); }
+            if(k.digit5Key.wasPressedThisFrame) { UiSounds.Play(UiSound.Click); SelectTaek(); }
         }
         public void PreviewKain() => preview=LobbyRules.Kain;
         public void PreviewVesper() => preview=LobbyRules.Vesper;
         public void PreviewOrin() => preview=LobbyRules.Orin;
         public void PreviewRuan() => preview=LobbyRules.Ruan;
+        public void PreviewTaek() => preview=LobbyRules.Taek;
         public void EndPreview() { if(preview==LobbyRules.Kain) preview=-1; }
         public void EndVesperPreview() { if(preview==LobbyRules.Vesper) preview=-1; }
         public void EndOrinPreview() { if(preview==LobbyRules.Orin) preview=-1; }
         public void EndRuanPreview() { if(preview==LobbyRules.Ruan) preview=-1; }
+        public void EndTaekPreview() { if(preview==LobbyRules.Taek) preview=-1; }
         void OnDisable() => preview=-1;
         public void SelectKain() => SelectFighter(LobbyRules.Kain);
         public void SelectVesper() => SelectFighter(LobbyRules.Vesper);
         public void SelectOrin() => SelectFighter(LobbyRules.Orin);
         public void SelectRuan() => SelectFighter(LobbyRules.Ruan);
+        public void SelectTaek() => SelectFighter(LobbyRules.Taek);
         void SelectFighter(int job)
         {
             var lobby=LobbyManager.Instance;
@@ -80,6 +85,7 @@ namespace CoreBrawl
                 vesperArtwork[i].SetActive(shown==LobbyRules.Vesper); vesperNames[i].SetActive(shown==LobbyRules.Vesper);
                 orinArtwork[i].SetActive(shown==LobbyRules.Orin); orinNames[i].SetActive(shown==LobbyRules.Orin);
                 ruanArtwork[i].SetActive(shown==LobbyRules.Ruan); ruanNames[i].SetActive(shown==LobbyRules.Ruan);
+                taekArtwork[i].SetActive(shown==LobbyRules.Taek); taekNames[i].SetActive(shown==LobbyRules.Taek);
                 ready[i].SetActive(confirmed); waiting[i].SetActive(!filled);
                 captions[i].text=!filled?"WAITING FOR CONNECTION":"";
                 hostBadges[i].SetActive(filled && i==0);
@@ -90,6 +96,7 @@ namespace CoreBrawl
             vesperSelected.SetActive(confirmedJob==LobbyRules.Vesper);
             orinSelected.SetActive(confirmedJob==LobbyRules.Orin);
             ruanSelected.SetActive(confirmedJob==LobbyRules.Ruan);
+            taekSelected.SetActive(confirmedJob==LobbyRules.Taek);
             startButton.interactable=lobby.CanStart;
             startButton.image.sprite=startButton.interactable?startEnabled:startDisabled;
             if(Time.unscaledTime>=nextAddressRefresh)
