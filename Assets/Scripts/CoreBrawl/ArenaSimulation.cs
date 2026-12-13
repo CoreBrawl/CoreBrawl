@@ -21,6 +21,8 @@ namespace CoreBrawl
         public float rollAge = -1, ultimateX, ultimateY, originX, originY;
         // Snapshot the impact before the target moves. A zero age means no contact this strike.
         public float ruanContactX, ruanContactY, ruanContactAge;
+        // Local to a simulation tick. LAN sends the resulting cues, not these markers.
+        [NonSerialized] internal int comboContactMask, smashContactAction;
         public int ruanLaunchTarget = -1;
         public bool shielding, recoveryUsed, diving, ultimateConnected;
     }
@@ -190,6 +192,7 @@ namespace CoreBrawl
         public void Tick(float dt, Controls a, Controls b) => Tick(dt,new[]{a,b});
         public void Tick(float dt, Controls[] inputs)
         {
+            foreach (var p in state.players) p.comboContactMask = p.smashContactAction = 0;
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
             if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
             if (state.phase != 2) return;
@@ -418,13 +421,24 @@ namespace CoreBrawl
             target.stocks>0 && !target.respawning && target.invincible<=0 &&
             target.capturedBy<0 && !IsCastingUltimate(target);
 
-        void Hit(int owner, int victim, float damage, float force, float direction, bool linkingSpell = false)
+        static void RecordContact(Fighter source, int spellStep)
+        {
+            // A spell can land during a later cast. Collapse simultaneous hits from the same
+            // strike, but keep different steps and successive lance contacts independent.
+            int step = spellStep != 0 ? spellStep : IsMeleeCombo(source) ? source.comboStep : 0;
+            if (step > 0) source.comboContactMask |= 1 << (step - 1);
+            else if (source.action is RushAction or UpSmashAction or DownSmashAction)
+                source.smashContactAction = source.action;
+        }
+
+        void Hit(int owner, int victim, float damage, float force, float direction, bool linkingSpell = false, int spellStep = 0)
         {
             var p = state.players[victim]; if (p.stocks<=0 || p.invincible > 0 || p.respawning || p.capturedBy>=0) return;
             if(p.shielding && (state.players[owner].x-p.x)*p.face>=0)
             { p.vx=direction*2; Flash(p.x,p.y,.6f,victim); state.hitStop=.025f; return; }
             p.damage += damage;
             var attacking = state.players[owner];
+            RecordContact(attacking, spellStep);
             // Super armor keeps the caster's motion and captive while preserving damage and hit feedback.
             if (!IsCastingUltimate(p))
             {
@@ -456,10 +470,11 @@ namespace CoreBrawl
             else if (attacking.job != OrinJob) Flash(p.x,p.y,.9f,owner);
             state.eventId++;
         }
-        void CoreHit(int i, float damage, Vector2 direction)
+        void CoreHit(int i, float damage, Vector2 direction, int spellStep = 0)
         {
             if (state.coreHP<=0) return;
             var attacker=state.players[i];
+            RecordContact(attacker, spellStep);
             if ((attacker.job==RuanJob || attacker.job==TaekJob) && attacker.ruanContactAge==0)
                 RecordMeleeContact(attacker,state.coreX,state.coreY);
             state.coreHP = Mathf.Max(0, state.coreHP - damage); Flash(state.coreX, state.coreY, .9f, 4);

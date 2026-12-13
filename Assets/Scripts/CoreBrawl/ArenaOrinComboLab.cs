@@ -130,11 +130,11 @@ namespace CoreBrawl
                     {
                         var target = state.players[victim];
                         if (victim != s.owner && Vector2.Distance(new Vector2(target.x,target.y+.12f),s.end) <= OrinRuneRadius)
-                            Hit(s.owner,victim,16,7.6f,s.face);
+                            Hit(s.owner,victim,16,7.6f,s.face,spellStep:s.step);
                     }
                     var core = new Vector2(state.coreX,state.coreY);
                     if (state.coreHP>0 && Vector2.Distance(core,s.end)<=OrinRuneRadius)
-                        CoreHit(s.owner,16,core-s.end);
+                        CoreHit(s.owner,16,core-s.end,s.step);
                     AddOrinSpell(s.owner,4,s.face,OrinSpellKind.Impact,s.end,s.end,.32f);
                 }
                 else if (s.kind == OrinSpellKind.Arc || s.kind == OrinSpellKind.Orbit || s.kind == OrinSpellKind.Lance)
@@ -165,7 +165,7 @@ namespace CoreBrawl
                     if (state.coreHP>0 && (core-previous).sqrMagnitude < nearest &&
                         SegmentDistance(core.x,core.y,previous.x,previous.y,point.x,point.y) <= .65f)
                     {
-                        CoreHit(s.owner,damage,point-previous);
+                        CoreHit(s.owner,damage,point-previous,s.step);
                         AddOrinSpell(s.owner,s.step,s.face,OrinSpellKind.Impact,core,core,.16f,s.index);
                         expired = true;
                     }
@@ -173,7 +173,7 @@ namespace CoreBrawl
                     {
                         var target = state.players[contact];
                         var center = new Vector2(target.x,target.y+.12f);
-                        Hit(s.owner,contact,damage,2.5f,s.face,linkingSpell:true);
+                        Hit(s.owner,contact,damage,2.5f,s.face,linkingSpell:true,spellStep:s.step);
                         AddOrinSpell(s.owner,s.step,s.face,OrinSpellKind.Impact,center,center,.16f,s.index);
                         expired = true;
                     }

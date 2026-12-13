@@ -157,6 +157,7 @@ namespace CoreBrawl
         }
         public void ResetTraining()
         {
+            StopBattleSounds();
             ResetVictory();
             if (InArena) GameMusic.Play(GameMusic.Battle);
             swordEchoes.Clear(); echoClock = 0;
@@ -200,6 +201,7 @@ namespace CoreBrawl
         public void SetBot(bool enabled) { BotEnabled = enabled; ResetTraining(); }
         public void ReturnToSelection()
         {
+            StopBattleSounds();
             ResetVictory();
             InArena = false; paused = false; bufferedButtons = 0;
             GameMusic.Play(GameMusic.Title);
@@ -291,9 +293,7 @@ namespace CoreBrawl
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
             if (ComboLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
             bool fighterHit = PlayFighterSfx();
-            bool silentMelee = p.job == ArenaSimulation.RuanJob || p.job == ArenaSimulation.TaekJob &&
-                (p.action == ArenaSimulation.TaekDragonAction || p.action == ArenaSimulation.DodgeAction);
-            if(previousCoreHP>Simulation.state.coreHP && !silentMelee)
+            if(previousCoreHP>Simulation.state.coreHP && !fighterHit)
             {
                 audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
                 audioSource.PlayOneShot(impact);
@@ -304,7 +304,7 @@ namespace CoreBrawl
             if (target.damage > lastDamage)
             {
                 comboAge = 0; hitFlash = .13f;
-                if (!fighterHit && !silentMelee && p.job != ArenaSimulation.OrinJob)
+                if (!fighterHit)
                 {
                     audioSource.pitch = p.action == ArenaSimulation.UltimateAction ? .65f : .95f;
                     audioSource.PlayOneShot(impact);

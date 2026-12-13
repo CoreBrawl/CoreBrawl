@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CoreBrawl;
 using UnityEditor;
 using UnityEngine;
@@ -12,11 +13,11 @@ public static class GameAudioChecks
         if (!passed) throw new Exception("Game audio: " + context);
     }
 
-    static ArenaSimulation KainMatch(float distance)
+    static ArenaSimulation Match(float distance, int job = 0)
     {
         var sim = new ArenaSimulation { training = true, kainCombat = true };
         sim.state.map = InkArenaLayout.MapId;
-        sim.state.players[0].job = 0;
+        sim.state.players[0].job = job;
         sim.StartMatch();
         sim.state.phase = 2;
         sim.state.coreTimer = 999;
@@ -48,19 +49,19 @@ public static class GameAudioChecks
             cues.Clear();
         }
         bool Heard(params string[] names) { foreach (string name in names) if (!heard.Contains(kit.Clip(name))) return false; return true; }
-        Run(KainMatch(2.4f), 150, ArenaSimulation.Attack, 6);
+        Run(Match(2.4f), 150, ArenaSimulation.Attack, 6);
         Check(Heard(FighterSfx.Slash1, FighterSfx.Slash2, FighterSfx.SlashFinish, FighterSfx.Hit, FighterSfx.SmashHit), "Kain combo sounds");
         heard.Clear();
-        Run(KainMatch(8), 20, ArenaSimulation.Dash, 40);
+        Run(Match(8), 20, ArenaSimulation.Dash, 40);
         Check(heard.SetEquals(new[] { kit.Clip(FighterSfx.Dash) }), "Kain dash sound only");
         heard.Clear();
-        var jump = KainMatch(8);
+        var jump = Match(8);
         jump.Tick(1f / 60, new Controls(0, ArenaSimulation.Jump), default);
         for (int i = 0; i < 8; i++) jump.Tick(1f / 60, default, default);
         Run(jump, 6, ArenaSimulation.Jump, 10);
         Check(Heard(FighterSfx.Roll), "Kain air-jump flip sound");
         heard.Clear();
-        var ultimate = KainMatch(2.4f);
+        var ultimate = Match(2.4f);
         ultimate.state.players[0].ultimate = true;
         Run(ultimate, 220, ArenaSimulation.Ultimate, 300);
         Check(Heard(kit.ultimateStart, FighterSfx.Hit, kit.ultimateCut, FighterSfx.UltimateFinish), "Kain ultimate sounds");
@@ -84,7 +85,7 @@ public static class GameAudioChecks
                 Check(cues[i].clip == expected[i], "LAN cue " + expected[i]);
         }
 
-        foreach (var kit in FighterSfx.Kits)
+        foreach (var kit in new[] { FighterSfx.Kain, FighterSfx.Vesper })
         {
             actor.job = kit.job;
             actor.action = 0;
@@ -124,19 +125,99 @@ public static class GameAudioChecks
             sounds.Observe(state, state.fighterSounds);
             Check(state.fighterSounds.Count == 0, "next LAN packet stays quiet");
         }
+    }
 
-        actor.job = ArenaSimulation.OrinJob;
-        sounds.Reset(state);
-        actor.action = ArenaSimulation.GravityWellAction;
-        Receive();
-        actor.action = ArenaSimulation.DodgeAction;
-        Receive();
+    static void CheckCombatKit(FighterSfx.Kit kit)
+    {
+        string label = $"job {kit.job} ";
+        var keysInKit = kit.Clips;
+        Check(FighterSfx.KitFor(kit.job) == kit && keysInKit.Length == 24 && keysInKit.Distinct().Count() == 24, label + "complete kit");
+        foreach (string key in keysInKit)
+            Check(Resources.Load<AudioClip>(kit.Clip(key)) != null, label + "missing " + key);
+
+        bool orin = kit.job == ArenaSimulation.OrinJob;
+        var sounds = new FighterSfx();
+        var cues = new List<FighterSfx.Cue>();
+        ArenaSimulation sim = null;
+        void Begin(float distance = 1)
+        {
+            sim = Match(distance, kit.job);
+            sounds.Reset(sim.state);
+            cues.Clear();
+        }
+        void Tick(int frames, int button = 0, bool block = false)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                int count = cues.Count;
+                float damage = sim.state.players[1].damage;
+                bool frozen = sim.state.hitStop > 0;
+                sim.Tick(1f / 60, new Controls(0, i == 0 ? button : 0), new Controls(0, block ? ArenaSimulation.Shield : 0));
+                bool hit = sounds.Observe(sim.state, cues);
+                if (frozen) Check(cues.Count == count, label + "repeated sound during hit stop");
+                if (sim.state.players[1].damage > damage)
+                    Check(hit && cues.Count > count, label + "missing damage sound at " + sim.state.time);
+            }
+        }
+        void Expect(params string[] keys)
+        {
+            var clips = cues.Select(c => c.clip);
+            Check(clips.SequenceEqual(keys.Select(kit.Clip)), label + "expected " + string.Join(", ", keys)
+                + " but heard " + string.Join(", ", clips));
+        }
+
+        Begin(); Tick(20, ArenaSimulation.Dash); Expect("Dash");
+        Begin(); Tick(4, ArenaSimulation.Jump); Expect();
+        Tick(18, ArenaSimulation.Jump); Expect("Roll");
+        Begin(); Tick(45, ArenaSimulation.Special); Expect("SmashSide", "SmashHit");
+        Begin(); Tick(45, ArenaSimulation.UpSmash); Expect("SmashUp", "SmashHit");
+        Begin(); Tick(45, ArenaSimulation.DownSmash); Expect("SmashDown", "SmashHit");
+        Check(cues[0].offset == 0, label + "grounded smash keeps its wind-up");
+        Begin();
+        sim.state.players[0].grounded = false;
+        sim.state.players[0].y = 2;
+        Tick(11, ArenaSimulation.DownSmash);
+        Check(sim.state.players[0].diving && !cues.Any(c => c.clip == kit.Clip("SmashHit")), label + "no mid-air impact");
+        Tick(45); Expect("SmashDown", "SmashHit");
+        Check(cues[0].offset > 0 && cues[0].offset < Resources.Load<AudioClip>(cues[0].clip).length,
+            label + "landing skips the wind-up and starts inside the clip");
+
+        Begin(orin ? 6 : 2);
+        for (int tap = 0; tap < 4; tap++) Tick(2, ArenaSimulation.Attack);
+        Tick(115);
+        if (orin)
+        {
+            // The first projectile arrives during the next cast. Orbit and Lance can each hit more than once.
+            var clips = cues.Select(c => c.clip).ToList();
+            Check(clips.IndexOf(kit.Clip("Hit")) > clips.IndexOf(kit.Clip("Combo2")), label + "delayed arc uses step one");
+            Check(clips.Where(c => c.StartsWith(kit.Clip("Combo"))).SequenceEqual(
+                new[] { "Combo1", "Combo2", "Combo3", "Combo4" }.Select(kit.Clip)), label + "ordered casts");
+            Check(clips.Where(c => c.StartsWith(kit.Clip("Hit"))).Distinct().SequenceEqual(
+                new[] { "Hit", "Hit_2", "Hit_3", "Hit_4" }.Select(kit.Clip)), label + "spell impact order");
+        }
+        else Expect("Combo1", "Hit", "Combo2", "Hit_2", "Combo3", "Hit_3", "Combo4", "Hit_4");
+        Begin(orin ? 6 : 2); Tick(50, ArenaSimulation.Attack, block: true); Expect("Combo1");
+        Begin(14); Tick(50, ArenaSimulation.Attack); Expect("Combo1");
+
+        Begin(14); sim.state.players[0].ultimate = true;
+        Tick(110, ArenaSimulation.Ultimate); Expect("UltimateStart");
+        Begin(4); sim.state.players[0].ultimate = true;
+        Tick(255, ArenaSimulation.Ultimate);
+        var sequence = new List<string> { "UltimateStart", "UltimateGrab", "UltimateSpirit" };
+        for (int i = 0; i < (orin ? 1 : 2); i++)
+            sequence.AddRange(new[] { "UltimateCut", "UltimateCut_2", "UltimateCut_3", "UltimateCut_4" });
+        sequence.Add("UltimateRise");
+        sequence.Add("UltimateFinish");
+        Expect(sequence.ToArray());
     }
 
     public static void RunChecks()
     {
         CheckKainSfx();
         CheckLanSnapshots();
+        CheckCombatKit(FighterSfx.Orin);
+        CheckCombatKit(FighterSfx.Ruan);
+        CheckCombatKit(FighterSfx.Taek);
         foreach (string track in GameMusic.Tracks)
         {
             string path = "Assets/Resources/" + GameMusic.Folder + track;
