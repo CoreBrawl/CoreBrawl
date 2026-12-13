@@ -82,10 +82,10 @@ const AUDIO_SOURCES = {
     ['Assets/Resources/Audio/UI/UI_PaperTear.wav', 'UI_PaperTear.wav'],
     ['Assets/Resources/Audio/SFX/SFX_Ringout.wav', 'SFX_Ringout.wav'],
     ['Assets/Resources/Audio/UI/UI_Confirm.wav', 'UI_Confirm.wav'],
-    ['Assets/Resources/Kain/Audio/SFX_Kain_Slash1.wav', 'SFX_Kain_Slash1.wav'],
-    ['Assets/Resources/Kain/Audio/SFX_Kain_SlashFinish.wav', 'SFX_Kain_SlashFinish.wav'],
-    ['Assets/Resources/Kain/Audio/SFX_Kain_UltOpen.wav', 'SFX_Kain_UltOpen.wav'],
-    ['Assets/Resources/Kain/Audio/SFX_Kain_UltFinish.wav', 'SFX_Kain_UltFinish.wav'],
+    ['Assets/Resources/KainCombat/Audio/SFX_Kain_Slash1.wav', 'SFX_Kain_Slash1.wav'],
+    ['Assets/Resources/KainCombat/Audio/SFX_Kain_SlashFinish.wav', 'SFX_Kain_SlashFinish.wav'],
+    ['Assets/Resources/KainCombat/Audio/SFX_Kain_UltimateStart.wav', 'SFX_Kain_UltOpen.wav'],
+    ['Assets/Resources/KainCombat/Audio/SFX_Kain_UltimateFinish.wav', 'SFX_Kain_UltFinish.wav'],
     ['Assets/Resources/Vesper/Audio/SFX_Vesper_Slash1.wav', 'SFX_Vesper_Slash1.wav'],
     ['Assets/Resources/Vesper/Audio/SFX_Vesper_UltimateFinish.wav', 'SFX_Vesper_UltimateFinish.wav'],
   ],
@@ -95,28 +95,20 @@ function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
-function copyUnityAssets() {
-  let count = 0;
-  for (const [srcRel, destRel] of ASSET_MAP) {
-    const src = path.join(repoRoot, srcRel);
-    const dest = path.join(gameDir, destRel);
-    if (!fs.existsSync(src)) {
-      throw new Error(`필수 Unity 에셋을 찾을 수 없습니다: ${srcRel}`);
-    }
-    ensureDir(path.dirname(dest));
-    fs.copyFileSync(src, dest);
-    count++;
+function copyUnityAsset(srcRel, dest) {
+  const src = path.join(repoRoot, srcRel);
+  if (!fs.existsSync(src)) {
+    throw new Error(`필수 Unity 에셋을 찾을 수 없습니다: ${srcRel}`);
   }
-  console.log(`[sync-assets] Unity 에셋 ${count}개 동기화 완료 -> public/game/`);
+  ensureDir(path.dirname(dest));
+  fs.copyFileSync(src, dest);
 }
 
-function extractFromGit(branch, repoPath, outPath) {
-  const data = execFileSync('git', ['show', `${branch}:${repoPath}`], {
-    cwd: repoRoot,
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  ensureDir(path.dirname(outPath));
-  fs.writeFileSync(outPath, data);
+function copyUnityAssets() {
+  for (const [srcRel, destRel] of ASSET_MAP) {
+    copyUnityAsset(srcRel, path.join(gameDir, destRel));
+  }
+  console.log(`[sync-assets] Unity 에셋 ${ASSET_MAP.length}개 동기화 완료 -> public/game/`);
 }
 
 function runFfmpeg(args) {
@@ -137,18 +129,10 @@ function probeMediaDuration(filePath) {
 }
 
 function syncAudio(cinematicMeta) {
-  ensureDir(audioRawDir);
   ensureDir(audioSfxDir);
 
-  let audioRef = 'feature/game-audio';
-  try {
-    execFileSync('git', ['rev-parse', '--verify', audioRef], { cwd: repoRoot, stdio: 'ignore' });
-  } catch {
-    audioRef = 'origin/feature/game-audio';
-  }
-
   for (const [repoPath, fileName] of [...AUDIO_SOURCES.bgm, ...AUDIO_SOURCES.sfx]) {
-    extractFromGit(audioRef, repoPath, path.join(audioRawDir, fileName));
+    copyUnityAsset(repoPath, path.join(audioRawDir, fileName));
   }
 
   // 모든 SFX를 48kHz 16-bit Stereo WAV로 정규화
@@ -225,7 +209,7 @@ function syncAudio(cinematicMeta) {
     path.join(audioDir, 'bgm_cinematic.wav'),
   ]);
 
-  console.log(`[sync-assets] ${audioRef} 오디오 추출 및 BGM/SFX 정규화 완료 (cinematic ${totalSec.toFixed(2)}s)`);
+  console.log(`[sync-assets] Unity 오디오 복사 및 BGM/SFX 정규화 완료 (cinematic ${totalSec.toFixed(2)}s)`);
 }
 
 const DEFAULT_CINEMATIC_FRAMES = {

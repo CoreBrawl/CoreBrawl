@@ -55,12 +55,22 @@ public static class TitleIntroChecks
         var prefab = Resources.Load<GameObject>(TitleIntroPlayer.PrefabResourcePath);
         if (prefab == null)
             throw new Exception("Intro check failed: missing prefab at Resources/" + TitleIntroPlayer.PrefabResourcePath);
-        if (prefab.GetComponent<TitleIntroPlayer>() == null
+        var intro = prefab.GetComponent<TitleIntroPlayer>();
+        if (intro == null
             || prefab.GetComponent<VideoPlayer>() == null
             || prefab.GetComponent<CanvasGroup>() == null
             || prefab.transform.Find("RawImage_Video")?.GetComponent<RawImage>() == null
             || prefab.transform.Find("Text_SkipHint")?.GetComponent<Text>() == null)
             throw new Exception("Intro check failed: prefab references incomplete.");
+        using (var serialized = new SerializedObject(intro))
+        {
+            if (serialized.FindProperty("relativeVideoPath").stringValue != "Video/CoreBrawl_Opening.mp4"
+                || serialized.FindProperty("prepareTimeoutSeconds").floatValue < 5f)
+                throw new Exception("Intro check failed: verify the opening path and 5-second prepare timeout.");
+            foreach (var field in new[] { "canvasGroup", "videoImage", "skipHintText", "videoPlayer" })
+                if (serialized.FindProperty(field).objectReferenceValue == null)
+                    throw new Exception("Intro check failed: unassigned prefab field " + field);
+        }
 
         // 5. TitleScreen.OnIntroCompleted 상태 전이 검증
         var host = new GameObject("Temp_TitleIntroCheck", typeof(RectTransform), typeof(Canvas));
