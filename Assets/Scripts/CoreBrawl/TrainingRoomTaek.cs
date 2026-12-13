@@ -21,22 +21,33 @@ namespace CoreBrawl
         {
             if (KainCombatArt.DrawSpecialPose(fighter,Simulation.state,position,taekRoll,taekHurt,tint,TaekFighterSize)) return;
             float age = fighter.action == 0 ? Simulation.state.time : fighter.actionAge;
-            int frame = fighter.action switch
+            taekSprite.Draw(position.x,position.y+33.8f,TaekFighterSize,fighter.face,TaekPose(fighter),age,tint,null,TaekActionFrame(fighter));
+        }
+
+        public static int TaekActionFrame(Fighter fighter)
+        {
+            float age = fighter.actionAge;
+            return fighter.action switch
             {
                 ArenaSimulation.TaekThrustAction => TaekThrustFrame(fighter),
-                ArenaSimulation.TaekSweepAction => !fighter.actionHit ? 12 : age < .36f ? 13 : 12,
-                ArenaSimulation.TaekOverheadAction => !fighter.actionHit ? 14 : age < .64f ? 15 : 1,
-                ArenaSimulation.DodgeAction => 7,
+                ArenaSimulation.TaekSweepAction => !fighter.actionHit ? 18 : age < .36f ? 19 : 18,
+                ArenaSimulation.TaekOverheadAction => !fighter.actionHit ? 20 : age < .64f ? 21 : 2,
+                ArenaSimulation.DodgeAction => 23,
                 _ => -1
             };
-            taekSprite.Draw(position.x,position.y+33.8f,TaekFighterSize,fighter.face,TaekPose(fighter),age,tint,null,frame);
         }
 
         static int TaekThrustFrame(Fighter fighter)
         {
-            if (!fighter.actionHit) return fighter.comboStep == 1 ? 8 : 10;
-            if (fighter.actionAge >= ArenaSimulation.TaekThrustContact(fighter.comboStep)+.11f) return 10;
-            return fighter.comboStep == 1 ? 9 : 11;
+            // Each thrust has two windup poses. The simulation decides when the contact pose starts.
+            bool first = fighter.comboStep == 1;
+            if (!fighter.actionHit)
+            {
+                int start = first ? 12 : 15;
+                return fighter.actionAge < (first ? .08f : .11f) ? start : start+1;
+            }
+            if (fighter.actionAge >= ArenaSimulation.TaekThrustContact(fighter.comboStep)+.12f) return 15;
+            return first ? 14 : 17;
         }
 
         void DrawTaekEffects(Fighter fighter)
