@@ -130,7 +130,7 @@ namespace CoreBrawl
                     {
                         var target = state.players[victim];
                         if (victim != s.owner && Vector2.Distance(new Vector2(target.x,target.y+.12f),s.end) <= OrinRuneRadius)
-                            Hit(s.owner,victim,16,7.6f,s.face);
+                            Hit(s.owner,victim,16,7.6f,s.face,spellStep:s.step);
                     }
                     var core = new Vector2(state.coreX,state.coreY);
                     if (state.coreHP>0 && Vector2.Distance(core,s.end)<=OrinRuneRadius)
@@ -173,7 +173,7 @@ namespace CoreBrawl
                     {
                         var target = state.players[contact];
                         var center = new Vector2(target.x,target.y+.12f);
-                        Hit(s.owner,contact,damage,2.5f,s.face,linkingSpell:true);
+                        Hit(s.owner,contact,damage,2.5f,s.face,linkingSpell:true,spellStep:s.step);
                         AddOrinSpell(s.owner,s.step,s.face,OrinSpellKind.Impact,center,center,.16f,s.index);
                         expired = true;
                     }

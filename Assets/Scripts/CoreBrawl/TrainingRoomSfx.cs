@@ -6,6 +6,8 @@ namespace CoreBrawl
     public sealed partial class TrainingRoom
     {
         const float SfxVolume = .5f;
+        // Four layered combos can overlap 20 voices. Reserve the remaining mixer slots for music and UI.
+        const int MaxSfxVoices = 24;
         readonly FighterSfx fighterSfx = new FighterSfx();
         readonly List<FighterSfx.Cue> sfxCues = new List<FighterSfx.Cue>();
         readonly Dictionary<string, AudioClip[]> sfxClips = new Dictionary<string, AudioClip[]>();
@@ -26,7 +28,7 @@ namespace CoreBrawl
         internal void PlayBattleSounds(List<FighterSfx.Cue> cues)
         {
             if (cues != null)
-                foreach (var cue in cues) PlaySfx(cue.clip, cue.pitch, cue.volume);
+                foreach (var cue in cues) PlaySfx(cue.clip, cue.pitch, cue.volume, cue.offset);
             PlayRingouts();
         }
 
@@ -47,10 +49,12 @@ namespace CoreBrawl
         }
 
         // A sound may ship extra takes named _2, _3 ... so repeated hits don't sound identical.
-        static AudioClip[] LoadVariants(string clipName)
+        static AudioClip[] LoadVariants(string clipName, bool sequenced)
         {
             var found = new List<AudioClip>();
-            for (int take = 1; take <= FighterSfx.MaxVariants; take++)
+            // In a sequenced kit, Hit_2 means the second strike, not a random alternate.
+            int count = sequenced ? 1 : FighterSfx.MaxVariants;
+            for (int take = 1; take <= count; take++)
             {
                 var clip = Resources.Load<AudioClip>(clipName + (take == 1 ? "" : "_" + take));
                 if (clip == null) break;
@@ -59,27 +63,44 @@ namespace CoreBrawl
             return found.ToArray();
         }
 
-        /// <summary>Plays a clip by its Resources path, picking one of its takes at random.</summary>
-        void PlaySfx(string clipName, float pitch = 1, float volume = 1)
+        void StopBattleSounds()
         {
+            if (sfxVoices != null)
+                foreach (var voice in sfxVoices) if (voice != null) voice.Stop();
+            if (audioSource != null) audioSource.Stop();
+        }
+
+        void PlaySfx(string clipName, float pitch = 1, float volume = 1, float offset = 0)
+        {
+            bool sequenced = FighterSfx.IsSequencedClip(clipName);
             if (!sfxClips.TryGetValue(clipName, out var variants))
-                sfxClips[clipName] = variants = LoadVariants(clipName);
+                sfxClips[clipName] = variants = LoadVariants(clipName, sequenced);
             if (variants.Length == 0) return;
-            var clip = variants[Random.Range(0, variants.Length)];
-            if (sfxVoices == null)
+            var clip = sequenced ? variants[0] : variants[Random.Range(0, variants.Length)];
+            // Reuse a finished voice before creating another. Only steal when every slot is busy.
+            sfxVoices ??= new AudioSource[MaxSfxVoices];
+            int free = -1;
+            for (int i = 0; i < sfxVoices.Length; i++)
             {
-                // Separate voices so overlapping cuts keep their own pitch.
-                sfxVoices = new AudioSource[8];
-                for (int i = 0; i < sfxVoices.Length; i++)
+                int slot = (nextVoice + i) % sfxVoices.Length;
+                if (sfxVoices[slot] == null)
                 {
-                    sfxVoices[i] = gameObject.AddComponent<AudioSource>();
-                    sfxVoices[i].playOnAwake = false;
+                    if (free < 0) free = slot;
                 }
+                else if (!sfxVoices[slot].isPlaying) { free = slot; break; }
+            }
+            if (free >= 0) nextVoice = free;
+            if (sfxVoices[nextVoice] == null)
+            {
+                sfxVoices[nextVoice] = gameObject.AddComponent<AudioSource>();
+                sfxVoices[nextVoice].playOnAwake = false;
             }
             var voice = sfxVoices[nextVoice];
             nextVoice = (nextVoice + 1) % sfxVoices.Length;
+            voice.Stop();
             voice.clip = clip;
-            voice.pitch = pitch * Random.Range(.97f, 1.03f);
+            voice.pitch = sequenced ? pitch : pitch * Random.Range(.97f, 1.03f);
+            voice.time = offset;
             voice.volume = volume * SfxVolume;
             voice.Play();
             if (LanSmokeRunner.Active) Debug.Log($"[LAN audio] SFX {clip.name}");

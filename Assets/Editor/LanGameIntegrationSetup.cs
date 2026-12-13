@@ -285,8 +285,19 @@ public static class LanGameIntegrationSetup
             && snapshot.players[0].damage==32 && !OwnerMotion.CanMove(snapshot.players[0]) && !OwnerMotion.CanMove(caster)
             && Mathf.Abs(caster.ultimateX-snapshot.players[0].x)<.01f && Mathf.Abs(caster.ultimateY-snapshot.players[0].y)<.01f,
             name+" guest summon and host captive survive the LAN snapshot");
-        Require(snapshot.fighterSounds.Count==0,name+" emits no LAN fighter cues");
-        Debug.Log("LAN "+name+" movement, one-tap buffering, capture and silent snapshot checks PASS");
+        var kit=FighterSfx.KitFor(actor.job);
+        var clips=snapshot.fighterSounds.Select(c=>c.clip).ToArray();
+        Require(clips.Count(c=>c==kit.Clip(FighterSfx.Dash))==1 &&
+            clips.Count(c=>c==kit.Clip("Combo1"))==1 && clips.Count(c=>c==kit.Clip("Combo2"))==1,
+            name+" dash and two buffered swings arrive once");
+        var cuts=new[]{"UltimateCut","UltimateCut_2","UltimateCut_3","UltimateCut_4"};
+        var expected=new[]{"UltimateStart","UltimateGrab","UltimateSpirit"}.Concat(cuts).Concat(cuts).Select(kit.Clip);
+        Require(clips.Where(c=>c.StartsWith(kit.Clip("Ultimate"),StringComparison.Ordinal)).SequenceEqual(expected),
+            name+" grab, summon and two flurries in order");
+        sim.state.fighterSounds.Clear();
+        Tick();
+        Require(sim.state.fighterSounds.Count==0,name+" frozen tick after packet flush does not repeat a strike");
+        Debug.Log("LAN "+name+" movement, one-tap buffering, capture and audio checks PASS");
     }
     static void RunCombatChecks()
     {
