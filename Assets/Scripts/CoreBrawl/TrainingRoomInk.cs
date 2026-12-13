@@ -222,10 +222,9 @@ namespace CoreBrawl
                 Text(paused?"PAUSED / P로 계속":"창을 클릭하면 훈련을 계속합니다",364,289,570,25,paper,true);
                 if(paused)
                 {
-                    if(Button(BotEnabled?"T  COM → 허수아비":"T  허수아비 → COM",230,375,230,31)) SetBot(!BotEnabled);
-                    if(Button("R  초기화",470,375,145,31)) ResetTraining();
-                    if(Button("O  스킬 초기화",625,375,140,31)) Refill();
-                    if(Button("캐릭터 선택",775,375,230,31)) ReturnToSelection();
+                    if(Button(BotEnabled?"T  COM → 허수아비":"T  허수아비 → COM",330,375,225,31)) SetBot(!BotEnabled);
+                    if(Button("R  초기화",565,375,150,31)) ResetTraining();
+                    if(Button("캐릭터 선택",725,375,225,31)) ReturnToSelection();
                     string attacks = me.job switch
                     {
                         ArenaSimulation.TaekJob => "J 봉 2연격 · K 하단 쓸기 · I 내려찍기",

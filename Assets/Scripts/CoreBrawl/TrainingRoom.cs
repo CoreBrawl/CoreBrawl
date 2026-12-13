@@ -174,13 +174,6 @@ namespace CoreBrawl
             lastEvent = bufferedButtons = 0;
         }
         public void SetBot(bool enabled) { BotEnabled = enabled; ResetTraining(); }
-        public void Refill()
-        {
-            if (!InArena) return;
-            var p = Simulation.state.players[0];
-            p.attackCD = p.specialCD = p.dashCD = 0;
-            if (!IsNetwork && p.job > 0) p.ultimate = true;
-        }
         public void ReturnToSelection()
         {
             StopOrinAudio();
@@ -216,7 +209,6 @@ namespace CoreBrawl
             {
                 if (k.rKey.wasPressedThisFrame) ResetTraining();
                 if (k.tKey.wasPressedThisFrame) SetBot(!BotEnabled);
-                if (k.oKey.wasPressedThisFrame) Refill();
                 if (k.f2Key.wasPressedThisFrame) showHitboxes = !showHitboxes;
             }
             if (paused || Simulation.state.phase != 2) { bufferedButtons = 0; return; }

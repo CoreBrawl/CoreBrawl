@@ -376,9 +376,8 @@ public static class TrainingCharacterSelectSetup
             if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.OrinJob)
                 throw new Exception("Orin did not enter local training.");
             CheckNoStartingUltimate(room);
-            room.Refill();
-            if (!room.Simulation.state.players[0].ultimate)
-                throw new Exception("Manual training refill did not grant Orin an ultimate.");
+            // Model a player who earned the core before restarting training.
+            room.Simulation.state.players[0].ultimate = true;
             room.ResetTraining();
             CheckNoStartingUltimate(room);
             room.ReturnToSelection();

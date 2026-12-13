@@ -125,7 +125,7 @@ namespace CoreBrawl
             if (sealedTarget) DrawEclipseFlash(player);
             GUILayout.BeginArea(new Rect(16,16,450,290),GUI.skin.box);
             GUILayout.Label("VESPER / COMBO FX LAB");
-            GUILayout.Label(casting ? "ECLIPSE BREAK" : player.ultimate ? "I  Eclipse Break   /   READY" : "O  Refill ultimate     R  Reset");
+            GUILayout.Label(casting ? "ECLIPSE BREAK" : player.ultimate ? "I  Eclipse Break   /   READY" : "R  Reset");
             GUILayout.Label(labReplay ? "1-4  Single hit     J  Full combo     Space  Pause" : "A/D Move   W Jump   S Drop   J Combo   L Dash   R Reset");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Manual + dummy")) { labReplay = paused = false; bufferedButtons = 0; }
