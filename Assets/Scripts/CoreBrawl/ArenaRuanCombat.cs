@@ -14,14 +14,15 @@ namespace CoreBrawl
         public bool ruanComboLab;
         static readonly (float contact, float duration, float reach, float damage, float force, float pause)[] ruanStrikes =
         {
-            (.08f, .20f, 1.65f,  5, 2,   .025f), // Jab
-            (.09f, .22f, 1.75f,  7, 2.2f,.033f), // Elbow
-            (.12f, .26f, 2.05f,  9, 2.5f,.043f), // Roundhouse
-            (.14f, .36f, 2.25f, 15, 9,   .075f)  // Twin palms
+            (.08f, .20f, 3.20f,  5, 2,   .025f), // Jab
+            (.09f, .22f, 3.50f,  7, 2.2f,.033f), // Elbow
+            (.12f, .26f, 3.95f,  9, 2.5f,.043f), // Roundhouse
+            (.14f, .36f, 4.40f, 15, 9,   .075f)  // Twin palms
         };
 
         public static float RuanComboContact(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].contact;
         public static float RuanComboDuration(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].duration;
+        public static float RuanComboReach(int step) => ruanStrikes[Mathf.Clamp(step,1,4)-1].reach;
 
         void BufferRuanCombo(Controls[] inputs,float dt)
         {

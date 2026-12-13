@@ -35,11 +35,12 @@ public static class RuanComboLabChecks
     static void Step(ArenaSimulation sim,bool attack=false)
         => sim.Tick(Dt,new Controls(0,attack ? ArenaSimulation.Attack : 0),default);
 
-    static void CheckChain(int face)
+    static void CheckChain(int face,float distance)
     {
         var sim=Match(face);
         var player=sim.state.players[0];
         var dummy=sim.state.players[1];
+        dummy.x=player.x+face*distance;
         int[] totals={5,12,21,36};
         int hits=0;
         for (int tick=0;tick<100;tick++)
@@ -58,11 +59,34 @@ public static class RuanComboLabChecks
         Check(hits==4 && player.action==0 && player.queuedHits==0,"four buffered taps finish once");
     }
 
+    static void CheckReach(int face,int step,float distance,bool shouldHit)
+    {
+        var sim=Match(face);
+        var player=sim.state.players[0];
+        var dummy=sim.state.players[1];
+        dummy.x=player.x+face*distance;
+        player.comboStep=step-1;
+        player.comboWindow=.25f;
+        for (int tick=0;tick<20 && !player.actionHit;tick++) Step(sim,tick==0);
+        Check(player.comboStep==step && player.actionHit && (dummy.damage>0)==shouldHit
+            && (sim.state.hitStop>0)==shouldHit,$"step {step}, facing {face}, distance {distance}, expected hit {shouldHit}");
+    }
+
     [MenuItem("Core Brawl/Check Ruan Combo Lab")]
     public static void RunChecks()
     {
-        CheckChain(1);
-        CheckChain(-1);
+        foreach (int face in new[]{1,-1})
+        {
+            CheckChain(face,1.3f);
+            CheckChain(face,3.1f);
+            for (int step=1;step<=4;step++)
+            {
+                float reach=ArenaSimulation.RuanComboReach(step);
+                CheckReach(face,step,reach-.05f,true);
+                CheckReach(face,step,reach+.05f,false);
+                CheckReach(face,step,-1,false);
+            }
+        }
 
         var sim=Match();
         var player=sim.state.players[0];
@@ -78,7 +102,7 @@ public static class RuanComboLabChecks
         Check(sim.state.players[0].comboStep==2,"a tap during recovery grace continues with elbow");
 
         sim=Match();
-        sim.state.players[1].x=3;
+        sim.state.players[1].x=sim.state.players[0].x+ArenaSimulation.RuanComboReach(4)+.5f;
         for (int i=0;i<90;i++)
         {
             Step(sim,i<8 && i%2==0);
@@ -90,6 +114,6 @@ public static class RuanComboLabChecks
         for (int i=0;i<65;i++) Step(sim,i==0 || i==7 || i==21);
         Check(sim.state.players[1].damage==27 && sim.state.players[0].comboStep==0,
             "regular training keeps its original 6 + 8 + 13 chain");
-        Debug.Log("Core Brawl: Ruan combo timing, buffering, launch and training isolation passed.");
+        Debug.Log("Core Brawl: Ruan combo timing, buffering, reach, launch and training isolation passed.");
     }
 }

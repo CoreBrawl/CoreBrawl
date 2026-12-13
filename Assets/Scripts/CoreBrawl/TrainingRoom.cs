@@ -268,6 +268,9 @@ namespace CoreBrawl
             }
             var p = Simulation.state.players[0];
             float previousCoreHP=Simulation.state.coreHP;
+            // Freeze the brush length at contact, before knockback moves the target.
+            if (ruanLab && p.action==ArenaSimulation.RuanComboAction && !p.actionHit)
+                ruanTargetGap = (Simulation.state.players[1].x-p.x)*p.face;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
             if (ComboLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
             bool fighterHit = PlayFighterSfx();

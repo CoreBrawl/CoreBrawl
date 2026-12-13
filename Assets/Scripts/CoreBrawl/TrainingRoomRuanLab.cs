@@ -9,7 +9,8 @@ namespace CoreBrawl
         [SerializeField] Texture2D ruanComboPoses;
         [SerializeField] Texture2D ruanComboFx;
 
-        const float ruanLabOffset = .65f;
+        const float ruanLabOffset = 1.45f;
+        float ruanTargetGap;
         static readonly string[] ruanPreviews = {
             "1   JAB", "2   ELBOW", "3   ROUNDHOUSE", "4   TWIN PALMS", "5   FULL COMBO"
         };
@@ -63,11 +64,16 @@ namespace CoreBrawl
             pos.x += player.face*hit.stepIn*drive;
             float feet = pos.y+33.8f;
             const float size = InkArenaLayout.FighterSize;
-            var point = new Vector2(pos.x+player.face*(hit.limb.x-160)*size/320,
+            float limb = (hit.limb.x-160)*size/320;
+            float reach = ArenaSimulation.RuanComboReach(step);
+            float distance = ruanTargetGap>0 ? Mathf.Min(ruanTargetGap,reach) : reach;
+            float extension = Mathf.Max(0,distance*InkArenaLayout.ScaleX-hit.stepIn-limb);
+            var point = new Vector2(pos.x+player.face*(limb+extension),
                 feet+(hit.limb.y-288)*size/320);
+            var brush = hit.size+new Vector2(extension*1.15f,extension*.32f);
             // Put the trailing ink behind the head and the contact spark in front of the limb.
             float split = step==4 ? 0 : hit.flash.x/768-.14f;
-            if (split>0) DrawRuanBrush(step,player.face,point,t,follow,0,split);
+            if (split>0) DrawRuanBrush(step,player.face,point,brush,t,follow,0,split);
             if (step==2 || step==3)
             {
                 int column = t<0 ? 0 : follow<.54f ? 1 : 2;
@@ -81,22 +87,28 @@ namespace CoreBrawl
                     : t<-.075f ? 18 : t<0 ? 19 : follow<.65f ? 20 : 21;
                 ruanSprite.Draw(pos.x,feet,size,player.face,"Slash",0,Color.white,frameOverride:frame);
             }
-            DrawRuanBrush(step,player.face,point,t,follow,split,1);
+            // At long range, join the limb to the curved strike with the jab's ink trail only.
+            if (step>1 && extension>0)
+            {
+                var trail = new Vector2(extension*1.5f,Mathf.Min(extension,step==4 ? 64 : 44));
+                DrawRuanBrush(1,player.face,point,trail,t,follow,0,.78f);
+            }
+            DrawRuanBrush(step,player.face,point,brush,t,follow,split,1);
         }
 
-        void DrawRuanBrush(int step,int face,Vector2 point,float t,float follow,float from,float to)
+        void DrawRuanBrush(int step,int face,Vector2 point,Vector2 brush,float t,float follow,float from,float to)
         {
             var hit = ruanHits[step-1];
             float lead = step==3 ? .07f : .043f;
             if (t<=-lead || follow>=.89f) return;
-            // Reveal the dry brush from the trailing end. The pale spark reaches the limb on contact.
+            // The ink unfurls toward the impact point as the strike lands.
             float reveal = Ramp(-lead,0,t);
             float fade = Ramp(.24f,.89f,follow);
             float start = Mathf.Max(from,fade*.42f);
             float end = Mathf.Min(to,t<0 ? reveal*hit.flash.x/768 : 1);
             if (end<=start) return;
             float scale = 1+.10f*Ramp(0,.55f,follow);
-            Vector2 size = hit.size*scale;
+            Vector2 size = brush*scale;
             float x = point.x+face*(start-hit.flash.x/768)*size.x;
             float w = size.x*(end-start);
             var dest = new Rect(face>0 ? x : x-w,point.y-hit.flash.y/512*size.y,w,size.y);
