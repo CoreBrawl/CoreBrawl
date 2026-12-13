@@ -107,4 +107,12 @@ public static class TitleIntroSetup
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
+
+    [MenuItem("Core Brawl/Reset Intro First-Run State")]
+    public static void ResetFirstRunState()
+    {
+        TitleIntroPlayer.ResetIntroSeenState();
+        TitleIntroPlayer.ResetSessionForTests();
+        Debug.Log("Intro first-run state reset: next launch will disallow skipping.");
+    }
 }

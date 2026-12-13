@@ -33,9 +33,16 @@ public static class TitleIntroChecks
         if (TitleIntroPlayer.ShouldBypass(new[] { "CoreBrawl.exe" }, isBatchMode: false, alreadyPlayed: false, isLanReturn: false, videoExists: true))
             throw new Exception("Intro check failed: normal launch should play intro.");
 
-        // 2. 스킵 가드 타이밍 검증
+        // 2. 스킵 가드 타이밍 및 1·2회차 스킵 정책 검증
         if (TitleIntroPlayer.CanSkipAt(0.29f, 0.3f) || !TitleIntroPlayer.CanSkipAt(0.3f, 0.3f))
             throw new Exception("Intro check failed: skip guard boundary mismatch.");
+        if (TitleIntroPlayer.ShouldShowSkipHint(false) || !TitleIntroPlayer.ShouldShowSkipHint(true))
+            throw new Exception("Intro check failed: skip hint visibility policy mismatch.");
+        if (TitleIntroPlayer.CanSkipIntro(allowSkipCurrentRun: false, elapsedSeconds: 10f, guardSeconds: 0.3f))
+            throw new Exception("Intro check failed: first-run intro must not be skippable.");
+        if (TitleIntroPlayer.CanSkipIntro(allowSkipCurrentRun: true, elapsedSeconds: 0.2f, guardSeconds: 0.3f)
+            || !TitleIntroPlayer.CanSkipIntro(allowSkipCurrentRun: true, elapsedSeconds: 0.35f, guardSeconds: 0.3f))
+            throw new Exception("Intro check failed: repeat-run skip guard mismatch.");
 
         // 3. 오프닝 MP4 파일 존재 및 크기 검증
         if (!File.Exists(VideoAssetPath))

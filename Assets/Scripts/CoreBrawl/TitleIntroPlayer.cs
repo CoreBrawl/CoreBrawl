@@ -11,6 +11,7 @@ namespace CoreBrawl
     public sealed class TitleIntroPlayer : MonoBehaviour
     {
         public const string PrefabResourcePath = "TitleIntro/Canvas_TitleIntro";
+        public const string IntroSeenPrefKey = "CoreBrawl.IntroSeen";
 
         static readonly string[] BypassArguments =
         {
@@ -28,7 +29,7 @@ namespace CoreBrawl
         [Tooltip("StreamingAssets 기준 오프닝 영상 상대 경로")]
         [SerializeField] string relativeVideoPath = "Video/CoreBrawl_Opening.mp4";
         [Tooltip("비디오 준비 대기 최대 시간(초)")]
-        [SerializeField, Range(0.5f, 10f)] float prepareTimeoutSeconds = 3f;
+        [SerializeField, Range(0.5f, 15f)] float prepareTimeoutSeconds = 5f;
 
         [Header("Skip & Transition")]
         [Tooltip("오프닝 시작 직후 실수 입력을 무시하는 시간(초)")]
@@ -47,10 +48,31 @@ namespace CoreBrawl
         float elapsed;
         bool finished;
         bool prepared;
+        bool allowSkip;
 
         public static bool HasPlayedThisSession { get; private set; }
+        public static bool HasSeenIntroBefore => PlayerPrefs.GetInt(IntroSeenPrefKey, 0) != 0;
 
         public static void ResetSessionForTests() => HasPlayedThisSession = false;
+
+        public static void MarkIntroSeen()
+        {
+            PlayerPrefs.SetInt(IntroSeenPrefKey, 1);
+            PlayerPrefs.Save();
+        }
+
+        public static void ResetIntroSeenState()
+        {
+            PlayerPrefs.DeleteKey(IntroSeenPrefKey);
+            PlayerPrefs.Save();
+        }
+
+        public static bool ShouldShowSkipHint(bool allowSkipCurrentRun) => allowSkipCurrentRun;
+
+        public static bool CanSkipIntro(bool allowSkipCurrentRun, float elapsedSeconds, float guardSeconds)
+        {
+            return allowSkipCurrentRun && CanSkipAt(elapsedSeconds, guardSeconds);
+        }
 
         public static string ResolveVideoPath(string streamingAssetsPath, string relativePath)
         {
@@ -154,10 +176,16 @@ namespace CoreBrawl
             elapsed = 0f;
             finished = false;
             prepared = false;
+            allowSkip = HasSeenIntroBefore;
 
             if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
             if (canvasGroup != null) canvasGroup.alpha = 1f;
-            if (skipHintText != null) skipHintText.enabled = true;
+            if (skipHintText != null)
+            {
+                bool showHint = ShouldShowSkipHint(allowSkip);
+                skipHintText.gameObject.SetActive(showHint);
+                skipHintText.enabled = showHint;
+            }
 
             string fullPath = ResolveVideoPath(Application.streamingAssetsPath, relativeVideoPath);
             if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath))
@@ -205,11 +233,13 @@ namespace CoreBrawl
         {
             if (finished) return;
             prepared = true;
+            MarkIntroSeen();
             source.Play();
         }
 
         void OnLoopPointReached(VideoPlayer source)
         {
+            MarkIntroSeen();
             Finish(skipped: false);
         }
 
@@ -232,7 +262,7 @@ namespace CoreBrawl
                 return;
             }
 
-            if (!CanSkipAt(elapsed, skipGuardSeconds)) return;
+            if (!CanSkipIntro(allowSkip, elapsed, skipGuardSeconds)) return;
 
             bool skipPressed =
                 (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
