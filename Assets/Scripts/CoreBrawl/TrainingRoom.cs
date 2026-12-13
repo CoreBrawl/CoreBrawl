@@ -89,7 +89,6 @@ namespace CoreBrawl
         {
             Instance = this;
             sprite = new WarriorSprite();
-            dashTrail = Resources.Load<Texture2D>("TrainingInk/Sprite_DashTrail");
             vesperArt = Resources.Load<VesperCombatArt>("Vesper/Art_VesperCombat");
             vesperSprite = new WarriorSprite("Vesper/Sprite_Vesper");
             vesperRoll = Resources.Load<Texture2D>("Vesper/Sprite_VesperDoubleJump");

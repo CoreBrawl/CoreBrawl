@@ -70,6 +70,19 @@ public static class KainCombatIntegrationChecks
         art.ultimateBackdrop=backdrop;
         EditorUtility.SetDirty(art); AssetDatabase.SaveAssets();
         Check(art.IsReady,"All ten effects and both pose sheets referenced for builds");
+        foreach(int job in new[]{0,ArenaSimulation.VesperJob})
+        {
+            var caster=new Fighter { job=job, action=job==0 ? ArenaSimulation.UltimateAction : ArenaSimulation.CrossSealAction, ultimateConnected=true };
+            var match=new MatchState { phase=2, players=new[]{new Fighter(),new Fighter(),new Fighter(),caster} };
+            Check(KainVfxTimeline.DuelCaster(match)==null,"Four active fighters retain the arena camera and HUD");
+            match.players[0].stocks=0;
+            match.players[1].respawning=true;
+            Check(KainVfxTimeline.DuelCaster(match)==null,"A third fighter respawning still needs the arena");
+            match.players[1].stocks=0;
+            Check(KainVfxTimeline.DuelCaster(match)==caster,"The last two fighters can use the cinematic camera");
+            match.phase=3;
+            Check(KainVfxTimeline.DuelCaster(match)==null,"Results must release the cinematic camera");
+        }
         for(int hit=0;hit<4;hit++)
         {
             var previous=KainVfxTimeline.Slash(hit,0);

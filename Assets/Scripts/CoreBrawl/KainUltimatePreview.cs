@@ -25,6 +25,17 @@ namespace CoreBrawl
         float time, hitStop;
         bool checkedHit, connected, finished;
         public bool Active { get; private set; }
+        internal bool Capturing => Active && connected;
+        internal float Age => time;
+
+        internal Vector3 SunderCenter()
+        {
+            var center=anchor;
+            foreach(var target in targets)
+                if(target.captured) { center=target.position; break; }
+            return center+Vector3.up*1.2f;
+        }
+        internal void DrawSunder(KainCombatArt art) => art.DrawSunder(time,hits,facing,Vector2.zero);
         public bool Ready { get; private set; } = true;
         public string Status { get; private set; } = "READY";
         public float CameraZoom => !Active?1:finished?.9f:.76f;
@@ -68,6 +79,8 @@ namespace CoreBrawl
         public void Initialize(SpriteRenderer actor, Sprite[] animationFrames)
         {
             fighter=actor; frames=animationFrames;
+            if (effects!=null && effects.Length>=4 && effects[3]!=null)
+                effects[3].sortingOrder=fighter.sortingOrder-1;
             if(hurtAtlas!=null)
             {
                 hurtFrames=new Sprite[4];

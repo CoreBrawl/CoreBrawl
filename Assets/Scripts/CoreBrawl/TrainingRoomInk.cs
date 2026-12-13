@@ -25,14 +25,15 @@ namespace CoreBrawl
                     if(first) { a=b=point; first=false; } else { a=Vector2.Min(a,point); b=Vector2.Max(b,point); }
                 }
             }
-            Fighter ultimate=null;
-            foreach(var p in players)
-                if ((p.job==0 || p.job==ArenaSimulation.VesperJob) && KainVfxTimeline.CastingUltimate(p)) { ultimate=p; break; }
+            var ultimate=KainVfxTimeline.DuelCaster(Simulation.state);
             if(ultimate!=null)
             {
                 bool eclipse=ultimate.job==ArenaSimulation.VesperJob;
                 float finish=eclipse ? ArenaSimulation.EclipseFinish : 2.4f;
-                cameraZoomTarget=ultimate.actionAge>=finish?1/.9f:1/.76f;
+                float t=ultimate.actionAge-finish;
+                float locked=ultimate.ultimateConnected ? BladeInk.Cover(ultimate.actionAge,eclipse) : 0;
+                float brace=Ramp(-.3f,-.09f,t)*(1-Ramp(-.09f,.06f,t));
+                cameraZoomTarget=1.32f+locked*((eclipse ? .61f : .68f)+brace*.21f)-.37f*Ramp(0,.26f,t);
                 cameraZoom=Mathf.SmoothDamp(cameraZoom,cameraZoomTarget,ref cameraZoomVelocity,.18f,Mathf.Infinity,dt);
                 Vector2 focus;
                 if (eclipse)
@@ -58,7 +59,7 @@ namespace CoreBrawl
         }
         public bool InkAssetsReady => sprite != null && sprite.IsValid && inkBackground != null && inkStage != null && kainArt != null && kainArt.IsReady;
 
-        void DrawInkFighter(int i)
+        void DrawInkFighter(int i,bool hideName=false)
         {
             var state=Simulation.state; var p=state.players[i]; if(p.stocks<=0) return; var pos=World(p.x,p.y);
             bool vesper=p.job==ArenaSimulation.VesperJob;
@@ -70,7 +71,7 @@ namespace CoreBrawl
             if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
             Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
             bool casting = KainVfxTimeline.CastingUltimate(p);
-            if(!casting && !((ruan || taek) && p.action==ArenaSimulation.DodgeAction) && p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
+            if(!casting && !((p.job==0 || vesper || ruan || taek) && p.action==ArenaSimulation.DodgeAction) && p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
             if(p.respawning) DrawRespawnPlatform(pos);
             if (!vesper && !orin && !ruan && !taek) DrawUltimateOutline(p,pos,animation,elapsed);
             if(p.shielding) tint=new Color(.5f,.8f,1);
@@ -82,9 +83,8 @@ namespace CoreBrawl
             else if(!kainArt.DrawSpecialPose(p,state,pos))
                 sprite.Draw(pos.x,pos.y+33.8f,InkArenaLayout.FighterSize,p.face,animation,elapsed,tint,null,KainCombatArt.Pose(p));
             if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
-            if (ComboLab) return; // The lab already has a fixed damage readout.
-            if ((casting && p.job!=0 && p.ultimateConnected) ||
-                (p.capturedBy >= 0 && state.players[p.capturedBy].action == ArenaSimulation.CrossSealAction)) return;
+            if (ComboLab || hideName) return;
+            if (casting && p.ultimateConnected && p.job!=0 && !vesper) return;
             Box(pos.x-25,pos.y-82,58,20,ink);
             Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
             if(showHitboxes)
@@ -119,6 +119,8 @@ namespace CoreBrawl
             var sceneMatrix=GUI.matrix;
             var caster = OrinCaster();
             var summon = SummonCaster();
+            var blade = caster==null && summon==null ? KainVfxTimeline.DuelCaster(state) : null;
+            bool bladeCut = blade!=null && blade.ultimateConnected;
             bool dragon = summon!=null && summon.job==ArenaSimulation.TaekJob;
             int summonVictim = summon==null ? -1 : summon.actionHit ? summon.ruanLaunchTarget : summon.ultimateTarget;
             if (summonVictim>=0)
@@ -158,11 +160,12 @@ namespace CoreBrawl
             // Dim the complete map before drawing combat objects, fighters and HUD.
             Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();
-            if (caster != null || summon != null)
+            if (caster != null || summon != null || bladeCut)
             {
                 var arena = GUI.matrix;
                 GUI.matrix = sceneMatrix;
                 if (caster != null) DrawOrinSky(caster);
+                else if (bladeCut) DrawBladeBackdrop(blade);
                 else if (dragon) DrawDragonBackdrop(summon);
                 else DrawTigerBackdrop(summon);
                 GUI.matrix = arena;
@@ -171,6 +174,7 @@ namespace CoreBrawl
             foreach(var shot in state.shots) DrawSwordWave(shot);
             foreach(var p in state.players)
                 if (p.action == ArenaSimulation.CrossSealAction && p.ultimateConnected) DrawEclipseSeal(p);
+                else if (p.job==0 && p.action==ArenaSimulation.UltimateAction && p.ultimateConnected) kainArt.DrawFinisher(p);
                 else if (p.job == ArenaSimulation.OrinJob && p.stocks > 0)
                 {
                     if (p.action == ArenaSimulation.GravityWellAction) DrawOrinWell(p);
@@ -187,7 +191,7 @@ namespace CoreBrawl
                     (fighter.action==ArenaSimulation.TaekThrustAction || LabSmashPreview(fighter)!=0);
                 if (pass!=(staff ? 1 : 0)) continue;
                 if (caster != null && caster.ultimateTarget == i) DrawOrinCaptive(caster,fighter);
-                else DrawInkFighter(i);
+                else DrawInkFighter(i,bladeCut);
             }
             if (summon!=null)
             {
@@ -210,14 +214,16 @@ namespace CoreBrawl
             }
             GUI.matrix=sceneMatrix;
             DrawRingouts();
-            foreach(var p in state.players)
-                if(p.job==0 && p.action==ArenaSimulation.UltimateAction)
-                    Box(0,0,1280,720,new Color(1,.88f,.7f,KainVfxTimeline.FinishFlash(p.actionAge,p.ultimateConnected)));
-                else if (p.action == ArenaSimulation.CrossSealAction && p.ultimateConnected) DrawEclipseFlash(p);
+            if (bladeCut)
+            {
+                if (blade.job==0) Box(0,0,1280,720,new Color(1,.88f,.7f,KainVfxTimeline.FinishFlash(blade.actionAge,true)));
+                else DrawEclipseFlash(blade);
+                BladeInk.Bars(blade.actionAge,blade.job==ArenaSimulation.VesperJob);
+            }
             if (caster != null && caster.ultimateConnected) DrawOrinBars(caster);
             if (dragon) DrawDragonBars(summon);
             else if (summon != null) DrawTigerBars(summon);
-            if(battleHud != null && battleHud.IsReady && !(summon!=null && summon.ultimateConnected && state.phase==2))
+            if(battleHud != null && battleHud.IsReady && !bladeCut && !(summon!=null && summon.ultimateConnected && state.phase==2))
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
                 battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
