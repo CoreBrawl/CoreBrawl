@@ -67,7 +67,7 @@ namespace CoreBrawl
         {
             var rect = new Rect(x,650,width,42);
             bool hover = rect.Contains(Event.current.mousePosition);
-            var fill = ruanLab ? active ? ruanRed : hover ? ruanHover : ink
+            var fill = ruanLab ? active ? ruanRed : hover ? ruanHover : smash ? new Color(.22f,.09f,.08f) : ink
                 : active ? amber : hover ? amethyst : smash ? new Color(.24f,.13f,.28f) : ink;
             Box(x,650,width,42,fill);
             labButtonLabel ??= new GUIStyle(label) { alignment=TextAnchor.MiddleCenter, fontStyle=FontStyle.Bold, fontSize=13, wordWrap=false };
@@ -95,7 +95,7 @@ namespace CoreBrawl
             if (casting) OrinWellCamera(player,ref center,ref zoom);
             if (hitFlash>0)
             {
-                float strength = (player.comboStep==4 || OrinSmashPreview(player)!=0 ? 2.7f : .9f)*Mathf.Pow(hitFlash/.13f,2);
+                float strength = (player.comboStep==4 || LabSmashPreview(player)!=0 ? 2.7f : .9f)*Mathf.Pow(hitFlash/.13f,2);
                 center += new Vector2(Mathf.Cos(hitFlash*148),Mathf.Sin(hitFlash*110))*strength;
             }
             GUI.matrix = matrix * TrainingArenaCamera.Matrix(center,zoom);
@@ -143,23 +143,26 @@ namespace CoreBrawl
             Box(0,0,1280,83,ink);
             Box(0,83,1280,3,ruanLab ? ruanRed : new Color(.37f,.18f,.46f));
             Text(ruanLab ? "RUAN  /  COMBAT FX LAB" : "ORIN  /  COMBAT FX LAB",32,13,420,24,paper,true);
-            Text(ruanLab ? "A D   Move     W   Jump x2     S   Drop     J   Combo x4     L   Dash     H   Shield     1 - 4   Single hit     5   Full combo"
+            Text(ruanLab ? "A D   Move     W   Jump x2     S   Drop     J   Combo x4     K   Side     W+K   Up     S+K   Down     L   Dash     H   Shield"
                 : "A D   Move     W   Jump x2     S   Drop     J   Combo     K   Side     W+K   Up     S+K   Down     I   Ult     L   Dash     H   Shield",32,46,970,15,paper);
             var accent = ruanLab ? new Color(.96f,.39f,.31f) : amethyst;
             Text("DUMMY",1020,34,90,15,accent,true);
             battleHud.Number(BattleHudArt.Damage(dummy.damage),new Rect(1100,25,144,34),hitFlash>0 ? (ruanLab ? accent : amber) : paper);
-            int active = ruanLab ? player.comboStep : casting ? 9 : player.action==ArenaSimulation.ArcSparkAction ? player.comboStep : OrinSmashPreview(player);
+            int active = casting ? 9 : player.action==ArenaSimulation.ArcSparkAction || player.action==ArenaSimulation.RuanComboAction
+                ? player.comboStep : LabSmashPreview(player);
+            float x = 32;
             for (int i=0; i<LabPreviews.Length; i++)
             {
-                float x = ruanLab ? 32+i*186 : i<5 ? 32+i*116 : 612+(i-5)*88;
-                if (LabButton(x,ruanLab ? 181 : i<5 ? 111 : 83,LabPreviews[i],active==i+1,i>=5)) PreviewLabAttack(i+1);
+                float width = ruanLab ? ruanButtonWidths[i] : i<5 ? 111 : 83;
+                if (LabButton(x,width,LabPreviews[i],active==i+1,i>=5)) PreviewLabAttack(i+1);
+                x += width+5;
             }
             if (LabButton(968,128,paused ? "SPACE  Resume" : "SPACE  Pause",paused)) paused = !paused;
             if (LabButton(1101,60,labSpeed==1 ? "1.0x" : "0.5x")) labSpeed = labSpeed==1 ? .5f : 1f;
             if (LabButton(1166,82,"R  Reset")) { paused = false; ResetTraining(); }
         }
 
-        static int OrinSmashPreview(Fighter player) => player.action switch
+        static int LabSmashPreview(Fighter player) => player.action switch
         {
             ArenaSimulation.RushAction => 6,
             ArenaSimulation.UpSmashAction => 7,

@@ -75,6 +75,19 @@ namespace CoreBrawl
             var p = state.players[slot];
             if (ruanComboLab)
             {
+                if ((pressed & (Special | UpSmash | DownSmash))!=0)
+                {
+                    int action=(pressed & DownSmash)!=0 ? DownSmashAction :
+                        (pressed & UpSmash)!=0 ? UpSmashAction : RushAction;
+                    if (p.specialCD<=0 && (action!=UpSmashAction || !p.recoveryUsed))
+                    {
+                        StartKain(p,action);
+                        p.originX=p.x;
+                        p.originY=p.y;
+                        if (p.diving || action==UpSmashAction) p.vy=0;
+                    }
+                    return true;
+                }
                 if ((pressed & Attack)==0 || p.attackCD>0) return false;
                 int step=p.comboWindow>0 ? Mathf.Min(4,p.comboStep+1) : 1;
                 BeginWarrior(p,RuanComboAction);
@@ -117,10 +130,16 @@ namespace CoreBrawl
         void AdvanceRuan(int slot,int pressed,float dt)
         {
             var p = state.players[slot];
+            float old=p.actionAge;
             p.actionAge += dt;
             float duration;
             switch (p.action)
             {
+                case RushAction when ruanComboLab:
+                case UpSmashAction when ruanComboLab:
+                case DownSmashAction when ruanComboLab:
+                    AdvanceRuanSmash(slot,p,old);
+                    return;
                 case RuanComboAction:
                     if (ruanComboLab) { AdvanceRuanCombo(slot,p); return; }
                     duration = p.comboStep == 3 ? .38f : .23f;

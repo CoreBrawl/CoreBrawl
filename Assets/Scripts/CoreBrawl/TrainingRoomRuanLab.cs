@@ -8,12 +8,17 @@ namespace CoreBrawl
         [SerializeField] bool ruanLab;
         [SerializeField] Texture2D ruanComboPoses;
         [SerializeField] Texture2D ruanComboFx;
+        [Header("Ruan smash lab")]
+        [SerializeField] Texture2D ruanSmashPoses;
+        [SerializeField] Texture2D ruanSmashFx;
 
         const float ruanLabOffset = 1.45f;
         float ruanTargetGap;
         static readonly string[] ruanPreviews = {
-            "1   JAB", "2   ELBOW", "3   ROUNDHOUSE", "4   TWIN PALMS", "5   FULL COMBO"
+            "1  JAB", "2  ELBOW", "3  ROUNDHOUSE", "4  TWIN PALMS", "5  COMBO",
+            "6  SIDE", "7  UP", "8  DOWN"
         };
+        static readonly float[] ruanButtonWidths = { 87, 96, 143, 128, 101, 111, 111, 111 };
         static readonly Color ruanRed = new Color(.72f,.14f,.12f);
         static readonly Color ruanHover = new Color(.44f,.10f,.09f);
 
@@ -36,6 +41,12 @@ namespace CoreBrawl
             // Hold the framing through all four strikes. Widen only for jumps and long launches.
             zoom = Mathf.Min(2.85f,Mathf.Min(488/(rise+130),1100/(Mathf.Abs(from.x-to.x)+170)));
             center = new Vector2((from.x+to.x)*.5f,floor.y-26-rise*.5f);
+            if (player.action==ArenaSimulation.DownSmashAction)
+            {
+                float wide = Ramp(0,ArenaSimulation.RuanDownContact,player.actionAge)*(1-Ramp(.30f,ArenaSimulation.RuanDownDuration,player.actionAge));
+                center.x = Mathf.Lerp(center.x,from.x,wide);
+                zoom = Mathf.Lerp(zoom,Mathf.Min(zoom,2.32f),wide);
+            }
         }
 
         void DrawRuanLabFighters(Fighter player,Fighter dummy)
@@ -47,6 +58,11 @@ namespace CoreBrawl
             float elapsed = dummy.stun>0 ? comboAge : Simulation.state.time;
             sprite.Draw(target.x,target.y+33.8f,InkArenaLayout.FighterSize,dummy.face,
                 impact ? "Idle" : sprite.Animation(dummy),elapsed,dummyTint,coreArt.warrior);
+            if (LabSmashPreview(player)!=0)
+            {
+                DrawRuanSmash(player,dummy);
+                return;
+            }
             if (player.action!=ArenaSimulation.RuanComboAction)
             {
                 DrawInkFighter(0);

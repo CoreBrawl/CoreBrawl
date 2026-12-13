@@ -86,6 +86,11 @@ namespace CoreBrawl
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
             if (hasRoll && p.grounded) p.rollAge = -1;
+            if (ruan && ruanComboLab && p.grounded)
+            {
+                if (p.action != UpSmashAction) p.recoveryUsed = false;
+                if (p.diving) LandRuanSmash(slot,p);
+            }
             if (orin && p.grounded)
             {
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
