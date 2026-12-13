@@ -107,3 +107,12 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Intro video Remotion toolchain, synced assets & render outputs
+/Tools/IntroVideo/node_modules/
+/Tools/IntroVideo/out/
+/Tools/IntroVideo/public/game/
+/Tools/IntroVideo/public/audio/
+/Tools/IntroVideo/public/gameplay/
+/Tools/IntroVideo/public/ai-clips/
+/Tools/IntroVideo/.remotion/

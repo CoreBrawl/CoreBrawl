@@ -1,0 +1,24 @@
+{
+  "name": "corebrawl-intro-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CoreBrawl 인게임 시작 오프닝 및 시연용 트레일러 Remotion 파이프라인",
+  "scripts": {
+    "sync-assets": "node scripts/sync-assets.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render:opening": "remotion render src/index.ts CoreBrawlOpening out/CoreBrawl_Opening.mp4 --codec=h264 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --crf=20 && node scripts/deploy-opening.mjs",
+    "render:showcase": "remotion render src/index.ts CoreBrawlShowcase out/CoreBrawl_Showcase.mp4 --codec=h264 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --crf=18"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/media-utils": "4.0.549",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
+}
