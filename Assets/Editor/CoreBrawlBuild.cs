@@ -32,6 +32,7 @@ public static class CoreBrawlBuild
             RuanTrainingChecks.RunChecks();
             TaekTrainingChecks.RunChecks();
             LanGameIntegrationSetup.CheckSelection();
+            TitleIntroChecks.RunChecks();
             CoreBrawlNetworkSetup.RunChecks();
             PlayerSettings.productName = "Core Brawl";
             PlayerSettings.companyName = "Core Brawl Team";

@@ -30,7 +30,9 @@ namespace CoreBrawl
         float confirmation;
         Vector2 coreOrigin;
         float modeBlend, ignoreInputUntil;
+        bool waitingForIntro;
         public bool IsModeSelectionVisible { get; private set; }
+        public bool IsWaitingForIntro => waitingForIntro;
 
         public static float Reveal(float time, float delay, float duration)
         {
@@ -39,7 +41,7 @@ namespace CoreBrawl
 
         void OnEnable()
         {
-            GameMusic.Play(GameMusic.Title);
+            waitingForIntro = false;
             age = 0;
             confirmation = 0;
             modeBlend = 0;
@@ -58,7 +60,13 @@ namespace CoreBrawl
         void Start()
         {
             var connection = ConnectionManager.Instance;
-            if (connection == null || !connection.TakeLanMenuReturn()) return;
+            bool isLanReturn = connection != null && connection.TakeLanMenuReturn();
+            // Begin may report a playback failure synchronously through OnIntroCompleted.
+            waitingForIntro = true;
+            if (TitleIntroPlayer.TryPlayOn(this, isLanReturn)) return;
+            waitingForIntro = false;
+            GameMusic.Play(GameMusic.Title);
+            if (!isLanReturn) return;
             // Returning from a room skips the title reveal and paper transition.
             age = 3;
             modeBlend = 1;
@@ -70,7 +78,7 @@ namespace CoreBrawl
 
         void Update()
         {
-            if (TrainingRoom.Instance != null) return;
+            if (TrainingRoom.Instance != null || waitingForIntro) return;
             age += Time.unscaledDeltaTime;
             modeBlend = Mathf.MoveTowards(modeBlend, IsModeSelectionVisible ? 1 : 0, Time.unscaledDeltaTime / .35f);
             float titleAlpha = 1 - Mathf.SmoothStep(0, 1, modeBlend);
@@ -184,6 +192,21 @@ namespace CoreBrawl
         {
             StopAllCoroutines();
             ClearTransition();
+        }
+
+        public void OnIntroCompleted(bool skipped)
+        {
+            waitingForIntro = false;
+            GameMusic.Play(GameMusic.Title);
+            age = 1.6f;
+            ignoreInputUntil = Time.unscaledTime + .35f;
+            if (fade != null) fade.color = Color.clear;
+            if (logo != null)
+            {
+                logo.alpha = 1f;
+                logo.transform.localScale = Vector3.one;
+            }
+            if (posterBackground != null) posterBackground.alpha = 1f;
         }
 
         public void ReturnToTitle()
