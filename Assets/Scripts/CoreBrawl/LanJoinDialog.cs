@@ -94,7 +94,10 @@ namespace CoreBrawl
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
                 && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == address.gameObject)
+            {
+                UiSounds.Play(UiSound.Confirm);
                 Submit();
+            }
         }
 
         public void Open()

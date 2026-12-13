@@ -125,8 +125,46 @@ public static class VesperTrainingChecks
     }
 
     [MenuItem("Core Brawl/Check Vesper Training")]
+    static void CheckSfx()
+    {
+        var kit = FighterSfx.Vesper;
+        foreach (string clip in kit.Clips)
+            Check(Resources.Load<AudioClip>(kit.Clip(clip))!=null,"sound clip "+clip);
+        var heard = new System.Collections.Generic.HashSet<string>();
+        var cues = new System.Collections.Generic.List<FighterSfx.Cue>();
+        void Run(ArenaSimulation sim,int ticks,int buttons,int every=1)
+        {
+            var sfx = new FighterSfx();
+            sfx.Observe(sim.state,cues);
+            for (int i=0;i<ticks;i++)
+            {
+                Frames(sim,1,i%every==0 ? buttons : 0);
+                sfx.Observe(sim.state,cues);
+            }
+            foreach (var cue in cues) heard.Add(cue.clip);
+            cues.Clear();
+        }
+        bool Heard(params string[] names) { foreach (string name in names) if (!heard.Contains(kit.Clip(name))) return false; return true; }
+        Run(Match(2.4f),150,ArenaSimulation.Attack,6);
+        Check(Heard(FighterSfx.Slash1, FighterSfx.Slash2, FighterSfx.SlashFinish, FighterSfx.Hit, FighterSfx.SmashHit),"four-hit combo sounds");
+        heard.Clear();
+        Run(Match(8),20,ArenaSimulation.Dash,40);
+        Check(heard.SetEquals(new[] { kit.Clip(FighterSfx.Dash) }),"dash sound only");
+        heard.Clear();
+        var jump = Match(8);
+        Frames(jump,1,ArenaSimulation.Jump);
+        Frames(jump,8);
+        Run(jump,6,ArenaSimulation.Jump,10);
+        Check(Heard(FighterSfx.Roll),"double-jump roll sound");
+        heard.Clear();
+        var eclipse = Match(3);
+        eclipse.state.players[0].ultimate = true;
+        Run(eclipse,240,ArenaSimulation.Ultimate,300);
+        Check(Heard(kit.ultimateStart, FighterSfx.Hit, kit.ultimateCut, FighterSfx.UltimateFinish),"Eclipse Break sounds");
+    }
     public static void RunChecks()
     {
+        CheckSfx();
         CheckDoubleJump();
         CheckEclipse();
         Check(new BattleHudArt().VesperReady,"Vesper HUD plate and printed name load");
@@ -134,6 +172,14 @@ public static class VesperTrainingChecks
         Check(art.IsValid && art.FrameAt("Slash",.101f,false)==14,"Aseprite export and contact frame");
         var effects = Resources.Load<VesperCombatArt>("Vesper/Art_VesperCombat");
         Check(effects!=null && effects.IsReady,"shared combo, smash and Eclipse textures");
+        var inkFx = effects.inkFx;
+        var backdrop = effects.ultimateBackdrop;
+        Check(inkFx!=null && AssetDatabase.GetAssetPath(inkFx)=="Assets/Art/Vesper/Sprite_VesperInkFX.png" &&
+            inkFx.width==2*768 && inkFx.height==2*512 &&
+            UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(inkFx.graphicsFormat),
+            "Vesper ink sheet needs four transparent 768x512 cells");
+        Check(backdrop!=null && AssetDatabase.GetAssetPath(backdrop)=="Assets/Art/Vesper/Image_VesperEclipseGrove.png" &&
+            Mathf.Abs(backdrop.width-backdrop.height*16f/9f)<=2f,"Eclipse Grove 16:9 backdrop");
         foreach (int map in new[] { InkArenaLayout.MapId,ArenaSimulation.VesperLabMap })
         foreach (float distance in new[] { 2.4f, 8f })
         {

@@ -19,40 +19,69 @@ public static class InkArenaChecks
         var backdrop=Resources.Load<Texture2D>("TrainingInk/Arena_Background");
         var stage=Resources.Load<Texture2D>("TrainingInk/Arena_Stage");
         Check(backdrop!=null && stage!=null,"separate background and foreground load");
-        Check(stage.width==1671 && stage.height==941,"foreground dimensions match collision measurements");
+        var crown=Resources.Load<Sprite>("CharacterSelect/Image_HostCrown");
+        var selection=Resources.Load<GameObject>("CharacterSelect/Canvas_TrainingCharacterSelect");
+        Check(crown!=null && crown==selection.transform.Find("Panel_Content/Image_Crown").GetComponent<UnityEngine.UI.Image>().sprite,
+            "stadium jumbotron uses the character selection crown");
+        Check(stage.width==1536 && stage.height==1024 && UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(stage.graphicsFormat),
+            "stadium sheet is imported at source size with transparent gaps");
         var platforms=ArenaSimulation.Platforms(InkArenaLayout.MapId,0);
-        Check(platforms.Count==4,"Ink arena has four physical platforms");
-        Check(Mathf.Abs(platforms[0].y+2)<.001f && Mathf.Abs(platforms[0].w-42)<.001f,"Ink arena ground spans 42 units with unchanged landing height");
-        float[] expectedTop={519,323,350,255};
+        Check(platforms.Count==6,"championship ring and five floating decks");
+        Check(platforms[0].y==-2 && platforms[0].w==66,"main ring extends 33 units each side at the original height");
         for(int i=0;i<platforms.Count;i++)
         {
             var platform=platforms[i];
-            var point=InkArenaLayout.World(platform.x,platform.y);
-            Check(Mathf.Abs(point.y-expectedTop[i]*InkArenaLayout.CanvasHeight/941)<.01f,"surface "+i+" aligns with illustration");
+            var rect=InkArenaLayout.Deck(platform,45);
+            var feet=InkArenaLayout.World(platform.x,platform.y+.65f)+Vector2.up*33.8f;
+            Check(Mathf.Abs(rect.center.x-feet.x)<.01f && Mathf.Abs(rect.yMin-feet.y)<.01f &&
+                Mathf.Abs(rect.xMax-InkArenaLayout.World(platform.x+platform.w*.5f,platform.y).x)<.01f,"feet and outer edge align on deck "+i);
             var sim=new ArenaSimulation { training=true }; sim.state.map=InkArenaLayout.MapId; sim.StartMatch(); sim.state.phase=2;
             var p=sim.state.players[0]; p.x=platform.x; p.y=platform.y+1; p.vy=-1; p.invincible=0;
             sim.state.players[1].x=6;
             for(int f=0;f<12;f++) sim.Tick(1f/60,default,default);
             Check(p.grounded && Mathf.Abs(p.y-.65f-platform.y)<.001f,"fighter lands on illustrated surface "+i);
         }
-        Check(platforms[1].x < -9 && platforms[2].x > 10,"side platforms are spread across the larger arena");
-        for(int i=1;i<platforms.Count;i++)
+        foreach(int job in new[]{0,ArenaSimulation.VesperJob,ArenaSimulation.OrinJob,ArenaSimulation.RuanJob,ArenaSimulation.TaekJob})
         {
-            var sim=new ArenaSimulation { training=true }; sim.state.map=InkArenaLayout.MapId; sim.StartMatch(); sim.state.phase=2;
-            var p=sim.state.players[0]; p.x=platforms[i].x;
-            // Reach side platforms from the floor, then the top from a side platform.
-            p.y=(i==3 ? platforms[1].y : platforms[0].y)+.65f; p.grounded=true; p.invincible=10;
-            sim.state.players[1].x=-18;
-            bool landed=false;
-            for(int f=0;f<150;f++)
+            // Real horizontal gaps, from the inner edge of one deck to the next, starting at rest.
+            foreach(int side in new[]{-1,1})
             {
-                sim.Tick(1f/60,new Controls(0,f==0 || f==26 ? ArenaSimulation.Jump : 0),default);
-                if(p.grounded && Mathf.Abs(p.y-platforms[i].y-.65f)<.001f) {landed=true;break;}
+                int outer=side<0 ? 1 : 2;
+                Cross(0,outer,-side);
+                Cross(outer,outer+2,-side);
+                Cross(outer+2,5,-side);
             }
-            Check(landed,"double jump reaches enlarged platform "+i);
+            Cross(0,5,0);
+            void Cross(int start,int end,int direction)
+            {
+                var sim=new ArenaSimulation {training=true,kainCombat=true};
+                sim.state.map=InkArenaLayout.MapId; sim.StartMatch(); sim.state.phase=2;
+                var from=platforms[start]; var to=platforms[end];
+                var p=sim.state.players[0]; p.job=job;
+                p.x=start==0 ? to.x : from.x+direction*(from.w*.5f-.15f);
+                p.y=from.y+.65f; p.grounded=true;
+                for(int f=0;f<100;f++)
+                {
+                    int buttons=f==0 || (direction==0 && f==25) ? ArenaSimulation.Jump : 0;
+                    sim.Tick(1f/60,new Controls(start==0 ? 0 : direction,buttons),default);
+                    if(p.grounded) break;
+                }
+                Check(p.grounded && Mathf.Abs(p.y-to.y-.65f)<.001f && Mathf.Abs(p.x-to.x)<to.w*.5f,
+                    "job "+job+" jumps from deck "+start+" to "+end);
+            }
+        }
+        foreach(bool climb in new[]{true,false})
+        {
+            var sim=new ArenaSimulation {training=true,kainCombat=true};
+            sim.state.map=InkArenaLayout.MapId; sim.StartMatch(); sim.state.phase=2;
+            var bot=sim.state.players[1]; var player=sim.state.players[0];
+            bot.x=0; player.x=1; bot.grounded=player.grounded=true;
+            bot.y=platforms[climb?0:5].y+.65f; player.y=platforms[climb?5:0].y+.65f;
+            for(int f=0;f<120;f++) sim.Tick(1f/60,default,sim.Bot(1));
+            Check(Mathf.Abs(bot.y-player.y)<.1f && bot.grounded,"training bot follows vertically, climb="+climb);
         }
         var a=ArenaSimulation.Platforms(0,0);
-        Check(a.Count==4 && a[1].x==-4.8f && a[1].y==.5f && a[3].y==3,"Multiplayer platform layout remains unchanged");
+        Check(a.Count==4 && a[1].x==-4.8f && a[1].y==.5f && a[3].y==3,"legacy map 0 remains unchanged");
         var simCombat=new ArenaSimulation {training=true}; simCombat.state.map=InkArenaLayout.MapId; simCombat.StartMatch(); simCombat.state.phase=2;
         for(int i=0;i<2;i++) { var p=simCombat.state.players[i]; p.x=i; p.y=-1.35f; p.grounded=true; p.invincible=0; }
         simCombat.Tick(1f/60,new Controls(0,ArenaSimulation.Attack),default);
@@ -88,9 +117,32 @@ public static class InkArenaChecks
         }
         var closeA=InkArenaLayout.World(-2,-1.35f); var closeB=InkArenaLayout.World(2,-1.35f);
         float closeZoom=TrainingArenaCamera.Zoom(closeA,closeB);
-        float farZoom=TrainingArenaCamera.Zoom(InkArenaLayout.World(-20,-1.35f),InkArenaLayout.World(20,-1.35f));
+        float farZoom=TrainingArenaCamera.Zoom(InkArenaLayout.World(-33,-1.35f),InkArenaLayout.World(33,-1.35f));
         Check(closeZoom>farZoom && closeZoom<=TrainingArenaCamera.MaxZoom && Mathf.Approximately(farZoom,TrainingArenaCamera.MinZoom),"distance zooms in nearby and out at opposite arena edges");
-        Check(TrainingArenaCamera.Zoom(new Vector2(600,10),new Vector2(600,950))==TrainingArenaCamera.MinZoom,"vertical separation also zooms out");
+        Check(TrainingArenaCamera.Zoom(new Vector2(600,10),new Vector2(600,1500))==TrainingArenaCamera.MinZoom,"vertical separation also zooms out");
+        foreach(int side in new[]{-1,1})
+        {
+            var left=InkArenaLayout.World(side*32,2.1f);
+            var right=InkArenaLayout.World(-side*25,-1.35f);
+            float fit=TrainingArenaCamera.FitZoom(left,right,TrainingArenaCamera.MaxZoom);
+            var center=TrainingArenaCamera.Frame(left,right,closeA,fit);
+            var matrix=TrainingArenaCamera.Matrix(center,fit);
+            foreach(var pos in new[]{left,right})
+            {
+                var screen=matrix.MultiplyPoint3x4(pos);
+                Check(screen.x>=39 && screen.x<=1241 && screen.y>=94 && screen.y<=626,"sprint and launch stay on screen");
+            }
+        }
+        var respawn=InkArenaLayout.World(-10,8.5f);
+        var ground=InkArenaLayout.World(10,-1.35f);
+        float respawnZoom=TrainingArenaCamera.FitZoom(respawn,ground,TrainingArenaCamera.MaxZoom);
+        foreach(var focus in new[]{ground,respawn})
+        {
+            var frame=TrainingArenaCamera.Frame(respawn,ground,focus,respawnZoom);
+            var projection=TrainingArenaCamera.Matrix(frame,respawnZoom);
+            Check(projection.MultiplyPoint3x4(ground+Vector2.up*33.8f).y<545 &&
+                projection.MultiplyPoint3x4(respawn).y>90,"respawn and floor player both clear the HUD");
+        }
         float stable=TrainingArenaCamera.Zoom(Vector2.zero,new Vector2(900,0));
         Check(TrainingArenaCamera.TargetZoom(Vector2.zero,new Vector2(905,0),stable)==stable,"minor spacing changes keep the zoom target stable");
         Check(TrainingArenaCamera.Zoom(Vector2.zero,new Vector2(200,200))==TrainingArenaCamera.MaxZoom,"ordinary jumps do not trigger zoom-out");

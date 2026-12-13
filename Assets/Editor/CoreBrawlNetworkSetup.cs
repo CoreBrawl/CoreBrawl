@@ -24,7 +24,7 @@ public static class CoreBrawlNetworkSetup
     const string PrefabsPath = "Assets/DefaultNetworkPrefabs.asset";
     const string PlayerPrefabPath = "Assets/Prefabs/Network/Player_Warrior.prefab";
     const string MapPrefabPath = "Assets/Prefabs/Maps/Map_Basic.prefab";
-    // index = LobbyRules job id. Variants of the warrior that only differ in the face colour until team member 2's characters arrive.
+    // Placeholder variants for the original Game scene. The live LAN roster uses LanArenaSession.
     static readonly (string name, Color face)[] Jobs =
     {
         ("Player_Warrior", new Color(.05f, .07f, .12f)), ("Player_Ninja", new Color(.55f, .2f, .85f)),
@@ -465,7 +465,7 @@ public static class CoreBrawlNetworkSetup
         {
             var game = scene.GetRootGameObjects().Select(go => go.GetComponent<GameManager>()).First(component => component != null);
             return game.mapPrefabs.Length == LobbyRules.MapCount && game.mapPrefabs.All(map => map != null)
-                && game.spawner.jobPrefabs.Length == LobbyRules.JobCount && game.spawner.jobPrefabs.All(job => job != null)
+                && game.spawner.jobPrefabs.SequenceEqual(jobs.Select(job => job.GetComponent<NetworkObject>()))
                 && game.spawner.spawnPoints.Length == MatchRules.Players && game.spawner.spawnPoints.All(point => point != null);
         }), "Game scene has one map per MapCount, one prefab per job and one spawn point per slot");
         check(ReadScene(LobbyPath, scene => scene.GetRootGameObjects().Any(go => go.GetComponent<LobbyManager>() != null

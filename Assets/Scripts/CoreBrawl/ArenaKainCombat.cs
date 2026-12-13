@@ -138,6 +138,9 @@ namespace CoreBrawl
                 if(p.diving) { p.diving=false; p.actionAge=.09f; }
             }
         }
+        // These dashes sample their full path from the host's attack origin.
+        public static bool HasHostDash(Fighter p) => p.job is RuanJob or TaekJob;
+
         public void StepOwnerMovement(int slot,Controls input,float dt)
         {
             var p=state.players[slot];
@@ -145,20 +148,27 @@ namespace CoreBrawl
             p.previous&=Drop|Shield;
             int buttons=input.buttons&(Jump|Drop|Dash|Shield);
             bool startsAttack=(input.buttons&Attack)!=0 || ((input.buttons&Ultimate)!=0 && p.ultimate)
+                || (HasHostDash(p) && (input.buttons&Dash)!=0 && p.dashCD<=dt)
                 || (p.specialCD<=dt && ((input.buttons&(Special|DownSmash))!=0 || ((input.buttons&UpSmash)!=0 && !p.recoveryUsed)));
             if(p.action==0 && startsAttack) buttons&=~(Jump|Drop|Dash);
             var movement = new Controls(input.move,buttons);
-            if (p.job == VesperJob) MoveTrainingFighter(slot,movement,dt);
+            if (p.job is VesperJob or OrinJob or RuanJob or TaekJob) MoveTrainingFighter(slot,movement,dt);
             else MoveKain(slot,movement,dt);
         }
 
         static float RushHitStop(int hits) => hits%4==0 ? .055f : .04f;
 
-        void CaptureUltimate(int i,Fighter p,Fighter target)
+        static void BindUltimateTarget(int i,Fighter p,Fighter target)
         {
             target.capturedBy=i; target.action=0; target.diving=false; ClearCombo(target); target.queuedHits=0; target.shielding=false;
             target.originX=target.x; target.originY=target.y;
-            target.vx=target.vy=0; target.damage+=12; p.ultimateConnected=true;
+            target.vx=target.vy=0; p.ultimateConnected=true;
+        }
+
+        void CaptureUltimate(int i,Fighter p,Fighter target)
+        {
+            BindUltimateTarget(i,p,target);
+            target.damage+=12;
             state.hitStop=.055f; state.eventId++;
         }
 
@@ -182,12 +192,12 @@ namespace CoreBrawl
                 for(int victim=0;victim<state.players.Length;victim++)
                 {
                     var candidate=state.players[victim];
-                    if(victim==i || candidate.stocks<=0 || candidate.invincible>0 || candidate.respawning || candidate.capturedBy>=0) continue;
+                    if(victim==i || !CanGrab(candidate)) continue;
                     if(!KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(candidate.x,candidate.y,0))) continue;
                     float distance=Mathf.Abs(candidate.x-p.x);
                     if(distance<nearest) { nearest=distance; p.ultimateTarget=victim; target=candidate; }
                 }
-                if(target!=null && target.invincible<=0 && !target.respawning && target.capturedBy<0 &&
+                if(target!=null && CanGrab(target) &&
                     KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(target.x,target.y,0)))
                 {
                     CaptureUltimate(i,p,target);
@@ -223,6 +233,12 @@ namespace CoreBrawl
             float edge=Platforms(state.map,state.time)[0].w*.5f-1;
             if(Mathf.Abs(p.x)>edge || p.y<-2.5f)
             { move=-Mathf.Sign(p.x); buttons=(int)(state.time*6)%2==0?Jump:0; if(p.jumps>=2 && !p.recoveryUsed) buttons|=UpSmash; }
+            else if(state.map==InkArenaLayout.MapId && dy<-1.4f && p.grounded && p.y>-.9f) buttons=Drop;
+            else if(state.map==InkArenaLayout.MapId && dy>1.4f && Mathf.Abs(dx)<7)
+            {
+                // Jump again at the apex to reach the center deck from the ring.
+                if(p.grounded || (p.jumps==1 && p.vy<=.5f)) buttons=Jump;
+            }
             else if(Mathf.Abs(dx)<3 && Mathf.Abs(dy)<1.4f) buttons=p.ultimate?Ultimate:((p.previous&Attack)==0?Attack:0);
             else if(dy>1 && (int)(state.time*4)%3==0) buttons=Jump;
             else if(Mathf.Abs(dx)<5 && Mathf.Abs(dy)<1 && p.specialCD<=0) buttons=Special;

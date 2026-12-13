@@ -19,6 +19,11 @@ namespace CoreBrawl
         public float comboWindow;
         public int queuedHits, capturedBy = -1, ultimateHits, ultimateTarget = -1;
         public float rollAge = -1, ultimateX, ultimateY, originX, originY;
+        // Snapshot the impact before the target moves. A zero age means no contact this strike.
+        public float ruanContactX, ruanContactY, ruanContactAge;
+        // Local to a simulation tick. LAN sends the resulting cues, not these markers.
+        [NonSerialized] internal int comboContactMask, smashContactAction;
+        public int ruanLaunchTarget = -1;
         public bool shielding, recoveryUsed, diving, ultimateConnected;
     }
     [Serializable] public class Shot
@@ -35,12 +40,15 @@ namespace CoreBrawl
     {
         public Fighter[] players = { new Fighter(), new Fighter { face = -1 } };
         public List<Shot> shots = new List<Shot>();
-        public List<OrinZone> orinZones = new List<OrinZone>();
+        public List<OrinSpell> orinSpells = new List<OrinSpell>();
         public List<Pulse> pulses = new List<Pulse>();
         public List<RingoutBurst> ringouts = new List<RingoutBurst>();
+        // LAN only. Each reliable snapshot carries the cues since the previous send.
+        public List<FighterSfx.Cue> fighterSounds = new List<FighterSfx.Cue>();
         public int phase, map, winner = -1, eventId;
         public float hitStop;
         public float time, countdown, coreTimer = 12, coreHP;
+        [NonSerialized] internal bool coreHitThisTick;
         public float coreX, coreY = 1.3f, coreVX, coreVY, coreWindup, coreHitFlash, coreBurst;
         public int coreOwner = -1;
         public string notice = "CHOOSE YOUR FIGHTER";
@@ -111,8 +119,10 @@ namespace CoreBrawl
         }
         public void Lobby()
         {
+            state.orinSpells.Clear();
+            CheckUltimateGrabs(true);
             state.phase = 0; foreach(var player in state.players) player.ready=false;
-            state.shots.Clear(); state.pulses.Clear(); state.orinZones.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
+            state.shots.Clear(); state.pulses.Clear(); state.notice = "CHOOSE YOUR FIGHTER";
         }
         void Event(string text) { state.notice = text; state.eventId++; }
         void Respawn(int i)
@@ -124,6 +134,7 @@ namespace CoreBrawl
             p.face = i == 0 ? 1 : -1; p.invincible = RespawnDuration; p.ultimate = false;
             p.grounded = false; p.attackCD = p.specialCD = p.dashCD = 0; p.previous = 0;
             p.action = 0; p.actionAge = 0; p.actionHit = false; p.dropTimer = 0; ClearCombo(p);
+            p.ruanContactAge = 0;
             p.capturedBy=-1; p.queuedHits=0; p.rollAge=-1; p.shielding=p.recoveryUsed=p.diving=p.ultimateConnected=false;
         }
         public Controls Bot(int i)
@@ -182,9 +193,13 @@ namespace CoreBrawl
         public void Tick(float dt, Controls a, Controls b) => Tick(dt,new[]{a,b});
         public void Tick(float dt, Controls[] inputs)
         {
+            state.coreHitThisTick = false;
+            foreach (var p in state.players) p.comboContactMask = p.smashContactAction = 0;
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
             if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
             if (state.phase != 2) return;
+            CheckUltimateGrabs();
+            if (training) BufferMeleeCombos(inputs,dt);
             if(state.hitStop>0) { state.hitStop=Mathf.Max(0,state.hitStop-dt); return; }
             state.time += dt;
             for (int n = state.pulses.Count - 1; n >= 0; n--) { state.pulses[n].life -= dt; if (state.pulses[n].life <= 0) state.pulses.RemoveAt(n); }
@@ -192,7 +207,7 @@ namespace CoreBrawl
             else if (state.coreHP <= 0) { state.coreTimer -= dt; if (state.coreTimer <= 0) { state.coreHP = 100; Event("CORE ONLINE  /  LAST HIT CLAIMS IT"); } }
             for(int i=0;i<state.players.Length;i++)
                 if(state.players[i].stocks>0) Move(i,i<inputs.Length?inputs[i]:default,dt);
-            if (state.orinZones.Count != 0) TickOrinZones(dt);
+            if (state.orinSpells.Count != 0) TickOrinSpells(dt);
             for (int n = state.shots.Count - 1; n >= 0; n--)
             {
                 var s = state.shots[n]; float ox = s.x, oy = s.y;
@@ -216,9 +231,10 @@ namespace CoreBrawl
             {
                 var p = state.players[i];
                 if(p.stocks<=0) continue;
-                if (Mathf.Abs(p.x) > (state.map == InkArenaLayout.MapId ? InkArenaLayout.Width*.5f+4 : 13.8f) || p.y < -7.5f || p.y > 11)
+                if (Mathf.Abs(p.x) > (state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutX : 13.8f) || p.y < -7.5f || p.y > 11)
                 {
-                    Flash(Mathf.Clamp(p.x, -12, 12), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
+                    float flashEdge = state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutX : 12;
+                    Flash(Mathf.Clamp(p.x, -flashEdge, flashEdge), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
                     state.ringouts.Add(new RingoutBurst {x=p.x,y=p.y});
                     p.stocks--;
                     Event("P" + (i + 1) + " RING OUT");
@@ -232,6 +248,8 @@ namespace CoreBrawl
                 if(fighter.placement==-1) fighter.placement=alive+1;
             if(alive==1) state.players[survivor].placement=1;
             if(alive<=1) { state.winner=survivor; state.phase=3; Event(survivor<0?"DRAW":"P"+(survivor+1)+" WINS"); }
+            // Hits or a ring-out can break the link before the next LAN snapshot.
+            CheckUltimateGrabs(alive<=1);
         }
         static float SegmentDistance(float x, float y, float ax, float ay, float bx, float by)
         {
@@ -299,6 +317,7 @@ namespace CoreBrawl
         {
             ClearCombo(p);
             p.action = action; p.actionAge = 0; p.actionHit = false; p.animation = .5f;
+            p.ruanContactAge = 0;
             p.vx = action == DodgeAction ? p.face * 22 : 0;
         }
         static void BeginSlash(Fighter p, int step)
@@ -361,7 +380,7 @@ namespace CoreBrawl
         void Melee(int i, float range, float damage, float force)
         {
             var p = state.players[i];
-            Flash(p.x + p.face * range * .55f, p.y, range * .7f, p.job == RuanJob ? RuanSwingStyle : p.job + 2);
+            if (p.job != RuanJob) Flash(p.x + p.face * range * .55f, p.y, range * .7f, p.job + 2);
             for(int victim=0;victim<state.players.Length;victim++)
             {
                 if(victim==i) continue;
@@ -392,33 +411,75 @@ namespace CoreBrawl
         }
         void Projectile(int owner, float x, float y, float vx, float vy, float radius, float damage, float force, int style)
         { state.shots.Add(new Shot { owner = owner, x = x, y = y, vx = vx, vy = vy, radius = radius, damage = damage, force = force, style = style, life = 2.4f }); }
-        void Hit(int owner, int victim, float damage, float force, float direction)
+        // Protection follows the current move, not core ownership or a successful grab.
+        public static bool IsCastingUltimate(Fighter p) =>
+            p.job==0 && p.action==UltimateAction ||
+            p.job==VesperJob && p.action==CrossSealAction ||
+            p.job==OrinJob && p.action==GravityWellAction ||
+            p.job==RuanJob && p.action==RuanStompAction ||
+            p.job==TaekJob && p.action==TaekDragonAction;
+
+        static bool CanGrab(Fighter target) =>
+            target.stocks>0 && !target.respawning && target.invincible<=0 &&
+            target.capturedBy<0 && !IsCastingUltimate(target);
+
+        static void RecordContact(Fighter source, int spellStep)
+        {
+            // A spell can land during a later cast. Collapse simultaneous hits from the same
+            // strike, but keep different steps and successive lance contacts independent.
+            bool combo = source.action == SlashAction || IsMeleeCombo(source);
+            int step = spellStep != 0 ? spellStep : combo ? source.comboStep : 0;
+            if (step > 0) source.comboContactMask |= 1 << (step - 1);
+            else if (source.action is RushAction or UpSmashAction or DownSmashAction)
+                source.smashContactAction = source.action;
+        }
+
+        void Hit(int owner, int victim, float damage, float force, float direction, bool linkingSpell = false, int spellStep = 0)
         {
             var p = state.players[victim]; if (p.stocks<=0 || p.invincible > 0 || p.respawning || p.capturedBy>=0) return;
             if(p.shielding && (state.players[owner].x-p.x)*p.face>=0)
             { p.vx=direction*2; Flash(p.x,p.y,.6f,victim); state.hitStop=.025f; return; }
-            if (p.job == RuanJob && TryRuanCounter(owner,p)) return;
-            p.damage += damage; float power = force * (1 + p.damage / 65);
-            p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
+            p.damage += damage;
             var attacking = state.players[owner];
-            bool linking = training && (
-                attacking.action == SlashAction && attacking.comboStep < (kainCombat || attacking.job == VesperJob ? 4 : 3)
-                || attacking.action == RuanComboAction && attacking.comboStep < 3
-                || attacking.action == TaekThrustAction && attacking.comboStep == 1);
-            if (training)
+            RecordContact(attacking, spellStep);
+            // Super armor keeps the caster's motion and captive while preserving damage and hit feedback.
+            if (!IsCastingUltimate(p))
             {
-                var launch=TrainingLaunch(p.damage,force,direction,linking);
-                p.vx=launch.x; p.vy=launch.y;
+                bool linking = training && (linkingSpell ||
+                    attacking.action == SlashAction && attacking.comboStep < (kainCombat || attacking.job == VesperJob ? 4 : 3)
+                    || IsMeleeCombo(attacking) && attacking.comboStep < 4);
+                if (training)
+                {
+                    var launch=TrainingLaunch(p.damage,force,direction,linking);
+                    p.vx=launch.x; p.vy=launch.y;
+                }
+                else
+                {
+                    float power = force * (1 + p.damage / 65);
+                    p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
+                }
+                p.stun = linking ? .30f : training ? Mathf.Clamp(.14f+Mathf.Abs(p.vx)*.018f,.18f,.85f)
+                    : Mathf.Min(.65f, .14f + p.damage / 450);
+                p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
             }
-            p.stun = linking ? .30f : training ? Mathf.Clamp(.14f+Mathf.Abs(p.vx)*.018f,.18f,.85f)
-                : Mathf.Min(.65f, .14f + p.damage / 450);
-            p.invincible = .12f;
-            p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
-            Flash(p.x, p.y, .9f, owner); state.eventId++;
+            // Each missile expires on contact. Paired orbs and successive lances may land together.
+            p.invincible = linkingSpell ? 0 : .12f;
+            // Store the impact before knockback moves the target away from the strike.
+            if (attacking.job is RuanJob or TaekJob)
+            {
+                if (attacking.action!=RuanStompAction && attacking.action!=TaekDragonAction)
+                    RecordMeleeContact(attacking,p.x,p.y);
+            }
+            else if (attacking.job != OrinJob) Flash(p.x,p.y,.9f,owner);
+            state.eventId++;
         }
         void CoreHit(int i, float damage, Vector2 direction)
         {
             if (state.coreHP<=0) return;
+            var attacker=state.players[i];
+            if (damage > 0) state.coreHitThisTick = true;
+            if ((attacker.job==RuanJob || attacker.job==TaekJob) && attacker.ruanContactAge==0)
+                RecordMeleeContact(attacker,state.coreX,state.coreY);
             state.coreHP = Mathf.Max(0, state.coreHP - damage); Flash(state.coreX, state.coreY, .9f, 4);
             if (floatingCore)
             {

@@ -13,6 +13,7 @@ namespace CoreBrawl
         public bool IsHost => lobby.IsServer;
         LobbyManager lobby;
         TrainingRoom view;
+        readonly FighterSfx fighterSfx = new FighterSfx();
         readonly HashSet<ulong> loaded=new HashSet<ulong>();
         readonly Controls[] inputs=new Controls[4];
         readonly float[] receivedAt=new float[4];
@@ -26,6 +27,15 @@ namespace CoreBrawl
         readonly bool[] movable=new bool[4];
 
         public void Initialize(LobbyManager owner) { lobby=owner; Application.runInBackground=true; }
+        // Lobby IDs follow the card order, while the combat roster has its own IDs.
+        public static int FighterJob(int jobId) => jobId switch
+        {
+            LobbyRules.Vesper => ArenaSimulation.VesperJob,
+            LobbyRules.Orin => ArenaSimulation.OrinJob,
+            LobbyRules.Ruan => ArenaSimulation.RuanJob,
+            LobbyRules.Taek => ArenaSimulation.TaekJob,
+            _ => 0
+        };
         public void Open()
         {
             if(active) return;
@@ -39,8 +49,9 @@ namespace CoreBrawl
             {
                 var fighter=Simulation.state.players[seat.Slot];
                 fighter.stocks=3;
-                fighter.job=seat.JobId==LobbyRules.Vesper ? ArenaSimulation.VesperJob : 0;
+                fighter.job=FighterJob(seat.JobId);
             }
+            fighterSfx.Reset(Simulation.state);
             view=TrainingRoom.OpenNetwork(this);
             lobby.ArenaLoadedRpc();
         }
@@ -55,6 +66,14 @@ namespace CoreBrawl
         { if(IsHost && lobby.FindSlot(client)>=0) loaded.Add(client); }
         public static Controls Sanitize(float move,int pressed,int held)
         { return new Controls(float.IsNaN(move)||float.IsInfinity(move)?0:Mathf.Clamp(move,-1,1),(pressed&pressedMask)|(held&heldMask)); }
+        public static Controls RemainingInput(Controls input,Fighter fighter,bool wasFrozen)
+        {
+            if(!wasFrozen) return new Controls(input.move,input.buttons&heldMask);
+            // BufferMeleeCombos reads attack edges even on frozen ticks. Do not replay a queued tap.
+            if(ArenaSimulation.IsMeleeCombo(fighter))
+                input.buttons&=~ArenaSimulation.Attack;
+            return input;
+        }
         public void ReceiveInput(ulong client,float move,int pressed,int held,string motionJson)
         {
             int slot=lobby.FindSlot(client);
@@ -102,6 +121,7 @@ namespace CoreBrawl
                     ?new Vector2(previous.x,previous.y):to[i];
             }
             Simulation.state=next; snapshotAt=Time.unscaledTime; hasSnapshot=true;
+            view.PlayBattleSounds(next.fighterSounds);
         }
         public void Interpolate()
         {
@@ -124,7 +144,7 @@ namespace CoreBrawl
                 if(loadAge>15) lobby.EndArena();
                 return;
             }
-            bool consume=Simulation.state.hitStop<=0;
+            bool wasFrozen=Simulation.state.hitStop>0;
             for(int i=0;i<4;i++)
             {
                 if(Time.unscaledTime-receivedAt[i]>.3f) inputs[i]=default;
@@ -134,16 +154,22 @@ namespace CoreBrawl
                 if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
                 { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
             }
+            bool wasFighting = Simulation.state.phase == 2;
             Simulation.Tick(Time.fixedDeltaTime,inputs);
+            // A move can start and be interrupted between two 30 Hz snapshots.
+            fighterSfx.Observe(Simulation.state, Simulation.state.fighterSounds);
             for(int i=0;i<4;i++)
                 if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
                 { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
-            if(consume) for(int i=0;i<4;i++) inputs[i]=new Controls(inputs[i].move,inputs[i].buttons&heldMask);
+            for(int i=0;i<4;i++) inputs[i]=RemainingInput(inputs[i],Simulation.state.players[i],wasFrozen);
             snapshotClock+=Time.fixedDeltaTime;
-            if(snapshotClock>=1f/30)
+            // Flush the last hit and ring-out before the host starts victory music in Update.
+            if(snapshotClock>=1f/30 || (wasFighting && Simulation.state.phase==3))
             {
                 snapshotClock=0;
                 lobby.ArenaSnapshotRpc(JsonUtility.ToJson(Simulation.state));
+                view.PlayBattleSounds(Simulation.state.fighterSounds);
+                Simulation.state.fighterSounds.Clear();
             }
         }
     }

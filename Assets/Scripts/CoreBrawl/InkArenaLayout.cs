@@ -3,27 +3,27 @@ using UnityEngine;
 
 namespace CoreBrawl
 {
-    // Contact edges measured on the separate 1671 x 941 foreground illustration.
-    // The same projection defines physics platforms and actor drawing at every window size.
+    // Position the championship ring and its ledges directly on the collision surfaces.
     public static class InkArenaLayout
     {
         public const int MapId = 3;
-        public const float Width = 42, FighterSize = 144;
-        public const float CanvasWidth = 1920, CanvasHeight = 1080;
-        public const float SourceWidth = 1671, SourceHeight = 941, ScaleY = 52;
-        public const float ScaleX = (1578f - 95) * CanvasWidth / SourceWidth / Width;
-        public const float OriginX = (1578f + 95) * .5f * CanvasWidth / SourceWidth;
-        public const float OriginY = 519f * CanvasHeight / SourceHeight - 2 * ScaleY;
+        public const float Width = 66, RingoutX = Width * .5f + 4, FighterSize = 144;
+        public const float CanvasWidth = 3072, CanvasHeight = 1728;
+        public const float ScaleX = 40.57f, ScaleY = 52;
+        public const float OriginX = CanvasWidth * .5f, OriginY = CanvasHeight * .5f;
         public static Vector2 World(float x, float y) => new Vector2(OriginX + x * ScaleX, OriginY - y * ScaleY);
-        static Platform Surface(float left, float right, float top)
+
+        // Alternating gaps leave a clear vertical lane between each pair of ledges.
+        static readonly Platform[] surfaces =
         {
-            float x = ((left + right) * .5f * CanvasWidth / SourceWidth - OriginX) / ScaleX;
-            float y = (OriginY - top * CanvasHeight / SourceHeight) / ScaleY;
-            return new Platform(x, y, (right - left) * CanvasWidth / SourceWidth / ScaleX);
-        }
-        public static List<Platform> Platforms() => new List<Platform>
-        {
-            Surface(95,1578,519), Surface(349,626,323), Surface(1121,1388,350), Surface(724,1010,255)
+            new Platform(0,-2,Width),
+            new Platform(-23.5f,.15f,10.5f), new Platform(23.5f,.15f,10.5f),
+            new Platform(-11.5f,1.45f,8.75f), new Platform(11.5f,1.45f,8.75f),
+            new Platform(0,2.55f,8.5f)
         };
+        internal static IReadOnlyList<Platform> Surfaces => surfaces;
+        public static List<Platform> Platforms() => new List<Platform>(surfaces);
+        public static Rect Deck(Platform p,float height) =>
+            new Rect(World(p.x-p.w*.5f,p.y),new Vector2(p.w*ScaleX,height));
     }
 }

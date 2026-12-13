@@ -22,7 +22,7 @@ namespace CoreBrawl
             p.invincible -= dt;
             p.stun -= dt;
             p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
-            if (p.job == VesperJob && p.rollAge >= 0)
+            if (p.rollAge >= 0)
             {
                 p.rollAge += dt;
                 if (p.grounded || p.capturedBy >= 0 || p.stun > 0 || KainComboFxPreview.DoubleJumpFrame(p.rollAge) < 0)
@@ -30,6 +30,7 @@ namespace CoreBrawl
             }
             if (p.capturedBy >= 0) { p.vx = p.vy = 0; p.shielding = false; return; }
             if (p.job == VesperJob) BufferKainCombo(p,pressed,dt);
+            if (orin) BufferOrinCombo(p,pressed,dt);
             p.shielding = p.action == 0 && p.stun <= 0 && p.grounded && (input.buttons & Shield) != 0;
 
             if (p.action == 0 && p.stun <= 0 && !p.shielding)
@@ -42,15 +43,14 @@ namespace CoreBrawl
                 }
                 bool consumed = p.job switch
                 {
-                    OrinJob => TryStartOrin(slot,pressed),
-                    RuanJob => TryStartRuan(slot,pressed),
-                    TaekJob => TryStartTaek(p,pressed),
+                    OrinJob => TryStartOrin(p,pressed),
+                    RuanJob or TaekJob => TryStartMelee(p,pressed),
                     _ => TryStartVesper(slot,pressed)
                 };
                 if (!consumed && (pressed & Dash) != 0 && p.dashCD <= 0)
                 {
                     BeginWarrior(p,DodgeAction);
-                    if (orin || ruan || taek) p.vx = p.face*(orin ? 15 : taek ? 16 : 18);
+                    if (orin) p.vx = p.face*15;
                     p.invincible = Mathf.Max(p.invincible,.13f);
                     p.dashCD = orin ? 1 : .75f;
                 }
@@ -58,7 +58,7 @@ namespace CoreBrawl
                 {
                     if ((pressed & Jump) != 0 && p.jumps < 2)
                     {
-                        if (p.job == VesperJob && !p.grounded) p.rollAge = 0;
+                        if (!p.grounded) p.rollAge = 0;
                         p.vy = 11.8f; p.jumps++; p.grounded = false;
                     }
                     else if ((input.buttons & Drop) != 0 && p.grounded && p.y-.65f > -1.9f)
@@ -68,13 +68,13 @@ namespace CoreBrawl
             if (p.shielding) p.vx = Mathf.MoveTowards(p.vx,0,dt*55);
             if (p.action != 0)
             {
-                if (p.job == VesperJob) p.rollAge = -1;
+                p.rollAge = -1;
                 if (orin) AdvanceOrin(slot,dt);
-                else if (ruan) AdvanceRuan(slot,pressed,dt);
-                else if (taek) AdvanceTaek(slot,pressed,dt);
+                else if (ruan || taek) AdvanceMelee(slot,p,dt);
                 else AdvanceVesper(slot,p,dt);
             }
             if (p.job == VesperJob && p.action == CrossSealAction) return;
+            if (orin && p.action == GravityWellAction && p.ultimateConnected) return;
             if (remoteMotion && OwnerMotion.CanMove(p))
             {
                 if (p.grounded) p.recoveryUsed = false;
@@ -82,9 +82,19 @@ namespace CoreBrawl
             }
             bool wasGrounded = p.grounded;
             ApplyGravity(p,dt);
+            if (p.grounded) p.rollAge = -1;
+            if (p.grounded && (ruan || taek))
+            {
+                if (p.action != UpSmashAction) p.recoveryUsed = false;
+                if (p.diving) LandMeleeSmash(slot,p);
+            }
+            if (orin && p.grounded)
+            {
+                if (p.action != UpSmashAction) p.recoveryUsed = false;
+                if (p.diving) EruptOrinCrystals(slot,p);
+            }
             if (p.job == VesperJob && p.grounded)
             {
-                p.rollAge = -1;
                 if (p.action != UpSmashAction) p.recoveryUsed = false;
                 if (p.diving) { p.diving = false; p.actionAge = KainContact(6); }
             }
@@ -144,7 +154,7 @@ namespace CoreBrawl
             for (int i=0; i<state.players.Length; i++)
             {
                 var other = state.players[i];
-                if (i == slot || other.stocks <= 0 || other.respawning || other.invincible > 0 || other.capturedBy >= 0) continue;
+                if (i == slot || !CanGrab(other)) continue;
                 float dx = Mathf.Abs(other.x-start);
                 if (dx >= distance || SegmentDistance(other.x,other.y,start,p.originY,end,p.originY) >= .8f) continue;
                 nearest = i;

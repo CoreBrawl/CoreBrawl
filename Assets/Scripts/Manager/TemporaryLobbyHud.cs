@@ -7,7 +7,7 @@ namespace CoreBrawl
     // shortcut: IMGUI placeholder with English text (no Korean font in IMGUI); team member 3's character select screen replaces it.
     public sealed class TemporaryLobbyHud : MonoBehaviour
     {
-        static readonly string[] JobNames = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
+        static readonly string[] JobNames = { "KAIN", "VESPER", "ORIN", "RUAN", "TAEK" };
         static readonly string[] MapNames = { "BASIC" };
         static readonly string[] TeamNames = { "TEAM A", "TEAM B" };
 
@@ -53,7 +53,7 @@ namespace CoreBrawl
                 text += JobNames[seat.JobId] + (teams ? "  " + TeamNames[seat.Team] : "") + (seat.Ready ? " [READY]" : " [SELECTING]")
                     + (seat.ClientId == NetworkManager.Singleton.LocalClientId ? "  (YOU)" : "") + "\n";
             }
-            text += "\n1-4 JOB   " + (teams ? "T TEAM   " : "") + "SPACE READY   " + (lobby.IsServer ? "G MODE   M MAP   " : "") + "ESC LEAVE";
+            text += "\n1-" + LobbyRules.JobCount + " JOB   " + (teams ? "T TEAM   " : "") + "SPACE READY   " + (lobby.IsServer ? "G MODE   M MAP   " : "") + "ESC LEAVE";
             GUI.Label(new Rect(0, Screen.height * .12f, Screen.width, Screen.height * .85f), text, style);
         }
 

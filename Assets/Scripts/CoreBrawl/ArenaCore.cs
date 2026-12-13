@@ -10,17 +10,20 @@ namespace CoreBrawl
         float coreTargetX, coreTargetY, coreTargetAge;
         public const float CoreWindup = 1.5f;
         float NextCoreDelay() => 15 + (float)coreRandom.NextDouble()*10;
+        static bool HoldsCore(Fighter p) => p.ultimate || p.job==OrinJob && p.action==GravityWellAction
+            || p.job==RuanJob && p.action==RuanStompAction
+            || p.job==TaekJob && p.action==TaekDragonAction;
         void TickCore(float dt)
         {
             state.coreHitFlash=Mathf.Max(0,state.coreHitFlash-dt);
             state.coreBurst=Mathf.Max(0,state.coreBurst-dt);
             if(state.coreOwner>=0)
             {
-                if(state.players[state.coreOwner].ultimate) return;
+                if(HoldsCore(state.players[state.coreOwner])) return;
                 state.coreOwner=-1; state.coreTimer=NextCoreDelay();
                 return;
             }
-            foreach(var player in state.players) if(player.ultimate) return;
+            foreach(var player in state.players) if(HoldsCore(player)) return;
             if(state.coreHP<=0)
             {
                 if(state.coreWindup>0)
@@ -41,20 +44,25 @@ namespace CoreBrawl
                 return;
             }
             coreTargetAge-=dt;
+            const float driftSpeed=3f;
+            float limit=state.map==InkArenaLayout.MapId ? InkArenaLayout.Width*.5f-1 : 20;
             var position=new Vector2(state.coreX,state.coreY);
-            if(coreTargetAge<=0 || Vector2.Distance(position,new Vector2(coreTargetX,coreTargetY))<.7f)
-            {
-                // Give distant destinations enough time to be reached instead of circling the center.
-                coreTargetAge=16+(float)coreRandom.NextDouble()*4;
-                coreTargetX=((float)coreRandom.NextDouble()*2-1)*19;
-                coreTargetY=-.4f+(float)coreRandom.NextDouble()*7.2f;
-            }
             var target=new Vector2(coreTargetX,coreTargetY);
-            var drift=Vector2.ClampMagnitude(target-position,3f);
+            if(coreTargetAge<=0 || Vector2.Distance(position,target)<.7f)
+            {
+                coreTargetAge=16+(float)coreRandom.NextDouble()*4;
+                coreTargetX=((float)coreRandom.NextDouble()*2-1)*(limit-1);
+                coreTargetY=-.4f+(float)coreRandom.NextDouble()*7.2f;
+                target=new Vector2(coreTargetX,coreTargetY);
+                // A full crossing can take over 20 seconds, plus the slowdown on arrival.
+                if(state.map==InkArenaLayout.MapId)
+                    coreTargetAge=Mathf.Max(coreTargetAge,Vector2.Distance(position,target)/driftSpeed+2);
+            }
+            var drift=Vector2.ClampMagnitude(target-position,driftSpeed);
             var velocity=new Vector2(state.coreVX,state.coreVY);
             position+=(drift+velocity)*dt;
             velocity*=Mathf.Exp(-3*dt);
-            position.x=Mathf.Clamp(position.x,-20,20);
+            position.x=Mathf.Clamp(position.x,-limit,limit);
             position.y=Mathf.Clamp(position.y,-.5f,7.5f);
             state.coreX=position.x; state.coreY=position.y;
             state.coreVX=velocity.x; state.coreVY=velocity.y;

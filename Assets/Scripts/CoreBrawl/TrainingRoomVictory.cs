@@ -16,6 +16,17 @@ namespace CoreBrawl
         Coroutine capture;
         bool attemptedCapture, startedClip;
         string victoryHero;
+        bool playedVictoryMusic, playedTear;
+
+        static string VictoryHeroName(int job) => job switch
+        {
+            0 => "Kain",
+            ArenaSimulation.VesperJob => "Vesper",
+            ArenaSimulation.OrinJob => "Orin",
+            ArenaSimulation.RuanJob => "Ruan",
+            ArenaSimulation.TaekJob => "Taek",
+            _ => string.Empty
+        };
 
         void UpdateVictory()
         {
@@ -25,17 +36,19 @@ namespace CoreBrawl
                 resultsPaper = Resources.Load<Texture2D>("CharacterSelect/Image_LobbyBackground");
             }
             var state = Simulation.state;
+            if (!playedVictoryMusic) { playedVictoryMusic = true; GameMusic.Play(GameMusic.Victory, false, .3f, GameMusic.Results); }
             if (state.winner >= 0 && victoryHero == null)
             {
-                victoryHero = state.players[state.winner].job switch
-                {
-                    0 => "Kain",
-                    ArenaSimulation.VesperJob => "Vesper",
-                    _ => string.Empty
-                };
+                int job = state.players[state.winner].job;
+                victoryHero = VictoryHeroName(job);
                 if (victoryHero.Length > 0) PrepareVictoryClip();
             }
             victoryAge += Time.unscaledDeltaTime;
+            if (!playedTear && victoryTear != null && victoryAge >= tearAt)
+            {
+                playedTear = true;
+                PlaySfx("Audio/SFX/SFX_PaperTearShort", 1, 1.4f);
+            }
             if (!attemptedCapture && victoryAge >= tearAt - .12f)
             {
                 attemptedCapture = true;
@@ -45,6 +58,8 @@ namespace CoreBrawl
             {
                 startedClip = true;
                 victoryPlayer.Play();
+                var winnerKit = Simulation.state.winner >= 0 ? FighterSfx.KitFor(Simulation.state.players[Simulation.state.winner].job) : null;
+                if (winnerKit != null) PlaySfx(winnerKit.Clip(FighterSfx.Draw), .95f);
             }
             if (capturedArena != null && victoryAge >= tearAt + tearDuration) ReleaseTear();
         }
@@ -131,6 +146,7 @@ namespace CoreBrawl
                 heldVictoryFrame = null;
             }
             victoryHero = null;
+            playedVictoryMusic = playedTear = false;
             openingPose = null;
             victoryAge = 0;
             startedClip = attemptedCapture = false;

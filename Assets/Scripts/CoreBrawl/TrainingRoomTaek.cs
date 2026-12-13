@@ -4,93 +4,36 @@ namespace CoreBrawl
 {
     public sealed partial class TrainingRoom
     {
+        const float TaekFighterSize = 158;
         WarriorSprite taekSprite;
-        public bool TaekReady => taekSprite != null && taekSprite.IsValid && battleHud != null && battleHud.TaekReady;
+        TaekCombatArt taekArt;
+        Texture2D taekRoll, taekHurt;
+        public bool TaekReady => taekSprite != null && taekSprite.IsValid && taekRoll != null && taekHurt != null
+            && taekArt != null && taekArt.IsReady && battleHud != null && battleHud.TaekReady;
 
-        string TaekPose(Fighter fighter) => fighter.action switch
+        string TaekPose(Fighter fighter)
         {
-            ArenaSimulation.TaekThrustAction => "Slash",
-            ArenaSimulation.TaekSweepAction or ArenaSimulation.TaekOverheadAction => "DashSlash",
-            _ => taekSprite.Animation(fighter)
-        };
+            if (fighter.action == ArenaSimulation.TaekThrustAction) return "Slash";
+            if (fighter.action == ArenaSimulation.TaekDragonAction || LabSmashPreview(fighter)!=0) return "DashSlash";
+            return taekSprite.Animation(fighter);
+        }
 
         void DrawTaekFighter(Fighter fighter,Vector2 position,Color tint)
         {
-            float age = fighter.action == 0 ? Simulation.state.time : fighter.actionAge;
-            int frame = fighter.action switch
+            int roll = KainComboFxPreview.DoubleJumpFrame(fighter.rollAge);
+            if (fighter.ultimate && roll>=0 && fighter.action==0 && fighter.capturedBy<0)
+                DrawUltimateOutline(fighter,position,"Jump",fighter.rollAge,rollUv:new Rect(roll%3/3f,(1-roll/3)*.5f,1f/3,.5f));
+            if (KainCombatArt.DrawSpecialPose(fighter,Simulation.state,position,taekRoll,taekHurt,tint,TaekFighterSize)) return;
+            if (fighter.action == ArenaSimulation.DodgeAction) DrawTaekDash(fighter,tint);
+            else if (fighter.action == ArenaSimulation.TaekThrustAction) DrawTaekCombo(fighter,position,tint);
+            else if (LabSmashPreview(fighter)!=0) DrawTaekSmash(fighter,position,tint);
+            else
             {
-                ArenaSimulation.TaekThrustAction => TaekThrustFrame(fighter),
-                ArenaSimulation.TaekSweepAction => !fighter.actionHit ? 12 : age < .36f ? 13 : 12,
-                ArenaSimulation.TaekOverheadAction => !fighter.actionHit ? 14 : age < .64f ? 15 : 1,
-                ArenaSimulation.DodgeAction => 7,
-                _ => -1
-            };
-            taekSprite.Draw(position.x,position.y+33.8f,158,fighter.face,TaekPose(fighter),age,tint,null,frame);
-        }
-
-        static int TaekThrustFrame(Fighter fighter)
-        {
-            if (!fighter.actionHit) return fighter.comboStep == 1 ? 8 : 10;
-            if (fighter.actionAge >= ArenaSimulation.TaekThrustContact(fighter.comboStep)+.11f) return 10;
-            return fighter.comboStep == 1 ? 9 : 11;
-        }
-
-        void DrawTaekEffects(Fighter fighter)
-        {
-            if (fighter.stocks <= 0 || fighter.respawning) return;
-            Vector2 stance = World(fighter.x,fighter.y);
-            switch (fighter.action)
-            {
-                case ArenaSimulation.TaekThrustAction when fighter.actionHit:
-                {
-                    float contact = ArenaSimulation.TaekThrustContact(fighter.comboStep);
-                    float opacity = 1-Mathf.Clamp01((fighter.actionAge-contact)/.16f);
-                    Vector2 shoulder = stance+new Vector2(fighter.face*18,-15);
-                    Vector2 tip = stance+new Vector2(fighter.face*InkArenaLayout.ScaleX*ArenaSimulation.TaekThrustReach(fighter.comboStep),-15);
-                    TaekTrail(shoulder,tip,4,opacity);
-                    TaekTrail(shoulder+new Vector2(fighter.face*20,8),tip-new Vector2(fighter.face*13,5),2,opacity*.7f);
-                    break;
-                }
-                case ArenaSimulation.TaekSweepAction when fighter.actionHit:
-                {
-                    float opacity = 1-Mathf.Clamp01((fighter.actionAge-ArenaSimulation.TaekSweepContact)/.22f);
-                    float width = fighter.face*InkArenaLayout.ScaleX*ArenaSimulation.TaekSweepReach;
-                    Vector2 feet = stance+new Vector2(0,28);
-                    Vector2 turn = feet+new Vector2(width*.53f,5);
-                    Vector2 tip = feet+new Vector2(width,-15);
-                    TaekTrail(feet,turn,4,opacity);
-                    TaekTrail(turn,tip,5,opacity);
-                    TaekTrail(feet+new Vector2(width*.28f,10),tip+new Vector2(-width*.12f,14),2,opacity*.65f);
-                    break;
-                }
-                case ArenaSimulation.TaekOverheadAction:
-                {
-                    float width = fighter.face*InkArenaLayout.ScaleX*ArenaSimulation.TaekOverheadReach;
-                    Vector2 tip = stance+new Vector2(width,30);
-                    if (!fighter.actionHit)
-                    {
-                        float warning = Mathf.InverseLerp(.12f,ArenaSimulation.TaekOverheadContact,fighter.actionAge);
-                        Stroke(stance+new Vector2(fighter.face*14,30),tip,3,Fade(BattleHudArt.TaekAccent,warning*.65f));
-                        break;
-                    }
-                    float opacity = 1-Mathf.Clamp01((fighter.actionAge-ArenaSimulation.TaekOverheadContact)/.25f);
-                    Vector2 shoulder = stance+new Vector2(-fighter.face*15,-80);
-                    Vector2 turn = stance+new Vector2(width*.72f,-56);
-                    TaekTrail(shoulder,turn,5,opacity);
-                    TaekTrail(turn,tip,8,opacity);
-                    for (int i = 0; i < 5; i++)
-                        TaekTrail(tip,tip+new Vector2((i-2)*16,-10-(i%2)*19),2,opacity);
-                    break;
-                }
+                string pose = TaekPose(fighter);
+                float age = fighter.action == 0 ? Simulation.state.time : fighter.actionAge;
+                DrawUltimateOutline(fighter,position,pose,age);
+                taekSprite.Draw(position.x,position.y+33.8f,TaekFighterSize,fighter.face,pose,age,tint);
             }
-        }
-
-        void TaekTrail(Vector2 from,Vector2 to,float width,float opacity)
-        {
-            if (opacity <= 0) return;
-            Stroke(from,to,width*3.2f,Fade(ink,opacity*.84f));
-            Stroke(from,to,width*1.85f,Fade(BattleHudArt.TaekAccent,opacity*.88f));
-            Stroke(from,to,width*.55f,Fade(paper,opacity));
         }
     }
 }

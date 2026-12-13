@@ -121,7 +121,7 @@ namespace CoreBrawl
         public void RequestSelectFighterRpc(int job,bool selected,RpcParams rpcParams=default)
         {
             int slot=SlotOf(rpcParams.Receive.SenderClientId);
-            if(starting || (job!=LobbyRules.Kain && job!=LobbyRules.Vesper) || !rules.SetJob(slot,job)) return;
+            if(starting || !rules.SetJob(slot,job)) return;
             rules.SetReady(slot,selected); Publish();
         }
 

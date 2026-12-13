@@ -10,7 +10,9 @@ namespace CoreBrawl
         public int epoch, sequence, face, jumps;
         public float x,y,vx,vy,dropTimer,rollAge;
         public bool grounded;
-        public static bool CanMove(Fighter p) => p.stocks>0 && !p.respawning && p.stun<=0 && p.capturedBy<0 && (p.action==0 || p.action==ArenaSimulation.DodgeAction);
+        // Ruan and Taek dash from a fixed origin on the host, like a smash.
+        public static bool CanMove(Fighter p) => p.stocks>0 && !p.respawning && p.stun<=0 && p.capturedBy<0 &&
+            (p.action==0 || p.action==ArenaSimulation.DodgeAction && !ArenaSimulation.HasHostDash(p));
         public static bool CanMove(MatchState state,int slot) => state.phase==2 && state.hitStop<=0 && CanMove(state.players[slot]);
         public static OwnerMotion Capture(Fighter p,int sequence=0) => new OwnerMotion {
             epoch=p.motionEpoch,sequence=sequence,x=p.x,y=p.y,vx=p.vx,vy=p.vy,face=p.face,jumps=p.jumps,

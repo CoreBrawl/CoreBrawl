@@ -54,10 +54,14 @@ namespace CoreBrawl
         {
             if (!IsValid) return;
             int index = frameOverride>=0?frameOverride:FrameAt(animation, elapsed, animation == "Run" || animation == "Idle");
+            DrawCell(silhouette != null ? silhouette : texture,FrameUv(index),x,feet,size,face,tint);
+        }
+
+        internal Rect FrameUv(int index)
+        {
             var frame = sheet.frames[index].frame;
-            var uv = new Rect(frame.x / (float)texture.width, 1 - (frame.y + frame.h) / (float)texture.height,
+            return new Rect(frame.x / (float)texture.width, 1 - (frame.y + frame.h) / (float)texture.height,
                 frame.w / (float)texture.width, frame.h / (float)texture.height);
-            DrawCell(silhouette != null ? silhouette : texture,uv,x,feet,size,face,tint);
         }
 
         internal static void DrawCell(Texture atlas, Rect uv, float x, float feet, float size, int face, Color tint)

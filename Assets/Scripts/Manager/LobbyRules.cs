@@ -5,10 +5,10 @@ namespace CoreBrawl
     // Lobby rules without networking, so the editor checks can run them. Slot 0 is the host.
     public sealed class LobbyRules
     {
-        // Job ids follow the design doc's card order: 0 warrior, 1 ninja, 2 mage, 3 gunner.
+        // Portrait order in the LAN lobby. LanArenaSession maps these to the arena roster.
         // MapCount must match GameManager.mapPrefabs; the setup checks compare them.
-        public const int Kain = 0, Vesper = 1;
-        public const int JobCount = 4, MapCount = 1, TeamCount = 2;
+        public const int Kain = 0, Vesper = 1, Orin = 2, Ruan = 3, Taek = 4;
+        public const int JobCount = 5, MapCount = 1, TeamCount = 2;
 
         public readonly bool[] Filled = new bool[MatchRules.Players];
         public readonly bool[] Ready = new bool[MatchRules.Players];

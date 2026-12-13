@@ -60,8 +60,29 @@ public static class KainCombatIntegrationChecks
         for(int i=0;i<names.Length;i++) art.effects[i]=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_"+names[i]+".png");
         art.roll=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainDoubleJump.png");
         art.hurt=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainUltimateHurt.png");
+        var inkFx=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Sprite_KainInkFX.png");
+        var backdrop=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/KainComboFX/Image_KainSunderedSun.png");
+        Check(inkFx!=null && inkFx.width==2*768 && inkFx.height==2*512 &&
+            UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(inkFx.graphicsFormat),
+            "Kain ink sheet needs four transparent 768x512 cells");
+        Check(backdrop!=null && Mathf.Abs(backdrop.width-backdrop.height*16f/9f)<=2f,"Sundered Sun 16:9 backdrop");
+        art.inkFx=inkFx;
+        art.ultimateBackdrop=backdrop;
         EditorUtility.SetDirty(art); AssetDatabase.SaveAssets();
         Check(art.IsReady,"All ten effects and both pose sheets referenced for builds");
+        foreach(int job in new[]{0,ArenaSimulation.VesperJob})
+        {
+            var caster=new Fighter { job=job, action=job==0 ? ArenaSimulation.UltimateAction : ArenaSimulation.CrossSealAction, ultimateConnected=true };
+            var match=new MatchState { phase=2, players=new[]{new Fighter(),new Fighter(),new Fighter(),caster} };
+            Check(KainVfxTimeline.DuelCaster(match)==null,"Four active fighters retain the arena camera and HUD");
+            match.players[0].stocks=0;
+            match.players[1].respawning=true;
+            Check(KainVfxTimeline.DuelCaster(match)==null,"A third fighter respawning still needs the arena");
+            match.players[1].stocks=0;
+            Check(KainVfxTimeline.DuelCaster(match)==caster,"The last two fighters can use the cinematic camera");
+            match.phase=3;
+            Check(KainVfxTimeline.DuelCaster(match)==null,"Results must release the cinematic camera");
+        }
         for(int hit=0;hit<4;hit++)
         {
             var previous=KainVfxTimeline.Slash(hit,0);
