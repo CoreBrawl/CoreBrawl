@@ -104,7 +104,7 @@ public static class CoreBrawlBuild
             }
             check(Resources.Load<Texture2D>($"Victory/Poster/Image_{hero}") != null, hero + " victory name");
         }
-        foreach (var hero in new[] { "Kain", "Vesper", "Orin", "Ruan" })
+        foreach (var hero in new[] { "Kain", "Vesper", "Orin", "Ruan", "Taek" })
         {
             // Kain's original portraits have no character prefix.
             string prefix = hero == "Kain" ? "" : hero;

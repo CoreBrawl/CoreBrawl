@@ -116,7 +116,12 @@ namespace CoreBrawl
                         float left = 1170 - row * 30 * scale;
                         Print("Rank"+place,new Rect(left,y+24*scale,150,136*scale),ScaleMode.ScaleToFit);
                         int job = state.players[slot].job;
-                        string portraitHero = job == ArenaSimulation.RuanJob ? "Ruan" : VictoryHeroName(job);
+                        string portraitHero = job switch
+                        {
+                            ArenaSimulation.RuanJob => "Ruan",
+                            ArenaSimulation.TaekJob => "Taek",
+                            _ => VictoryHeroName(job)
+                        };
                         if (portraitHero.Length > 0 && job != 0)
                             Print(portraitHero+"Portrait"+Mathf.Clamp(place,2,4),
                                 new Rect(left+150,y+12*scale,242,160*scale),ScaleMode.ScaleToFit);
