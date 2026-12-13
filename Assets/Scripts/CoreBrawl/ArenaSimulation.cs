@@ -48,6 +48,7 @@ namespace CoreBrawl
         public int phase, map, winner = -1, eventId;
         public float hitStop;
         public float time, countdown, coreTimer = 12, coreHP;
+        [NonSerialized] internal bool coreHitThisTick;
         public float coreX, coreY = 1.3f, coreVX, coreVY, coreWindup, coreHitFlash, coreBurst;
         public int coreOwner = -1;
         public string notice = "CHOOSE YOUR FIGHTER";
@@ -192,6 +193,7 @@ namespace CoreBrawl
         public void Tick(float dt, Controls a, Controls b) => Tick(dt,new[]{a,b});
         public void Tick(float dt, Controls[] inputs)
         {
+            state.coreHitThisTick = false;
             foreach (var p in state.players) p.comboContactMask = p.smashContactAction = 0;
             if (state.phase == 1) { state.countdown -= dt; if (state.countdown <= 0) { state.phase = 2; Event("BRAWL!"); } return; }
             if (state.phase==2 || state.phase==3) AgeRingouts(state.phase==3 ? dt*.32f : dt);
@@ -425,7 +427,8 @@ namespace CoreBrawl
         {
             // A spell can land during a later cast. Collapse simultaneous hits from the same
             // strike, but keep different steps and successive lance contacts independent.
-            int step = spellStep != 0 ? spellStep : IsMeleeCombo(source) ? source.comboStep : 0;
+            bool combo = source.action == SlashAction || IsMeleeCombo(source);
+            int step = spellStep != 0 ? spellStep : combo ? source.comboStep : 0;
             if (step > 0) source.comboContactMask |= 1 << (step - 1);
             else if (source.action is RushAction or UpSmashAction or DownSmashAction)
                 source.smashContactAction = source.action;
@@ -470,11 +473,11 @@ namespace CoreBrawl
             else if (attacking.job != OrinJob) Flash(p.x,p.y,.9f,owner);
             state.eventId++;
         }
-        void CoreHit(int i, float damage, Vector2 direction, int spellStep = 0)
+        void CoreHit(int i, float damage, Vector2 direction)
         {
             if (state.coreHP<=0) return;
             var attacker=state.players[i];
-            RecordContact(attacker, spellStep);
+            if (damage > 0) state.coreHitThisTick = true;
             if ((attacker.job==RuanJob || attacker.job==TaekJob) && attacker.ruanContactAge==0)
                 RecordMeleeContact(attacker,state.coreX,state.coreY);
             state.coreHP = Mathf.Max(0, state.coreHP - damage); Flash(state.coreX, state.coreY, .9f, 4);

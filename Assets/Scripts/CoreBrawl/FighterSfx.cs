@@ -17,6 +17,15 @@ namespace CoreBrawl
         static readonly string[] swings = { "Combo1", "Combo2", "Combo3", "Combo4" };
         static readonly string[] hits = { Hit, "Hit_2", "Hit_3", "Hit_4" };
         static readonly string[] cuts = { "UltimateCut", "UltimateCut_2", "UltimateCut_3", "UltimateCut_4" };
+        const string CoreFolder = "UltimateCore/Audio/";
+        static readonly (string clip, float volume)[] coreHits =
+        {
+            (CoreFolder + "SFX_CoreHitNormal", .78f),
+            (CoreFolder + "SFX_CoreHitDamaged", .82f),
+            (CoreFolder + "SFX_CoreHitCritical", .87f)
+        };
+        static readonly string[] coreTakes = { "", "_2", "_3" };
+        readonly int[] nextCoreTake = new int[coreHits.Length];
 
         public sealed class Kit
         {
@@ -64,7 +73,7 @@ namespace CoreBrawl
 
         public static bool IsSequencedClip(string path)
         {
-            if (swordLayerPaths.Contains(path)) return true;
+            if (swordLayerPaths.Contains(path) || path.StartsWith(CoreFolder, System.StringComparison.Ordinal)) return true;
             foreach (var kit in Kits)
                 if (kit.Sequenced && path.StartsWith(kit.folder, System.StringComparison.Ordinal)) return true;
             return false;
@@ -95,7 +104,22 @@ namespace CoreBrawl
         Snapshot[] last;
 
         // Each LAN update deserializes a new MatchState. Only a new match resets the comparison.
-        public void Reset(MatchState state) => last = Capture(state.players, last);
+        public void Reset(MatchState state)
+        {
+            last = Capture(state.players, last);
+            System.Array.Clear(nextCoreTake, 0, nextCoreTake.Length);
+            state.coreHitThisTick = false;
+        }
+
+        Cue CoreCue(float health)
+        {
+            if (health <= 0) return new Cue(CoreFolder + "SFX_CoreBreak");
+            int stage = UltimateCoreArt.DamageStage(health);
+            var hit = coreHits[stage];
+            int take = nextCoreTake[stage];
+            nextCoreTake[stage] = (take + 1) % coreTakes.Length;
+            return new Cue(hit.clip + coreTakes[take], volume: hit.volume);
+        }
 
         /// <summary>Adds cues for what changed since the previous call; true when a fighter hit sound replaced the generic impact.</summary>
         public bool Observe(MatchState state, List<Cue> cues)
@@ -129,7 +153,7 @@ namespace CoreBrawl
 
                 bool melee = p.action == ArenaSimulation.SlashAction || p.action == ArenaSimulation.RushAction ||
                     p.action == ArenaSimulation.UpSmashAction || p.action == ArenaSimulation.DownSmashAction;
-                if (melee && p.actionHit && (!was.actionHit || started) && EnemyHurt(players, i))
+                if (melee && p.actionHit && (!was.actionHit || started) && EnemyHurt(state, i))
                 {
                     bool heavy = p.action != ArenaSimulation.SlashAction || p.comboStep == 4;
                     cues.Add(heavy ? new Cue(kit.Clip(SmashHit), p.action == ArenaSimulation.DownSmashAction ? .88f : 1)
@@ -163,6 +187,12 @@ namespace CoreBrawl
                     cues.Add(new Cue(kit.Clip(Rise), volume: kain ? .5f : .535f));
                 if (was.actionAge < kit.finishAt && p.actionAge >= kit.finishAt)
                 { cues.Add(new Cue(kit.Clip(UltimateFinish))); hit = true; }
+            }
+            // Resolve once after all contacts so a breaking blow replaces the hit, even in a multi-hit tick.
+            if (state.coreHitThisTick)
+            {
+                cues.Add(CoreCue(state.coreHP));
+                state.coreHitThisTick = false;
             }
             last = Capture(players, last);
             return hit;
@@ -263,8 +293,12 @@ namespace CoreBrawl
             }
         }
 
-        bool EnemyHurt(Fighter[] players, int self)
+        bool EnemyHurt(MatchState state, int self)
         {
+            var players = state.players;
+            // Another fighter may deal damage in the same tick as a sword strikes only the core.
+            if (state.coreHitThisTick)
+                return players[self].comboContactMask != 0 || players[self].smashContactAction != 0;
             for (int j = 0; j < players.Length; j++)
                 if (j != self && players[j].damage > last[j].damage) return true;
             return false;

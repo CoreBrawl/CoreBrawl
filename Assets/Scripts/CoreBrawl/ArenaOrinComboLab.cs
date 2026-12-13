@@ -134,7 +134,7 @@ namespace CoreBrawl
                     }
                     var core = new Vector2(state.coreX,state.coreY);
                     if (state.coreHP>0 && Vector2.Distance(core,s.end)<=OrinRuneRadius)
-                        CoreHit(s.owner,16,core-s.end,s.step);
+                        CoreHit(s.owner,16,core-s.end);
                     AddOrinSpell(s.owner,4,s.face,OrinSpellKind.Impact,s.end,s.end,.32f);
                 }
                 else if (s.kind == OrinSpellKind.Arc || s.kind == OrinSpellKind.Orbit || s.kind == OrinSpellKind.Lance)
@@ -165,7 +165,7 @@ namespace CoreBrawl
                     if (state.coreHP>0 && (core-previous).sqrMagnitude < nearest &&
                         SegmentDistance(core.x,core.y,previous.x,previous.y,point.x,point.y) <= .65f)
                     {
-                        CoreHit(s.owner,damage,point-previous,s.step);
+                        CoreHit(s.owner,damage,point-previous);
                         AddOrinSpell(s.owner,s.step,s.face,OrinSpellKind.Impact,core,core,.16f,s.index);
                         expired = true;
                     }

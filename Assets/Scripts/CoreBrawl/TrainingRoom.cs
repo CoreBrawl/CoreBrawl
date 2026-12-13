@@ -289,15 +289,9 @@ namespace CoreBrawl
                 return;
             }
             var p = Simulation.state.players[0];
-            float previousCoreHP=Simulation.state.coreHP;
             Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
             if (ComboLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
             bool fighterHit = PlayFighterSfx();
-            if(previousCoreHP>Simulation.state.coreHP && !fighterHit)
-            {
-                audioSource.pitch=Simulation.state.coreHP<=0 ? .7f : 1.6f;
-                audioSource.PlayOneShot(impact);
-            }
             if(Simulation.state.phase==3) return;
             UpdateSwordEffects(dt);
             var target = Simulation.state.players[1];

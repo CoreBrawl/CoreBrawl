@@ -28,6 +28,86 @@ public static class UltimateCoreChecks
         sim.state.shots.Add(new Shot {owner=owner,x=sim.state.coreX-direction*.1f,y=sim.state.coreY,vx=direction,radius=.2f,damage=damage,life=1});
         sim.Tick(.01f,default,default);
     }
+    static void CheckCoreSounds()
+    {
+        const string folder="UltimateCore/Audio/SFX_Core";
+        var sim=Fresh();
+        var state=sim.state;
+        var sfx=new FighterSfx();
+        sfx.Reset(state);
+        void QuietTick()
+        {
+            sim.Tick(.01f,default,default);
+            sfx.Observe(state,state.fighterSounds);
+            Check(state.fighterSounds.Count==0,"No core sound on spawn, idle or lingering effects");
+        }
+        void Hit(float hp,string name,float volume,float extraDamage=0)
+        {
+            int count=state.fighterSounds.Count;
+            if(extraDamage>0)
+                state.shots.Add(new Shot {owner=1,x=state.coreX,y=state.coreY,radius=.2f,damage=extraDamage,life=1});
+            Shot(sim,0,state.coreHP-hp-extraDamage,1);
+            sfx.Observe(state,state.fighterSounds);
+            Check(state.coreHP==hp && state.fighterSounds.Count==count+1,"One core sound per hit tick: "+name);
+            var cue=state.fighterSounds[count];
+            Check(cue.clip==folder+name && Mathf.Approximately(cue.volume,volume),"Core sound and gain: "+name);
+            Check(FighterSfx.IsSequencedClip(cue.clip) && cue.pitch==1,"Keep the host's exact take: "+name);
+            Check(Resources.Load<AudioClip>(cue.clip)!=null,"Missing core clip: "+cue.clip);
+        }
+        void Stage(string name,float volume,float first,float second,float third,float fourth)
+        {
+            Hit(first,name,volume);
+            Hit(second,name+"_2",volume);
+            var packet=JsonUtility.FromJson<MatchState>(JsonUtility.ToJson(state));
+            var cues=packet.fighterSounds;
+            Check(cues.Count==2 && cues[0].clip==folder+name && cues[1].clip==folder+name+"_2"
+                && Mathf.Approximately(cues[1].volume,volume),"Two successive hits in one LAN packet: "+name);
+            state.fighterSounds.Clear();
+            Hit(third,name+"_3",volume);
+            Hit(fourth,name,volume);
+            state.fighterSounds.Clear();
+            QuietTick();
+        }
+        state.coreWindup=.005f;
+        QuietTick();
+        Check(state.coreHP==100,"Core sound check starts at full health");
+        Stage("HitNormal",.78f,90,80,76,66);
+        Stage("HitDamaged",.82f,65,55,45,31);
+        Stage("HitCritical",.87f,30,20,10,3);
+        // Both projectiles land in the same tick. Only the final break should be heard.
+        Hit(0,"Break",1,extraDamage:2);
+        Check(state.coreHP==0 && state.coreBurst>0,"Both projectiles broke the core");
+        state.fighterSounds.Clear();
+        QuietTick();
+    }
+    static void CheckSimultaneousContacts(bool hitBoth)
+    {
+        var sim=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true};
+        sim.state.map=InkArenaLayout.MapId;
+        sim.StartMatch(4);
+        var state=sim.state;
+        state.phase=2; state.coreHP=100; state.coreX=1.25f; state.coreY=-.45f;
+        var p=state.players;
+        foreach(var fighter in p)
+        {
+            fighter.y=-1.35f; fighter.grounded=true; fighter.invincible=0; fighter.face=1;
+        }
+        // Vesper strikes P3 while Kain strikes the core, with P4 optionally in his reach.
+        p[0].x=0; p[1].job=ArenaSimulation.VesperJob; p[1].x=12; p[2].x=14; p[3].x=hitBoth?2:-12;
+        var sounds=new FighterSfx();
+        sounds.Reset(state);
+        var inputs=new Controls[4];
+        inputs[0]=inputs[1]=new Controls(0,ArenaSimulation.Attack);
+        for(int i=0;i<18;i++)
+        {
+            sim.Tick(1f/60,inputs);
+            sounds.Observe(state,state.fighterSounds);
+        }
+        var cues=state.fighterSounds;
+        Check(cues.Exists(c=>c.clip=="UltimateCore/Audio/SFX_CoreHitNormal"),"Missing simultaneous core hit");
+        Check(cues.Exists(c=>c.clip==FighterSfx.Vesper.Clip(FighterSfx.Hit)),"Missing independent fighter hit");
+        Check(cues.Exists(c=>c.clip==FighterSfx.Kain.Clip(FighterSfx.Hit))==hitBoth,"Only play a fighter hit on contact");
+    }
     static ArenaSimulation ThreePlayers(int job)
     {
         var sim=new ArenaSimulation {training=true,kainCombat=true,floatingCore=true};
@@ -83,6 +163,9 @@ public static class UltimateCoreChecks
     [MenuItem("Core Brawl/Check Ultimate Core")]
     public static void RunChecks()
     {
+        CheckCoreSounds();
+        CheckSimultaneousContacts(false);
+        CheckSimultaneousContacts(true);
         CheckCast(0,68,true);
         CheckCast(ArenaSimulation.VesperJob,68,true);
         CheckCast(ArenaSimulation.OrinJob,50,false);
