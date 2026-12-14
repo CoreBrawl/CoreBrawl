@@ -25,7 +25,7 @@ namespace CoreBrawl
 
         string PosterPlayer(int slot)
         {
-            if (!IsNetwork && !victoryLab && slot == 1) return BotEnabled ? "Com" : "Dummy";
+            if (!IsNetwork && !victoryLab && slot > 0) return BotEnabled ? "Com" : "Dummy";
             return "Player" + (slot + 1);
         }
 
@@ -117,7 +117,7 @@ namespace CoreBrawl
                 }
                 else
                 {
-                    if (PosterButton("Rematch",new Rect(980,849,225,61))) ResetTraining();
+                    if (PosterButton("Rematch",new Rect(980,849,225,61))) EnterRoom();
                     if (PosterButton("Select",new Rect(1241,849,379,61))) ReturnToSelection();
                 }
             }

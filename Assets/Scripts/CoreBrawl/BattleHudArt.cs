@@ -123,8 +123,6 @@ namespace CoreBrawl
         {
             if (background == null || name == null) return;
             GUI.DrawTexture(new Rect(x,550,420,140),background,ScaleMode.StretchToFill,true);
-            Paper(new Rect(x+130,545,66,33));
-            Label("P1",new Rect(x+140,549,24,25));
             Number(Damage(fighter.damage),new Rect(x+142,597,128,36),color);
             bool taek = name == taekName;
             float nameHeight = taek ? 18 : 19;
@@ -134,11 +132,15 @@ namespace CoreBrawl
             Number(Lives(fighter.stocks,false),new Rect(x+282,taek ? 647 : 648,65,taek ? 18 : 20),new Color(.08f,.07f,.06f));
         }
 
-        public void Fighter(float x,Fighter fighter,bool opponent,bool unlimited,bool botActive=true)
+        public void TrainingTag(float x,bool opponent,bool botActive)
         {
-            GUI.DrawTexture(new Rect(x,550,420,140),opponent ? opponentPlate : plate,ScaleMode.StretchToFill,true);
             Paper(new Rect(x+130,545,opponent && !botActive ? 99 : 66,33));
             Label(opponent ? (botActive ? "COM" : "TRAINING") : "P1",new Rect(x+140,549,opponent ? (botActive ? 43 : 78) : 24,25));
+        }
+
+        public void Fighter(float x,Fighter fighter,bool opponent,bool unlimited)
+        {
+            GUI.DrawTexture(new Rect(x,550,420,140),opponent ? opponentPlate : plate,ScaleMode.StretchToFill,true);
             Number(Damage(fighter.damage),new Rect(x+142,597,230,36),opponent ? new Color(.94f,.22f,.05f) : new Color(1,.32f,.02f));
             Label("KAIN",new Rect(x+142,650,43,18));
             Number(Lives(fighter.stocks,unlimited),new Rect(x+282,648,65,20),new Color(.08f,.07f,.06f));

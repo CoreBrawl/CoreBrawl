@@ -24,6 +24,10 @@ namespace CoreBrawl
         public GameObject taekName;
         public GameObject selecting;
 
+        [Header("Optional COM slots (P3, P4)")]
+        public GameObject[] emptySlots;
+        public GameObject[] comSlots;
+
         [Header("Start button")]
         public Button startButton;
         public Sprite startEnabled;
@@ -52,6 +56,17 @@ namespace CoreBrawl
         public void SelectRuan() { if (room != null) room.ToggleRuanSelection(); }
         public void SelectTaek() { if (room != null) room.ToggleTaekSelection(); }
         public void Back() { if (room != null) room.Close(); }
+        public void AddCom3() => AddCom(0);
+        public void AddCom4() => AddCom(1);
+
+        void AddCom(int index)
+        {
+            if (room == null || room.InArena || comSlots[index].activeSelf) return;
+            comSlots[index].SetActive(true);
+            emptySlots[index].SetActive(false);
+            if (room.SelectionReady) startButton.Select();
+        }
+
         public void StartTraining()
         {
             if (room == null || !room.SelectionReady) return;

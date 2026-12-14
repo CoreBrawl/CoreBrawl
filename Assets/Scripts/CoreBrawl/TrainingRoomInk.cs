@@ -17,7 +17,7 @@ namespace CoreBrawl
             var players=Simulation.state.players;
             var a=World(players[0].x,players[0].y);
             var b=World(players[1].x,players[1].y);
-            if(IsNetwork)
+            if(IsNetwork || players.Length > 2 && !victoryLab)
             {
                 bool first=true;
                 foreach(var player in players) if(player.stocks>0)
@@ -91,7 +91,7 @@ namespace CoreBrawl
             var labelMatrix=GUI.matrix;
             if(cameraZoom<1) GUIUtility.ScaleAroundPivot(Vector2.one/Mathf.Max(.5f,cameraZoom),new Vector2(pos.x,pos.y-62));
             Box(pos.x-25,pos.y-82,58,20,ink);
-            Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==LocalPlayer?orange:paper,true);
+            Text(SlotLabel(i),pos.x-20,pos.y-81,80,10,i==LocalPlayer?orange:paper,true);
             GUI.matrix=labelMatrix;
             if(showHitboxes)
             {
@@ -104,9 +104,16 @@ namespace CoreBrawl
             }
         }
 
-        void DrawPlayerHud(float x,Fighter player)
+        string SlotLabel(int slot)
         {
-            DrawUltimatePanel(x,player,false);
+            if (IsNetwork || slot == 0) return "P"+(slot+1)+(slot==LocalPlayer ? " / YOU" : "");
+            if (comJobs.Length == 1) return BotEnabled ? "COM" : "DUMMY";
+            return BotEnabled ? "P"+(slot+1)+" / COM" : "DUMMY "+(slot+1);
+        }
+
+        void DrawPlayerHud(float x,Fighter player,bool opponent = false)
+        {
+            DrawUltimatePanel(x,player,opponent);
 
             switch (player.job)
             {
@@ -114,7 +121,7 @@ namespace CoreBrawl
                 case ArenaSimulation.OrinJob: battleHud.OrinFighter(x,player); break;
                 case ArenaSimulation.RuanJob: battleHud.RuanFighter(x,player); break;
                 case ArenaSimulation.TaekJob: battleHud.TaekFighter(x,player); break;
-                default: battleHud.Fighter(x,player,false,false); break;
+                default: battleHud.Fighter(x,player,opponent,false); break;
             }
         }
 
@@ -230,24 +237,28 @@ namespace CoreBrawl
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
                 battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
-                if(IsNetwork)
+                if(IsNetwork || comJobs.Length > 1)
                 {
+                    int cards = 0;
+                    int startX = !IsNetwork && (comJobs.Length == 2 || comJobs[1] < 0) ? 172 : 14;
                     for(int i=0;i<state.players.Length;i++)
                     {
-                        if(!LobbyManager.Instance.HasSlot(i)) continue;
+                        if(IsNetwork ? !LobbyManager.Instance.HasSlot(i) : i > 0 && comJobs[i-1] < 0) continue;
                         var hudMatrix=GUI.matrix;
-                        GUI.matrix=hudMatrix*Matrix4x4.TRS(new Vector3(14+i*316,185,0),Quaternion.identity,new Vector3(.73f,.73f,1));
+                        int x = startX + (IsNetwork ? i : cards++) * 316;
+                        GUI.matrix=hudMatrix*Matrix4x4.TRS(new Vector3(x,185,0),Quaternion.identity,new Vector3(.73f,.73f,1));
                         DrawPlayerHud(0,state.players[i]);
                         battleHud.Paper(new Rect(128,545,140,34));
-                        Text("P"+(i+1)+(i==LocalPlayer?" / YOU":""),140,547,130,20,ink,true);
+                        Text(SlotLabel(i),140,547,130,20,ink,true);
                         GUI.matrix=hudMatrix;
                     }
                 }
                 else
                 {
                     DrawPlayerHud(24,me);
-                    DrawUltimatePanel(836,target,true);
-                    battleHud.Fighter(836,target,true,false,BotEnabled);
+                    DrawPlayerHud(836,target,true);
+                    battleHud.TrainingTag(24,false,BotEnabled);
+                    battleHud.TrainingTag(836,true,BotEnabled);
                 }
             }
             if(state.phase==3) { DrawVictory(); return; }

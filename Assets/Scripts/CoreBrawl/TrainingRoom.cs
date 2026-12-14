@@ -33,6 +33,8 @@ namespace CoreBrawl
         GameObject modePage, previousFocus;
         bool modeWasActive;
         TrainingCharacterSelect selection;
+        int[] comJobs = { 0 };
+        Controls[] trainingInputs;
         TitleScreen titleScreen;
         bool canvasWasEnabled, titleWasEnabled, paused, showHitboxes;
         float oldFixedDelta, lastDamage, comboAge, hitFlash;
@@ -153,10 +155,36 @@ namespace CoreBrawl
         public void EnterRoom()
         {
             if (!SelectionReady) return;
-            PrepareFighterArt(SelectedJob);
+            if (selection != null)
+            {
+                if (!InArena) BotEnabled = true;
+                if (BotEnabled) RollComJobs();
+            }
             InArena = true; paused = false; ResetTraining();
             if (selection != null) selection.gameObject.SetActive(false);
         }
+        void RollComJobs()
+        {
+            var available = new System.Collections.Generic.List<int> { 0 };
+            if (VesperReady) available.Add(ArenaSimulation.VesperJob);
+            if (OrinReady) available.Add(ArenaSimulation.OrinJob);
+            if (RuanReady) available.Add(ArenaSimulation.RuanJob);
+            if (TaekReady) available.Add(ArenaSimulation.TaekJob);
+
+            // Keep P4 in its own seat even when P3 is empty, as in a sparse LAN match.
+            var slots = selection.comSlots;
+            comJobs = new int[slots[1].activeSelf ? 3 : slots[0].activeSelf ? 2 : 1];
+            for (int i = 0; i < comJobs.Length; i++)
+                comJobs[i] = i == 0 || slots[i-1].activeSelf ? available[Random.Range(0, available.Count)] : -1;
+        }
+
+        float TrainingStartX(int slot)
+        {
+            if (comJobs.Length == 1)
+                return slot == 0 ? (SelectedJob == ArenaSimulation.OrinJob ? -4 : -2) : DummyOffset;
+            return slot switch { 0 => -6, 1 => 6, 2 => -2, _ => 2 };
+        }
+
         public void ResetTraining()
         {
             StopBattleSounds();
@@ -167,7 +195,8 @@ namespace CoreBrawl
                 unlimitedOrinUltimate = orinLab, ruanComboLab = ruanLab, taekComboLab = this.taekComboLab };
             Simulation.state.map = CombatLab ? ArenaSimulation.VesperLabMap : InkArenaLayout.MapId;
             Simulation.state.players[0].job = SelectedJob < 0 ? 0 : SelectedJob;
-            Simulation.StartMatch();
+            Simulation.StartMatch(1 + comJobs.Length);
+            trainingInputs = new Controls[Simulation.state.players.Length];
             var state = Simulation.state;
             state.notice = "GET READY";
             if (CombatLab)
@@ -175,10 +204,16 @@ namespace CoreBrawl
                 state.phase = 2;
                 state.coreTimer = float.PositiveInfinity;
             }
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < state.players.Length; i++)
             {
                 var p = state.players[i];
-                p.x = i == 0 ? (SelectedJob == ArenaSimulation.OrinJob ? -4 : -2) : 2; p.y = -1.35f; p.grounded = true; p.invincible = 0;
+                if (i > 0)
+                {
+                    if (comJobs[i-1] < 0) { p.stocks = 0; continue; }
+                    p.job = comJobs[i-1];
+                }
+                PrepareFighterArt(p.job);
+                p.x = TrainingStartX(i); p.y = -1.35f; p.grounded = true; p.invincible = 0;
             }
             if (vesperLab)
             {
@@ -285,25 +320,32 @@ namespace CoreBrawl
 
         public void Step(Controls input, float dt)
         {
-            bool hasUltimate=Simulation.state.phase==2 && (KainVfxTimeline.KeepsArenaDim(Simulation.state.players[0]) || KainVfxTimeline.KeepsArenaDim(Simulation.state.players[1]));
+            var players = Simulation.state.players;
+            bool hasUltimate = false;
+            if (Simulation.state.phase == 2)
+                foreach (var fighter in players) hasUltimate |= KainVfxTimeline.KeepsArenaDim(fighter);
             ultimateDim=Mathf.MoveTowards(ultimateDim,hasUltimate?.24f:0,dt*(hasUltimate?.8f:.6f));
-            if(Simulation.state.phase==3) { Simulation.Tick(dt,default,default); PlayFighterSfx(); return; }
+            if(Simulation.state.phase==3) { Simulation.Tick(dt,trainingInputs); PlayFighterSfx(); return; }
             UpdateArenaCamera(dt);
             if(Simulation.state.phase == 1)
             {
-                Simulation.Tick(dt, default, default);
+                Simulation.Tick(dt, trainingInputs);
                 PlayFighterSfx();
                 bufferedButtons = 0;
                 return;
             }
-            var p = Simulation.state.players[0];
-            Simulation.Tick(dt, input, BotEnabled ? Simulation.Bot(1) : default);
+            var p = players[0];
+            trainingInputs[0] = input;
+            for (int i = 1; i < players.Length; i++)
+                trainingInputs[i] = BotEnabled && players[i].stocks > 0 ? Simulation.Bot(i) : default;
+            Simulation.Tick(dt, trainingInputs);
             if (ComboLab && (p.respawning || Simulation.state.players[1].respawning)) { ResetTraining(); return; }
             bool fighterHit = PlayFighterSfx();
             if(Simulation.state.phase==3) return;
             UpdateSwordEffects(dt);
-            var target = Simulation.state.players[1];
-            if (target.damage > lastDamage)
+            float damage = 0;
+            for (int i = 1; i < players.Length; i++) damage += players[i].damage;
+            if (damage > lastDamage)
             {
                 comboAge = 0; hitFlash = .13f;
                 if (!fighterHit)
@@ -312,14 +354,17 @@ namespace CoreBrawl
                     audioSource.PlayOneShot(impact);
                 }
             }
-            lastDamage = target.damage; comboAge += dt; hitFlash -= dt;
+            lastDamage = damage; comboAge += dt; hitFlash -= dt;
             if (Simulation.state.eventId != lastEvent) lastEvent = Simulation.state.eventId;
-            // The stationary target returns after knockback between hits.
-            if (!BotEnabled && !target.respawning && target.capturedBy<0 && target.stun <= 0 && target.grounded && Mathf.Abs(target.vx) < .1f && comboAge > 1.2f)
+            if (BotEnabled || comboAge <= 1.2f) return;
+            for (int i = 1; i < players.Length; i++)
             {
-                target.x = DummyOffset;
+                var target = players[i];
+                if (target.stocks <= 0 || target.respawning || target.capturedBy >= 0 || target.stun > 0
+                    || !target.grounded || Mathf.Abs(target.vx) >= .1f) continue;
+                target.x = TrainingStartX(i);
                 target.y = -1.35f;
-                target.face = MeleeLab && p.x > target.x ? 1 : -1;
+                target.face = p.x > target.x ? 1 : -1;
             }
         }
 

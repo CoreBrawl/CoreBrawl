@@ -40,7 +40,7 @@ public static class TrainingCharacterSelectSetup
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.maxTextureSize = 2048;
+            importer.maxTextureSize = Path.GetFileName(path) == "Image_AddCom.png" ? 256 : 2048;
             importer.SaveAndReimport();
             ImportSpriteRegions(path.Replace('\\','/'), importer);
         }
@@ -101,16 +101,23 @@ public static class TrainingCharacterSelectSetup
             var com = Rect("Panel_COM",content,643,110,555,226);
             Image("Image_Frame",com,"Image_PlayerSlotFrame",0,0,555,226,false);
             Image("Image_Player",com,"P2",15,12,55,62);
-            Image("Image_COM",com,"COM",15,79,56,26);
-            Image("Image_Question",com,"Question",170,37,108,150);
-            Image("Image_Random",com,"RANDOM",335,48,200,88);
+            RandomCom(com);
+            page.emptySlots = new GameObject[2];
+            page.comSlots = new GameObject[2];
             for (int i=0;i<2;i++)
             {
                 var slot = Rect("Panel_Unused"+(i+3),content,80+i*563,344,555,210);
                 Image("Image_Frame",slot,"Image_PlayerSlotFrame",0,0,555,210,false);
                 Image("Image_Player",slot,"P"+(i+3),15,12,55,62);
-                Image("Image_Dots",slot,"Dots",237,85,81,25);
-                Image("Image_Unused",slot,"Unused",192,131,171,36);
+                var empty = Rect("Panel_Empty",slot,0,0,555,210);
+                Image("Image_Dots",empty,"Dots",237,85,81,25);
+                Image("Image_Unused",empty,"Unused",192,131,171,36);
+                Button("Button_AddCom"+(i+3),empty,"Image_AddCom",471,10,74,74,i==0 ? page.AddCom3 : page.AddCom4);
+                page.emptySlots[i] = empty.gameObject;
+                var bot = Rect("Panel_RandomCom",slot,0,0,555,210);
+                RandomCom(bot);
+                page.comSlots[i] = bot.gameObject;
+                bot.gameObject.SetActive(false);
             }
             page.portraitSelected = FighterPortrait(content,"Kain",325,page.SelectKain,page.PreviewKain,page.EndPreview);
             page.vesperPortraitSelected = FighterPortrait(content,"Vesper",455,page.SelectVesper,page.PreviewVesper,page.EndVesperPreview);
@@ -132,6 +139,13 @@ public static class TrainingCharacterSelectSetup
         RunChecks();
         AssetDatabase.SaveAssets();
     }
+    static void RandomCom(Transform com)
+    {
+        Image("Image_COM",com,"COM",15,79,56,26);
+        Image("Image_Question",com,"Question",170,37,108,150);
+        Image("Image_Random",com,"RANDOM",335,48,200,88);
+    }
+
     static GameObject FighterPortrait(Transform content,string fighter,float x,UnityAction select,UnityAction preview,UnityAction endPreview)
     {
         var portrait = Button("Button_"+fighter,content,"Image_"+fighter+"Portrait",x,570,110,110,select);
@@ -216,6 +230,34 @@ public static class TrainingCharacterSelectSetup
     {
         if (room.Simulation.unlimitedOrinUltimate || room.Simulation.state.players.Any(p => p.ultimate))
             throw new Exception($"Training job {room.SelectedJob} started with an ultimate.");
+    }
+
+    static void CheckComRoster(TrainingRoom room, params int[] expectedSlots)
+    {
+        var players = room.Simulation.state.players;
+        if (!room.InArena || !room.BotEnabled || players[0].job != room.SelectedJob ||
+            players.Count(p => p.stocks > 0) != expectedSlots.Length + 1)
+            throw new Exception("Training player or COM count changed.");
+        foreach (int slot in expectedSlots)
+        {
+            var fighter = players[slot];
+            if (fighter.stocks != 3 || !Enumerable.Range(0, LobbyRules.JobCount).Any(job => LanArenaSession.FighterJob(job) == fighter.job))
+                throw new Exception("Missing COM or invalid fighter at P" + (slot+1));
+        }
+        CheckNoStartingUltimate(room);
+    }
+
+    static void CheckAddCom(TrainingCharacterSelect page, int index)
+    {
+        var button = page.emptySlots[index].GetComponentInChildren<Button>();
+        if (button == null || !button.interactable || button.image.sprite == null ||
+            button.onClick.GetPersistentMethodName(0) != (index == 0 ? nameof(page.AddCom3) : nameof(page.AddCom4)))
+            throw new Exception("Empty seat needs an active COM button.");
+        if (Application.isPlaying) button.onClick.Invoke();
+        else if (index == 0) page.AddCom3();
+        else page.AddCom4();
+        if (page.emptySlots[index].activeSelf || !page.comSlots[index].activeSelf)
+            throw new Exception("COM did not replace its empty seat.");
     }
 
     [MenuItem("Core Brawl/Check Training Character Selection")]
@@ -354,10 +396,7 @@ public static class TrainingCharacterSelectSetup
                 || !page.readyStamp.activeSelf || page.kainArtwork.activeSelf || page.portraitSelected.activeSelf)
                 throw new Exception("Vesper selection did not replace Kain.");
             page.StartTraining();
-            if(!room.InArena || room.Simulation.state.players[0].job!=ArenaSimulation.VesperJob
-                || room.Simulation.state.players[1].job!=0)
-                throw new Exception("Training did not start with Vesper versus Kain.");
-            CheckNoStartingUltimate(room);
+            CheckComRoster(room,1);
             room.ReturnToSelection();
             if(room.SelectedJob!=ArenaSimulation.VesperJob || !page.startButton.interactable
                 || !page.vesperArtwork.activeSelf || !page.vesperPortraitSelected.activeSelf || !page.readyStamp.activeSelf)
@@ -412,7 +451,26 @@ public static class TrainingCharacterSelectSetup
             page.StartTraining();
             if (!room.InArena || room.Simulation.state.players[0].job != ArenaSimulation.TaekJob)
                 throw new Exception("Taek did not enter local training.");
-            CheckNoStartingUltimate(room);
+            CheckComRoster(room,1);
+            room.ReturnToSelection();
+            page.SelectTaek();
+            CheckAddCom(page,1);
+            page.AddCom4();
+            page.StartTraining();
+            if (room.InArena || !page.emptySlots[0].activeSelf || page.comSlots[0].activeSelf)
+                throw new Exception("P4 must not fill P3 or confirm P1.");
+            page.SelectKain();
+            page.StartTraining();
+            CheckComRoster(room,1,3);
+            room.ReturnToSelection();
+            CheckAddCom(page,0);
+            page.StartTraining();
+            CheckComRoster(room,1,2,3);
+            var roster = room.Simulation.state.players.Select(p => p.job).ToArray();
+            room.SetBot(false);
+            room.SetBot(true);
+            if (!room.Simulation.state.players.Select(p => p.job).SequenceEqual(roster))
+                throw new Exception("Dummy toggle rerolled the roster.");
             UnityEngine.Object.DestroyImmediate(room.gameObject); room=null;
             if(Application.isPlaying && (!canvas.enabled || !owner.gameObject.activeSelf || modeButtons.Any(button => !button.IsActive())))
                 throw new Exception("Closing training did not restore the mode screen and its buttons.");
