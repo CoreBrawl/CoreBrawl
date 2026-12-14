@@ -54,16 +54,18 @@ namespace CoreBrawl
             if (quitting || !Application.isPlaying) return;
             var music = Instance;
             if (music.requested == track) return;
+            var clip = Resources.Load<AudioClip>(Folder + track);
+            // Skip straight to the follow-up so the decks flip only once.
+            if (clip == null && then != null) { Play(then); return; }
             music.requested = track;
             music.queued = then;
             music.startedAt = Time.unscaledTime;
-            var clip = Resources.Load<AudioClip>(Folder + track);
             music.current = clip != null ? track : null;
             music.fadeSpeed = 1 / Mathf.Max(fade, .01f);
             music.active = 1 - music.active;
             var deck = music.decks[music.active];
             deck.Stop();
-            if (clip == null) { if (then != null) Play(then); return; }
+            if (clip == null) return;
             deck.clip = clip;
             deck.loop = loop;
             deck.volume = 0;

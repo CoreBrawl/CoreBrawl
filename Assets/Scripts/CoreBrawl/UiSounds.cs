@@ -95,7 +95,8 @@ namespace CoreBrawl
         void Update()
         {
             // Screens and dialogs are built at runtime, so keep picking up new buttons.
-            if (Time.unscaledTime < nextScan) return;
+            // Battles draw everything with IMGUI, so there is nothing new to pick up mid-fight.
+            if (Time.unscaledTime < nextScan || TrainingRoom.Instance != null && TrainingRoom.Instance.InArena) return;
             nextScan = Time.unscaledTime + .5f;
             foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (button.GetComponent<UiButtonSound>() == null) button.gameObject.AddComponent<UiButtonSound>();
