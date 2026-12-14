@@ -29,10 +29,43 @@ public static class WarriorTrainingChecks
     }
     static void Wait(ArenaSimulation sim,int frames) { for(int i=0;i<frames;i++) sim.Tick(dt,default,default); }
 
+    static void CheckUpperRingout()
+    {
+        var sim=Fresh();
+        var fighter=sim.state.players[1];
+        fighter.y=InkArenaLayout.RingoutTop; fighter.vy=28*dt;
+        sim.Tick(dt,default,default);
+        Check(fighter.stocks==3 && sim.state.ringouts.Count==0,"ceiling is inclusive");
+        fighter.vy=8;
+        sim.Tick(dt,default,default);
+        Check(fighter.stocks==2 && fighter.respawning && sim.state.ringouts.Count==1 &&
+            sim.state.ringouts[0].y>sim.RingoutTop && sim.state.pulses[0].y==sim.RingoutTop,
+            "crossing ceiling triggers one top burst and respawn");
+        foreach(int job in new[]{ArenaSimulation.OrinJob,ArenaSimulation.RuanJob,ArenaSimulation.TaekJob})
+        {
+            sim=Fresh(); sim.kainCombat=true;
+            var attacker=sim.state.players[0];
+            attacker.job=job;
+            fighter=sim.state.players[1];
+            attacker.y=fighter.y=3.2f; // Center platform.
+            fighter.damage=60;
+            sim.Tick(dt,new Controls(0,ArenaSimulation.UpSmash),default);
+            float peak=fighter.y;
+            for(int i=0;i<180;i++)
+            {
+                sim.Tick(dt,default,default);
+                peak=Mathf.Max(peak,fighter.y);
+            }
+            Check(peak>11 && peak<sim.RingoutTop && fighter.stocks==3 && fighter.grounded,
+                $"job {job}: up smash clears old limit and lands (peak {peak:F2})");
+        }
+    }
+
     [MenuItem("Core Brawl/Check Warrior Training")]
     public static void RunChecks()
     {
         passed.Clear();
+        CheckUpperRingout();
         var sprite=new WarriorSprite();
         Check(sprite.IsValid,"24 exported frames and 7 Aseprite tags load");
         Check(sprite.FrameAt("Slash",.245f,false)==15,"slash impact matches fourth slash frame");

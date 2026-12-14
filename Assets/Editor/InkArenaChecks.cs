@@ -143,6 +143,15 @@ public static class InkArenaChecks
             Check(projection.MultiplyPoint3x4(ground+Vector2.up*33.8f).y<545 &&
                 projection.MultiplyPoint3x4(respawn).y>90,"respawn and floor player both clear the HUD");
         }
+        var ceiling=InkArenaLayout.World(0,InkArenaLayout.RingoutTop);
+        var head=ceiling+Vector2.up*(33.8f-InkArenaLayout.FighterSize);
+        foreach(float zoom in new[]{TrainingArenaCamera.MinZoom,TrainingArenaCamera.FitZoom(ceiling,ground,TrainingArenaCamera.MaxZoom)})
+        {
+            var frame=TrainingArenaCamera.Frame(ceiling,ground,ground,zoom);
+            var matrix=TrainingArenaCamera.Matrix(frame,zoom);
+            Check(matrix.MultiplyPoint3x4(head).y>=0 && matrix.MultiplyPoint3x4(ground+Vector2.up*33.8f).y<545,
+                "top launch stays visible above the floor fighter and HUD");
+        }
         float stable=TrainingArenaCamera.Zoom(Vector2.zero,new Vector2(900,0));
         Check(TrainingArenaCamera.TargetZoom(Vector2.zero,new Vector2(905,0),stable)==stable,"minor spacing changes keep the zoom target stable");
         Check(TrainingArenaCamera.Zoom(Vector2.zero,new Vector2(200,200))==TrainingArenaCamera.MaxZoom,"ordinary jumps do not trigger zoom-out");
