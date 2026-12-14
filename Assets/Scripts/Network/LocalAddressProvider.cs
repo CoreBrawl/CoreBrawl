@@ -7,20 +7,22 @@ using UnityEngine;
 
 namespace CoreBrawl
 {
-    // Lists only addresses another LAN player can reach, leaving out VPN and virtual adapters.
+    // Lists only addresses another LAN player can reach, leaving out VPN adapters.
     public static class LocalAddressProvider
     {
         public static IReadOnlyList<string> GetAddresses()
         {
-            var addresses = new List<string>();
+            var routed = new List<string>();
+            var unrouted = new List<string>();
             try
             {
                 foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
                 {
                     if (!IsLanInterface(adapter.OperationalStatus, adapter.NetworkInterfaceType)) continue;
                     var properties = adapter.GetIPProperties();
-                    if (!properties.GatewayAddresses.Any(gateway => IsUsableIPv4(gateway.Address))) continue;
-                    addresses.AddRange(properties.UnicastAddresses
+                    // Virtual adapters (Hyper-V, VirtualBox) have no gateway, but neither does a direct cable or a static IP.
+                    bool hasGateway = properties.GatewayAddresses.Any(gateway => IsUsableIPv4(gateway.Address));
+                    (hasGateway ? routed : unrouted).AddRange(properties.UnicastAddresses
                         .Where(unicast => IsUsableIPv4(unicast.Address))
                         .Select(unicast => unicast.Address.ToString()));
                 }
@@ -29,7 +31,7 @@ namespace CoreBrawl
             {
                 Debug.LogWarning("Could not read network adapters: " + e.Message);
             }
-            return addresses;
+            return routed.Count > 0 ? routed : unrouted;
         }
 
         public static bool IsLanInterface(OperationalStatus status, NetworkInterfaceType type)
