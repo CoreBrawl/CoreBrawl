@@ -31,8 +31,69 @@ public static class OwnerMovementChecks
         foreach(var p in sim.state.players) { p.x=0;p.y=-1.35f;p.vx=p.vy=0;p.grounded=true;p.invincible=0; }
         return sim;
     }
+    static void CheckLaunch(int job,int side,bool releaseInput)
+    {
+        const float dt=1f/60;
+        var sim=Fresh();
+        sim.state.map=InkArenaLayout.MapId;
+        sim.ownerMovement=new[]{false,true,false,false};
+        var players=sim.state.players;
+        players[2].stocks=players[3].stocks=0;
+        players[0].face=side;
+        var target=players[1];
+        target.job=job; target.x=2*side; target.damage=145;
+        sim.Tick(dt,new Controls(0,ArenaSimulation.Special),default);
+        bool sawResidualLaunch=false;
+        for(int tick=0;tick<120;tick++)
+        {
+            float x=target.x,vy=target.vy;
+            bool afterStun=target.damage>145 && target.stun<=0 && sim.state.hitStop<=0;
+            if(afterStun && OwnerMotion.CanMove(sim.state,1))
+            {
+                Check(sawResidualLaunch && OwnerMotion.Capture(target).Valid(target,dt),
+                    $"job {job} side {side}: only hand off at a reportable speed");
+                return;
+            }
+            // Hold towards the attacker through stun, then release while still airborne.
+            var input=releaseInput && tick<41 ? new Controls(-side,0) : default;
+            sim.Tick(dt,default,input);
+            if(!afterStun) continue;
+            sawResidualLaunch=true;
+            Check((target.x-x)*side>0 && (target.grounded || target.vy<vy),
+                $"job {job} side {side}: launch must advance under gravity after stun");
+        }
+        throw new Exception($"Owner movement: job {job} side {side} never returned to free movement");
+    }
+
+    static void CheckInterpolation(int fps)
+    {
+        var track=new LanArenaSession.RemotePosition();
+        for(int frame=0;frame<=fps;frame++)
+        {
+            float now=frame/(float)fps;
+            if(frame%(fps/30)==0) track.Receive(new Vector2(now*30,0),now,frame==0);
+            float expected=Mathf.Max(0,now*30-1);
+            Check(Mathf.Abs(track.Sample(now).x-expected)<.001f,$"continuous remote movement at {fps} fps");
+        }
+        track.Receive(Vector2.zero,1f,false);
+        Check(Mathf.Abs(track.Sample(1).x-29)<.001f,"same-frame packets keep the displayed position");
+        track.Receive(Vector2.up,1f,true);
+        Check(track.Sample(1)==Vector2.up,"respawn snaps to the new position");
+    }
+
     public static void Run()
     {
+        foreach(int job in new[]{0,ArenaSimulation.VesperJob,ArenaSimulation.OrinJob,ArenaSimulation.RuanJob,ArenaSimulation.TaekJob})
+            foreach(int side in new[]{-1,1})
+            {
+                CheckLaunch(job,side,false);
+                CheckLaunch(job,side,true);
+            }
+        foreach(int fps in new[]{30,60,120}) CheckInterpolation(fps);
+        var dash=new Fighter{job=ArenaSimulation.VesperJob,action=ArenaSimulation.DodgeAction,vx=22};
+        Check(OwnerMotion.CanMove(dash) && OwnerMotion.Capture(dash).Valid(dash,.02f),"Vesper dash at speed limit");
+        var excessive=OwnerMotion.Capture(dash); excessive.vx=23;
+        Check(!excessive.Valid(dash,.02f),"fast input cannot impersonate host knockback");
         var sim=Fresh();var p=sim.state.players[1];
         sim.StepOwnerMovement(1,new Controls(1,ArenaSimulation.Jump),.02f);
         Check(p.x>0 && p.y> -1.35f && p.jumps==1,"movement/jump immediate without host response");
@@ -68,6 +129,7 @@ public static class OwnerMovementChecks
             sim.Tick(.02f,inputs);offline.Tick(.02f,inputs);
         }
         Check(JsonUtility.ToJson(sim.state)==JsonUtility.ToJson(offline.state),"host/offline combat remains identical");
-        Directory.CreateDirectory("Builds");File.WriteAllText("Builds/owner-movement-checks.txt","PASS: immediate movement, double jump, snapshots, validation, authority handoff, unchanged combat");
+        Debug.Log("Owner movement checks passed: post-stun launches, interpolation and authority handoff.");
+        Directory.CreateDirectory("Builds");File.WriteAllText("Builds/owner-movement-checks.txt","PASS: immediate movement, double jump, snapshots, validation, authority handoff, unchanged combat, post-stun launches and interpolation");
     }
 }
