@@ -89,19 +89,13 @@ namespace CoreBrawl
         public void Leave()
         {
             if (State == ConnectionState.Offline || State == ConnectionState.ShuttingDown) return;
-            string scene = SceneManager.GetActiveScene().name;
-            returnToLanMenu = scene == SceneFlow.Lobby || scene == SceneFlow.Game;
+            returnToLanMenu = SceneManager.GetActiveScene().name == SceneFlow.Lobby;
             SetState(ConnectionState.ShuttingDown);
             network.Shutdown();
         }
 
-        // Host only. Joining is refused while Game is loaded or loading, and allowed again in the Lobby.
-        public bool LoadScene(string scene)
-        {
-            if (!SceneFlow.Load(network, scene)) return false;
-            MatchInProgress = scene == SceneFlow.Game;
-            return true;
-        }
+        // Host only. Synchronizes scene transitions through NGO.
+        public bool LoadScene(string scene) => SceneFlow.Load(network, scene);
 
         // Why the last session ended, kept for the Title screen after a return from the Game scene.
         public string TakeNotice()
@@ -158,8 +152,6 @@ namespace CoreBrawl
             {
                 if (!admitted.Remove(clientId) || clientId == network.LocalClientId || State != ConnectionState.Hosting) return;
                 SetState(ConnectionState.Hosting, "플레이어가 나갔습니다 · 다시 접속을 기다립니다");
-                // LobbyManager drops a leaver out of a LAN arena match. If Game is still loading this load is refused, and PlayerSpawner sends the host back once it finishes.
-                if(MatchInProgress && LobbyManager.Instance==null) LoadScene(SceneFlow.Lobby);
             }
             else if (State == ConnectionState.Connecting || State == ConnectionState.Connected)
             {
@@ -174,7 +166,6 @@ namespace CoreBrawl
             string reason = stopReason ?? (State == ConnectionState.ShuttingDown ? null : "네트워크 오류로 연결이 종료되었습니다");
             stopReason = null;
             MatchInProgress = false; lobbyRequested=false;
-            MatchConfig.Clear();
             admitted.Clear();
             SetState(ConnectionState.Offline, reason);
             if (SceneFlow.ReturnToTitle()) notice = reason;

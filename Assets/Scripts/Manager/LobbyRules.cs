@@ -10,10 +10,10 @@ namespace CoreBrawl
         public const int Kain = 0, Vesper = 1, Orin = 2, Ruan = 3, Taek = 4;
         public const int JobCount = 5, MapCount = 1, TeamCount = 2;
 
-        public readonly bool[] Filled = new bool[MatchRules.Players];
-        public readonly bool[] Ready = new bool[MatchRules.Players];
-        public readonly int[] Jobs = new int[MatchRules.Players];
-        public readonly int[] Teams = new int[MatchRules.Players];
+        public readonly bool[] Filled = new bool[ConnectionRules.MaxPlayers];
+        public readonly bool[] Ready = new bool[ConnectionRules.MaxPlayers];
+        public readonly int[] Jobs = new int[ConnectionRules.MaxPlayers];
+        public readonly int[] Teams = new int[ConnectionRules.MaxPlayers];
         public int Map { get; private set; }
         public MatchMode Mode { get; private set; }
 
@@ -22,7 +22,7 @@ namespace CoreBrawl
         {
             get
             {
-                var seated = Enumerable.Range(0, MatchRules.Players).Where(slot => Filled[slot]).ToArray();
+                var seated = Enumerable.Range(0, ConnectionRules.MaxPlayers).Where(slot => Filled[slot]).ToArray();
                 return seated.Length >= ConnectionRules.MinPlayers && seated.All(slot => Ready[slot])
                     && (Mode != MatchMode.Teams || seated.Select(slot => Teams[slot]).Distinct().Count() > 1);
             }
@@ -92,6 +92,6 @@ namespace CoreBrawl
         }
 
         bool IsFilled(int slot) => IsSlot(slot) && Filled[slot];
-        static bool IsSlot(int slot) => slot >= 0 && slot < MatchRules.Players;
+        static bool IsSlot(int slot) => slot >= 0 && slot < ConnectionRules.MaxPlayers;
     }
 }

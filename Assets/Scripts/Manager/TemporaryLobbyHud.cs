@@ -46,7 +46,7 @@ namespace CoreBrawl
             var style = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.UpperCenter };
             string text = lobby.IsServer ? "HOST IP " + string.Join("  ", ConnectionManager.Instance.LocalAddresses) + "\n\n" : "\n\n";
             text += "MODE : " + (teams ? "TEAMS" : "FREE FOR ALL") + "     MAP : " + MapNames[lobby.MapId.Value] + "\n\n";
-            for (int slot = 0; slot < MatchRules.Players; slot++)
+            for (int slot = 0; slot < ConnectionRules.MaxPlayers; slot++)
             {
                 text += "P" + (slot + 1) + " : ";
                 if (!TryGetSlot(lobby, slot, out var seat)) { text += "WAITING\n"; continue; }

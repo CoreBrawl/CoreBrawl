@@ -78,38 +78,19 @@ namespace CoreBrawl
     {
         public const float RespawnDuration = 2.2f;
         public const int Jump = 1, Attack = 2, Special = 4, Dash = 8, Ultimate = 16, Drop = 32, UpSmash = 64, DownSmash = 128, Shield = 256;
-        public static readonly string[] Names = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
-        public static readonly string[] MapNames = { "SKYLINE", "DRIFT STATION", "FRACTURE" };
         public MatchState state = new MatchState();
         public float RingoutTop => state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutTop : 11f;
-        public bool training, kainCombat;
+        public bool training = true, kainCombat = true;
         // LAN owners integrate ordinary locomotion; combat and forced movement stay on the host.
         public bool[] ownerMovement;
         public const int SlashAction = 1, RushAction = 2, DodgeAction = 3, UltimateAction = 4, UpSmashAction = 5, DownSmashAction = 6;
-        public const float SlashImpact = .24f, RushImpact = .20f, UltimateImpact = .24f;
-        public const float SlashRange = 2.1f, RushRange = 3.4f, MeleeHeight = 1.5f;
-        public static float SlashContact(Fighter p) => p.comboStep==2 ? .16f : p.comboStep==3 ? .20f : SlashImpact;
-        public static float SlashDuration(Fighter p) => p.comboStep==2 ? .42f : p.comboStep==3 ? .55f : .5f;
-        public static float SlashFrameTime(Fighter p) => p.actionAge<SlashContact(p)
-            ? p.actionAge/SlashContact(p)*SlashImpact
-            : SlashImpact+(p.actionAge-SlashContact(p))/(SlashDuration(p)-SlashContact(p))*(.5f-SlashImpact);
+        public const float MeleeHeight = 1.5f;
         static void ClearCombo(Fighter p) { p.comboStep=0; p.comboWindow=0; p.comboQueued=false; }
-        static readonly float[] Speeds = { 6.7f, 8.9f, 6.1f, 7.2f };
 
         public static List<Platform> Platforms(int map, float time)
         {
             if (map == VesperLabMap) return new List<Platform> { new Platform(0,-2,12), new Platform(0,-.6f,4) };
-            if (map == InkArenaLayout.MapId) return InkArenaLayout.Platforms();
-            var p = new List<Platform> { new Platform(0, -2, map == 2 ? 11 : 15) };
-            if (map == 0) { p.Add(new Platform(-4.8f, .5f, 4)); p.Add(new Platform(4.8f, .5f, 4)); p.Add(new Platform(0, 3, 3.5f)); }
-            if (map == 1) { p.Add(new Platform(Mathf.Sin(time * .65f) * 5, .7f, 4)); p.Add(new Platform(-6, 2.5f + Mathf.Sin(time) * 1.2f, 3)); p.Add(new Platform(6, 2.5f - Mathf.Sin(time) * 1.2f, 3)); }
-            if (map == 2)
-            {
-                float cycle = time % 8;
-                if (cycle < 6) { p.Add(new Platform(-6.5f, .4f, 4, true, cycle > 4.5f)); p.Add(new Platform(6.5f, .4f, 4, true, cycle > 4.5f)); }
-                p.Add(new Platform(0, 2, 3));
-            }
-            return p;
+            return InkArenaLayout.Platforms();
         }
 
         public void StartMatch(int playerCount = 2)
@@ -147,56 +128,20 @@ namespace CoreBrawl
         }
         public Controls Bot(int i)
         {
-            var p = state.players[i]; var e = state.players[1 - i];
-            if(p.respawning) return default;
-            float tx = state.coreHP > 0 ? state.coreX : e.x;
-            float ty = state.coreHP > 0 ? state.coreY : e.y;
-            if (p.job == 0) return kainCombat ? KainBot(i,tx,ty) : WarriorBot(i, tx, ty);
-            float dx = tx - p.x;
-            int buttons = 0;
-            float range = p.job >= 2 ? 4 : 1.2f;
-            float move = Mathf.Abs(dx) > range ? Mathf.Sign(dx) : 0;
-            if (p.x > 7) move = -1; if (p.x < -7) move = 1;
-            // Pulse jump to allow both grounded jumps and airborne recovery.
-            if ((ty > p.y + 1 || p.y < -2.5f || Mathf.Abs(p.x) > 7) && ((int)(state.time * 4) % 3 == 0)) buttons |= Jump;
-            if (Mathf.Abs(dx) < (p.job >= 2 ? 11 : 2.5f)) buttons |= Attack;
-            if (Mathf.Abs(dx) < 5) buttons |= Special;
-            if (p.ultimate && Mathf.Abs(dx) < 7) buttons |= Ultimate;
-            if (move != 0 && p.stun <= 0) p.face = dx < 0 ? -1 : 1;
-            return new Controls(move, buttons);
-        }
-        Controls WarriorBot(int i, float tx, float ty)
-        {
-            var p = state.players[i]; var target = state.players[1-i];
-            // Never turn during an active attack: the drawn blade and hit direction stay together.
-            if (p.stun > 0) return default;
-            if (p.action != 0)
+            var p = state.players[i];
+            if (p.respawning) return default;
+            Fighter target = null;
+            float nearest = float.MaxValue;
+            for (int other = 0; other < state.players.Length; other++)
             {
-                bool chain=p.action==SlashAction && p.comboStep<3 && p.actionAge>.12f && !p.comboQueued
-                    && (tx-p.x)*p.face>=0 && Mathf.Abs(tx-p.x)<SlashRange-.15f && Mathf.Abs(ty-p.y)<1.1f;
-                return new Controls(0,chain ? Attack : 0);
+                if (other == i || state.players[other].stocks <= 0) continue;
+                float distance = Mathf.Abs(state.players[other].x - p.x);
+                if (distance < nearest) { nearest = distance; target = state.players[other]; }
             }
-            float dx = tx-p.x, dy = ty-p.y, distance = Mathf.Abs(dx);
-            float edge = Platforms(state.map,state.time)[0].w*.5f-.35f;
-            float move = distance>1.15f ? Mathf.Sign(dx) : 0;
-            int buttons = 0;
-            bool recovering = Mathf.Abs(p.x)>edge || p.y<-2.5f;
-            if (recovering) move = -Mathf.Sign(p.x);
-            if (distance>.05f) p.face = dx<0 ? -1 : 1;
-            if ((dy>1 || recovering) && ((int)(state.time*4)%3==0)) buttons |= Jump;
-            if (recovering) return new Controls(move,buttons);
-            bool core = state.coreHP>0;
-            float predictedDx = dx + (core ? 0 : Mathf.Clamp(target.vx,-9,9)*SlashImpact);
-            float predictedDy = dy + (core || target.grounded ? 0 : target.vy*SlashImpact-14*SlashImpact*SlashImpact);
-            bool level = Mathf.Abs(dy)<1.1f && Mathf.Abs(predictedDy)<MeleeHeight-.15f;
-            // Keep a margin inside the true hit volume; otherwise keep approaching.
-            if (level && distance<SlashRange-.3f && Mathf.Abs(predictedDx)<SlashRange-.1f && p.attackCD<=0)
-                buttons |= Attack;
-            else if (level && p.grounded && distance>SlashRange && distance<4.4f && p.specialCD<=0
-                && Mathf.Abs(p.x+p.face*3.5f)<edge && Mathf.Abs(predictedDx-p.face*1.6f)<RushRange-.2f)
-                buttons |= Special;
-            if (p.ultimate && level && distance>2.5f && distance<10) buttons |= Ultimate;
-            return new Controls(move,buttons);
+            if (target == null) return default;
+            float tx = state.coreHP > 0 ? state.coreX : target.x;
+            float ty = state.coreHP > 0 ? state.coreY : target.y;
+            return KainBot(i, tx, ty);
         }
         public void Tick(float dt, Controls a, Controls b) => Tick(dt,new[]{a,b});
         public void Tick(float dt, Controls[] inputs)
@@ -274,47 +219,17 @@ namespace CoreBrawl
         void Move(int i, Controls c, float dt)
         {
             var p = state.players[i];
-            if(kainCombat && p.job==0 && !p.respawning) { MoveKain(i,c,dt); return; }
-            if(p.respawning)
+            if (p.respawning)
             {
-                p.invincible=Mathf.Max(0,p.invincible-dt);
-                float progress=Mathf.Clamp01((RespawnDuration-p.invincible)/1.5f);
-                p.y=Mathf.Lerp(8.5f,4.5f,progress*progress*(3-2*progress));
-                p.vx=p.vy=0; p.grounded=p.invincible>0; p.previous=c.buttons;
-                if(p.invincible<=0) p.respawning=false;
+                p.invincible = Mathf.Max(0, p.invincible - dt);
+                float progress = Mathf.Clamp01((RespawnDuration - p.invincible) / 1.5f);
+                p.y = Mathf.Lerp(8.5f, 4.5f, progress * progress * (3 - 2 * progress));
+                p.vx = p.vy = 0; p.grounded = p.invincible > 0; p.previous = c.buttons;
+                if (p.invincible <= 0) p.respawning = false;
                 return;
             }
-            if (training && (p.job == VesperJob || p.job == OrinJob || p.job == RuanJob || p.job == TaekJob)) { MoveTrainingFighter(i,c,dt); return; }
-            p.attackCD -= dt; p.specialCD -= dt; p.dashCD -= dt; p.invincible -= dt; p.stun -= dt; p.animation -= dt; p.dropTimer = Mathf.Max(0,p.dropTimer-dt);
-            int pressed = c.buttons & ~p.previous; p.previous = c.buttons;
-            if (p.action==0 && p.comboWindow>0)
-            { p.comboWindow=Mathf.Max(0,p.comboWindow-dt); if(p.comboWindow<=0) ClearCombo(p); }
-            if (p.action==SlashAction && p.comboStep<3 && p.actionAge>=.06f && (pressed&Attack)!=0) p.comboQueued=true;
-            if (p.job == 0 && p.action != 0) AdvanceWarrior(i, dt);
-            if (p.stun <= 0 && p.action == 0)
-            {
-                p.vx = Mathf.MoveTowards(p.vx, c.move * Speeds[p.job], dt * (p.grounded ? 55 : 22));
-                if (c.move != 0) p.face = c.move > 0 ? 1 : -1;
-                if ((pressed & Drop) != 0 && p.grounded && p.y-.65f>-1.9f)
-                { p.dropTimer=.23f; p.y-=.2f; p.vy=-2; p.grounded=false; p.jumps=1; }
-                if ((pressed & Jump) != 0 && p.jumps < 2) { p.vy = 11.8f; p.jumps++; p.grounded = false; }
-                if (p.job == 0)
-                {
-                    // One action per tick. Ultimate/special take priority over a held basic attack.
-                    if ((pressed & Ultimate) != 0 && p.ultimate) { p.ultimate = false; BeginWarrior(p, UltimateAction); p.invincible = .6f; }
-                    else if ((c.buttons & Dash) != 0 && p.dashCD <= 0) { BeginWarrior(p, DodgeAction); p.dashCD = 1.2f; p.invincible = .18f; p.vy = Mathf.Max(0, p.vy); }
-                    else if ((c.buttons & Special) != 0 && p.specialCD <= 0) { BeginWarrior(p, RushAction); p.specialCD = 3.5f; }
-                    else if ((pressed & Attack) != 0 && p.attackCD <= 0) BeginSlash(p, p.comboWindow>0 ? p.comboStep+1 : 1);
-                }
-                else
-                {
-                    if ((c.buttons & Dash) != 0 && p.dashCD <= 0) { p.vx = p.face * 22; p.vy = Mathf.Max(0, p.vy); p.invincible = .18f; p.stun = .15f; p.dashCD = 1.2f; Flash(p.x, p.y, 1, i); }
-                    if ((c.buttons & Attack) != 0 && p.attackCD <= 0) AttackWith(i, false);
-                    if ((c.buttons & Special) != 0 && p.specialCD <= 0) AttackWith(i, true);
-                    if ((pressed & Ultimate) != 0 && p.ultimate) UltimateWith(i);
-                }
-            }
-            ApplyGravity(p,dt);
+            if (p.job == VesperJob || p.job == OrinJob || p.job == RuanJob || p.job == TaekJob) { MoveTrainingFighter(i, c, dt); return; }
+            MoveKain(i, c, dt);
         }
         void ApplyGravity(Fighter p,float dt)
         {
@@ -333,63 +248,6 @@ namespace CoreBrawl
             p.action = action; p.actionAge = 0; p.actionHit = false; p.animation = .5f;
             p.ruanContactAge = 0;
             p.vx = action == DodgeAction ? p.face * 22 : 0;
-        }
-        static void BeginSlash(Fighter p, int step)
-        {
-            p.comboStep=Mathf.Clamp(step,1,3); p.comboQueued=false; p.comboWindow=0;
-            p.action=SlashAction; p.actionAge=0; p.actionHit=false;
-            p.animation=p.attackCD=SlashDuration(p); p.vx=0;
-        }
-        void AdvanceWarrior(int i, float dt)
-        {
-            var p = state.players[i]; p.actionAge += dt;
-            float duration = p.action == DodgeAction ? .18f : p.action == UltimateAction ? .6f : p.action==SlashAction ? SlashDuration(p) : .5f;
-            if (p.action == RushAction) p.vx = p.actionAge >= .12f && p.actionAge < .30f ? p.face * 19 : 0;
-            if (p.action == SlashAction || p.action == UltimateAction) p.vx = Mathf.MoveTowards(p.vx, 0, dt * 55);
-            if(p.action==SlashAction && p.comboStep>1 && p.grounded && p.actionAge<.12f) p.vx=p.face*3.5f;
-            float impact = p.action == RushAction ? RushImpact : p.action==SlashAction ? SlashContact(p) : UltimateImpact;
-            if (!p.actionHit && p.action != DodgeAction && p.actionAge >= impact)
-            {
-                p.actionHit = true;
-                if (p.action == UltimateAction)
-                {
-                    Projectile(i, p.x + p.face, p.y, p.face * 19, 0, 1.1f, 42, 17, 0);
-                    Event("WARRIOR / CORE BREAKER");
-                }
-                else Melee(i, p.action == RushAction ? RushRange : SlashRange, p.action == RushAction ? 22 : p.comboStep==3 ? 18 : 13, p.action == RushAction ? 11 : p.comboStep==3 ? 10 : 8);
-            }
-            if(p.action==SlashAction && p.comboQueued && p.actionHit && p.actionAge>=(p.comboStep==1 ? .32f : .28f))
-            { BeginSlash(p,p.comboStep+1); return; }
-            if (p.actionAge >= duration)
-            {
-                if(p.action==SlashAction)
-                {
-                    if(p.comboStep<3) p.comboWindow=.22f;
-                    else { ClearCombo(p); p.attackCD=.18f; }
-                }
-                p.action = 0; p.actionAge = 0; p.vx *= .3f;
-            }
-        }
-        void AttackWith(int i, bool special)
-        {
-            var p = state.players[i]; p.animation = .2f;
-            if (special) p.specialCD = p.job == 1 ? 2.4f : 3.5f;
-            else p.attackCD = new[] { .45f, .22f, .52f, .2f }[p.job];
-            switch (p.job)
-            {
-                case 0:
-                    if (special) { p.vx = p.face * 19; p.stun = .16f; }
-                    Melee(i, special ? 3.4f : 2.1f, special ? 22 : 13, special ? 11 : 8); break;
-                case 1:
-                    if (special) { p.x += p.face * 2.7f; p.invincible = .2f; }
-                    Melee(i, special ? 3.2f : 1.7f, special ? 15 : 7, special ? 8 : 5.5f); break;
-                case 2:
-                    if (special) Area(i, p.x + p.face * 2.2f, p.y, 3, 22, 9);
-                    else Projectile(i, p.x + p.face * .7f, p.y, p.face * 12, 0, .32f, 11, 6, 2); break;
-                case 3:
-                    if (special) for (int k = -1; k <= 1; k++) Projectile(i, p.x + p.face * .7f, p.y, p.face * 17, k * 4, .2f, 9, 7, 3);
-                    else Projectile(i, p.x + p.face * .7f, p.y, p.face * 22, 0, .12f, 5, 4.5f, 3); break;
-            }
         }
         void Melee(int i, float range, float damage, float force)
         {
@@ -413,15 +271,6 @@ namespace CoreBrawl
                 if(Vector2.Distance(new Vector2(t.x,t.y),new Vector2(x,y))<r+.5f) Hit(i,victim,damage,force,t.x>=x?1:-1);
             }
             if (state.coreHP > 0 && Vector2.Distance(new Vector2(state.coreX, state.coreY), new Vector2(x, y)) < r + .5f) CoreHit(i, damage, new Vector2(state.coreX-x,state.coreY-y));
-        }
-        void UltimateWith(int i)
-        {
-            var p = state.players[i]; var target = state.players[1 - i]; p.ultimate = false;
-            p.invincible = .6f; Event(Names[p.job] + "  /  ULTIMATE");
-            if (p.job == 0) { Projectile(i, p.x + p.face, p.y, p.face * 19, 0, 1.5f, 42, 17, 0); }
-            if (p.job == 1) { p.x = target.x - target.face; p.y = target.y; Area(i, target.x, target.y, 2.8f, 38, 16); }
-            if (p.job == 2) { for (int k = -1; k <= 1; k++) Projectile(i, target.x + k * 2.2f, 8 + Mathf.Abs(k), 0, -14, .9f, 32, 14, 2); }
-            if (p.job == 3) { for (int k = -2; k <= 2; k++) Projectile(i, target.x + k * 1.8f, 8 + Mathf.Abs(k), 0, -17, .55f, 23, 12, 3); }
         }
         void Projectile(int owner, float x, float y, float vx, float vy, float radius, float damage, float force, int style)
         { state.shots.Add(new Shot { owner = owner, x = x, y = y, vx = vx, vy = vy, radius = radius, damage = damage, force = force, style = style, life = 2.4f }); }
@@ -459,21 +308,12 @@ namespace CoreBrawl
             // Super armor keeps the caster's motion and captive while preserving damage and hit feedback.
             if (!IsCastingUltimate(p))
             {
-                bool linking = training && (linkingSpell ||
-                    attacking.action == SlashAction && attacking.comboStep < (kainCombat || attacking.job == VesperJob ? 4 : 3)
-                    || IsMeleeCombo(attacking) && attacking.comboStep < 4);
-                if (training)
-                {
-                    var launch=TrainingLaunch(p.damage,force,direction,linking);
-                    p.vx=launch.x; p.vy=launch.y;
-                }
-                else
-                {
-                    float power = force * (1 + p.damage / 65);
-                    p.vx = (direction == 0 ? 1 : direction) * power; p.vy = power * .62f + 3;
-                }
-                p.stun = linking ? .30f : training ? Mathf.Clamp(.14f+Mathf.Abs(p.vx)*.018f,.18f,.85f)
-                    : Mathf.Min(.65f, .14f + p.damage / 450);
+                bool linking = linkingSpell ||
+                    attacking.action == SlashAction && attacking.comboStep < 4
+                    || IsMeleeCombo(attacking) && attacking.comboStep < 4;
+                var launch = TrainingLaunch(p.damage, force, direction, linking);
+                p.vx = launch.x; p.vy = launch.y;
+                p.stun = linking ? .30f : Mathf.Clamp(.14f + Mathf.Abs(p.vx) * .018f, .18f, .85f);
                 p.action = 0; p.actionAge = 0; p.animation = 0; ClearCombo(p); p.queuedHits=0; p.shielding=false; p.rollAge=-1; p.diving=false;
             }
             // Each missile expires on contact. Paired orbs and successive lances may land together.

@@ -8,8 +8,6 @@ namespace CoreBrawl
     {
         public const string Title = "Title";
         public const string Lobby = "Lobby";
-        public const string Game = "Game";
-        public const string Prototype = "CoreBrawl";
 
         // Host only. Clients follow through NGO scene synchronization.
         public static bool Load(NetworkManager network, string scene)

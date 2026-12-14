@@ -36,7 +36,7 @@ namespace CoreBrawl
         public readonly NetworkVariable<MatchMode> Mode = new NetworkVariable<MatchMode>();
 
         readonly LobbyRules rules = new LobbyRules();
-        readonly ulong[] clients = new ulong[MatchRules.Players];
+        readonly ulong[] clients = new ulong[ConnectionRules.MaxPlayers];
         NetworkManager network;
         bool starting;
         public readonly NetworkVariable<bool> MatchRunning = new NetworkVariable<bool>();
@@ -66,21 +66,7 @@ namespace CoreBrawl
             if(MatchRunning.Value) Arena.Open();
             if (!IsServer) return;
             network = NetworkManager;
-            // Mode first: teams are only accepted in team mode.
-            if (MatchConfig.HasValue)
-            {
-                rules.SetMode(MatchConfig.Mode);
-                rules.SetMap(MatchConfig.MapId);
-            }
-            // Coming back from Game brings no connect callbacks, so the slots come from who is already here.
-            foreach (ulong clientId in network.ConnectedClientsIds)
-            {
-                int slot = Join(clientId);
-                int previous = MatchConfig.HasValue ? MatchConfig.SlotOf(clientId) : -1;
-                if (slot < 0 || previous != slot) continue;
-                rules.SetJob(slot, MatchConfig.Jobs[slot]);
-                rules.SetTeam(slot, MatchConfig.Teams[slot]);
-            }
+            foreach (ulong clientId in network.ConnectedClientsIds) Join(clientId);
             network.OnClientConnectedCallback += OnConnected;
             network.OnClientDisconnectCallback += OnDisconnected;
             Publish();
@@ -130,7 +116,6 @@ namespace CoreBrawl
         {
             if(rpcParams.Receive.SenderClientId!=NetworkManager.ServerClientId || !CanStart) return;
             starting=true;
-            MatchConfig.Save(rules,clients);
             ConnectionManager.Instance.MatchInProgress=true;
             MatchRunning.Value=true;
         }
@@ -148,7 +133,7 @@ namespace CoreBrawl
         {
             if(!IsServer) return;
             starting=false; ConnectionManager.Instance.MatchInProgress=false;
-            for(int i=0;i<MatchRules.Players;i++) rules.SetReady(i,false);
+            for(int i=0;i<ConnectionRules.MaxPlayers;i++) rules.SetReady(i,false);
             Publish(); MatchRunning.Value=false;
         }
 
@@ -183,15 +168,12 @@ namespace CoreBrawl
             else EndArena();
         }
 
-        // A player back from Game keeps their slot; anyone else takes the first free one. The host is always slot 0.
+        // The host is always slot 0; guests take the first free slot.
         int Join(ulong clientId)
         {
             int slot = SlotOf(clientId);
             if (slot >= 0) return slot;
-            int previous = MatchConfig.HasValue ? MatchConfig.SlotOf(clientId) : -1;
-            slot = clientId == NetworkManager.ServerClientId ? 0
-                : previous > 0 && !rules.Filled[previous] ? previous
-                : Array.IndexOf(rules.Filled, false, 1);
+            slot = clientId == NetworkManager.ServerClientId ? 0 : Array.IndexOf(rules.Filled, false, 1);
             if (slot < 0) return -1;
             clients[slot] = clientId;
             rules.Join(slot);
@@ -200,7 +182,7 @@ namespace CoreBrawl
 
         int SlotOf(ulong clientId)
         {
-            for (int slot = 0; slot < MatchRules.Players; slot++)
+            for (int slot = 0; slot < ConnectionRules.MaxPlayers; slot++)
                 if (rules.Filled[slot] && clients[slot] == clientId) return slot;
             return -1;
         }
@@ -208,7 +190,7 @@ namespace CoreBrawl
         void Publish()
         {
             int count = 0;
-            for (int slot = 0; slot < MatchRules.Players; slot++)
+            for (int slot = 0; slot < ConnectionRules.MaxPlayers; slot++)
             {
                 if (!rules.Filled[slot]) continue;
                 var value = new LobbySlot { Slot = slot, ClientId = clients[slot], JobId = rules.Jobs[slot], Team = rules.Teams[slot], Ready = rules.Ready[slot] };

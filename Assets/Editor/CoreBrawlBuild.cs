@@ -64,42 +64,44 @@ public static class CoreBrawlBuild
     {
         int checks = 0;
         Action<bool,string> check = (ok,name) => { if (!ok) throw new Exception("Simulation check failed: " + name); checks++; };
-        var sim = new ArenaSimulation(); sim.StartMatch();
+        var sim = new ArenaSimulation { training = true, kainCombat = true };
+        sim.state.map = InkArenaLayout.MapId;
+        sim.StartMatch();
         for (int i=0;i<200;i++) sim.Tick(1f/60,default,default);
         check(sim.state.phase == 2,"countdown begins combat");
-        sim.state.players[0].x = -1; sim.state.players[0].y = -.5f; sim.state.players[0].invincible = 0;
-        sim.state.players[1].x = .5f; sim.state.players[1].y = -.5f; sim.state.players[1].invincible = 0;
+        sim.state.players[0].x = -1; sim.state.players[0].y = -1.35f; sim.state.players[0].grounded = true; sim.state.players[0].invincible = 0;
+        sim.state.players[1].x = .5f; sim.state.players[1].y = -1.35f; sim.state.players[1].grounded = true; sim.state.players[1].invincible = 0;
         sim.Tick(1f/60,new Controls(0,ArenaSimulation.Attack),default);
         for (int i=0;i<16;i++) sim.Tick(1f/60,default,default);
         check(sim.state.players[1].damage > 0 && sim.state.players[1].vx > 0,"attack damages and knocks back");
-        sim.state.players[1].x=20; sim.Tick(1f/60,default,default);
+        sim.state.players[1].x=InkArenaLayout.RingoutX+1; sim.Tick(1f/60,default,default);
         check(sim.state.players[1].stocks == 2 && sim.state.players[1].damage == 0,"ring-out consumes stock and resets damage");
         check(sim.state.players[1].invincible>0,"respawn protection");
-        sim.state.coreHP=5; sim.state.players[0].x=-1; sim.state.players[0].y=1.3f; sim.state.players[0].vy=0; sim.state.players[0].face=1; sim.state.players[0].attackCD=0; sim.state.players[0].action=0;
+        sim.state.coreHP=5; sim.state.coreX=0; sim.state.coreY=-1.35f;
+        sim.state.players[0].x=-1; sim.state.players[0].y=-1.35f; sim.state.players[0].vy=0; sim.state.players[0].face=1; sim.state.players[0].action=0;
         sim.Tick(1f/60,new Controls(0,ArenaSimulation.Attack),default);
-        for (int i=0;i<16;i++) sim.Tick(1f/60,default,default);
+        for (int i=0;i<20;i++) sim.Tick(1f/60,default,default);
         check(sim.state.coreHP==0 && sim.state.players[0].ultimate,"core final hit grants ultimate");
-        for (int i=0;i<17;i++) sim.Tick(1f/60,default,default);
         sim.Tick(1f/60,new Controls(0,ArenaSimulation.Ultimate),default);
-        for (int i=0;i<16;i++) sim.Tick(1f/60,default,default);
-        check(!sim.state.players[0].ultimate && sim.state.shots.Count>0,"ultimate is consumed");
-        sim.state.players[1].stocks=1; sim.state.players[1].x=20; sim.Tick(1f/60,default,default);
+        check(!sim.state.players[0].ultimate && sim.state.players[0].action==ArenaSimulation.UltimateAction,"ultimate is consumed");
+        sim.state.players[1].stocks=1; sim.state.players[1].x=InkArenaLayout.RingoutX+1; sim.Tick(1f/60,default,default);
         check(sim.state.phase==3 && sim.state.winner==0,"last stock ends match");
         check(sim.state.players[0].placement==1 && sim.state.players[1].placement==2,"duel placements");
-        var ranked = new ArenaSimulation();
+        var ranked = new ArenaSimulation { training = true, kainCombat = true };
+        ranked.state.map = InkArenaLayout.MapId;
         ranked.StartMatch(4);
         ranked.state.phase=2;
         for(int slot=3;slot>=1;slot--)
         {
             ranked.state.players[slot].stocks=1;
-            ranked.state.players[slot].x=30;
+            ranked.state.players[slot].x=InkArenaLayout.RingoutX+1;
             ranked.Tick(1f/60,default,default);
             check(ranked.state.players[slot].placement==slot+1,"four-player elimination order");
         }
         ranked.StartMatch(4);
         ranked.state.phase=2;
         ranked.state.players[2].stocks=ranked.state.players[3].stocks=0;
-        for(int slot=0;slot<2;slot++) { ranked.state.players[slot].stocks=1; ranked.state.players[slot].x=30; }
+        for(int slot=0;slot<2;slot++) { ranked.state.players[slot].stocks=1; ranked.state.players[slot].x=InkArenaLayout.RingoutX+1; }
         ranked.Tick(1f/60,default,default);
         check(ranked.state.winner==-1 && ranked.state.players[0].placement==1 && ranked.state.players[1].placement==1
             && ranked.state.players[2].placement==0,"draw excludes unused seats");
@@ -129,14 +131,15 @@ public static class CoreBrawlBuild
             "WinnerPlayer2", "WinnerPlayer3", "WinnerPlayer4", "WinnerCom", "WinnerDummy", "Draw", "Rematch", "Select" })
             check(Resources.Load<Texture2D>("Victory/Poster/Image_" + part) != null, "victory poster " + part);
         sim.Lobby(); check(sim.state.phase==0 && !sim.state.players[0].ready,"rematch resets readiness");
-        check(ArenaSimulation.Platforms(2,5).Count>ArenaSimulation.Platforms(2,7).Count,"fragile platforms disappear");
-        check(ArenaSimulation.Platforms(1,0)[1].x!=ArenaSimulation.Platforms(1,2)[1].x,"moving platform changes position");
-        for (int job=0;job<4;job++)
+        foreach (int job in new[] { 0, ArenaSimulation.VesperJob, ArenaSimulation.OrinJob, ArenaSimulation.RuanJob, ArenaSimulation.TaekJob })
         {
-            sim = new ArenaSimulation(); sim.state.players[0].job=job; sim.StartMatch(); sim.state.phase=2;
-            sim.state.players[0].invincible=0; sim.state.players[1].invincible=0;
-            for(int t=0;t<1800 && sim.state.phase==2;t++) sim.Tick(1f/60,sim.Bot(0),sim.Bot(1));
-            check(!float.IsNaN(sim.state.players[0].x) && sim.state.eventId>0,"bot match class " + job);
+            sim = new ArenaSimulation { training = true, kainCombat = true };
+            sim.state.map = InkArenaLayout.MapId;
+            sim.state.players[0].job = job;
+            sim.StartMatch(); sim.state.phase = 2;
+            sim.state.players[0].invincible = 0; sim.state.players[1].invincible = 0;
+            for (int t = 0; t < 1800 && sim.state.phase == 2; t++) sim.Tick(1f / 60, sim.Bot(0), sim.Bot(1));
+            check(!float.IsNaN(sim.state.players[0].x) && sim.state.eventId > 0, "bot match fighter " + job);
         }
         Directory.CreateDirectory("Builds"); File.WriteAllText("Builds/simulation-checks.txt",checks + " checks passed");
         Debug.Log("Core Brawl: " + checks + " simulation checks passed.");

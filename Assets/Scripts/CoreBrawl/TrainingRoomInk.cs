@@ -70,7 +70,7 @@ namespace CoreBrawl
             bool ruan=p.job==ArenaSimulation.RuanJob;
             bool taek=p.job==ArenaSimulation.TaekJob;
             string animation=sprite.Animation(p);
-            float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
+            float elapsed=p.action!=0?p.actionAge:state.time;
             if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
             Color tint=i==LocalPlayer?Color.white:new Color(.72f,.78f,.88f);
             bool casting = KainVfxTimeline.CastingUltimate(p);
