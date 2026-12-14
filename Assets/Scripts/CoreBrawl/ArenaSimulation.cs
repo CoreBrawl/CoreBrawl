@@ -241,7 +241,7 @@ namespace CoreBrawl
                     p.stocks--;
                     Event("P" + (i + 1) + " RING OUT");
                     if(p.stocks>0) Respawn(i);
-                    else { p.placement=-1; p.ultimate=false; p.action=0; p.capturedBy=-1; }
+                    else Eliminate(i);
                 }
             }
             int alive=0, survivor=-1;
@@ -252,6 +252,12 @@ namespace CoreBrawl
             if(alive<=1) { state.winner=survivor; state.phase=3; Event(survivor<0?"DRAW":"P"+(survivor+1)+" WINS"); }
             // Hits or a ring-out can break the link before the next LAN snapshot.
             CheckUltimateGrabs(alive<=1);
+        }
+        // Out of the match, after a last ring-out or a LAN leave; the next fighting tick ranks it and checks for a winner.
+        public void Eliminate(int i)
+        {
+            var p = state.players[i];
+            p.stocks=0; p.placement=-1; p.ultimate=false; p.action=0; p.capturedBy=-1;
         }
         static float SegmentDistance(float x, float y, float ax, float ay, float bx, float by)
         {

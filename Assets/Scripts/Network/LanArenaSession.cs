@@ -20,6 +20,7 @@ namespace CoreBrawl
         const float SnapshotInterval=1f/30;
         readonly RemotePosition[] positions=new RemotePosition[4];
         bool hasSnapshot;
+        public int SnapshotsReceived { get; private set; }
         float snapshotClock, loadAge;
         bool active;
         int sequence;
@@ -62,6 +63,12 @@ namespace CoreBrawl
             loaded.Clear();
         }
         void OnDestroy() { Close(); }
+        // A guest who left mid-match: stop waiting for their load and knock their fighter out.
+        public void Drop(int slot,ulong client)
+        {
+            loaded.Remove(client);
+            if(Simulation.state.phase<3) Simulation.Eliminate(slot);
+        }
         public void MarkLoaded(ulong client)
         { if(IsHost && lobby.FindSlot(client)>=0) loaded.Add(client); }
         public static Controls Sanitize(float move,int pressed,int held)
@@ -144,7 +151,7 @@ namespace CoreBrawl
                 bool snap=!hasSnapshot || previous.stocks!=current.stocks || previous.respawning!=current.respawning;
                 positions[i].Receive(new Vector2(current.x,current.y),now,snap);
             }
-            Simulation.state=next; hasSnapshot=true;
+            Simulation.state=next; hasSnapshot=true; SnapshotsReceived++;
             view.PlayBattleSounds(next.fighterSounds);
         }
 

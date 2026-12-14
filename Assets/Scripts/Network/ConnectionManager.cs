@@ -16,7 +16,7 @@ namespace CoreBrawl
         static string LanVersion => Application.version+"-lan-kain-vesper-orin-ruan-taek-5";
         public const ushort Port = 7777;
         // Nine attempts keep a failed join under the 10 seconds promised on the join dialog.
-        const int ConnectTimeoutMS = 1000, MaxConnectAttempts = 9, DisconnectTimeoutMS = 5000;
+        const int ConnectTimeoutMS = 1000, MaxConnectAttempts = 9, DisconnectTimeoutMS = 5000, PacketQueueSize = 4096;
 
         // Approved clients stay out of ConnectedClientsIds until the next update, so two
         // simultaneous requests would both see a free slot if that list were counted.
@@ -40,6 +40,10 @@ namespace CoreBrawl
             transport.ConnectTimeoutMS = ConnectTimeoutMS;
             transport.MaxConnectAttempts = MaxConnectAttempts;
             transport.DisconnectTimeoutMS = DisconnectTimeoutMS;
+            // shortcut: UTP 2.7.4 never frees a receive buffer whose request failed, and Windows fails one for every
+            // ICMP "port unreachable" from a killed peer until the 5 s timeout drops it. 128 buffers ran out in ~1 s and
+            // left the host deaf to everyone (#33); this many outlast one timeout. Upgrade UTP once ReceiveJob releases them.
+            transport.MaxPacketQueueSize = PacketQueueSize;
             network.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(LanVersion);
             network.ConnectionApprovalCallback = Approve;
             network.OnClientConnectedCallback += OnClientConnected;
@@ -154,14 +158,8 @@ namespace CoreBrawl
             {
                 if (!admitted.Remove(clientId) || clientId == network.LocalClientId || State != ConnectionState.Hosting) return;
                 SetState(ConnectionState.Hosting, "플레이어가 나갔습니다 · 다시 접속을 기다립니다");
-                // shortcut: anyone leaving mid-match sends the whole room to the Lobby, even with three still playing;
-                // eliminate the leaver instead if 3~4 player matches need to continue.
-                // If Game is still loading this load is refused, and PlayerSpawner sends the host back once it finishes.
-                if(MatchInProgress)
-                {
-                    if(LobbyManager.Instance!=null) LobbyManager.Instance.EndArena();
-                    else LoadScene(SceneFlow.Lobby);
-                }
+                // LobbyManager drops a leaver out of a LAN arena match. If Game is still loading this load is refused, and PlayerSpawner sends the host back once it finishes.
+                if(MatchInProgress && LobbyManager.Instance==null) LoadScene(SceneFlow.Lobby);
             }
             else if (State == ConnectionState.Connecting || State == ConnectionState.Connected)
             {

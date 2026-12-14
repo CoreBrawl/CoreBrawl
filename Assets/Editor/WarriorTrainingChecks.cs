@@ -81,6 +81,15 @@ public static class WarriorTrainingChecks
         sim.Tick(dt,new Controls[4]);
         Check(Array.TrueForAll(sim.state.players,p => p.stocks==2 && p.respawning),"all four ring out once");
         CheckSeats("four-player respawn");
+
+        // A LAN leaver is knocked out like a last ring-out: ranked last, and the match ends once one fighter is left.
+        var duel = new ArenaSimulation { training=true, kainCombat=true }; duel.state.map=InkArenaLayout.MapId; duel.StartMatch(3); duel.state.phase=2;
+        duel.Eliminate(2);
+        duel.Tick(dt,new Controls[3]);
+        Check(duel.state.phase==2 && duel.state.players[2].placement==3,"a leaver drops to last place and the match goes on");
+        duel.Eliminate(1);
+        duel.Tick(dt,new Controls[3]);
+        Check(duel.state.phase==3 && duel.state.winner==0 && duel.state.players[1].placement==2,"the last fighter standing wins after leaves");
     }
 
     [MenuItem("Core Brawl/Check Warrior Training")]

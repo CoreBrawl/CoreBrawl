@@ -177,6 +177,10 @@ namespace CoreBrawl
             if (slot < 0) return;
             rules.Leave(slot);
             Publish();
+            if (!starting) return;
+            // With two still playing the leaver is out like a last ring-out; a host left alone goes back to the Lobby.
+            if (Slots.Count >= 2) Arena.Drop(slot, clientId);
+            else EndArena();
         }
 
         // A player back from Game keeps their slot; anyone else takes the first free one. The host is always slot 0.
