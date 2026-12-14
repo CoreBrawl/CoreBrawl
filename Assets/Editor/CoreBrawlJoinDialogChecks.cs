@@ -14,6 +14,8 @@ public static class CoreBrawlJoinDialogChecks
         var mode = UnityEngine.Object.FindFirstObjectByType<ModeSelectionScreen>();
         mode.SelectMultiplayer();
         mode.CloseJoinDialog();
+        if (mode.lanStatus.gameObject.activeSelf || mode.lanStatus.text.Length != 0)
+            throw new Exception("Idle LAN status should be hidden.");
         mode.JoinRoom();
         var dialog = mode.lanPage.GetComponentInChildren<LanJoinDialog>();
         var input = dialog.GetComponentInChildren<InputField>();
@@ -21,10 +23,12 @@ public static class CoreBrawlJoinDialogChecks
         if (dialog.GetComponentsInChildren<Button>().Length != 3) throw new Exception("Dialog buttons missing.");
         input.text = "256.1.1.1";
         dialog.Submit();
-        if (!message.text.StartsWith("Enter a valid")) throw new Exception("Invalid IP accepted.");
-        input.text = "192.168.0.10";
+        string validationError = message.text;
+        if (!validationError.Contains("IPv4")) throw new Exception("Invalid IP feedback missing.");
+        input.text = "127.0.0.1";
         dialog.Submit();
-        if (message.text.Length == 0 || message.text.StartsWith("Enter a valid")) throw new Exception("Valid IP rejected.");
+        if (message.text.Length == 0 || message.text == validationError) throw new Exception("Valid IP rejected.");
+        if (mode.lanStatus.gameObject.activeSelf) throw new Exception("Dialog feedback duplicated on the LAN page.");
         foreach (var control in mode.lanPage.GetComponentsInChildren<Selectable>())
             if (!control.transform.IsChildOf(dialog.transform) && control.interactable)
                 throw new Exception("Background control still enabled.");
@@ -33,7 +37,8 @@ public static class CoreBrawlJoinDialogChecks
             if (!control.interactable) throw new Exception("Background control not restored.");
         input.text = "";
         mode.JoinRoom();
-        if (message.text.Length != 0) throw new Exception("Old validation message retained.");
+        if (message.text.Length != 0 || mode.lanStatus.gameObject.activeSelf)
+            throw new Exception("Old message retained after reopening.");
         Debug.Log("Join dialog checks passed: creation, IPv4 feedback, background input blocking, close and reopen.");
     }
 }
