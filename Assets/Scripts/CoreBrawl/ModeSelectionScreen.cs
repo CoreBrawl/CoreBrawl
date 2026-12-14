@@ -13,17 +13,18 @@ namespace CoreBrawl
         public Text lanStatus;
         public Sprite joinDialogButtonSprite;
         LanJoinDialog joinDialog;
+        // A disconnect returns to the LAN page, so its reason must be shown there, not only on the mode page.
+        string lanNotice;
         public bool IsJoinDialogOpen => joinDialog != null && joinDialog.gameObject.activeSelf;
         public bool IsLanVisible => lanPage != null && lanPage.activeSelf;
 
         void OnEnable()
         {
-            if (lanStatus != null) lanStatus.gameObject.SetActive(false);
             var connection = ConnectionManager.Instance;
             if (connection == null) return;
             connection.StateChanged += OnConnectionChanged;
             string notice = connection.TakeNotice();
-            if (notice != null) status.text = notice;
+            if (notice != null) status.text = lanNotice = notice;
         }
 
         void OnDisable()
@@ -71,7 +72,10 @@ namespace CoreBrawl
         {
             if (lanPage == null) return;
             foreach (Transform child in transform) child.gameObject.SetActive(child.gameObject == lanPage);
-            lanStatus.text = LanIdleMessage;
+            // The poster scene keeps the label off; it sits on blank paper left of JOIN GAME.
+            lanStatus.gameObject.SetActive(true);
+            lanStatus.text = lanNotice ?? LanIdleMessage;
+            lanNotice = null;
         }
         public void ReturnToModes()
         {
