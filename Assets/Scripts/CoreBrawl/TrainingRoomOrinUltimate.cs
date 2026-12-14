@@ -17,6 +17,7 @@ namespace CoreBrawl
 
         Fighter OrinCaster()
         {
+            if (!KainVfxTimeline.IsDuel(Simulation.state)) return null;
             foreach (var p in Simulation.state.players)
                 if (p.job == ArenaSimulation.OrinJob && p.stocks > 0 && p.action == ArenaSimulation.GravityWellAction) return p;
             return null;

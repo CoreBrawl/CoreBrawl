@@ -157,16 +157,18 @@ namespace CoreBrawl
         // A third fighter can still move and ring out while the other two are locked.
         public static Fighter DuelCaster(MatchState state)
         {
-            if(state.phase!=2) return null;
-            Fighter caster=null;
-            int alive=0;
+            if(!IsDuel(state)) return null;
             foreach(var p in state.players)
-            {
-                if(p.stocks<=0) continue;
-                if(++alive>2) return null;
-                if(!p.respawning && (p.job==0 || p.job==ArenaSimulation.VesperJob) && CastingUltimate(p)) caster=p;
-            }
-            return alive==2 ? caster : null;
+                if(p.stocks>0 && !p.respawning && (p.job==0 || p.job==ArenaSimulation.VesperJob) && CastingUltimate(p)) return p;
+            return null;
+        }
+        // Close-up cinematics only fit a duel: a third fighter keeps moving while the camera locks on two.
+        public static bool IsDuel(MatchState state)
+        {
+            if(state.phase!=2) return false;
+            int alive=0;
+            foreach(var p in state.players) if(p.stocks>0) alive++;
+            return alive==2;
         }
 
         public static bool CastingUltimate(Fighter p) => ArenaSimulation.IsCastingUltimate(p);

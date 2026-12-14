@@ -22,7 +22,7 @@ namespace CoreBrawl
         // Snapshot the impact before the target moves. A zero age means no contact this strike.
         public float ruanContactX, ruanContactY, ruanContactAge;
         // Local to a simulation tick. LAN sends the resulting cues, not these markers.
-        [NonSerialized] internal int comboContactMask, smashContactAction;
+        [NonSerialized] public int comboContactMask, smashContactAction;
         public int ruanLaunchTarget = -1;
         public bool shielding, recoveryUsed, diving, ultimateConnected;
     }

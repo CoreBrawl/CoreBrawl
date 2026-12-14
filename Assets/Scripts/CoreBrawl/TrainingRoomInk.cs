@@ -72,7 +72,7 @@ namespace CoreBrawl
             string animation=sprite.Animation(p);
             float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
             if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
-            Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
+            Color tint=i==LocalPlayer?Color.white:new Color(.72f,.78f,.88f);
             bool casting = KainVfxTimeline.CastingUltimate(p);
             if(!casting && !((p.job==0 || vesper || ruan || taek) && p.action==ArenaSimulation.DodgeAction) && p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
             if(p.respawning) DrawRespawnPlatform(pos);
@@ -91,7 +91,7 @@ namespace CoreBrawl
             var labelMatrix=GUI.matrix;
             if(cameraZoom<1) GUIUtility.ScaleAroundPivot(Vector2.one/Mathf.Max(.5f,cameraZoom),new Vector2(pos.x,pos.y-62));
             Box(pos.x-25,pos.y-82,58,20,ink);
-            Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
+            Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==LocalPlayer?orange:paper,true);
             GUI.matrix=labelMatrix;
             if(showHitboxes)
             {

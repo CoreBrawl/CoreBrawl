@@ -295,13 +295,10 @@ namespace CoreBrawl
 
         bool EnemyHurt(MatchState state, int self)
         {
-            var players = state.players;
-            // Another fighter may deal damage in the same tick as a sword strikes only the core.
-            if (state.coreHitThisTick)
-                return players[self].comboContactMask != 0 || players[self].smashContactAction != 0;
-            for (int j = 0; j < players.Length; j++)
-                if (j != self && players[j].damage > last[j].damage) return true;
-            return false;
+            // Only this fighter's own landed hits count: in a 3-4 player match someone else
+            // may deal damage in the same tick, and a strike on the core alone records nothing.
+            var p = state.players[self];
+            return p.comboContactMask != 0 || p.smashContactAction != 0;
         }
 
         static Snapshot[] Capture(Fighter[] players, Snapshot[] into)
