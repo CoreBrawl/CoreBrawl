@@ -14,6 +14,8 @@ namespace CoreBrawl
         public static TrainingRoom Instance { get; private set; }
         public ArenaSimulation Simulation { get; private set; }
         public bool InArena { get; private set; }
+        const float LeaveConfirmSeconds = 2;
+        float leaveConfirmUntil = -1;
         public bool WarriorSelected => SelectedJob == 0;
         public int SelectedJob { get; private set; } = -1;
         public bool SelectionReady => InkAssetsReady && (WarriorSelected || SelectedJob == ArenaSimulation.VesperJob && VesperReady || SelectedJob == ArenaSimulation.OrinJob && OrinReady || SelectedJob == ArenaSimulation.RuanJob && RuanReady || SelectedJob == ArenaSimulation.TaekJob && TaekReady);
@@ -222,7 +224,13 @@ namespace CoreBrawl
             else if(InArena && Simulation.state.phase==3) UpdateVictory();
             var k = Keyboard.current;
             if (k == null || !Application.isFocused) return;
-            if(IsNetwork && k.escapeKey.wasPressedThisFrame) { UiSounds.Play(UiSound.Back); ConnectionManager.Instance.Leave(); return; }
+            if(IsNetwork && k.escapeKey.wasPressedThisFrame)
+            {
+                // One stray ESC must not end the match for everyone: ask for a second press.
+                if(Time.unscaledTime<=leaveConfirmUntil) { UiSounds.Play(UiSound.Back); ConnectionManager.Instance.Leave(); }
+                else { leaveConfirmUntil=Time.unscaledTime+LeaveConfirmSeconds; UiSounds.Play(UiSound.Click); }
+                return;
+            }
             if (vesperLab && UpdateVesperLab(k)) return;
             if (ComboLab && UpdateComboLab(k)) return;
             if (!IsNetwork && k.escapeKey.wasPressedThisFrame) { UiSounds.Play(UiSound.Back); if (InArena) ReturnToSelection(); else Close(); return; }
@@ -370,8 +378,16 @@ namespace CoreBrawl
             if (vesperLab) DrawVesperLab();
             else if (ComboLab) DrawComboLab();
             else { Box(0,0,1280,720,paper); DrawInkArena(); }
+            if (IsNetwork && Time.unscaledTime <= leaveConfirmUntil) DrawLeavePrompt();
             GUI.matrix = matrix;
             FinishGuiHover();
+        }
+        void DrawLeavePrompt()
+        {
+            Box(440,330,400,54,ink);
+            var align = label.alignment; label.alignment = TextAnchor.UpperCenter;
+            Text("PRESS ESC AGAIN TO LEAVE",440,345,400,20,paper,true);
+            label.alignment = align;
         }
         Vector2 World(float x, float y) => InkArenaLayout.World(x,y);
     }
