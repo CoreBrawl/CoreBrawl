@@ -56,15 +56,18 @@ namespace CoreBrawl
         public void SelectRuan() { if (room != null) room.ToggleRuanSelection(); }
         public void SelectTaek() { if (room != null) room.ToggleTaekSelection(); }
         public void Back() { if (room != null) room.Close(); }
-        public void AddCom3() => AddCom(0);
-        public void AddCom4() => AddCom(1);
+        public void AddCom3() => SetCom(0, true);
+        public void AddCom4() => SetCom(1, true);
+        public void RemoveCom3() => SetCom(0, false);
+        public void RemoveCom4() => SetCom(1, false);
 
-        void AddCom(int index)
+        void SetCom(int index, bool occupied)
         {
-            if (room == null || room.InArena || comSlots[index].activeSelf) return;
-            comSlots[index].SetActive(true);
-            emptySlots[index].SetActive(false);
+            if (room == null || room.InArena || comSlots[index].activeSelf == occupied) return;
+            comSlots[index].SetActive(occupied);
+            emptySlots[index].SetActive(!occupied);
             if (room.SelectionReady) startButton.Select();
+            else (occupied ? comSlots[index] : emptySlots[index]).GetComponentInChildren<Button>().Select();
         }
 
         public void StartTraining()
