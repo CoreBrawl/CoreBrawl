@@ -188,8 +188,8 @@ namespace CoreBrawl
                 {
                     float flashEdge = state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutX : 12;
                     Flash(Mathf.Clamp(p.x, -flashEdge, flashEdge), p.y>RingoutTop ? RingoutTop : Mathf.Clamp(p.y, -6, 8), 2.5f, i);
-                    state.ringouts.Add(new RingoutBurst {x=p.x,y=p.y});
                     p.stocks--;
+                    state.ringouts.Add(new RingoutBurst {x=p.x,y=p.y,eliminatedSeat=p.stocks==0 ? i+1 : 0});
                     Event("P" + (i + 1) + " RING OUT");
                     if(p.stocks>0) Respawn(i);
                     else Eliminate(i);

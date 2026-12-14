@@ -17,7 +17,7 @@ namespace CoreBrawl
             var players=Simulation.state.players;
             var a=World(players[0].x,players[0].y);
             var b=World(players[1].x,players[1].y);
-            if(IsNetwork)
+            if(IsNetwork || players.Length > 2 && !victoryLab)
             {
                 bool first=true;
                 foreach(var player in players) if(player.stocks>0)
@@ -88,11 +88,7 @@ namespace CoreBrawl
             if(p.shielding) Crescent(pos,p.face,38,60,-180,180,2,.75f);
             if (ComboLab || hideName) return;
             if (casting && p.ultimateConnected && p.job!=0 && !vesper) return;
-            var labelMatrix=GUI.matrix;
-            if(cameraZoom<1) GUIUtility.ScaleAroundPivot(Vector2.one/Mathf.Max(.5f,cameraZoom),new Vector2(pos.x,pos.y-62));
-            Box(pos.x-25,pos.y-82,58,20,ink);
-            Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==LocalPlayer?orange:paper,true);
-            GUI.matrix=labelMatrix;
+            if (CombatLab) DrawMarker(i,pos,1);
             if(showHitboxes)
             {
                 Box(pos.x-InkArenaLayout.ScaleX*.5f,pos.y-33.8f,InkArenaLayout.ScaleX,67.6f,new Color(.1f,.8f,1,.18f));
@@ -104,24 +100,43 @@ namespace CoreBrawl
             }
         }
 
-        void DrawPlayerHud(float x,Fighter player)
-        {
-            DrawUltimatePanel(x,player,false);
+        int MarkerIndex(int slot) => BattleHudArt.MarkerIndex(slot,IsNetwork,BotEnabled);
 
-            switch (player.job)
-            {
-                case ArenaSimulation.VesperJob: battleHud.VesperFighter(x,player); break;
-                case ArenaSimulation.OrinJob: battleHud.OrinFighter(x,player); break;
-                case ArenaSimulation.RuanJob: battleHud.RuanFighter(x,player); break;
-                case ArenaSimulation.TaekJob: battleHud.TaekFighter(x,player); break;
-                default: battleHud.Fighter(x,player,false,false); break;
-            }
+        void DrawMarker(int slot,Vector2 position,float zoom)
+        {
+            bool local = slot == LocalPlayer;
+            float width = (local ? 57 : MarkerIndex(slot) < 4 ? 50 : 62) / Mathf.Max(.3f,zoom);
+            float height = width * .5f;
+            battleHud.Marker(new Rect(position.x-width/2,position.y-68-height,width,height),MarkerIndex(slot),local);
         }
+
+        void DrawPlayerHud(float x,int slot,bool hideHud,bool opponent = false)
+        {
+            var state = Simulation.state;
+            var player = state.players[slot];
+            if (player.stocks <= 0)
+            {
+                foreach (var burst in state.ringouts)
+                {
+                    if (burst.eliminatedSeat != slot+1) continue;
+                    // GAME SET slows the pillar to 32%. The broken card must clear before the paper tear.
+                    float age = burst.age + (state.phase == 3 ? victoryAge * .68f : 0);
+                    DrawBrokenPanel(x,player,opponent,age);
+                    break;
+                }
+                return;
+            }
+            if (hideHud) return;
+            DrawUltimatePanel(x,player,opponent);
+            battleHud.Fighter(x,player,opponent);
+            battleHud.Marker(new Rect(x+129,548,78,39),MarkerIndex(slot),slot == LocalPlayer,true);
+        }
+
 
         void DrawInkArena()
         {
             var state=Simulation.state;
-            var me=state.players[0]; var target=state.players[1];
+            var me=state.players[0];
             var sceneMatrix=GUI.matrix;
             var caster = OrinCaster();
             var summon = SummonCaster();
@@ -180,6 +195,7 @@ namespace CoreBrawl
                     if (p.action == ArenaSimulation.GravityWellAction) DrawOrinWell(p);
                     else DrawOrinSmash(p);
                 }
+            int visibleMarkers = 0;
             // The staff trail and Taek's pose share a pivot. Draw them over the target, as in the lab.
             for(int pass=0;pass<2;pass++)
             for(int i=0;i<state.players.Length;i++)
@@ -191,7 +207,11 @@ namespace CoreBrawl
                     (fighter.action==ArenaSimulation.TaekThrustAction || LabSmashPreview(fighter)!=0);
                 if (pass!=(staff ? 1 : 0)) continue;
                 if (caster != null && caster.ultimateTarget == i) DrawOrinCaptive(caster,fighter);
-                else DrawInkFighter(i,bladeCut);
+                else
+                {
+                    DrawInkFighter(i,bladeCut);
+                    if (fighter.stocks > 0 && !bladeCut) visibleMarkers |= 1 << i;
+                }
             }
             if (summon!=null)
             {
@@ -212,6 +232,13 @@ namespace CoreBrawl
                 if (pulse.style == ArenaSimulation.ShadeTrailStyle) DrawShadeBurst(pulse);
                 else DrawSwordImpact(pulse);
             }
+            // Marks stay above ink effects, including other players' summons.
+            for (int i=0; i<state.players.Length; i++)
+                if ((visibleMarkers & (1<<i)) != 0)
+                {
+                    var fighter = state.players[i];
+                    DrawMarker(i,World(fighter.x,fighter.y),zoom);
+                }
             GUI.matrix=sceneMatrix;
             DrawRingouts();
             if (bladeCut)
@@ -226,28 +253,32 @@ namespace CoreBrawl
                 if (dragon) DrawDragonBars(summon);
                 else DrawTigerBars(summon);
             }
-            if(battleHud != null && battleHud.IsReady && !bladeCut && !(summonCut && summon.ultimateConnected))
+            if(battleHud != null && battleHud.IsReady)
             {
-                battleHud.Paper(new Rect(1090,12,174,55));
-                battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
-                if(IsNetwork)
+                bool hideHud = bladeCut || (summonCut && summon.ultimateConnected);
+                if (!hideHud)
                 {
+                    battleHud.Paper(new Rect(1090,12,174,55));
+                    battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
+                }
+                if(IsNetwork || comJobs.Length > 1)
+                {
+                    int cards = 0;
+                    int startX = !IsNetwork && (comJobs.Length == 2 || comJobs[1] < 0) ? 172 : 14;
                     for(int i=0;i<state.players.Length;i++)
                     {
-                        if(!LobbyManager.Instance.HasSlot(i)) continue;
+                        if(IsNetwork ? !LobbyManager.Instance.HasSlot(i) : i > 0 && comJobs[i-1] < 0) continue;
                         var hudMatrix=GUI.matrix;
-                        GUI.matrix=hudMatrix*Matrix4x4.TRS(new Vector3(14+i*316,185,0),Quaternion.identity,new Vector3(.73f,.73f,1));
-                        DrawPlayerHud(0,state.players[i]);
-                        battleHud.Paper(new Rect(128,545,140,34));
-                        Text("P"+(i+1)+(i==LocalPlayer?" / YOU":""),140,547,130,20,ink,true);
+                        int x = startX + (IsNetwork ? i : cards++) * 316;
+                        GUI.matrix=hudMatrix*Matrix4x4.TRS(new Vector3(x,185,0),Quaternion.identity,new Vector3(.73f,.73f,1));
+                        DrawPlayerHud(0,i,hideHud);
                         GUI.matrix=hudMatrix;
                     }
                 }
                 else
                 {
-                    DrawPlayerHud(24,me);
-                    DrawUltimatePanel(836,target,true);
-                    battleHud.Fighter(836,target,true,false,BotEnabled);
+                    DrawPlayerHud(24,0,hideHud);
+                    DrawPlayerHud(836,1,hideHud,true);
                 }
             }
             if(state.phase==3) { DrawVictory(); return; }

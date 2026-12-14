@@ -248,8 +248,12 @@ namespace CoreBrawl
         {
             var p=state.players[i]; float dx=tx-p.x,dy=ty-p.y;
             if(p.stun>0 || p.capturedBy>=0) return default;
-            if(p.action!=0) return new Controls(0,p.action==SlashAction && p.comboStep<4 && p.actionAge>.08f && (p.previous&Attack)==0?Attack:0);
-            float move=Mathf.Abs(dx)>1.5f?Mathf.Sign(dx):0;
+            if (p.action != 0)
+            {
+                bool combo = p.action == SlashAction || p.action == ArcSparkAction || IsMeleeCombo(p);
+                return new Controls(0,combo && p.comboStep<4 && p.actionAge>.08f && (p.previous&Attack)==0 ? Attack : 0);
+            }
+            float move=Mathf.Abs(dx)>1.5f || dx*p.face<-.1f ? Mathf.Sign(dx) : 0;
             int buttons=0;
             float edge=Platforms(state.map,state.time)[0].w*.5f-1;
             if(Mathf.Abs(p.x)>edge || p.y<-2.5f)
@@ -260,7 +264,12 @@ namespace CoreBrawl
                 // Jump again at the apex to reach the center deck from the ring.
                 if(p.grounded || (p.jumps==1 && p.vy<=.5f)) buttons=Jump;
             }
-            else if(Mathf.Abs(dx)<3 && Mathf.Abs(dy)<1.4f) buttons=p.ultimate?Ultimate:((p.previous&Attack)==0?Attack:0);
+            else if(Mathf.Abs(dx)<3 && Mathf.Abs(dy)<1.4f)
+            {
+                bool canSummon = p.grounded || (p.job != RuanJob && p.job != TaekJob);
+                if (p.ultimate && canSummon) buttons = Ultimate;
+                else if ((p.previous & Attack) == 0) buttons = Attack;
+            }
             else if(dy>1 && (int)(state.time*4)%3==0) buttons=Jump;
             else if(Mathf.Abs(dx)<5 && Mathf.Abs(dy)<1 && p.specialCD<=0) buttons=Special;
             return new Controls(move,buttons);

@@ -6,6 +6,8 @@ namespace CoreBrawl
     [Serializable] public class RingoutBurst
     {
         public float x,y,age;
+        // One-based so ordinary ring-outs (and snapshots without the field) stay zero.
+        public int eliminatedSeat;
     }
     public partial class ArenaSimulation
     {

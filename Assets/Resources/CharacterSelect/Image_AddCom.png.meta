@@ -1,0 +1,251 @@
+fileFormatVersion: 2
+guid: ce9c540630ef7a34b95f8fba7d2da827
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -117182842827344694
+    second: Image_AddCom_0
+  - first:
+      213: -7487026093345810981
+    second: Image_AddCom_1
+  - first:
+      213: 6378692442906332303
+    second: Image_AddCom_2
+  - first:
+      213: 2951255043425810956
+    second: Image_AddCom_3
+  - first:
+      213: 479452203388332454
+    second: Image_AddCom_4
+  - first:
+      213: 7432160810962703497
+    second: Image_AddCom_5
+  - first:
+      213: -9105032687028601684
+    second: Image_AddCom_6
+  - first:
+      213: -7285387939940521065
+    second: Image_AddCom_7
+  - first:
+      213: -8381812129402996103
+    second: Image_AddCom_8
+  - first:
+      213: 4366218581496907759
+    second: Image_AddCom_9
+  - first:
+      213: -676612302996356781
+    second: Image_AddCom_10
+  - first:
+      213: -4271292421870090171
+    second: Image_AddCom_11
+  - first:
+      213: 3027020873486652696
+    second: Image_AddCom_12
+  - first:
+      213: -8446321906261524352
+    second: Image_AddCom_13
+  - first:
+      213: -3800567974103133279
+    second: Image_AddCom_14
+  - first:
+      213: -7790717981592993463
+    second: Image_AddCom_15
+  - first:
+      213: 7769248688735422944
+    second: Image_AddCom_16
+  - first:
+      213: -1409184609571281667
+    second: Image_AddCom_17
+  - first:
+      213: 7108250271809128572
+    second: Image_AddCom_18
+  - first:
+      213: 5636969163469580537
+    second: Image_AddCom_19
+  - first:
+      213: 4588295505152872145
+    second: Image_AddCom_20
+  - first:
+      213: -5291058302203376810
+    second: Image_AddCom_21
+  - first:
+      213: 5777381246206386302
+    second: Image_AddCom_22
+  - first:
+      213: -6580849715201836087
+    second: Image_AddCom_23
+  - first:
+      213: 7893655399002379676
+    second: Image_AddCom_24
+  - first:
+      213: -2400977647308282189
+    second: Image_AddCom_25
+  - first:
+      213: 2095884502175030561
+    second: Image_AddCom_26
+  - first:
+      213: -7686298860210515808
+    second: Image_AddCom
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 256
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Image_AddCom
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 39
+        width: 1112
+        height: 1171
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a099af09e7c45590800000000000000
+      internalID: -7686298860210515808
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Image_AddCom: -7686298860210515808
+      Image_AddCom_0: -117182842827344694
+      Image_AddCom_1: -7487026093345810981
+      Image_AddCom_10: -676612302996356781
+      Image_AddCom_11: -4271292421870090171
+      Image_AddCom_12: 3027020873486652696
+      Image_AddCom_13: -8446321906261524352
+      Image_AddCom_14: -3800567974103133279
+      Image_AddCom_15: -7790717981592993463
+      Image_AddCom_16: 7769248688735422944
+      Image_AddCom_17: -1409184609571281667
+      Image_AddCom_18: 7108250271809128572
+      Image_AddCom_19: 5636969163469580537
+      Image_AddCom_2: 6378692442906332303
+      Image_AddCom_20: 4588295505152872145
+      Image_AddCom_21: -5291058302203376810
+      Image_AddCom_22: 5777381246206386302
+      Image_AddCom_23: -6580849715201836087
+      Image_AddCom_24: 7893655399002379676
+      Image_AddCom_25: -2400977647308282189
+      Image_AddCom_26: 2095884502175030561
+      Image_AddCom_3: 2951255043425810956
+      Image_AddCom_4: 479452203388332454
+      Image_AddCom_5: 7432160810962703497
+      Image_AddCom_6: -9105032687028601684
+      Image_AddCom_7: -7285387939940521065
+      Image_AddCom_8: -8381812129402996103
+      Image_AddCom_9: 4366218581496907759
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

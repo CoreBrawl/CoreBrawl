@@ -19,9 +19,13 @@ namespace CoreBrawl
         readonly Sprite ruanName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_RuanName"),"Image_RuanName");
         readonly Texture2D taekPlate = Resources.Load<Texture2D>("BattleHud/Image_TaekHud");
         readonly Sprite taekName = Find(Resources.LoadAll<Sprite>("CharacterSelect/Image_TaekName"),"Image_TaekName");
+        readonly Texture2D markers = Resources.Load<Texture2D>("BattleHud/Image_FighterMarkers");
+        readonly Texture2D stockOrbs = Resources.Load<Texture2D>("BattleHud/Image_StockOrbs");
+        readonly Texture2D you = Resources.Load<Texture2D>("CharacterSelect/Image_YouBorderBadge");
         readonly Texture2D countdownStamp = Resources.Load<Texture2D>("BattleHud/Image_CountdownStamp");
         readonly Texture2D brawlBanner = Resources.Load<Texture2D>("BattleHud/Image_BrawlBanner");
-        public bool IsReady => numbers.Length == characters.Length && plate != null && opponentPlate != null && labels.Length > 0 && countdownStamp != null && brawlBanner != null;
+        public bool IsReady => numbers.Length == characters.Length && plate != null && opponentPlate != null &&
+            labels.Length > 0 && countdownStamp != null && brawlBanner != null && markers != null && stockOrbs != null && you != null;
 
         public bool VesperReady => vesperPlate != null && vesperName != null;
         public bool OrinReady => orinPlate != null && orinName != null;
@@ -68,7 +72,53 @@ namespace CoreBrawl
             int seconds=Mathf.Max(0,Mathf.FloorToInt(value));
             return (seconds/60).ToString("00",CultureInfo.InvariantCulture)+":"+(seconds%60).ToString("00",CultureInfo.InvariantCulture);
         }
-        public static string Lives(int value,bool unlimited) => unlimited ? "∞" : "×"+Mathf.Max(0,value).ToString(CultureInfo.InvariantCulture);
+        // Atlas rows are P1/P2, P3/P4, COM1/COM2 and COM3/DUMMY.
+        public static int MarkerIndex(int slot, bool network, bool bots) =>
+            network || slot == 0 ? slot : bots ? slot + 3 : 7;
+
+        public void Marker(Rect rect,int index,bool local,bool panel = false)
+        {
+            if (markers == null) return;
+            // Trim the gutters in the original 1254px print before the texture is downsampled.
+            float top = 77 + (index / 2) * 297;
+            var uv = new Rect((74 + index % 2 * 594) / 1254f,1 - (top+258) / 1254f,508/1254f,258/1254f);
+            var old = GUI.color;
+            GUI.color = local ? new Color(1,.62f,.22f) : Color.white;
+            GUI.DrawTextureWithTexCoords(rect,markers,uv,true);
+            GUI.color = old;
+            if (local && panel && you != null)
+                GUI.DrawTexture(new Rect(rect.xMax-2,rect.y+1,76,26),you);
+        }
+
+        public static int OrbIndex(int job) => job switch
+        {
+            0 => 0,
+            ArenaSimulation.VesperJob => 1,
+            ArenaSimulation.OrinJob => 2,
+            ArenaSimulation.RuanJob => 3,
+            ArenaSimulation.TaekJob => 4,
+            _ => 5
+        };
+
+        public static Rect OrbRect(int index,int stocks)
+        {
+            int columns = Mathf.Max(3,Mathf.CeilToInt(Mathf.Sqrt(stocks*3f)));
+            int rows = Mathf.Max(1,Mathf.CeilToInt(stocks/(float)columns));
+            float size = Mathf.Min(25,Mathf.Min(81f/columns,26f/rows));
+            return new Rect(264+index%columns*(size+2),657-rows*size*.5f+index/columns*size,size,size);
+        }
+
+        void Stocks(float x,Fighter fighter)
+        {
+            int cell = OrbIndex(fighter.job);
+            var uv = new Rect(cell%3 / 3f,cell<3 ? .5f : 0,1f/3,.5f);
+            for (int i = 0; i < fighter.stocks; i++)
+            {
+                var rect = OrbRect(i,fighter.stocks);
+                rect.x += x;
+                GUI.DrawTextureWithTexCoords(rect,stockOrbs,uv,true);
+            }
+        }
         static float Advance(char c) => c=='.' ? .22f : c==':' ? .3f : c=='%' || c=='∞' ? .85f : .62f;
         public static float Width(string value,float height)
         {
@@ -108,40 +158,43 @@ namespace CoreBrawl
                 Draw(glyph,new Rect(x+(advance-w)*.5f,y,w,h),tint); x+=advance;
             }
         }
-        public void VesperFighter(float x,Fighter fighter)
-            => FighterPoster(x,fighter,vesperPlate,vesperName,new Color(.34f,1f,.78f));
-        public void OrinFighter(float x,Fighter fighter)
-            => FighterPoster(x,fighter,orinPlate,orinName,new Color(.85f,.66f,1));
-
-        public void RuanFighter(float x,Fighter fighter)
-            => FighterPoster(x,fighter,ruanPlate,ruanName,new Color(1,.39f,.43f));
-
-        public void TaekFighter(float x,Fighter fighter)
-            => FighterPoster(x,fighter,taekPlate,taekName,TaekAccent);
-
-        void FighterPoster(float x,Fighter fighter,Texture2D background,Sprite name,Color color)
+        public Texture2D Plate(int job, bool opponent) => job switch
         {
-            if (background == null || name == null) return;
+            ArenaSimulation.VesperJob => vesperPlate,
+            ArenaSimulation.OrinJob => orinPlate,
+            ArenaSimulation.RuanJob => ruanPlate,
+            ArenaSimulation.TaekJob => taekPlate,
+            _ => opponent ? opponentPlate : plate
+        };
+
+        public void Fighter(float x,Fighter fighter,bool opponent)
+        {
+            var background = Plate(fighter.job,opponent);
+            if (background == null) return;
             GUI.DrawTexture(new Rect(x,550,420,140),background,ScaleMode.StretchToFill,true);
-            Paper(new Rect(x+130,545,66,33));
-            Label("P1",new Rect(x+140,549,24,25));
+            Stocks(x,fighter);
+            switch (fighter.job)
+            {
+                case ArenaSimulation.VesperJob: FighterPoster(x,fighter,vesperName,new Color(.34f,1f,.78f)); break;
+                case ArenaSimulation.OrinJob: FighterPoster(x,fighter,orinName,new Color(.85f,.66f,1)); break;
+                case ArenaSimulation.RuanJob: FighterPoster(x,fighter,ruanName,new Color(1,.39f,.43f)); break;
+                case ArenaSimulation.TaekJob: FighterPoster(x,fighter,taekName,TaekAccent); break;
+                default:
+                    Number(Damage(fighter.damage),new Rect(x+142,597,230,36),opponent ? new Color(.94f,.22f,.05f) : new Color(1,.32f,.02f));
+                    Label("KAIN",new Rect(x+142,650,43,18));
+                    break;
+            }
+        }
+
+        void FighterPoster(float x,Fighter fighter,Sprite name,Color color)
+        {
+            if (name == null) return;
             Number(Damage(fighter.damage),new Rect(x+142,597,128,36),color);
             bool taek = name == taekName;
             float nameHeight = taek ? 18 : 19;
             var nameArea = new Rect(x+142,taek ? 647 : 650,name.rect.width/name.rect.height*nameHeight,nameHeight);
             if (name == ruanName) nameArea.position += new Vector2(10,-2);
             Draw(name,nameArea,Color.white);
-            Number(Lives(fighter.stocks,false),new Rect(x+282,taek ? 647 : 648,65,taek ? 18 : 20),new Color(.08f,.07f,.06f));
-        }
-
-        public void Fighter(float x,Fighter fighter,bool opponent,bool unlimited,bool botActive=true)
-        {
-            GUI.DrawTexture(new Rect(x,550,420,140),opponent ? opponentPlate : plate,ScaleMode.StretchToFill,true);
-            Paper(new Rect(x+130,545,opponent && !botActive ? 99 : 66,33));
-            Label(opponent ? (botActive ? "COM" : "TRAINING") : "P1",new Rect(x+140,549,opponent ? (botActive ? 43 : 78) : 24,25));
-            Number(Damage(fighter.damage),new Rect(x+142,597,230,36),opponent ? new Color(.94f,.22f,.05f) : new Color(1,.32f,.02f));
-            Label("KAIN",new Rect(x+142,650,43,18));
-            Number(Lives(fighter.stocks,unlimited),new Rect(x+282,648,65,20),new Color(.08f,.07f,.06f));
         }
     }
 }
