@@ -140,7 +140,7 @@ namespace CoreBrawl
         public void ArenaInputRpc(float move,int pressed,int held,string motionJson,RpcParams rpcParams=default)
         { if(starting) Arena.ReceiveInput(rpcParams.Receive.SenderClientId,move,pressed,held,motionJson); }
         [Rpc(SendTo.NotServer, InvokePermission=RpcInvokePermission.Server)]
-        public void ArenaSnapshotRpc(string json) { if(Arena!=null && MatchRunning.Value) Arena.ReceiveSnapshot(json); }
+        public void ArenaSnapshotRpc(byte[] snapshot) { if(Arena!=null && MatchRunning.Value) Arena.ReceiveSnapshot(snapshot); }
         [Rpc(SendTo.Server)]
         public void RequestLobbyRpc(RpcParams rpcParams=default)
         { if(starting && Arena.Simulation.state.phase==3 && SlotOf(rpcParams.Receive.SenderClientId)>=0) EndArena(); }

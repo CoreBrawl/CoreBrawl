@@ -238,7 +238,7 @@ public static class LanGameIntegrationSetup
         var actor=sim.state.players[guest];
         actor.job=LanArenaSession.FighterJob(seats.Jobs[guest]);
         actor.x=5; actor.y=-1.35f; actor.grounded=true; actor.invincible=0;
-        var previous=JsonUtility.FromJson<MatchState>(JsonUtility.ToJson(sim.state));
+        var previous=LanArenaSession.DecodeSnapshot(LanArenaSession.EncodeSnapshot(sim.state));
         var inputs=new Controls[4];
         var sounds=new FighterSfx(); sounds.Reset(sim.state);
         void Tick()
@@ -278,7 +278,11 @@ public static class LanGameIntegrationSetup
         actor.ultimate=true; sim.state.coreOwner=guest;
         inputs[guest]=LanArenaSession.Sanitize(0,ArenaSimulation.Ultimate,0);
         for(int i=0;i<180 && actor.ultimateHits<8;i++) Tick();
-        var snapshot=JsonUtility.FromJson<MatchState>(JsonUtility.ToJson(sim.state));
+        var encoded=LanArenaSession.EncodeSnapshot(sim.state);
+        string encodedText=System.Text.Encoding.UTF8.GetString(encoded);
+        Require(!encodedText.Contains("\"notice\"") && !encodedText.Contains("\"previous\"") && !encodedText.Contains("\"comboWindow\""),
+            "LAN snapshot omits host-only fields");
+        var snapshot=LanArenaSession.DecodeSnapshot(encoded);
         var caster=snapshot.players[guest];
         int summon=taek ? ArenaSimulation.TaekDragonAction : ArenaSimulation.RuanStompAction;
         Require(caster.action==summon && caster.ultimateHits==8 && caster.ultimateTarget==0 && snapshot.players[0].capturedBy==guest

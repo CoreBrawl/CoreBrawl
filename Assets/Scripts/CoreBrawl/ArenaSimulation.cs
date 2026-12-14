@@ -8,16 +8,21 @@ namespace CoreBrawl
     {
         public int placement;
         public int job, stocks = 3, face = 1, jumps;
-        public float x, y, vx, vy, damage, attackCD, specialCD, dashCD, invincible, stun, animation;
-        public bool ready, ultimate, grounded, respawning;
-        public int previous, motionEpoch;
+        public float x, y, vx, vy, damage, specialCD, dashCD, invincible, stun;
+        [NonSerialized] public float attackCD, animation;
+        public bool ultimate, grounded, respawning;
+        [NonSerialized] public bool ready;
+        public int motionEpoch;
+        [NonSerialized] public int previous;
         // Host-owned action clock drives both hit timing and the sprite timeline.
         public int action;
         public float actionAge, dropTimer;
-        public bool actionHit, comboQueued;
+        public bool actionHit;
+        [NonSerialized] public bool comboQueued;
         public int comboStep;
-        public float comboWindow;
-        public int queuedHits, capturedBy = -1, ultimateHits, ultimateTarget = -1;
+        [NonSerialized] public float comboWindow;
+        public int capturedBy = -1, ultimateHits, ultimateTarget = -1;
+        [NonSerialized] public int queuedHits;
         public float rollAge = -1, ultimateX, ultimateY, originX, originY;
         // Snapshot the impact before the target moves. A zero age means no contact this strike.
         public float ruanContactX, ruanContactY, ruanContactAge;
@@ -47,11 +52,12 @@ namespace CoreBrawl
         public List<FighterSfx.Cue> fighterSounds = new List<FighterSfx.Cue>();
         public int phase, map, winner = -1, eventId;
         public float hitStop;
-        public float time, countdown, coreTimer = 12, coreHP;
+        public float time, countdown, coreHP;
+        [NonSerialized] public float coreTimer = 12;
         [NonSerialized] internal bool coreHitThisTick;
         public float coreX, coreY = 1.3f, coreVX, coreVY, coreWindup, coreHitFlash, coreBurst;
         public int coreOwner = -1;
-        public string notice = "CHOOSE YOUR FIGHTER";
+        [NonSerialized] public string notice = "CHOOSE YOUR FIGHTER";
     }
     public struct Platform
     {
