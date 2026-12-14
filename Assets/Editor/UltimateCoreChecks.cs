@@ -204,9 +204,9 @@ public static class UltimateCoreChecks
         sim.StartMatch(); Check(sim.state.coreOwner==-1 && sim.state.coreHP==0 && sim.state.coreBurst==0,"Reset clears core state");
         sim=Fresh(); sim.state.coreHP=100; sim.state.coreX=6; sim.state.coreY=0;
         var attacker=sim.state.players[0]; attacker.x=5; attacker.y=0; attacker.face=1;
-        attacker.action=ArenaSimulation.SlashAction; attacker.comboStep=1; attacker.actionAge=.24f;
+        attacker.action=ArenaSimulation.SlashAction; attacker.comboStep=1; attacker.actionAge=.08f;
         sim.Tick(.01f,default,default);
-        Check(sim.state.coreHP==87 && sim.state.coreVX>0,"Melee hits the moving core position, away from map center");
+        Check(sim.state.coreHP==92 && sim.state.coreVX>0,"Melee hits the moving core position, away from map center");
         sim=Fresh(); sim.state.coreHP=5; sim.state.coreY=0;
         for(int owner=0;owner<2;owner++)
             sim.state.shots.Add(new Shot {owner=owner,x=0,y=0,vx=1,radius=.2f,damage=10,life=1});
