@@ -128,11 +128,12 @@ namespace CoreBrawl
         void Event(string text) { state.notice = text; state.eventId++; }
         void Respawn(int i)
         {
-            var p = state.players[i]; p.x = i == 0 ? -4 : 4; p.y = 4.5f;
+            // P1/P3 on the left, P2/P4 on the right; a duel keeps the original -4/+4.
+            var p = state.players[i]; p.x = (i % 2 == 0 ? -1 : 1) * (i < 2 ? 4 : 2); p.y = 4.5f;
             p.vx = p.vy = p.damage = p.stun = p.animation = 0; p.jumps = 0;
             p.respawning=training && state.phase==2;
             if(p.respawning) p.y=8.5f;
-            p.face = i == 0 ? 1 : -1; p.invincible = RespawnDuration; p.ultimate = false;
+            p.face = i % 2 == 0 ? 1 : -1; p.invincible = RespawnDuration; p.ultimate = false;
             p.grounded = false; p.attackCD = p.specialCD = p.dashCD = 0; p.previous = 0;
             p.action = 0; p.actionAge = 0; p.actionHit = false; p.dropTimer = 0; ClearCombo(p);
             p.ruanContactAge = 0;

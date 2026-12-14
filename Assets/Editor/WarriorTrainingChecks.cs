@@ -61,11 +61,34 @@ public static class WarriorTrainingChecks
         }
     }
 
+    // Issue #34: four seats must start and respawn apart, each facing the center.
+    static void CheckFourPlayerSeats()
+    {
+        var sim = new ArenaSimulation { training=true, kainCombat=true }; sim.state.map=InkArenaLayout.MapId; sim.StartMatch(4);
+        void CheckSeats(string moment)
+        {
+            var seen = new HashSet<float>();
+            foreach (var p in sim.state.players)
+            {
+                seen.Add(p.x);
+                Check(p.face == (p.x < 0 ? 1 : -1), moment+": every fighter faces the center");
+            }
+            Check(seen.Count == 4, moment+": four distinct positions");
+        }
+        CheckSeats("four-player start");
+        sim.state.phase=2;
+        foreach (var p in sim.state.players) p.x=InkArenaLayout.RingoutX+1;
+        sim.Tick(dt,new Controls[4]);
+        Check(Array.TrueForAll(sim.state.players,p => p.stocks==2 && p.respawning),"all four ring out once");
+        CheckSeats("four-player respawn");
+    }
+
     [MenuItem("Core Brawl/Check Warrior Training")]
     public static void RunChecks()
     {
         passed.Clear();
         CheckUpperRingout();
+        CheckFourPlayerSeats();
         var sprite=new WarriorSprite();
         Check(sprite.IsValid,"24 exported frames and 7 Aseprite tags load");
         Check(sprite.FrameAt("Slash",.245f,false)==15,"slash impact matches fourth slash frame");
