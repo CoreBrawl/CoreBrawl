@@ -19,7 +19,9 @@ public static class CoreBrawlBuild
     }
     [MenuItem("Core Brawl/Build Windows Prototype")]
     public static void Build() => BuildAt("Builds/Windows");
-    public static void BuildAt(string folder)
+    [MenuItem("Core Brawl/Build Windows Prototype (Development)")]
+    public static void BuildDevelopment() => BuildAt("Builds/Windows", development: true);
+    public static void BuildAt(string folder, bool development = false)
     {
         try
         {
@@ -44,12 +46,18 @@ public static class CoreBrawlBuild
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
                 locationPathName = folder+"/CoreBrawl.exe", target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.Development
+                options = development ? BuildOptions.Development : BuildOptions.None
             });
             File.WriteAllText("Builds/build-result.txt", report.summary.result + "\nErrors: " + report.summary.totalErrors + "\nSize: " + report.summary.totalSize);
             if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
         }
-        catch (Exception e) { Directory.CreateDirectory("Builds"); File.WriteAllText("Builds/build-result.txt",e.ToString()); Debug.LogException(e); }
+        catch (Exception e)
+        {
+            Directory.CreateDirectory("Builds");
+            File.WriteAllText("Builds/build-result.txt", e.ToString());
+            Debug.LogException(e);
+            if (Application.isBatchMode) EditorApplication.Exit(1);
+        }
     }
     [MenuItem("Core Brawl/Run Simulation Checks")]
     public static void RunChecks()
