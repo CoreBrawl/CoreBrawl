@@ -24,6 +24,8 @@ namespace CoreBrawl
         float age, nextAction, finishedAt, returnAt;
         bool fixture, eliminated, verifyVictoryFrame, verifyKnockback;
         float victoryHoldTime;
+        // -lanKill <seconds>: a guest kills its own process mid-fight, like a crash or Task Manager (issue #33).
+        float killAt=-1, nextTrace;
         int pendingButtons;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -42,6 +44,7 @@ namespace CoreBrawl
             verifyVictoryFrame=args.Contains("-verifyVictoryFrame");
             verifyKnockback=args.Contains("-verifyKnockback");
             expected=int.TryParse(Argument(args,"-corePlayers"),out var count)?count:2;
+            if(float.TryParse(Argument(args,"-lanKill"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var kill)) killAt=kill;
         }
         static string Argument(string[] args,string flag) { int i=Array.IndexOf(args,flag); return i>=0 && i+1<args.Length?args[i+1]:""; }
         void Update()
@@ -67,9 +70,22 @@ namespace CoreBrawl
             }
             var arena=lobby.Arena;
             var state=arena.Simulation.state;
+            if(age>=nextTrace)
+            {
+                nextTrace=age+1;
+                Debug.Log($"[LAN smoke] t={age:F1} phase={state.phase} snapshots={arena.SnapshotsReceived}");
+            }
             if(state.phase==2)
             {
                 report.fought=true;
+                if(killAt>0 && !lobby.IsServer && state.time>=killAt)
+                {
+                    Debug.Log("[LAN smoke] killing this guest");
+                    report.error="Killed by -lanKill";
+                    if(!string.IsNullOrEmpty(path)) File.WriteAllText(path,JsonUtility.ToJson(report,true));
+                    // No NGO shutdown: the host only notices through the transport timeout.
+                    System.Diagnostics.Process.GetCurrentProcess().Kill();
+                }
                 if (state.players[arena.LocalSlot].job!=LanArenaSession.FighterJob(lobbyJob))
                 { Finish("Unexpected fighter in local slot"); return; }
                 report.sawOrinSpell|=state.orinSpells.Count>0;

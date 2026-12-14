@@ -10,6 +10,42 @@ namespace CoreBrawl
             public Vector2 offset, size;
             public float angle, alpha;
         }
+        public static float KainHitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .24f : hit == 2 ? .45f : .66f;
+        public static int KainActiveHit(float time) => time < .24f ? 0 : time < .45f ? 1 : time < .66f ? 2 : 3;
+        public static int KainAttackFrame(int hit, float time)
+        {
+            if (hit == 6) return time < .09f ? 14 : time < .28f ? 16 : 17;
+            if (hit == 4) return time < .03f ? 13 : time < .07f ? 14 : time < .16f ? 15 : time < .33f ? 16 : 17;
+            if (hit == 5) return time < .12f ? 16 : time < .21f ? 15 : time < .46f ? 14 : 5;
+            time /= 1.2f;
+            // Reuse the sword poses without returning to idle between combo hits.
+            if (hit == 0) return time < .02f ? 12 : time < .04f ? 13 : time < .07f ? 14 : time < .13f ? 15 : 16;
+            if (hit == 1) return time < .015f ? 16 : time < .04f ? 14 : time < .10f ? 15 : 16;
+            if (hit == 2) return time < .02f ? 16 : time < .09f ? 15 : 14;
+            return time < .03f ? 14 : time < .10f ? 15 : time < .21f ? 16 : 17;
+        }
+        public static float KainRushAlpha(float elapsed) => elapsed < 0 || elapsed >= .12f ? 0 : 1 - Mathf.SmoothStep(0, 1, elapsed / .12f);
+        public static float KainRushAngle(int hit) => hit % 4 == 0 ? 30 : hit % 4 == 1 ? -30 : hit % 4 == 2 ? 65 : -65;
+        public static int KainAttackPose(int hit, bool contact)
+        {
+            switch (hit % 4)
+            {
+                case 0: return contact ? 15 : 13;
+                case 1: return contact ? 14 : 16;
+                case 2: return contact ? 16 : 14;
+                default: return contact ? 20 : 18;
+            }
+        }
+        public static int KainFighterPose(float time, bool connected)
+        {
+            const float rushStart = .65f, rushInterval = .19f;
+            int rushHit = Mathf.Clamp(Mathf.FloorToInt((time - rushStart) / rushInterval), 0, 7);
+            float beatAge = time - (rushStart + rushHit * rushInterval);
+            bool contact = beatAge >= 0 && beatAge < .125f;
+            int pose = KainAttackPose(contact ? rushHit : Mathf.Min(rushHit + 1, 7), contact);
+            return time < .18f ? 14 : !connected ? 15 : time < .6f ? 15 : time < 2.15f ? pose : time < 2.4f ? 14 : 16;
+        }
+
         public static Sample Dash(float progress)
         {
             float length = 1.45f+2.96f*Ease(0,.7f,progress);
@@ -28,7 +64,7 @@ namespace CoreBrawl
         {
             float t = age-ArenaSimulation.KainContact(hit);
             float lead = hit==6 ? 0 : Mathf.Min(hit<4 ? .052f : .065f,ArenaSimulation.KainContact(hit));
-            float end = KainComboFxPreview.HitDuration(hit)-ArenaSimulation.KainContact(hit);
+            float end = ArenaSimulation.KainHitDuration(hit)-ArenaSimulation.KainContact(hit);
             if (t < -lead || t>=end) return default;
             float drive = Ease(-lead,.013f,t);
             float follow = Ease(0,hit<3 ? .091f : .15f,t);
@@ -67,7 +103,7 @@ namespace CoreBrawl
                     break;
                 case 4:
                     // The head leads the lunge; its wake stays behind as the fighter catches up.
-                    float travel = KainComboFxPreview.SideSmashTravel(0,age);
+                    float travel = ArenaSimulation.KainSideSmashTravel(0,age);
                     x = 1.32f-.37f*travel;
                     y = 1.24f-.25f*follow;
                     angle = 10-14*follow;
@@ -99,7 +135,7 @@ namespace CoreBrawl
         {
             if(hits<=0) return Vector2.zero;
             int hit=hits-1;
-            float recoil=KainUltimatePreview.RushAlpha(age-(.65f+hit*.19f));
+            float recoil=KainRushAlpha(age-(.65f+hit*.19f));
             return new Vector2(face*.3f,hit%4==1?.3f:hit%4==2?-.22f:.06f)*recoil;
         }
         public static Sample Ultimate(int layer,float age,int hits,bool connected,int face)
@@ -135,7 +171,7 @@ namespace CoreBrawl
             return new Sample {
                 offset=new Vector2(0,1.2f)+RushRecoil(age,hits,face),
                 size=new Vector2((5.1f+2.8f*sweep)*force,(echo ? 1.84f : 3.16f)*force*(1-.5f*sweep)),
-                angle=(KainUltimatePreview.RushAngle(hit)+(echo ? (hit%2==0 ? -14 : 14) : 0))*face,
+                angle=(KainRushAngle(hit)+(echo ? (hit%2==0 ? -14 : 14) : 0))*face,
                 alpha=alpha*(echo ? .58f : 1)
             };
         }
@@ -157,16 +193,18 @@ namespace CoreBrawl
         // A third fighter can still move and ring out while the other two are locked.
         public static Fighter DuelCaster(MatchState state)
         {
-            if(state.phase!=2) return null;
-            Fighter caster=null;
-            int alive=0;
+            if(!IsDuel(state)) return null;
             foreach(var p in state.players)
-            {
-                if(p.stocks<=0) continue;
-                if(++alive>2) return null;
-                if(!p.respawning && (p.job==0 || p.job==ArenaSimulation.VesperJob) && CastingUltimate(p)) caster=p;
-            }
-            return alive==2 ? caster : null;
+                if(p.stocks>0 && !p.respawning && (p.job==0 || p.job==ArenaSimulation.VesperJob) && CastingUltimate(p)) return p;
+            return null;
+        }
+        // Close-up cinematics only fit a duel: a third fighter keeps moving while the camera locks on two.
+        public static bool IsDuel(MatchState state)
+        {
+            if(state.phase!=2) return false;
+            int alive=0;
+            foreach(var p in state.players) if(p.stocks>0) alive++;
+            return alive==2;
         }
 
         public static bool CastingUltimate(Fighter p) => ArenaSimulation.IsCastingUltimate(p);

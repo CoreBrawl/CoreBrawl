@@ -13,8 +13,8 @@ namespace CoreBrawl
         float labTime, labSpeed = 1f;
         readonly Fighter labPose = new Fighter { job = ArenaSimulation.VesperJob, grounded = true };
 
-        static float FullComboDuration => KainComboFxPreview.HitStart(3) + KainComboFxPreview.HitDuration(3);
-        float LabDuration => labHit == 0 ? FullComboDuration : KainComboFxPreview.HitDuration(labHit-1);
+        static float FullComboDuration => KainVfxTimeline.KainHitStart(3) + ArenaSimulation.KainHitDuration(3);
+        float LabDuration => labHit == 0 ? FullComboDuration : ArenaSimulation.KainHitDuration(labHit-1);
 
         void ReplayVesper(int hit)
         {
@@ -94,8 +94,8 @@ namespace CoreBrawl
             }
             if (labReplay)
             {
-                labPose.comboStep = labHit == 0 ? 1+KainComboFxPreview.ActiveHit(labTime) : labHit;
-                labPose.actionAge = labHit == 0 ? labTime-KainComboFxPreview.HitStart(labPose.comboStep-1) : labTime;
+                labPose.comboStep = labHit == 0 ? 1+KainVfxTimeline.KainActiveHit(labTime) : labHit;
+                labPose.actionAge = labHit == 0 ? labTime-KainVfxTimeline.KainHitStart(labPose.comboStep-1) : labTime;
                 labPose.action = labTime < LabDuration ? ArenaSimulation.SlashAction : 0;
                 if (labHit >= 5 && labTime < LabDuration)
                 {
@@ -105,7 +105,7 @@ namespace CoreBrawl
                         6 => ArenaSimulation.UpSmashAction,
                         _ => ArenaSimulation.DownSmashAction
                     };
-                    if (labHit == 5) origin.x += labPose.face * (KainComboFxPreview.SideSmashTravel(0,labTime)-1.33f)*InkArenaLayout.ScaleX;
+                    if (labHit == 5) origin.x += labPose.face * (ArenaSimulation.KainSideSmashTravel(0,labTime)-1.33f)*InkArenaLayout.ScaleX;
                     if (labHit == 6)
                     {
                         float flight = Mathf.Max(0,labTime-ArenaSimulation.KainContact(5));
@@ -193,7 +193,7 @@ namespace CoreBrawl
             if (index==4)
             {
                 // Lengthen the wake behind the lunge, leaving the tip near the contact plane.
-                float travel = KainComboFxPreview.SideSmashTravel(0,p.actionAge)*InkArenaLayout.ScaleX;
+                float travel = ArenaSimulation.KainSideSmashTravel(0,p.actionAge)*InkArenaLayout.ScaleX;
                 float reach = 4.4f*InkArenaLayout.ScaleX;
                 float drive = Ramp(-.057f,.012f,t);
                 float release = Ramp(.134f,.30f,t);
@@ -343,7 +343,7 @@ namespace CoreBrawl
 
         void DrawVesperFighter(Fighter p,Vector2 pos,Color tint)
         {
-            int roll = KainComboFxPreview.DoubleJumpFrame(p.rollAge);
+            int roll = ArenaSimulation.DoubleJumpFrame(p.rollAge);
             if (roll >= 0 && !p.grounded && p.action == 0 && p.capturedBy < 0 && p.stun <= 0 && vesperRoll != null)
             {
                 var uv = new Rect(roll%3/3f,(1-roll/3)*.5f,1f/3,.5f);

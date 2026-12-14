@@ -4,6 +4,18 @@ namespace CoreBrawl
 {
     public partial class ArenaSimulation
     {
+        public const float DoubleJumpRollDuration = .18f;
+        public static int DoubleJumpFrame(float time) => time<0 || time>=DoubleJumpRollDuration ? -1 : Mathf.Min(5,(int)(time/DoubleJumpRollDuration*6));
+        public static float KainHitDuration(int hit) => hit == 6 ? .38f : hit == 4 ? .38f : hit == 5 ? .65f : hit == 0 ? .24f : hit == 1 ? .21f : hit == 2 ? .21f : .30f;
+        public static float KainSideSmashTravel(float from, float to)
+            => 2.66f*(Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,to))-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,from)));
+        public static bool KainInOpeningRange(Vector3 source, int direction, Vector3 target)
+        {
+            float forward=(target.x-source.x)*direction;
+            return forward>=-.2f && forward<=4.6f && Mathf.Abs(target.y-source.y)<=1.5f;
+        }
+        public static Vector2 KainFinishVelocity(float percent, int direction)
+            => new Vector2(direction*(14+percent*.1f),10+percent*.04f);
         public static int KainAttackIndex(Fighter p) => p.action==SlashAction?p.comboStep-1:p.action==RushAction?4:p.action==UpSmashAction?5:6;
         public static float KainContact(int index) => index==0?.084f:index==1?.048f:index==2?.024f:index==3?.036f:index==4?.07f:index==5?.12f:.09f;
         void StartKain(Fighter p,int action)
@@ -46,7 +58,7 @@ namespace CoreBrawl
                 p.actionHit = true;
                 Melee(slot,3.2f,hit == 3 ? 18 : 8,hit == 3 ? 10 : 4);
             }
-            if (p.actionAge < KainComboFxPreview.HitDuration(hit)) return;
+            if (p.actionAge < KainHitDuration(hit)) return;
             p.actionAge = 0;
             if (hit < 3 && p.queuedHits > 0)
             {
@@ -63,7 +75,7 @@ namespace CoreBrawl
         {
             int index=KainAttackIndex(p); float contact=KainContact(index);
             p.vx=0;
-            if(p.action==RushAction) p.x+=p.face*KainComboFxPreview.SideSmashTravel(old,p.actionAge);
+            if(p.action==RushAction) p.x+=p.face*KainSideSmashTravel(old,p.actionAge);
             if(p.action==UpSmashAction && old<contact && p.actionAge>=contact) { p.vy=13; p.grounded=false; }
             if(p.action==DownSmashAction && p.diving && p.actionAge>=contact)
             { p.actionAge=contact; p.vy=-18; }
@@ -74,7 +86,7 @@ namespace CoreBrawl
                 else if(p.action==UpSmashAction) Area(i,p.x+p.face*.5f,p.y+1.4f,2.4f,20,10);
                 else Melee(i,4.4f,22,11);
             }
-            if(p.actionAge>=KainComboFxPreview.HitDuration(index))
+            if(p.actionAge>=KainHitDuration(index))
             {
                 p.comboWindow=0; p.action=0; p.actionAge=0; p.vx=0;
             }
@@ -175,15 +187,24 @@ namespace CoreBrawl
         void ReleaseUltimate(int i,Fighter p,Fighter target,float damage)
         {
             target.capturedBy=-1; target.damage+=damage;
-            var launch=KainUltimatePreview.FinishVelocity(target.damage,p.face);
+            var launch=KainFinishVelocity(target.damage,p.face);
             target.vx=launch.x; target.vy=launch.y; target.stun=.85f; target.invincible=.15f; target.grounded=false;
             state.hitStop=.11f; state.eventId++; Flash(target.x,target.y,2,i);
         }
 
         void TickKainUltimate(int i,float dt)
         {
+            const float finish=2.4f;
             var p=state.players[i];
             Fighter target=p.ultimateTarget>=0?state.players[p.ultimateTarget]:null;
+            // Validate the hold before advancing across the last hit into the launch.
+            if(p.ultimateConnected && p.actionAge<finish &&
+               (target==null || target.stocks<=0 || target.respawning || target.capturedBy!=i))
+            {
+                ClearGrabAction(p,UltimateAction);
+                p.invincible=0;
+                return;
+            }
             p.actionAge+=dt; float age=p.actionAge; p.vx=p.vy=0;
             if(!p.actionHit && age>=.18f)
             {
@@ -193,12 +214,12 @@ namespace CoreBrawl
                 {
                     var candidate=state.players[victim];
                     if(victim==i || !CanGrab(candidate)) continue;
-                    if(!KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(candidate.x,candidate.y,0))) continue;
+                    if(!KainInOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(candidate.x,candidate.y,0))) continue;
                     float distance=Mathf.Abs(candidate.x-p.x);
                     if(distance<nearest) { nearest=distance; p.ultimateTarget=victim; target=candidate; }
                 }
                 if(target!=null && CanGrab(target) &&
-                    KainUltimatePreview.InOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(target.x,target.y,0)))
+                    KainInOpeningRange(new Vector3(p.x,p.y,0),p.face,new Vector3(target.x,target.y,0)))
                 {
                     CaptureUltimate(i,p,target);
                 }
@@ -207,7 +228,7 @@ namespace CoreBrawl
             { if(age>=.5f) { p.action=0; p.actionAge=0; p.invincible=0; } return; }
             var position=KainVfxTimeline.UltimatePosition(new Vector2(p.originX,p.originY),new Vector2(p.ultimateX,p.ultimateY),p.face,age);
             p.x=position.x; p.y=position.y;
-            if(age<2.4f)
+            if(age<finish)
             {
                 float rise=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.2f,.6f,age));
                 target.x=Mathf.Lerp(target.originX,p.ultimateX,rise); target.y=Mathf.Lerp(target.originY,p.ultimateY,rise);

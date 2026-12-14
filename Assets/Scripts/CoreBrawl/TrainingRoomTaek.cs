@@ -20,7 +20,7 @@ namespace CoreBrawl
 
         void DrawTaekFighter(Fighter fighter,Vector2 position,Color tint)
         {
-            int roll = KainComboFxPreview.DoubleJumpFrame(fighter.rollAge);
+            int roll = ArenaSimulation.DoubleJumpFrame(fighter.rollAge);
             if (fighter.ultimate && roll>=0 && fighter.action==0 && fighter.capturedBy<0)
                 DrawUltimateOutline(fighter,position,"Jump",fighter.rollAge,rollUv:new Rect(roll%3/3f,(1-roll/3)*.5f,1f/3,.5f));
             if (KainCombatArt.DrawSpecialPose(fighter,Simulation.state,position,taekRoll,taekHurt,tint,TaekFighterSize)) return;

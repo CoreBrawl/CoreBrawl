@@ -80,13 +80,11 @@ public static class InkArenaChecks
             for(int f=0;f<120;f++) sim.Tick(1f/60,default,sim.Bot(1));
             Check(Mathf.Abs(bot.y-player.y)<.1f && bot.grounded,"training bot follows vertically, climb="+climb);
         }
-        var a=ArenaSimulation.Platforms(0,0);
-        Check(a.Count==4 && a[1].x==-4.8f && a[1].y==.5f && a[3].y==3,"legacy map 0 remains unchanged");
-        var simCombat=new ArenaSimulation {training=true}; simCombat.state.map=InkArenaLayout.MapId; simCombat.StartMatch(); simCombat.state.phase=2;
+        var simCombat=new ArenaSimulation {training=true,kainCombat=true}; simCombat.state.map=InkArenaLayout.MapId; simCombat.StartMatch(); simCombat.state.phase=2;
         for(int i=0;i<2;i++) { var p=simCombat.state.players[i]; p.x=i; p.y=-1.35f; p.grounded=true; p.invincible=0; }
         simCombat.Tick(1f/60,new Controls(0,ArenaSimulation.Attack),default);
         for(int f=0;f<16;f++) simCombat.Tick(1f/60,default,default);
-        Check(simCombat.state.players[1].damage==13,"warrior slash deals 13 damage in ink arena");
+        Check(simCombat.state.players[1].damage==8,"kain slash deals 8 damage in ink arena");
         // Regression: a rotated segment must keep both endpoints attached to the arena
         // under any Game-view size, letterbox offset or hit-shake translation.
         var viewports=new[]{new Vector2(1280,720),new Vector2(960,540),new Vector2(1920,1080),

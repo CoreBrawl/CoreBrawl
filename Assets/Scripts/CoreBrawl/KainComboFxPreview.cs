@@ -28,8 +28,8 @@ namespace CoreBrawl
         Sprite[] frames;
         Sprite[] doubleJumpFrames;
         float rollAge = -1;
-        const float RollDuration = .18f;
-        public static int DoubleJumpFrame(float time) => time<0 || time>=RollDuration ? -1 : Mathf.Min(5,(int)(time/RollDuration*6));
+        const float RollDuration = ArenaSimulation.DoubleJumpRollDuration;
+        public static int DoubleJumpFrame(float time) => ArenaSimulation.DoubleJumpFrame(time);
         bool attackPlaying, shielding, upSmashUsed, upSmashLaunched;
         bool airJumpUsed, downSmashAirborne;
         Camera previewCamera;
@@ -39,8 +39,7 @@ namespace CoreBrawl
         const float ComboGrace = .25f;
         float verticalSpeed, horizontalInput, dashRemaining, dropTime;
         const float Gravity = 22;
-        public static float SideSmashTravel(float from, float to)
-            => 2.66f*(Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,to))-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.07f,.33f,from)));
+        public static float SideSmashTravel(float from, float to) => ArenaSimulation.KainSideSmashTravel(from, to);
         public static int SmashAttack(bool up, bool down = false) => down ? 6 : up ? 5 : 4;
         public static bool CanChain(int hit, bool queued) => queued && hit < 3;
         WarriorSprite warriorAnimation;
@@ -48,21 +47,10 @@ namespace CoreBrawl
         int selectedHit = -1;
         int facing = 1;
         bool paused;
-        public static float HitStart(int hit) => hit == 0 ? 0 : hit == 1 ? .24f : hit == 2 ? .45f : .66f;
-        public static float HitDuration(int hit) => hit == 6 ? .38f : hit == 4 ? .38f : hit == 5 ? .65f : hit == 0 ? .24f : hit == 1 ? .21f : hit == 2 ? .21f : .30f;
-        public static int ActiveHit(float time) => time < .24f ? 0 : time < .45f ? 1 : time < .66f ? 2 : 3;
-        public static int AttackFrame(int hit, float time)
-        {
-            if(hit == 6) return time < .09f ? 14 : time < .28f ? 16 : 17;
-            if(hit == 4) return time < .03f ? 13 : time < .07f ? 14 : time < .16f ? 15 : time < .33f ? 16 : 17;
-            if(hit == 5) return time < .12f ? 16 : time < .21f ? 15 : time < .46f ? 14 : 5;
-            time/=1.2f;
-            // Reuse the sword poses without returning to idle between combo hits.
-            if(hit == 0) return time < .02f ? 12 : time < .04f ? 13 : time < .07f ? 14 : time < .13f ? 15 : 16;
-            if(hit == 1) return time < .015f ? 16 : time < .04f ? 14 : time < .10f ? 15 : 16;
-            if(hit == 2) return time < .02f ? 16 : time < .09f ? 15 : 14;
-            return time < .03f ? 14 : time < .10f ? 15 : time < .21f ? 16 : 17;
-        }
+        public static float HitStart(int hit) => KainVfxTimeline.KainHitStart(hit);
+        public static float HitDuration(int hit) => ArenaSimulation.KainHitDuration(hit);
+        public static int ActiveHit(float time) => KainVfxTimeline.KainActiveHit(time);
+        public static int AttackFrame(int hit, float time) => KainVfxTimeline.KainAttackFrame(hit, time);
         public const float LoopDuration = 2.4f;
 
         public static float HitAge(float time, int hit, int selected)

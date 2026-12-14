@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 namespace CoreBrawl
@@ -20,6 +21,7 @@ namespace CoreBrawl
         const float SnapshotInterval=1f/30;
         readonly RemotePosition[] positions=new RemotePosition[4];
         bool hasSnapshot;
+        public int SnapshotsReceived { get; private set; }
         float snapshotClock, loadAge;
         bool active;
         int sequence;
@@ -62,6 +64,12 @@ namespace CoreBrawl
             loaded.Clear();
         }
         void OnDestroy() { Close(); }
+        // A guest who left mid-match: stop waiting for their load and knock their fighter out.
+        public void Drop(int slot,ulong client)
+        {
+            loaded.Remove(client);
+            if(Simulation.state.phase<3) Simulation.Eliminate(slot);
+        }
         public void MarkLoaded(ulong client)
         { if(IsHost && lobby.FindSlot(client)>=0) loaded.Add(client); }
         public static Controls Sanitize(float move,int pressed,int held)
@@ -128,10 +136,13 @@ namespace CoreBrawl
             }
         }
 
-        public void ReceiveSnapshot(string json)
+        public static byte[] EncodeSnapshot(MatchState state) => Encoding.UTF8.GetBytes(JsonUtility.ToJson(state));
+        public static MatchState DecodeSnapshot(byte[] data) => JsonUtility.FromJson<MatchState>(Encoding.UTF8.GetString(data));
+
+        public void ReceiveSnapshot(byte[] data)
         {
-            if(IsHost || !active) return;
-            var next=JsonUtility.FromJson<MatchState>(json);
+            if(IsHost || !active || data==null || data.Length==0) return;
+            var next=DecodeSnapshot(data);
             float now=Time.unscaledTime;
             for(int i=0;i<4;i++)
             {
@@ -144,7 +155,7 @@ namespace CoreBrawl
                 bool snap=!hasSnapshot || previous.stocks!=current.stocks || previous.respawning!=current.respawning;
                 positions[i].Receive(new Vector2(current.x,current.y),now,snap);
             }
-            Simulation.state=next; hasSnapshot=true;
+            Simulation.state=next; hasSnapshot=true; SnapshotsReceived++;
             view.PlayBattleSounds(next.fighterSounds);
         }
 
@@ -203,7 +214,7 @@ namespace CoreBrawl
             if(snapshotClock>=SnapshotInterval || (wasFighting && Simulation.state.phase==3))
             {
                 snapshotClock=0;
-                lobby.ArenaSnapshotRpc(JsonUtility.ToJson(Simulation.state));
+                lobby.ArenaSnapshotRpc(EncodeSnapshot(Simulation.state));
                 view.PlayBattleSounds(Simulation.state.fighterSounds);
                 Simulation.state.fighterSounds.Clear();
             }

@@ -41,7 +41,7 @@ namespace CoreBrawl
             var p=previous.players[slot];var n=next.players[slot];
             if(p.motionEpoch!=n.motionEpoch || p.stocks!=n.stocks || !CanMove(previous,slot) || !CanMove(next,slot)) return false;
             Capture(p).Apply(n);
-            n.action=p.action;n.actionAge=p.actionAge;n.dashCD=p.dashCD;
+            n.action=p.action;n.actionAge=p.actionAge;n.dashCD=p.dashCD;n.previous=p.previous;
             return true;
         }
     }

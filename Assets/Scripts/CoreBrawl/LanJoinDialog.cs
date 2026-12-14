@@ -134,7 +134,7 @@ namespace CoreBrawl
         {
             if (!IsValidAddress(address.text))
             {
-                message.text = "Enter a valid IPv4 address, e.g. 192.168.0.10.";
+                message.text = "올바른 IPv4 주소를 입력하세요 (예: 192.168.0.10)";
                 address.ActivateInputField();
                 return;
             }

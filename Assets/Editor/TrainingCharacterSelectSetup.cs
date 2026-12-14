@@ -9,15 +9,13 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-[InitializeOnLoad]
 public static class TrainingCharacterSelectSetup
 {
     const string folder = "Assets/Resources/CharacterSelect/";
     const string prefabPath = folder + "Canvas_TrainingCharacterSelect.prefab";
     static readonly Color ink = new Color(.055f,.05f,.04f);
     static Font font;
-    static TrainingCharacterSelectSetup() { EditorApplication.update += Poll; }
-    static void Poll()
+    internal static void Poll()
     {
         if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode
             || !File.Exists("Temp/CharacterSelect.setup-request")) return;

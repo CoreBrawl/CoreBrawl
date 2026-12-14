@@ -65,8 +65,8 @@ namespace CoreBrawl
         {
             var lobby=LobbyManager.Instance;
             if(lobby==null || !lobby.IsSpawned || lobby.MatchRunning.Value) return;
-            foreach(var seat in lobby.Slots)
-                if(seat.ClientId==NetworkManager.Singleton.LocalClientId) { lobby.RequestSelectFighterRpc(job,!seat.Ready || seat.JobId!=job); return; }
+            if(lobby.TryGetSlot(lobby.LocalSlot,out var seat))
+                lobby.RequestSelectFighterRpc(job,!seat.Ready || seat.JobId!=job);
         }
         public void StartMatch() { if(LobbyManager.Instance!=null && LobbyManager.Instance.CanStart) LobbyManager.Instance.RequestStartRpc(); }
         public void Back() { ConnectionManager.Instance.Leave(); }
@@ -76,10 +76,10 @@ namespace CoreBrawl
             int confirmedJob=-1;
             for(int i=0;i<4;i++)
             {
-                bool filled=false, confirmed=false, mine=false;
-                int job=-1;
-                foreach(var seat in lobby.Slots) if(seat.Slot==i)
-                { filled=true; job=seat.JobId; confirmed=seat.Ready; mine=seat.ClientId==NetworkManager.Singleton.LocalClientId; }
+                bool filled=lobby.TryGetSlot(i,out var seat);
+                bool confirmed=filled && seat.Ready;
+                bool mine=filled && i==lobby.LocalSlot;
+                int job=filled ? seat.JobId : -1;
                 int shown=confirmed ? job : mine ? preview : -1;
                 artwork[i].SetActive(shown==LobbyRules.Kain); names[i].SetActive(shown==LobbyRules.Kain);
                 vesperArtwork[i].SetActive(shown==LobbyRules.Vesper); vesperNames[i].SetActive(shown==LobbyRules.Vesper);

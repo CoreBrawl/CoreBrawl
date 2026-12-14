@@ -70,9 +70,9 @@ namespace CoreBrawl
             bool ruan=p.job==ArenaSimulation.RuanJob;
             bool taek=p.job==ArenaSimulation.TaekJob;
             string animation=sprite.Animation(p);
-            float elapsed=p.action==ArenaSimulation.SlashAction?ArenaSimulation.SlashFrameTime(p):p.action!=0?p.actionAge:state.time;
+            float elapsed=p.action!=0?p.actionAge:state.time;
             if(p.action==ArenaSimulation.DodgeAction) elapsed=.12f;
-            Color tint=i==0?Color.white:new Color(.72f,.78f,.88f);
+            Color tint=i==LocalPlayer?Color.white:new Color(.72f,.78f,.88f);
             bool casting = KainVfxTimeline.CastingUltimate(p);
             if(!casting && !((p.job==0 || vesper || ruan || taek) && p.action==ArenaSimulation.DodgeAction) && p.invincible>0 && ((int)(state.time*18)%2)==0) tint.a=.55f;
             if(p.respawning) DrawRespawnPlatform(pos);
@@ -91,7 +91,7 @@ namespace CoreBrawl
             var labelMatrix=GUI.matrix;
             if(cameraZoom<1) GUIUtility.ScaleAroundPivot(Vector2.one/Mathf.Max(.5f,cameraZoom),new Vector2(pos.x,pos.y-62));
             Box(pos.x-25,pos.y-82,58,20,ink);
-            Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==0?orange:paper,true);
+            Text(IsNetwork?"P"+(i+1)+(i==LocalPlayer?" / YOU":""):i==0?"P1 / YOU":BotEnabled?"COM":"DUMMY",pos.x-20,pos.y-81,80,10,i==LocalPlayer?orange:paper,true);
             GUI.matrix=labelMatrix;
             if(showHitboxes)
             {
@@ -127,6 +127,8 @@ namespace CoreBrawl
             var summon = SummonCaster();
             var blade = caster==null && summon==null ? KainVfxTimeline.DuelCaster(state) : null;
             bool bladeCut = blade!=null && blade.ultimateConnected;
+            // Keep the summon and its captive in the arena even when a third fighter needs the full view.
+            bool summonCut = summon!=null && KainVfxTimeline.IsDuel(state);
             bool dragon = summon!=null && summon.job==ArenaSimulation.TaekJob;
             int summonVictim = summon==null ? -1 : summon.actionHit ? summon.ruanLaunchTarget : summon.ultimateTarget;
             if (summonVictim>=0)
@@ -141,7 +143,7 @@ namespace CoreBrawl
                 OrinWellCamera(caster,ref center,ref zoom);
                 center = TrainingArenaCamera.Center(center,zoom);
             }
-            else if (summon != null)
+            else if (summonCut)
             {
                 if (dragon) TaekDragonCamera(summon,ref center,ref zoom);
                 else RuanTigerCamera(summon,ref center,ref zoom);
@@ -158,7 +160,7 @@ namespace CoreBrawl
             // Dim the complete map before drawing combat objects, fighters and HUD.
             Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();
-            if (caster != null || summon != null || bladeCut)
+            if (caster != null || summonCut || bladeCut)
             {
                 var arena = GUI.matrix;
                 GUI.matrix = sceneMatrix;
@@ -219,9 +221,12 @@ namespace CoreBrawl
                 BladeInk.Bars(blade.actionAge,blade.job==ArenaSimulation.VesperJob);
             }
             if (caster != null && caster.ultimateConnected) DrawOrinBars(caster);
-            if (dragon) DrawDragonBars(summon);
-            else if (summon != null) DrawTigerBars(summon);
-            if(battleHud != null && battleHud.IsReady && !bladeCut && !(summon!=null && summon.ultimateConnected && state.phase==2))
+            if (summonCut)
+            {
+                if (dragon) DrawDragonBars(summon);
+                else DrawTigerBars(summon);
+            }
+            if(battleHud != null && battleHud.IsReady && !bladeCut && !(summonCut && summon.ultimateConnected))
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
                 battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
@@ -229,8 +234,7 @@ namespace CoreBrawl
                 {
                     for(int i=0;i<state.players.Length;i++)
                     {
-                        bool filled=false; foreach(var seat in LobbyManager.Instance.Slots) if(seat.Slot==i) filled=true;
-                        if(!filled) continue;
+                        if(!LobbyManager.Instance.HasSlot(i)) continue;
                         var hudMatrix=GUI.matrix;
                         GUI.matrix=hudMatrix*Matrix4x4.TRS(new Vector3(14+i*316,185,0),Quaternion.identity,new Vector3(.73f,.73f,1));
                         DrawPlayerHud(0,state.players[i]);

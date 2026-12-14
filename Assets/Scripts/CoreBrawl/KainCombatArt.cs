@@ -15,9 +15,9 @@ namespace CoreBrawl
         public static int Pose(Fighter p)
         {
             if(p.action==ArenaSimulation.UltimateAction)
-                return KainUltimatePreview.FighterPose(p.actionAge,p.ultimateConnected);
+                return KainVfxTimeline.KainFighterPose(p.actionAge,p.ultimateConnected);
             if(p.action==ArenaSimulation.SlashAction || p.action==ArenaSimulation.RushAction || p.action==ArenaSimulation.UpSmashAction || p.action==ArenaSimulation.DownSmashAction)
-                return KainComboFxPreview.AttackFrame(ArenaSimulation.KainAttackIndex(p),p.actionAge);
+                return KainVfxTimeline.KainAttackFrame(ArenaSimulation.KainAttackIndex(p),p.actionAge);
             return -1;
         }
         internal static void Texture(Texture2D texture,Vector2 center,float w,float h,int face,float angle,float alpha,Rect uv)
@@ -41,7 +41,7 @@ namespace CoreBrawl
         }
         internal static Vector2 CaptureRecoil(Fighter owner,int hit) =>
             owner.action == ArenaSimulation.CrossSealAction
-                ? new Vector2(owner.face*.3f,hit%2==0 ? .22f : -.12f) * KainUltimatePreview.RushAlpha(ArenaSimulation.EclipseCutAge(owner))
+                ? new Vector2(owner.face*.3f,hit%2==0 ? .22f : -.12f) * KainVfxTimeline.KainRushAlpha(ArenaSimulation.EclipseCutAge(owner))
                 : KainVfxTimeline.RushRecoil(owner.actionAge,owner.ultimateHits,owner.face);
 
         public bool DrawSpecialPose(Fighter p,MatchState state,Vector2 pos)
@@ -59,7 +59,7 @@ namespace CoreBrawl
                 WarriorSprite.DrawCell(hurt,new Rect(hit%4*.25f,0,.25f,1),pos.x,pos.y+33.8f,size,-owner.face,tint);
                 return true;
             }
-            int frame=KainComboFxPreview.DoubleJumpFrame(p.rollAge);
+            int frame=ArenaSimulation.DoubleJumpFrame(p.rollAge);
             if(frame<0 || p.action!=0 || roll==null) return false;
             WarriorSprite.DrawCell(roll,new Rect(frame%3/3f,(1-frame/3)/2f,1f/3,.5f),pos.x,pos.y+33.8f,size,p.face,tint);
             return true;
@@ -97,7 +97,7 @@ namespace CoreBrawl
             {
                 float drive=Mathf.SmoothStep(0,1,(t+.045f)/.084f);
                 float fade=1-Mathf.SmoothStep(0,1,(t-.112f)/.176f);
-                float travel=KainComboFxPreview.SideSmashTravel(0,age)*InkArenaLayout.ScaleX;
+                float travel=ArenaSimulation.KainSideSmashTravel(0,age)*InkArenaLayout.ScaleX;
                 var tip=feet+new Vector2(face*(31+134*drive-travel*.74f),-37);
                 float width=(travel+186*drive+16)*fade;
                 BladeInk.Stamp(inkFx,0,tip-Vector2.right*(face*width*.5f),width,84,face,-4*face,drive*fade);
@@ -136,7 +136,7 @@ namespace CoreBrawl
                 float radius=(hits%4==0 ? 127 : 86)*(1.2f-.3f*fade);
                 var recoil=KainVfxTimeline.RushRecoil(age,hits,face);
                 var pos=chest+new Vector2(recoil.x,-recoil.y)*(InkArenaLayout.FighterSize/3);
-                BladeInk.Stamp(inkFx,1,pos,radius*1.24f,radius,face,KainUltimatePreview.RushAngle(hits-1)*face,fade);
+                BladeInk.Stamp(inkFx,1,pos,radius*1.24f,radius,face,KainVfxTimeline.KainRushAngle(hits-1)*face,fade);
             }
             if (t<-.31f) return;
             float tension=fold*(1-Mathf.SmoothStep(0,1,t/.10f));

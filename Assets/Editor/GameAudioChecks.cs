@@ -135,12 +135,15 @@ public static class GameAudioChecks
         var cues = new List<FighterSfx.Cue>();
         var state = new MatchState { phase = 2 };
         var actor = state.players[0];
+        bool landed = false;
 
         // Replacing the object alone must neither reset the comparison nor replay an action.
         void Receive(params string[] expected)
         {
             cues.Clear();
             var packet = JsonUtility.FromJson<MatchState>(JsonUtility.ToJson(state));
+            // Contacts are per tick and never sent; the host observes them on its live state.
+            packet.players[0].comboContactMask = landed ? 1 : 0;
             sounds.Observe(packet, cues);
             Check(cues.Count == expected.Length, $"LAN job {actor.job}, action {actor.action}: expected {expected.Length} cues, got {cues.Count}");
             for (int i = 0; i < expected.Length; i++)
@@ -159,8 +162,9 @@ public static class GameAudioChecks
             Receive(kit.Clip(FighterSfx.Slash1));
             Receive();
             actor.actionHit = true;
-            state.players[1].damage += 5;
+            landed = true;
             Receive(kit.Clip(FighterSfx.Hit));
+            landed = false;
             Receive();
             actor.action = ArenaSimulation.DodgeAction;
             Receive(kit.Clip(FighterSfx.Dash));
