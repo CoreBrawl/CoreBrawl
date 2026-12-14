@@ -57,9 +57,9 @@ namespace CoreBrawl
 
         Fighter SummonCaster()
         {
-            if (!KainVfxTimeline.IsDuel(Simulation.state)) return null;
+            if (Simulation.state.phase!=2) return null;
             foreach (var p in Simulation.state.players)
-                if (p.stocks>0 && (p.job==ArenaSimulation.RuanJob || p.job==ArenaSimulation.TaekJob)
+                if (p.stocks>0 && !p.respawning && (p.job==ArenaSimulation.RuanJob || p.job==ArenaSimulation.TaekJob)
                     && KainVfxTimeline.CastingUltimate(p))
                     return p;
             return null;

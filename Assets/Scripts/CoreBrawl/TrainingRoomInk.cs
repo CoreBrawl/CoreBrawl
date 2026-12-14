@@ -127,6 +127,8 @@ namespace CoreBrawl
             var summon = SummonCaster();
             var blade = caster==null && summon==null ? KainVfxTimeline.DuelCaster(state) : null;
             bool bladeCut = blade!=null && blade.ultimateConnected;
+            // Keep the summon and its captive in the arena even when a third fighter needs the full view.
+            bool summonCut = summon!=null && KainVfxTimeline.IsDuel(state);
             bool dragon = summon!=null && summon.job==ArenaSimulation.TaekJob;
             int summonVictim = summon==null ? -1 : summon.actionHit ? summon.ruanLaunchTarget : summon.ultimateTarget;
             if (summonVictim>=0)
@@ -141,7 +143,7 @@ namespace CoreBrawl
                 OrinWellCamera(caster,ref center,ref zoom);
                 center = TrainingArenaCamera.Center(center,zoom);
             }
-            else if (summon != null)
+            else if (summonCut)
             {
                 if (dragon) TaekDragonCamera(summon,ref center,ref zoom);
                 else RuanTigerCamera(summon,ref center,ref zoom);
@@ -158,7 +160,7 @@ namespace CoreBrawl
             // Dim the complete map before drawing combat objects, fighters and HUD.
             Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();
-            if (caster != null || summon != null || bladeCut)
+            if (caster != null || summonCut || bladeCut)
             {
                 var arena = GUI.matrix;
                 GUI.matrix = sceneMatrix;
@@ -219,9 +221,12 @@ namespace CoreBrawl
                 BladeInk.Bars(blade.actionAge,blade.job==ArenaSimulation.VesperJob);
             }
             if (caster != null && caster.ultimateConnected) DrawOrinBars(caster);
-            if (dragon) DrawDragonBars(summon);
-            else if (summon != null) DrawTigerBars(summon);
-            if(battleHud != null && battleHud.IsReady && !bladeCut && !(summon!=null && summon.ultimateConnected && state.phase==2))
+            if (summonCut)
+            {
+                if (dragon) DrawDragonBars(summon);
+                else DrawTigerBars(summon);
+            }
+            if(battleHud != null && battleHud.IsReady && !bladeCut && !(summonCut && summon.ultimateConnected))
             {
                 battleHud.Paper(new Rect(1090,12,174,55));
                 battleHud.Number(BattleHudArt.Clock(state.time),new Rect(1100,20,154,40),ink);
