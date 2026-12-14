@@ -194,8 +194,17 @@ namespace CoreBrawl
 
         void TickKainUltimate(int i,float dt)
         {
+            const float finish=2.4f;
             var p=state.players[i];
             Fighter target=p.ultimateTarget>=0?state.players[p.ultimateTarget]:null;
+            // Validate the hold before advancing across the last hit into the launch.
+            if(p.ultimateConnected && p.actionAge<finish &&
+               (target==null || target.stocks<=0 || target.respawning || target.capturedBy!=i))
+            {
+                ClearGrabAction(p,UltimateAction);
+                p.invincible=0;
+                return;
+            }
             p.actionAge+=dt; float age=p.actionAge; p.vx=p.vy=0;
             if(!p.actionHit && age>=.18f)
             {
@@ -219,7 +228,7 @@ namespace CoreBrawl
             { if(age>=.5f) { p.action=0; p.actionAge=0; p.invincible=0; } return; }
             var position=KainVfxTimeline.UltimatePosition(new Vector2(p.originX,p.originY),new Vector2(p.ultimateX,p.ultimateY),p.face,age);
             p.x=position.x; p.y=position.y;
-            if(age<2.4f)
+            if(age<finish)
             {
                 float rise=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.2f,.6f,age));
                 target.x=Mathf.Lerp(target.originX,p.ultimateX,rise); target.y=Mathf.Lerp(target.originY,p.ultimateY,rise);

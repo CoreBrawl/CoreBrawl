@@ -88,6 +88,56 @@ public static class WarriorTrainingChecks
         duel.Eliminate(1);
         duel.Tick(dt,new Controls[3]);
         Check(duel.state.phase==3 && duel.state.winner==0 && duel.state.players[1].placement==2,"the last fighter standing wins after leaves");
+
+        sim.StartMatch(4); sim.state.phase=2;
+        var players=sim.state.players;
+        for(int i=3;i>=1;i--)
+        {
+            players[i].stocks=1; players[i].y=-15;
+            Wait(sim,1);
+            Check(players[i].placement==i+1,$"P{i+1}: final ring-out records placement");
+            if(i==2) { sim.Eliminate(3); Wait(sim,1); } // P4 disconnects while spectating.
+        }
+        Check(sim.state.winner==0 && players[0].placement==1 && players[3].placement==4,
+            "spectator disconnect preserves fourth place through match end");
+    }
+
+    static void CheckGrabLeave(int count,int job,bool victimLeaves=false)
+    {
+        var sim=new ArenaSimulation { training=true, kainCombat=true, floatingCore=true };
+        sim.state.map=InkArenaLayout.MapId; sim.StartMatch(count); sim.state.phase=2;
+        int victim=victimLeaves?2:0;
+        var players=sim.state.players;
+        for(int i=0;i<count;i++)
+        {
+            var p=players[i];
+            p.x=i==1?0:i==victim?2:i==3?12:-11; p.face=i==1?1:-1;
+            p.y=-1.35f; p.grounded=true; p.invincible=0;
+        }
+        var target=players[victim];
+        players[1].job=job; players[1].ultimate=true;
+        sim.Tick(dt,default,new Controls(0,ArenaSimulation.Ultimate));
+        for(int i=0;i<130 && target.capturedBy!=1;i++) Wait(sim,1);
+        Wait(sim,50);
+        string scenario=$"{count} players, job {job}, P{victim+1} target";
+        Check(target.capturedBy==1,scenario+": P2 lands the ultimate and holds the target");
+        if(victimLeaves)
+        {
+            float damage=target.damage;
+            sim.Eliminate(victim);
+            Check(players[1].action==0 && players[1].ultimateTarget<0 && players[1].invincible<=0,
+                scenario+": caster leaves the grab without lingering protection");
+            Wait(sim,240);
+            Check(target.stocks==0 && target.damage==damage,scenario+": no extra hits on disconnected target");
+            return;
+        }
+        float x=target.x;
+        sim.Eliminate(1);
+        Check(target.capturedBy<0,scenario+": release before the next tick");
+        for(int i=0;i<80;i++) sim.Tick(dt,new Controls(1,0),default);
+        Wait(sim,160);
+        Check(sim.state.phase==2 && target.capturedBy<0 && target.x>x+1 && target.grounded,
+            scenario+": target moves and lands after caster disconnects");
     }
 
     [MenuItem("Core Brawl/Check Warrior Training")]
@@ -96,6 +146,13 @@ public static class WarriorTrainingChecks
         passed.Clear();
         CheckUpperRingout();
         CheckFourPlayerSeats();
+        foreach(int job in new[]{0,ArenaSimulation.VesperJob,ArenaSimulation.OrinJob,ArenaSimulation.RuanJob,ArenaSimulation.TaekJob})
+        {
+            CheckGrabLeave(3,job);
+            CheckGrabLeave(4,job);
+            CheckGrabLeave(3,job,victimLeaves:true);
+            CheckGrabLeave(4,job,victimLeaves:true);
+        }
         var sprite=new WarriorSprite();
         Check(sprite.IsValid,"24 exported frames and 7 Aseprite tags load");
         Check(sprite.FrameAt("Slash",.245f,false)==15,"slash impact matches fourth slash frame");

@@ -208,7 +208,25 @@ namespace CoreBrawl
         public void Eliminate(int i)
         {
             var p = state.players[i];
+            // A spectator can disconnect after their placement has already been assigned.
+            if (p.placement!=0) return;
+            if (p.capturedBy>=0) CancelGrab(p.capturedBy,i);
+            if (p.ultimateTarget>=0) CancelGrab(i,p.ultimateTarget);
             p.stocks=0; p.placement=-1; p.ultimate=false; p.action=0; p.capturedBy=-1;
+        }
+
+        void CancelGrab(int casterSlot,int targetSlot)
+        {
+            var caster=state.players[casterSlot];
+            var target=state.players[targetSlot];
+            // The finisher keeps the target index for rendering, even after the launch.
+            if (caster.ultimateTarget!=targetSlot || target.capturedBy!=casterSlot) return;
+            target.capturedBy=-1;
+            if (IsCastingUltimate(caster))
+            {
+                if (caster.job is 0 or VesperJob) caster.invincible=0;
+                ClearGrabAction(caster,caster.action);
+            }
         }
         static float SegmentDistance(float x, float y, float ax, float ay, float bx, float by)
         {
