@@ -17,8 +17,8 @@ namespace CoreBrawl
         readonly HashSet<ulong> loaded=new HashSet<ulong>();
         readonly Controls[] inputs=new Controls[4];
         readonly float[] receivedAt=new float[4];
-        readonly Vector2[] from=new Vector2[4], to=new Vector2[4];
-        float snapshotAt;
+        const float SnapshotInterval=1f/30;
+        readonly RemotePosition[] positions=new RemotePosition[4];
         bool hasSnapshot;
         float snapshotClock, loadAge;
         bool active;
@@ -88,7 +88,10 @@ namespace CoreBrawl
                     var p=Simulation.state.players[slot];
                     if(OwnerMotion.CanMove(Simulation.state,slot) && motion.epoch==p.motionEpoch)
                     {
-                        if(motion.Valid(p,Time.unscaledTime-receivedAt[slot])) motion.Apply(p);
+                        // Input-only packets during handoff cannot take over gravity.
+                        bool accepted=motion.Valid(p,Time.unscaledTime-receivedAt[slot]);
+                        Simulation.ownerMovement[slot]=accepted;
+                        if(accepted) motion.Apply(p);
                         else p.motionEpoch++;
                     }
                 }
@@ -108,33 +111,63 @@ namespace CoreBrawl
             }
             lobby.ArenaInputRpc(input.move,input.buttons&pressedMask,input.buttons&heldMask,motion);
         }
+        public struct RemotePosition
+        {
+            Vector2 from, to;
+            float receivedAt;
+
+            public Vector2 Sample(float now) =>
+                Vector2.Lerp(from,to,(now-receivedAt)/SnapshotInterval);
+
+            public void Receive(Vector2 target,float now,bool snap)
+            {
+                // Advance the old segment even when a packet arrives before every Update.
+                from=snap ? target : Sample(now);
+                to=target;
+                receivedAt=now;
+            }
+        }
+
         public void ReceiveSnapshot(string json)
         {
             if(IsHost || !active) return;
             var next=JsonUtility.FromJson<MatchState>(json);
+            float now=Time.unscaledTime;
             for(int i=0;i<4;i++)
             {
                 var previous=Simulation.state.players[i]; var current=next.players[i];
-                bool preserved=i==LocalSlot && hasSnapshot && OwnerMotion.Preserve(Simulation.state,next,i);
-                to[i]=new Vector2(current.x,current.y);
-                from[i]=i!=LocalSlot && !preserved && hasSnapshot && previous.stocks==current.stocks && previous.respawning==current.respawning
-                    ?new Vector2(previous.x,previous.y):to[i];
+                if(i==LocalSlot)
+                {
+                    if(hasSnapshot) OwnerMotion.Preserve(Simulation.state,next,i);
+                    continue;
+                }
+                bool snap=!hasSnapshot || previous.stocks!=current.stocks || previous.respawning!=current.respawning;
+                positions[i].Receive(new Vector2(current.x,current.y),now,snap);
             }
-            Simulation.state=next; snapshotAt=Time.unscaledTime; hasSnapshot=true;
+            Simulation.state=next; hasSnapshot=true;
             view.PlayBattleSounds(next.fighterSounds);
         }
+
         public void Interpolate()
         {
             if(IsHost || !hasSnapshot) return;
-            float t=Mathf.Clamp01((Time.unscaledTime-snapshotAt)*30);
             for(int i=0;i<4;i++)
             {
-                if(i==LocalSlot && OwnerMotion.CanMove(Simulation.state,i)) continue;
-                var position=Vector2.Lerp(from[i],to[i],t);
+                if(i==LocalSlot) continue;
+                var position=positions[i].Sample(Time.unscaledTime);
                 Simulation.state.players[i].x=position.x; Simulation.state.players[i].y=position.y;
             }
         }
         public void ReturnToLobby() { lobby.RequestLobbyRpc(); }
+        void UpdateMovementAuthority(int slot)
+        {
+            bool canMove=OwnerMotion.CanMove(Simulation.state,slot);
+            if(movable[slot]==canMove) return;
+            Simulation.state.players[slot].motionEpoch++;
+            movable[slot]=canMove;
+            Simulation.ownerMovement[slot]=false;
+        }
+
         void FixedUpdate()
         {
             if(!active || !IsHost) return;
@@ -147,24 +180,27 @@ namespace CoreBrawl
             bool wasFrozen=Simulation.state.hitStop>0;
             for(int i=0;i<4;i++)
             {
-                if(Time.unscaledTime-receivedAt[i]>.3f) inputs[i]=default;
+                if(Time.unscaledTime-receivedAt[i]>.3f)
+                {
+                    inputs[i]=default;
+                    Simulation.ownerMovement[i]=false;
+                }
                 // Edge buttons are events, not held keys; consecutive taps may arrive on adjacent ticks.
                 Simulation.state.players[i].previous&=heldMask;
-                Simulation.ownerMovement[i]=i!=LocalSlot && Time.unscaledTime-receivedAt[i]<=.3f;
-                if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
-                { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
+                UpdateMovementAuthority(i);
             }
             bool wasFighting = Simulation.state.phase == 2;
             Simulation.Tick(Time.fixedDeltaTime,inputs);
             // A move can start and be interrupted between two 30 Hz snapshots.
             fighterSfx.Observe(Simulation.state, Simulation.state.fighterSounds);
             for(int i=0;i<4;i++)
-                if(movable[i]!=OwnerMotion.CanMove(Simulation.state,i))
-                { Simulation.state.players[i].motionEpoch++; movable[i]=OwnerMotion.CanMove(Simulation.state,i); }
-            for(int i=0;i<4;i++) inputs[i]=RemainingInput(inputs[i],Simulation.state.players[i],wasFrozen);
+            {
+                UpdateMovementAuthority(i);
+                inputs[i]=RemainingInput(inputs[i],Simulation.state.players[i],wasFrozen);
+            }
             snapshotClock+=Time.fixedDeltaTime;
             // Flush the last hit and ring-out before the host starts victory music in Update.
-            if(snapshotClock>=1f/30 || (wasFighting && Simulation.state.phase==3))
+            if(snapshotClock>=SnapshotInterval || (wasFighting && Simulation.state.phase==3))
             {
                 snapshotClock=0;
                 lobby.ArenaSnapshotRpc(JsonUtility.ToJson(Simulation.state));

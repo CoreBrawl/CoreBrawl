@@ -13,7 +13,7 @@ namespace CoreBrawl
         [Serializable] public class Report
         {
             public bool connected, fought, returned, passed, sawCoreOwner, sawUltimate, ownerMovement;
-            public bool heldVictoryFrame, sawOrinSpell;
+            public bool heldVictoryFrame, sawOrinSpell, continuedKnockback;
             public int players, maxRushHits;
             public MatchState finalMatch;
             public string error;
@@ -22,7 +22,7 @@ namespace CoreBrawl
         string path;
         int expected, lobbyJob;
         float age, nextAction, finishedAt, returnAt;
-        bool fixture, eliminated, verifyVictoryFrame;
+        bool fixture, eliminated, verifyVictoryFrame, verifyKnockback;
         float victoryHoldTime;
         int pendingButtons;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -40,6 +40,7 @@ namespace CoreBrawl
                 args.Contains("-lanOrin") ? LobbyRules.Orin :
                 args.Contains("-lanVesper") ? LobbyRules.Vesper : LobbyRules.Kain;
             verifyVictoryFrame=args.Contains("-verifyVictoryFrame");
+            verifyKnockback=args.Contains("-verifyKnockback");
             expected=int.TryParse(Argument(args,"-corePlayers"),out var count)?count:2;
         }
         static string Argument(string[] args,string flag) { int i=Array.IndexOf(args,flag); return i>=0 && i+1<args.Length?args[i+1]:""; }
@@ -81,7 +82,20 @@ namespace CoreBrawl
                     fixture=true;
                     foreach(var p in state.players) { p.motionEpoch++; p.x=2; p.y=-1.35f; p.grounded=true; p.invincible=0; }
                     state.players[0].x=0; state.players[0].face=1;
+                    // Kain's finisher at this damage ends stun near x=28 with excess launch speed.
+                    if(verifyKnockback)
+                    {
+                        state.players[1].damage=80;
+                        // Spectators must not compete with P2 for the opening grab.
+                        for(int i=2;i<state.players.Length;i++) state.players[i].x=-4*i;
+                    }
                     state.coreHP=1; state.coreX=.8f; state.coreY=-1.35f;
+                }
+                if(verifyKnockback && !eliminated)
+                {
+                    var victim=state.players[1];
+                    report.continuedKnockback|=state.players[0].ultimateTarget==1 && victim.damage>80 &&
+                        victim.stun<=0 && victim.x>30 && victim.stocks==3;
                 }
                 // Keep the fixture in reach until the real attack claims it; random drift must not decide test coverage.
                 if(lobby.IsServer && fixture && !report.sawCoreOwner && state.coreHP>0)
@@ -91,7 +105,7 @@ namespace CoreBrawl
                 {
                     nextAction=age+.35f;
                     if(arena.LocalSlot==0) buttons=state.players[0].ultimate?ArenaSimulation.Ultimate:ArenaSimulation.Attack;
-                    else if(state.time>4) buttons=ArenaSimulation.Attack;
+                    else if(state.time>4 && !verifyKnockback) buttons=ArenaSimulation.Attack;
                 }
                 pendingButtons|=buttons;
                 if(lobby.IsServer && state.time>6 && !eliminated)
@@ -127,6 +141,7 @@ namespace CoreBrawl
             report.error=error;
             bool orinHost=report.finalMatch!=null && report.finalMatch.players[0].job==ArenaSimulation.OrinJob;
             report.passed=error==null && (!verifyVictoryFrame || report.heldVictoryFrame) && report.ownerMovement
+                && (!verifyKnockback || report.continuedKnockback)
                 && report.connected && report.players==expected && report.fought && report.returned
                 && report.finalMatch!=null && report.finalMatch.winner==0 && report.sawUltimate
                 && (orinHost ? report.sawOrinSpell && report.maxRushHits==4 : report.maxRushHits==8);

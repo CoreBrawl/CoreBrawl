@@ -75,6 +75,7 @@ namespace CoreBrawl
         public static readonly string[] Names = { "WARRIOR", "NINJA", "MAGE", "GUNNER" };
         public static readonly string[] MapNames = { "SKYLINE", "DRIFT STATION", "FRACTURE" };
         public MatchState state = new MatchState();
+        public float RingoutTop => state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutTop : 11f;
         public bool training, kainCombat;
         // LAN owners integrate ordinary locomotion; combat and forced movement stay on the host.
         public bool[] ownerMovement;
@@ -231,10 +232,10 @@ namespace CoreBrawl
             {
                 var p = state.players[i];
                 if(p.stocks<=0) continue;
-                if (Mathf.Abs(p.x) > (state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutX : 13.8f) || p.y < -7.5f || p.y > 11)
+                if (Mathf.Abs(p.x) > (state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutX : 13.8f) || p.y < -7.5f || p.y > RingoutTop)
                 {
                     float flashEdge = state.map == InkArenaLayout.MapId ? InkArenaLayout.RingoutX : 12;
-                    Flash(Mathf.Clamp(p.x, -flashEdge, flashEdge), Mathf.Clamp(p.y, -6, 8), 2.5f, i);
+                    Flash(Mathf.Clamp(p.x, -flashEdge, flashEdge), p.y>RingoutTop ? RingoutTop : Mathf.Clamp(p.y, -6, 8), 2.5f, i);
                     state.ringouts.Add(new RingoutBurst {x=p.x,y=p.y});
                     p.stocks--;
                     Event("P" + (i + 1) + " RING OUT");

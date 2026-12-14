@@ -8,6 +8,7 @@ namespace CoreBrawl
     {
         public const int MapId = 3;
         public const float Width = 66, RingoutX = Width * .5f + 4, FighterSize = 144;
+        public const float RingoutTop = 14f;
         public const float CanvasWidth = 3072, CanvasHeight = 1728;
         public const float ScaleX = 40.57f, ScaleY = 52;
         public const float OriginX = CanvasWidth * .5f, OriginY = CanvasHeight * .5f;
