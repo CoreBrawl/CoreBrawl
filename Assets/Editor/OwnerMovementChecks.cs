@@ -4,11 +4,9 @@ using CoreBrawl;
 using UnityEditor;
 using UnityEngine;
 
-[InitializeOnLoad]
 public static class OwnerMovementChecks
 {
-    static OwnerMovementChecks() { EditorApplication.update+=Poll; }
-    static void Poll()
+    internal static void Poll()
     {
         if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/OwnerMovement.request")) return;
         string command=File.ReadAllText("Temp/OwnerMovement.request").Trim();File.Delete("Temp/OwnerMovement.request");

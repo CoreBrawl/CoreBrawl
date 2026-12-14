@@ -47,34 +47,13 @@ namespace CoreBrawl
                 return focus+(hitStop>0?new Vector3(Mathf.Sin(Time.unscaledTime*95),Mathf.Cos(Time.unscaledTime*83),0)*(finished?.12f:.035f):Vector3.zero);
             }
         }
-        public static float RushAlpha(float elapsed) => elapsed<0 || elapsed>=.12f?0:1-Mathf.SmoothStep(0,1,elapsed/.12f);
-        public static float RushAngle(int hit) => hit%4==0?30:hit%4==1?-30:hit%4==2?65:-65;
+        public static float RushAlpha(float elapsed) => KainVfxTimeline.KainRushAlpha(elapsed);
+        public static float RushAngle(int hit) => KainVfxTimeline.KainRushAngle(hit);
         const float rushStart=.65f, rushInterval=.19f;
-        static int AttackPose(int hit, bool contact)
-        {
-            switch(hit%4)
-            {
-                case 0: return contact?15:13;
-                case 1: return contact?14:16;
-                case 2: return contact?16:14;
-                default: return contact?20:18;
-            }
-        }
-        public static int FighterPose(float time,bool connected)
-        {
-            int rushHit=Mathf.Clamp(Mathf.FloorToInt((time-rushStart)/rushInterval),0,7);
-            float beatAge=time-(rushStart+rushHit*rushInterval);
-            bool contact=beatAge>=0 && beatAge<.125f;
-            int pose=AttackPose(contact?rushHit:Mathf.Min(rushHit+1,7),contact);
-            return time<.18f?14:!connected?15:time<.6f?15:time<2.15f?pose:time<2.4f?14:16;
-        }
-        public static bool InOpeningRange(Vector3 source, int direction, Vector3 target)
-        {
-            float forward=(target.x-source.x)*direction;
-            return forward>=-.2f && forward<=4.6f && Mathf.Abs(target.y-source.y)<=1.5f;
-        }
-        public static Vector2 FinishVelocity(float percent, int direction)
-            => new Vector2(direction*(14+percent*.1f),10+percent*.04f);
+        static int AttackPose(int hit, bool contact) => KainVfxTimeline.KainAttackPose(hit, contact);
+        public static int FighterPose(float time,bool connected) => KainVfxTimeline.KainFighterPose(time, connected);
+        public static bool InOpeningRange(Vector3 source, int direction, Vector3 target) => ArenaSimulation.KainInOpeningRange(source, direction, target);
+        public static Vector2 FinishVelocity(float percent, int direction) => ArenaSimulation.KainFinishVelocity(percent, direction);
 
         public void Initialize(SpriteRenderer actor, Sprite[] animationFrames)
         {

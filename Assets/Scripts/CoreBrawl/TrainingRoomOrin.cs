@@ -25,7 +25,7 @@ namespace CoreBrawl
 
         void DrawOrinFighter(Fighter p,Vector2 pos,Color tint)
         {
-            int roll = KainComboFxPreview.DoubleJumpFrame(p.rollAge);
+            int roll = ArenaSimulation.DoubleJumpFrame(p.rollAge);
             if (p.ultimate && roll >= 0 && p.action == 0 && p.capturedBy < 0)
                 DrawUltimateOutline(p,pos,"Jump",p.rollAge,rollUv:new Rect(roll%3/3f,(1-roll/3)*.5f,1f/3,.5f));
             if (KainCombatArt.DrawSpecialPose(p,Simulation.state,pos,orinRoll,orinHurt,tint)) return;

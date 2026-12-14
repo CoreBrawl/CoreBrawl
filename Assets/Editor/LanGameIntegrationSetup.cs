@@ -10,12 +10,10 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.InputSystem.UI;
 
-[InitializeOnLoad]
 public static class LanGameIntegrationSetup
 {
     const string folder="Assets/Resources/CharacterSelect/";
-    static LanGameIntegrationSetup() { EditorApplication.update+=Poll; }
-    static void Poll()
+    internal static void Poll()
     {
         if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/LanGame.request")) return;
         string command=File.ReadAllText("Temp/LanGame.request").Trim();

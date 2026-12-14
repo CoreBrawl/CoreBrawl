@@ -6,11 +6,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-[InitializeOnLoad]
 public static class WarriorTrainingChecks
 {
-    static WarriorTrainingChecks() { EditorApplication.update += Poll; }
-    static void Poll()
+    internal static void Poll()
     {
         if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
         if (!File.Exists("Temp/Warrior.check-request")) return;
@@ -239,7 +237,7 @@ public static class WarriorTrainingChecks
             sim.Tick(dt,new Controls(0,buttons),default); maxStage=Mathf.Max(maxStage,p.comboStep);
         }
         Check(maxStage==4 && sim.state.players[1].damage==42,"four buffered presses connect for 8 + 8 + 8 + 18 damage");
-        Check(sim.state.players[0].comboStep==0 && sim.state.players[0].queuedHits==0,"finisher clears the chain and buffered input");
+        Check(sim.state.players[0].action==0 && sim.state.players[0].comboWindow==0 && sim.state.players[0].queuedHits==0,"finisher clears the chain and buffered input");
         sim=Fresh(); for(int f=0;f<60;f++) sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default);
         Check(sim.state.players[1].damage==8,"holding J does not automatically loop attacks or skip combo stages");
         sim=Fresh(); sim.Tick(dt,new Controls(0,ArenaSimulation.Attack),default); Wait(sim,18);

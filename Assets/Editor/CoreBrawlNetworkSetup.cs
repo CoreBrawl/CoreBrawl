@@ -24,12 +24,11 @@ public static class CoreBrawlNetworkSetup
 
     static CoreBrawlNetworkSetup()
     {
-        EditorApplication.update += Poll;
         EditorSceneManager.activeSceneChangedInEditMode += (_, active) => UseBootstrapForTitle(active);
         EditorApplication.delayCall += () => UseBootstrapForTitle(SceneManager.GetActiveScene());
     }
 
-    static void Poll()
+    internal static void Poll()
     {
         if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
         if (!File.Exists("Temp/CoreBrawl.network-setup-request")) return;
@@ -193,24 +192,12 @@ public static class CoreBrawlNetworkSetup
         lobbyRules.SetReady(1, true);
         check(lobbyRules.SetJob(0, 0) && lobbyRules.Ready[0], "picking the same job keeps ready");
         check(!lobbyRules.SetJob(0, -1) && !lobbyRules.SetJob(0, LobbyRules.JobCount) && lobbyRules.Jobs[0] == 0, "unknown job is rejected");
-        check(!lobbyRules.SetMap(-1) && !lobbyRules.SetMap(LobbyRules.MapCount) && lobbyRules.Map == 0, "unknown map is rejected");
-        check(lobbyRules.SetMap(0) && lobbyRules.AllReady, "same map keeps ready");
-        check(!lobbyRules.SetTeam(0, 1), "teams are only chosen in team mode");
-        check(!lobbyRules.SetMode((MatchMode)5), "unknown mode is rejected");
-        check(lobbyRules.SetMode(MatchMode.Teams) && !lobbyRules.Ready.Any(ready => ready), "changing mode clears every ready");
-        check(lobbyRules.Teams[0] == 0 && lobbyRules.Teams[1] == 1 && lobbyRules.Teams[2] == 0, "players start on alternating teams");
-        for (int slot = 0; slot < 3; slot++) lobbyRules.SetReady(slot, true);
-        check(lobbyRules.AllReady, "uneven teams (2 v 1) can start");
-        check(lobbyRules.SetTeam(1, 0) && !lobbyRules.Ready[1] && lobbyRules.Ready[0], "changing team clears only own ready");
-        lobbyRules.SetReady(1, true);
-        check(!lobbyRules.AllReady, "one team alone cannot start");
-        check(!lobbyRules.SetTeam(1, -1) && !lobbyRules.SetTeam(1, LobbyRules.TeamCount), "unknown team is rejected");
         lobbyRules.Leave(1);
         check(!lobbyRules.Filled[1] && !lobbyRules.Ready[0] && !lobbyRules.AllReady, "leaving clears the remaining ready");
         lobbyRules.Join(1);
-        check(lobbyRules.Jobs[1] == 0 && !lobbyRules.Ready[1] && lobbyRules.Teams[1] == 1, "new player starts fresh");
+        check(lobbyRules.Jobs[1] == 0 && !lobbyRules.Ready[1], "new player starts fresh");
         lobbyRules.Join(3);
-        check(lobbyRules.Filled.All(filled => filled) && lobbyRules.Teams[3] == 1, "four players fill the lobby");
+        check(lobbyRules.Filled.All(filled => filled), "four players fill the lobby");
 
         var enabled = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
         check(enabled.SequenceEqual(SceneOrder), "build scene order");

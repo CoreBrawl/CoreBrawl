@@ -229,8 +229,7 @@ namespace CoreBrawl
                 {
                     for(int i=0;i<state.players.Length;i++)
                     {
-                        bool filled=false; foreach(var seat in LobbyManager.Instance.Slots) if(seat.Slot==i) filled=true;
-                        if(!filled) continue;
+                        if(!LobbyManager.Instance.HasSlot(i)) continue;
                         var hudMatrix=GUI.matrix;
                         GUI.matrix=hudMatrix*Matrix4x4.TRS(new Vector3(14+i*316,185,0),Quaternion.identity,new Vector3(.73f,.73f,1));
                         DrawPlayerHud(0,state.players[i]);

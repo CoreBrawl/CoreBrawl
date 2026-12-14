@@ -6,13 +6,11 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[InitializeOnLoad]
 public static class KainComboFxSetup
 {
     public const string ScenePath="Assets/Scenes/Test_KainComboFX.unity";
     const string ArtPath="Assets/Art/KainComboFX/Sprite_ComboSlash.png";
-    static KainComboFxSetup() { EditorApplication.update+=Poll; }
-    static void Poll()
+    internal static void Poll()
     {
         if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/KainComboFX.request")) return;
         File.Delete("Temp/KainComboFX.request");

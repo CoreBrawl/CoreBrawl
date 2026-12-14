@@ -29,12 +29,10 @@ public sealed class BattleHudNumberImport : AssetPostprocessor
     }
 }
 
-[InitializeOnLoad]
 public static class BattleHudSetup
 {
     const string path="Assets/Resources/BattleHud/Image_Numbers.png";
-    static BattleHudSetup() { EditorApplication.update+=Poll; }
-    static void Poll()
+    internal static void Poll()
     {
         if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/BattleHud.request")) return;
         File.Delete("Temp/BattleHud.request");

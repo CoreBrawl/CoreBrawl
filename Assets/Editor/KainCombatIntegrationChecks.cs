@@ -4,25 +4,24 @@ using CoreBrawl;
 using UnityEditor;
 using UnityEngine;
 
-[InitializeOnLoad]
 public static class KainCombatIntegrationChecks
 {
-    static KainCombatIntegrationChecks() { EditorApplication.update+=Poll; }
-    static void Poll()
+    internal static void PollPreview()
     {
-        if(EditorApplication.isPlaying && File.Exists("Temp/KainCombat.preview-request"))
+        if(!EditorApplication.isPlaying || !File.Exists("Temp/KainCombat.preview-request")) return;
+        string mode;
+        try { mode=File.ReadAllText("Temp/KainCombat.preview-request").Trim(); File.Delete("Temp/KainCombat.preview-request"); }
+        catch(IOException) { return; }
+        PreviewUltimate();
+        if(mode=="rush" && TrainingRoom.Instance!=null)
         {
-            string mode;
-            try { mode=File.ReadAllText("Temp/KainCombat.preview-request").Trim(); File.Delete("Temp/KainCombat.preview-request"); }
-            catch(IOException) { return; }
-            PreviewUltimate();
-            if(mode=="rush" && TrainingRoom.Instance!=null)
-            {
-                var room=TrainingRoom.Instance;
-                for(int i=0;i<90 && room.Simulation.state.players[0].actionAge<.85f;i++) room.Step(default,1f/60);
-                EditorApplication.isPaused=true;
-            }
+            var room=TrainingRoom.Instance;
+            for(int i=0;i<90 && room.Simulation.state.players[0].actionAge<.85f;i++) room.Step(default,1f/60);
+            EditorApplication.isPaused=true;
         }
+    }
+    internal static void Poll()
+    {
         if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/KainCombat.request")) return;
         File.Delete("Temp/KainCombat.request");
         try { Run(); File.WriteAllText("Temp/KainCombat.result","PASS"); }

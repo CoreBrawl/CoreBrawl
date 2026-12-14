@@ -1,0 +1,5 @@
+root = true
+
+[*.{meta,asset,unity,prefab}]
+trim_trailing_whitespace = false
+end_of_line = lf

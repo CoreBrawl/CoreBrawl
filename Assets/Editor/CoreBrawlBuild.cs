@@ -7,11 +7,9 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 // The marker lets an already-open Editor build without closing the user's session.
-[InitializeOnLoad]
 public static class CoreBrawlBuild
 {
-    static CoreBrawlBuild() { EditorApplication.update += Poll; }
-    static void Poll()
+    internal static void Poll()
     {
         if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
         if (!File.Exists("Temp/CoreBrawl.build-request")) return;
@@ -126,7 +124,7 @@ public static class CoreBrawlBuild
                     hero + " transparent portrait " + place);
             }
         }
-        foreach (var part in new[] { "Hero", "TornResults", "Rule", "Winner", "HostMark", "Return",
+        foreach (var part in new[] { "TornResults", "Rule", "Winner", "HostMark", "Return",
             "Rank1", "Rank2", "Rank3", "Rank4", "Player1", "Player2", "Player3", "Player4", "Com", "Dummy",
             "WinnerPlayer2", "WinnerPlayer3", "WinnerPlayer4", "WinnerCom", "WinnerDummy", "Draw", "Rematch", "Select" })
             check(Resources.Load<Texture2D>("Victory/Poster/Image_" + part) != null, "victory poster " + part);

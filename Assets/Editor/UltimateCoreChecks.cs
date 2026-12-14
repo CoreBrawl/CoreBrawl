@@ -4,11 +4,9 @@ using CoreBrawl;
 using UnityEditor;
 using UnityEngine;
 
-[InitializeOnLoad]
 public static class UltimateCoreChecks
 {
-    static UltimateCoreChecks() { EditorApplication.update+=Poll; }
-    static void Poll()
+    internal static void Poll()
     {
         if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists("Temp/Core.request")) return;
         File.Delete("Temp/Core.request");

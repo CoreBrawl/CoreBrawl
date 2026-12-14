@@ -25,7 +25,7 @@ namespace CoreBrawl
             if (p.rollAge >= 0)
             {
                 p.rollAge += dt;
-                if (p.grounded || p.capturedBy >= 0 || p.stun > 0 || KainComboFxPreview.DoubleJumpFrame(p.rollAge) < 0)
+                if (p.grounded || p.capturedBy >= 0 || p.stun > 0 || DoubleJumpFrame(p.rollAge) < 0)
                     p.rollAge = -1;
             }
             if (p.capturedBy >= 0) { p.vx = p.vy = 0; p.shielding = false; return; }
