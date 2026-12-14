@@ -379,6 +379,7 @@ namespace CoreBrawl
             if (impact != null) Destroy(impact);
             ResetVictory();
             coreArt?.Dispose();
+            if (panelBreakMaterial != null) Destroy(panelBreakMaterial);
         }
 
         void Box(float x, float y, float w, float h, Color color)

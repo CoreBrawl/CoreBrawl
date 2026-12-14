@@ -12,11 +12,18 @@ public sealed class BattleHudNumberImport : AssetPostprocessor
     {
         if(!assetPath.StartsWith("Assets/Resources/BattleHud/")) return;
         var importer=(TextureImporter)assetImporter;
-        if(importer.textureType!=TextureImporterType.Sprite) importer.textureType=TextureImporterType.Sprite;
-        importer.mipmapEnabled=false; importer.alphaIsTransparency=true;
+        bool atlas=assetPath.EndsWith("Image_FighterMarkers.png") || assetPath.EndsWith("Image_StockOrbs.png");
+        // These sheets are sampled by UV, so avoid slicing each ink speck into a separate sprite.
+        importer.textureType=atlas ? TextureImporterType.Default : TextureImporterType.Sprite;
+        importer.mipmapEnabled=atlas; importer.alphaIsTransparency=true;
+        if (atlas)
+        {
+            importer.filterMode=FilterMode.Trilinear;
+            importer.mipMapBias=-.65f;
+        }
         importer.npotScale=TextureImporterNPOTScale.None;
         importer.textureCompression=TextureImporterCompression.Uncompressed;
-        importer.maxTextureSize=4096;
+        importer.maxTextureSize=atlas ? 512 : 4096;
         importer.isReadable=assetPath.EndsWith("Image_Numbers.png");
     }
     void OnPostprocessTexture(Texture2D texture)
@@ -79,7 +86,23 @@ var factories=new SpriteDataProviderFactories(); factories.Init();
         Check(BattleHudArt.Damage(42.6f)=="42.6%","Damage decimal is invariant");
         Check(BattleHudArt.Damage(-1)=="0.0%","Negative damage is clamped");
         Check(BattleHudArt.Clock(59.9f)=="00:59" && BattleHudArt.Clock(60)=="01:00" && BattleHudArt.Clock(6000)=="100:00","Timer rollover");
-        Check(BattleHudArt.Lives(12,false)=="×12" && BattleHudArt.Lives(-1,false)=="×0" && BattleHudArt.Lives(3,true)=="∞","Variable and unlimited stocks");
+        Check(Resources.Load<Shader>("BattleHud/Shader_PanelBreak") != null,"Panel fracture shader");
+        for (int slot=0; slot<4; slot++)
+        {
+            Check(BattleHudArt.MarkerIndex(slot,true,false)==slot,"LAN player stamp");
+            Check(BattleHudArt.MarkerIndex(slot,false,true)==(slot==0 ? 0 : slot+3),"Training stamp by slot");
+            Check(BattleHudArt.MarkerIndex(slot,false,false)==(slot==0 ? 0 : 7),"Dummy stamp");
+        }
+        int[] jobs = { 0,ArenaSimulation.VesperJob,ArenaSimulation.OrinJob,ArenaSimulation.RuanJob,ArenaSimulation.TaekJob };
+        for (int i=0; i<jobs.Length; i++) Check(BattleHudArt.OrbIndex(jobs[i])==i,"Stock palette");
+        foreach (int count in new[]{1,2,3,12})
+        for (int i=0; i<count; i++)
+        {
+            var orb = BattleHudArt.OrbRect(i,count);
+            Check(orb.xMin>=264 && orb.xMax<=360 && orb.yMin>=644 && orb.yMax<=670,"Stock layout");
+            if (i>0) Check(!orb.Overlaps(BattleHudArt.OrbRect(i-1,count)),"Stock spacing");
+        }
+        CheckEliminations();
         Check(Mathf.Approximately(BattleHudArt.Width("11.1%",40),BattleHudArt.Width("88.8%",40)),"Stable digit advances");
         foreach(var value in new[]{"0.0%","9999.9%","100:00","×12","∞"})
             foreach(char c in value) Check(BattleHudArt.characters.Contains(c.ToString()),"Supported glyph: "+c);
@@ -89,5 +112,34 @@ var factories=new SpriteDataProviderFactories(); factories.Init();
         InkArenaChecks.RunChecks();
         WarriorTrainingChecks.RunChecks();
         Debug.Log("Battle HUD checks PASS");
+    }
+
+    static void CheckEliminations()
+    {
+        var sim = new ArenaSimulation();
+        sim.state.map = InkArenaLayout.MapId;
+        sim.StartMatch(4);
+        sim.state.phase = 2;
+        var players = sim.state.players;
+        players[1].x = InkArenaLayout.RingoutX+1;
+        players[2].stocks = players[3].stocks = 1;
+        players[2].x = players[3].x = InkArenaLayout.RingoutX+1;
+        sim.Tick(1f/60,new Controls[4]);
+        var snapshot = LanArenaSession.DecodeSnapshot(LanArenaSession.EncodeSnapshot(sim.state));
+        if (snapshot.phase!=2 || snapshot.players[1].stocks!=2 || snapshot.players[2].stocks!=0 ||
+            snapshot.players[3].stocks!=0 || !snapshot.ringouts.Select(r=>r.eliminatedSeat).SequenceEqual(new[]{0,3,4}))
+            throw new Exception("Only final ring-outs should break panels, including simultaneous LAN eliminations");
+        sim.StartMatch();
+        sim.state.phase = 2;
+        sim.Eliminate(1);
+        sim.Tick(1f/60,default,default);
+        if (sim.state.ringouts.Count!=0) throw new Exception("Reset and disconnect must not break panels");
+        sim.StartMatch();
+        sim.state.phase = 2;
+        sim.state.players[0].stocks = 1;
+        sim.state.players[0].y = sim.RingoutTop+1;
+        sim.Tick(1f/60,default,default);
+        if (sim.state.phase!=3 || sim.state.ringouts.Single().eliminatedSeat!=1)
+            throw new Exception("GAME SET and the losing panel must share the last ring-out");
     }
 }
