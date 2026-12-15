@@ -1,0 +1,279 @@
+fileFormatVersion: 2
+guid: 93e79bc2cc9d2ba4fa9bdec9b01d9410
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 556824326969586278
+    second: Image_PortraitSelected_0
+  - first:
+      213: -5437096320005333172
+    second: Image_PortraitSelected_1
+  - first:
+      213: -7689306636008183154
+    second: Image_PortraitSelected_2
+  - first:
+      213: -6611561279464191224
+    second: Image_PortraitSelected_3
+  - first:
+      213: 7525253466702665796
+    second: Image_PortraitSelected_4
+  - first:
+      213: -4211710143273576899
+    second: Image_PortraitSelected_5
+  - first:
+      213: -3756120465311235810
+    second: Image_PortraitSelected_6
+  - first:
+      213: 6979190683375537697
+    second: Image_PortraitSelected_7
+  - first:
+      213: 355100154841220826
+    second: Image_PortraitSelected_8
+  - first:
+      213: 4702477726196502129
+    second: Image_PortraitSelected_9
+  - first:
+      213: -4556532382980179151
+    second: Image_PortraitSelected_10
+  - first:
+      213: -5406835867878089611
+    second: Image_PortraitSelected_11
+  - first:
+      213: -6338177765593048468
+    second: Image_PortraitSelected_12
+  - first:
+      213: -8427973582213822842
+    second: Image_PortraitSelected_13
+  - first:
+      213: -1511288453538900496
+    second: Image_PortraitSelected_14
+  - first:
+      213: -5733981892717905882
+    second: Image_PortraitSelected_15
+  - first:
+      213: 7884739534779986977
+    second: Image_PortraitSelected_16
+  - first:
+      213: -8687588908420400749
+    second: Image_PortraitSelected_17
+  - first:
+      213: 4506478309642816415
+    second: Image_PortraitSelected_18
+  - first:
+      213: -3119256859423140387
+    second: Image_PortraitSelected_19
+  - first:
+      213: -4104170756805831331
+    second: Image_PortraitSelected_20
+  - first:
+      213: 5216368779447737792
+    second: Image_PortraitSelected_21
+  - first:
+      213: 3295828871215539121
+    second: Image_PortraitSelected_22
+  - first:
+      213: 8440534964390052858
+    second: Image_PortraitSelected_23
+  - first:
+      213: 2388278009751237497
+    second: Image_PortraitSelected_24
+  - first:
+      213: 383668155505413968
+    second: Image_PortraitSelected_25
+  - first:
+      213: -7885456285905945757
+    second: Image_PortraitSelected_26
+  - first:
+      213: -7050218537611413462
+    second: Image_PortraitSelected_27
+  - first:
+      213: 8570736490553482334
+    second: Image_PortraitSelected_28
+  - first:
+      213: -8161696760444701468
+    second: Image_PortraitSelected_29
+  - first:
+      213: -988848228529156459
+    second: Image_PortraitSelected_30
+  - first:
+      213: 861377998958324401
+    second: Image_PortraitSelected_31
+  - first:
+      213: 2683422623750433222
+    second: Image_PortraitSelected_32
+  - first:
+      213: -9076824605222299452
+    second: Image_PortraitSelected_33
+  - first:
+      213: 1537274999507486357
+    second: Image_PortraitSelected
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Image_PortraitSelected
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 85
+        width: 904
+        height: 1063
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5968bbb977f755510800000000000000
+      internalID: 1537274999507486357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Image_PortraitSelected: 1537274999507486357
+      Image_PortraitSelected_0: 556824326969586278
+      Image_PortraitSelected_1: -5437096320005333172
+      Image_PortraitSelected_10: -4556532382980179151
+      Image_PortraitSelected_11: -5406835867878089611
+      Image_PortraitSelected_12: -6338177765593048468
+      Image_PortraitSelected_13: -8427973582213822842
+      Image_PortraitSelected_14: -1511288453538900496
+      Image_PortraitSelected_15: -5733981892717905882
+      Image_PortraitSelected_16: 7884739534779986977
+      Image_PortraitSelected_17: -8687588908420400749
+      Image_PortraitSelected_18: 4506478309642816415
+      Image_PortraitSelected_19: -3119256859423140387
+      Image_PortraitSelected_2: -7689306636008183154
+      Image_PortraitSelected_20: -4104170756805831331
+      Image_PortraitSelected_21: 5216368779447737792
+      Image_PortraitSelected_22: 3295828871215539121
+      Image_PortraitSelected_23: 8440534964390052858
+      Image_PortraitSelected_24: 2388278009751237497
+      Image_PortraitSelected_25: 383668155505413968
+      Image_PortraitSelected_26: -7885456285905945757
+      Image_PortraitSelected_27: -7050218537611413462
+      Image_PortraitSelected_28: 8570736490553482334
+      Image_PortraitSelected_29: -8161696760444701468
+      Image_PortraitSelected_3: -6611561279464191224
+      Image_PortraitSelected_30: -988848228529156459
+      Image_PortraitSelected_31: 861377998958324401
+      Image_PortraitSelected_32: 2683422623750433222
+      Image_PortraitSelected_33: -9076824605222299452
+      Image_PortraitSelected_4: 7525253466702665796
+      Image_PortraitSelected_5: -4211710143273576899
+      Image_PortraitSelected_6: -3756120465311235810
+      Image_PortraitSelected_7: 6979190683375537697
+      Image_PortraitSelected_8: 355100154841220826
+      Image_PortraitSelected_9: 4702477726196502129
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

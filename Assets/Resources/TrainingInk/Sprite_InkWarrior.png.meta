@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 62a977c059f9bf44b87ba450d737c0f3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4626420486401213152
+    second: Sprite_InkWarrior_0
+  - first:
+      213: 240410482055517357
+    second: Sprite_InkWarrior_1
+  - first:
+      213: -2673221577096950416
+    second: Sprite_InkWarrior_2
+  - first:
+      213: 2717453794887156826
+    second: Sprite_InkWarrior_3
+  - first:
+      213: 6279793303402988918
+    second: Sprite_InkWarrior_4
+  - first:
+      213: 79127983482613918
+    second: Sprite_InkWarrior_5
+  - first:
+      213: 818302012791512372
+    second: Sprite_InkWarrior_6
+  - first:
+      213: 4224441825493787637
+    second: Sprite_InkWarrior_7
+  - first:
+      213: -1139511820509688797
+    second: Sprite_InkWarrior_8
+  - first:
+      213: 7296816792808344778
+    second: Sprite_InkWarrior_9
+  - first:
+      213: -8211366792691829605
+    second: Sprite_InkWarrior_10
+  - first:
+      213: 2852349375103260480
+    second: Sprite_InkWarrior_11
+  - first:
+      213: -2274611813304838736
+    second: Sprite_InkWarrior_12
+  - first:
+      213: 6026172300382974316
+    second: Sprite_InkWarrior_13
+  - first:
+      213: 481418656843731057
+    second: Sprite_InkWarrior_14
+  - first:
+      213: 2847048907638544655
+    second: Sprite_InkWarrior_15
+  - first:
+      213: 6051695490716151048
+    second: Sprite_InkWarrior_16
+  - first:
+      213: -3387993676467527136
+    second: Sprite_InkWarrior_17
+  - first:
+      213: 4225868272315675527
+    second: Sprite_InkWarrior_18
+  - first:
+      213: 4877820355856701329
+    second: Sprite_InkWarrior_19
+  - first:
+      213: 7261922091237776311
+    second: Sprite_InkWarrior_20
+  - first:
+      213: 6350285346881275753
+    second: Sprite_InkWarrior_21
+  - first:
+      213: -6625012928102483117
+    second: Sprite_InkWarrior_22
+  - first:
+      213: 7750335120941362482
+    second: Sprite_InkWarrior_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_0
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 989
+        width: 130
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02d37765417abcfb0800000000000000
+      internalID: -4626420486401213152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_1
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 989
+        width: 129
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da413374f0c165300800000000000000
+      internalID: 240410482055517357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_2
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 989
+        width: 130
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07d0a33932fc6ead0800000000000000
+      internalID: -2673221577096950416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_3
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 989
+        width: 129
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5449c924d556b520800000000000000
+      internalID: 2717453794887156826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_4
+      rect:
+        serializedVersion: 2
+        x: 1367
+        y: 1000
+        width: 132
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6754638dcbe462750800000000000000
+      internalID: 6279793303402988918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_5
+      rect:
+        serializedVersion: 2
+        x: 1690
+        y: 1001
+        width: 112
+        height: 179
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9036435b7e191100800000000000000
+      internalID: 79127983482613918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_6
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 669
+        width: 173
+        height: 163
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43ddc6758513b5b00800000000000000
+      internalID: 818302012791512372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_7
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 669
+        width: 169
+        height: 166
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f32cde457b30aa30800000000000000
+      internalID: 4224441825493787637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_8
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 669
+        width: 177
+        height: 155
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32c49216904af20f0800000000000000
+      internalID: -1139511820509688797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_9
+      rect:
+        serializedVersion: 2
+        x: 998
+        y: 670
+        width: 170
+        height: 165
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acc427e7630834560800000000000000
+      internalID: 7296816792808344778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_10
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 670
+        width: 180
+        height: 164
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b943a21686d5b0e80800000000000000
+      internalID: -8211366792691829605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_11
+      rect:
+        serializedVersion: 2
+        x: 1630
+        y: 669
+        width: 180
+        height: 161
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 047565ee4a4959720800000000000000
+      internalID: 2852349375103260480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_12
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 349
+        width: 136
+        height: 190
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b5de027b94fe60e0800000000000000
+      internalID: -2274611813304838736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_13
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 350
+        width: 183
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6130a777c341a350800000000000000
+      internalID: 6026172300382974316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_14
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 350
+        width: 160
+        height: 234
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1709a6db7b75ea600800000000000000
+      internalID: 481418656843731057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_15
+      rect:
+        serializedVersion: 2
+        x: 1015
+        y: 350
+        width: 248
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0995fda5efb28720800000000000000
+      internalID: 2847048907638544655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_16
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 350
+        width: 229
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80d28fc4cf0fbf350800000000000000
+      internalID: 6051695490716151048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_17
+      rect:
+        serializedVersion: 2
+        x: 1695
+        y: 349
+        width: 140
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02222ec93bd6bf0d0800000000000000
+      internalID: -3387993676467527136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_18
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 29
+        width: 177
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78338f6ddcc45aa30800000000000000
+      internalID: 4225868272315675527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_19
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 29
+        width: 197
+        height: 160
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 197120515cf71b340800000000000000
+      internalID: 4877820355856701329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_20
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 29
+        width: 249
+        height: 160
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bb1acaaaa787c460800000000000000
+      internalID: 7261922091237776311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_21
+      rect:
+        serializedVersion: 2
+        x: 1034
+        y: 29
+        width: 163
+        height: 164
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9670a33b0eeb02850800000000000000
+      internalID: 6350285346881275753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_22
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 29
+        width: 180
+        height: 183
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35bb41cb7d93f04a0800000000000000
+      internalID: -6625012928102483117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_InkWarrior_23
+      rect:
+        serializedVersion: 2
+        x: 1682
+        y: 29
+        width: 173
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23da1fdbab8be8b60800000000000000
+      internalID: 7750335120941362482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_InkWarrior_0: -4626420486401213152
+      Sprite_InkWarrior_1: 240410482055517357
+      Sprite_InkWarrior_10: -8211366792691829605
+      Sprite_InkWarrior_11: 2852349375103260480
+      Sprite_InkWarrior_12: -2274611813304838736
+      Sprite_InkWarrior_13: 6026172300382974316
+      Sprite_InkWarrior_14: 481418656843731057
+      Sprite_InkWarrior_15: 2847048907638544655
+      Sprite_InkWarrior_16: 6051695490716151048
+      Sprite_InkWarrior_17: -3387993676467527136
+      Sprite_InkWarrior_18: 4225868272315675527
+      Sprite_InkWarrior_19: 4877820355856701329
+      Sprite_InkWarrior_2: -2673221577096950416
+      Sprite_InkWarrior_20: 7261922091237776311
+      Sprite_InkWarrior_21: 6350285346881275753
+      Sprite_InkWarrior_22: -6625012928102483117
+      Sprite_InkWarrior_23: 7750335120941362482
+      Sprite_InkWarrior_3: 2717453794887156826
+      Sprite_InkWarrior_4: 6279793303402988918
+      Sprite_InkWarrior_5: 79127983482613918
+      Sprite_InkWarrior_6: 818302012791512372
+      Sprite_InkWarrior_7: 4224441825493787637
+      Sprite_InkWarrior_8: -1139511820509688797
+      Sprite_InkWarrior_9: 7296816792808344778
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

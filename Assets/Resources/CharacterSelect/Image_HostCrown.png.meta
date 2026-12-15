@@ -1,0 +1,291 @@
+fileFormatVersion: 2
+guid: 73436f8f46fffcf46b602487e57e8c19
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3252980299134867470
+    second: Image_HostCrown_0
+  - first:
+      213: 1686061510675673993
+    second: Image_HostCrown_1
+  - first:
+      213: -8889784080896881825
+    second: Image_HostCrown_2
+  - first:
+      213: 7489583976142715547
+    second: Image_HostCrown_3
+  - first:
+      213: -8849050172388812921
+    second: Image_HostCrown_4
+  - first:
+      213: 4557229042809199775
+    second: Image_HostCrown_5
+  - first:
+      213: -147436021924044677
+    second: Image_HostCrown_6
+  - first:
+      213: 8569228702280613412
+    second: Image_HostCrown_7
+  - first:
+      213: 7091700524391990114
+    second: Image_HostCrown_8
+  - first:
+      213: 5093539519177965150
+    second: Image_HostCrown_9
+  - first:
+      213: 4217203782515650544
+    second: Image_HostCrown_10
+  - first:
+      213: -6479646584143460446
+    second: Image_HostCrown_11
+  - first:
+      213: -2545791068660953237
+    second: Image_HostCrown_12
+  - first:
+      213: -4477417296164130316
+    second: Image_HostCrown_13
+  - first:
+      213: 4534851321345810068
+    second: Image_HostCrown_14
+  - first:
+      213: 6519865306822107633
+    second: Image_HostCrown_15
+  - first:
+      213: -4911114401743815070
+    second: Image_HostCrown_16
+  - first:
+      213: -3914532355292734486
+    second: Image_HostCrown_17
+  - first:
+      213: -3852811253520740276
+    second: Image_HostCrown_18
+  - first:
+      213: -331223260069681702
+    second: Image_HostCrown_19
+  - first:
+      213: 5975011441617968112
+    second: Image_HostCrown_20
+  - first:
+      213: -4980140361728738074
+    second: Image_HostCrown_21
+  - first:
+      213: -8849081691316561416
+    second: Image_HostCrown_22
+  - first:
+      213: 4530354892842907628
+    second: Image_HostCrown_23
+  - first:
+      213: 2206144872579535931
+    second: Image_HostCrown_24
+  - first:
+      213: 6039031972398445597
+    second: Image_HostCrown_25
+  - first:
+      213: 2702600651987632163
+    second: Image_HostCrown_26
+  - first:
+      213: 8412376825117682402
+    second: Image_HostCrown_27
+  - first:
+      213: -3393034767925584946
+    second: Image_HostCrown_28
+  - first:
+      213: 3895682568272861750
+    second: Image_HostCrown_29
+  - first:
+      213: 3954748329635165774
+    second: Image_HostCrown_30
+  - first:
+      213: -242136123404245519
+    second: Image_HostCrown_31
+  - first:
+      213: 2608690200512059001
+    second: Image_HostCrown_32
+  - first:
+      213: 8141755672168407634
+    second: Image_HostCrown_33
+  - first:
+      213: -463344742755988166
+    second: Image_HostCrown_34
+  - first:
+      213: 8711884408775354694
+    second: Image_HostCrown_35
+  - first:
+      213: 7626886257657736319
+    second: Image_HostCrown_36
+  - first:
+      213: -4378471795139504116
+    second: Image_HostCrown
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Image_HostCrown
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 138
+        width: 919
+        height: 736
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0894a7b91b8c33c0800000000000000
+      internalID: -4378471795139504116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Image_HostCrown: -4378471795139504116
+      Image_HostCrown_0: 3252980299134867470
+      Image_HostCrown_1: 1686061510675673993
+      Image_HostCrown_10: 4217203782515650544
+      Image_HostCrown_11: -6479646584143460446
+      Image_HostCrown_12: -2545791068660953237
+      Image_HostCrown_13: -4477417296164130316
+      Image_HostCrown_14: 4534851321345810068
+      Image_HostCrown_15: 6519865306822107633
+      Image_HostCrown_16: -4911114401743815070
+      Image_HostCrown_17: -3914532355292734486
+      Image_HostCrown_18: -3852811253520740276
+      Image_HostCrown_19: -331223260069681702
+      Image_HostCrown_2: -8889784080896881825
+      Image_HostCrown_20: 5975011441617968112
+      Image_HostCrown_21: -4980140361728738074
+      Image_HostCrown_22: -8849081691316561416
+      Image_HostCrown_23: 4530354892842907628
+      Image_HostCrown_24: 2206144872579535931
+      Image_HostCrown_25: 6039031972398445597
+      Image_HostCrown_26: 2702600651987632163
+      Image_HostCrown_27: 8412376825117682402
+      Image_HostCrown_28: -3393034767925584946
+      Image_HostCrown_29: 3895682568272861750
+      Image_HostCrown_3: 7489583976142715547
+      Image_HostCrown_30: 3954748329635165774
+      Image_HostCrown_31: -242136123404245519
+      Image_HostCrown_32: 2608690200512059001
+      Image_HostCrown_33: 8141755672168407634
+      Image_HostCrown_34: -463344742755988166
+      Image_HostCrown_35: 8711884408775354694
+      Image_HostCrown_36: 7626886257657736319
+      Image_HostCrown_4: -8849050172388812921
+      Image_HostCrown_5: 4557229042809199775
+      Image_HostCrown_6: -147436021924044677
+      Image_HostCrown_7: 8569228702280613412
+      Image_HostCrown_8: 7091700524391990114
+      Image_HostCrown_9: 5093539519177965150
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,1625 @@
+fileFormatVersion: 2
+guid: 7c8ede9ec13ad954f9e440285bdb1f92
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3437349426885035056
+    second: Sprite_UltimateRush_0
+  - first:
+      213: 8167388044155492074
+    second: Sprite_UltimateRush_1
+  - first:
+      213: 6977054705677309740
+    second: Sprite_UltimateRush_2
+  - first:
+      213: -3506341175382368025
+    second: Sprite_UltimateRush_3
+  - first:
+      213: -5295353141008491530
+    second: Sprite_UltimateRush_4
+  - first:
+      213: 5640187961995067874
+    second: Sprite_UltimateRush_5
+  - first:
+      213: 48312348406480102
+    second: Sprite_UltimateRush_6
+  - first:
+      213: 1349192842819924976
+    second: Sprite_UltimateRush_7
+  - first:
+      213: -2120147372371532827
+    second: Sprite_UltimateRush_8
+  - first:
+      213: 4989047531236245189
+    second: Sprite_UltimateRush_9
+  - first:
+      213: 365973413707825685
+    second: Sprite_UltimateRush_10
+  - first:
+      213: -1445376031705323644
+    second: Sprite_UltimateRush_11
+  - first:
+      213: 938867965202781521
+    second: Sprite_UltimateRush_12
+  - first:
+      213: 2775484492289639009
+    second: Sprite_UltimateRush_13
+  - first:
+      213: 5269724991669262300
+    second: Sprite_UltimateRush_14
+  - first:
+      213: 8598824800971117904
+    second: Sprite_UltimateRush_15
+  - first:
+      213: 2896511546761613609
+    second: Sprite_UltimateRush_16
+  - first:
+      213: -2377546811683586899
+    second: Sprite_UltimateRush_17
+  - first:
+      213: -8845116814914776713
+    second: Sprite_UltimateRush_18
+  - first:
+      213: 3682857128963204770
+    second: Sprite_UltimateRush_19
+  - first:
+      213: 5787196813304329804
+    second: Sprite_UltimateRush_20
+  - first:
+      213: -2393426884390635061
+    second: Sprite_UltimateRush_21
+  - first:
+      213: -1910614253976035987
+    second: Sprite_UltimateRush_22
+  - first:
+      213: 1563327018107077580
+    second: Sprite_UltimateRush_23
+  - first:
+      213: 7304938254132492278
+    second: Sprite_UltimateRush_24
+  - first:
+      213: 6073340340214738807
+    second: Sprite_UltimateRush_25
+  - first:
+      213: 6149179250965447455
+    second: Sprite_UltimateRush_26
+  - first:
+      213: 1642714621495634003
+    second: Sprite_UltimateRush_27
+  - first:
+      213: 4609343785568458677
+    second: Sprite_UltimateRush_28
+  - first:
+      213: -7952267126793001854
+    second: Sprite_UltimateRush_29
+  - first:
+      213: 8049390945084977279
+    second: Sprite_UltimateRush_30
+  - first:
+      213: -5237519237379599495
+    second: Sprite_UltimateRush_31
+  - first:
+      213: 4281557156765592972
+    second: Sprite_UltimateRush_32
+  - first:
+      213: 4895113221375149671
+    second: Sprite_UltimateRush_33
+  - first:
+      213: 608840051283002894
+    second: Sprite_UltimateRush_34
+  - first:
+      213: 6060017844712974592
+    second: Sprite_UltimateRush_35
+  - first:
+      213: -1312573169163459021
+    second: Sprite_UltimateRush_36
+  - first:
+      213: 205066147068531170
+    second: Sprite_UltimateRush_37
+  - first:
+      213: -5615177687114211070
+    second: Sprite_UltimateRush_38
+  - first:
+      213: -7964561001667285281
+    second: Sprite_UltimateRush_39
+  - first:
+      213: -1785105697522639812
+    second: Sprite_UltimateRush_40
+  - first:
+      213: 8523255068979105436
+    second: Sprite_UltimateRush_41
+  - first:
+      213: -6005591830160374655
+    second: Sprite_UltimateRush_42
+  - first:
+      213: 1394721093387873322
+    second: Sprite_UltimateRush_43
+  - first:
+      213: 7292471488133835474
+    second: Sprite_UltimateRush_44
+  - first:
+      213: 8563755181546234784
+    second: Sprite_UltimateRush_45
+  - first:
+      213: 5869457358750261329
+    second: Sprite_UltimateRush_46
+  - first:
+      213: -8522613678146013789
+    second: Sprite_UltimateRush_47
+  - first:
+      213: 5730331885540697163
+    second: Sprite_UltimateRush_48
+  - first:
+      213: -648768011219084684
+    second: Sprite_UltimateRush_49
+  - first:
+      213: 8067313522702305792
+    second: Sprite_UltimateRush_50
+  - first:
+      213: -4481591516518434318
+    second: Sprite_UltimateRush_51
+  - first:
+      213: 9076187210497805102
+    second: Sprite_UltimateRush_52
+  - first:
+      213: 4495648366954880517
+    second: Sprite_UltimateRush_53
+  - first:
+      213: -6169159991493593054
+    second: Sprite_UltimateRush_54
+  - first:
+      213: 2486979535744384476
+    second: Sprite_UltimateRush_55
+  - first:
+      213: 3025014592396597559
+    second: Sprite_UltimateRush_56
+  - first:
+      213: 3516455027798579338
+    second: Sprite_UltimateRush_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_0
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 17
+        width: 2111
+        height: 663
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dbff9978e41c40d0800000000000000
+      internalID: -3437349426885035056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_1
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 630
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae619aa4724685170800000000000000
+      internalID: 8167388044155492074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_2
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 628
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c271d5ee94a73d060800000000000000
+      internalID: 6977054705677309740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_3
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 625
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e022044749f65fc0800000000000000
+      internalID: -3506341175382368025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_4
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 630
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fb90fdcf502386b0800000000000000
+      internalID: -5295353141008491530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_5
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 628
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e186258119f54e40800000000000000
+      internalID: 5640187961995067874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_6
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 630
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ec780d23d3aba000800000000000000
+      internalID: 48312348406480102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_7
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 612
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f3f7c10ebb49b210800000000000000
+      internalID: 1349192842819924976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_8
+      rect:
+        serializedVersion: 2
+        x: 1494
+        y: 578
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e32156a239b392e0800000000000000
+      internalID: -2120147372371532827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_9
+      rect:
+        serializedVersion: 2
+        x: 1526
+        y: 585
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ce30eaeb48ac3540800000000000000
+      internalID: 4989047531236245189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_10
+      rect:
+        serializedVersion: 2
+        x: 1824
+        y: 560
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 512ca4971e2341500800000000000000
+      internalID: 365973413707825685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_11
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 566
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4872757382ef0fbe0800000000000000
+      internalID: -1445376031705323644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_12
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 546
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 155d7e4a077870d00800000000000000
+      internalID: 938867965202781521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_13
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 553
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 162878ac070848620800000000000000
+      internalID: 2775484492289639009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_14
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 532
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd7d170b5f2d12940800000000000000
+      internalID: 5269724991669262300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_15
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 202
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 055d3b31999255770800000000000000
+      internalID: 8598824800971117904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_16
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 200
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9211b88c7e9723820800000000000000
+      internalID: 2896511546761613609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_17
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 172
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dacbcb485c1410fd0800000000000000
+      internalID: -2377546811683586899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_18
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 180
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7719b2ace15df3580800000000000000
+      internalID: -8845116814914776713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_19
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 159
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a6ed52db032c1330800000000000000
+      internalID: 3682857128963204770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_20
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 164
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c46f64ef6d0405050800000000000000
+      internalID: 5787196813304329804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_21
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 167
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc9b608fde6d8ced0800000000000000
+      internalID: -2393426884390635061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_22
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 142
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6dd5f875722c75e0800000000000000
+      internalID: -1910614253976035987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_23
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 136
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc30b0ed3ad02b510800000000000000
+      internalID: 1563327018107077580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_24
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 160
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f7babf83aa506560800000000000000
+      internalID: 7304938254132492278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_25
+      rect:
+        serializedVersion: 2
+        x: 1528
+        y: 146
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77fac8a8cd6d84450800000000000000
+      internalID: 6073340340214738807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_26
+      rect:
+        serializedVersion: 2
+        x: 2089
+        y: 144
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f138ff1f2f5465550800000000000000
+      internalID: 6149179250965447455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_27
+      rect:
+        serializedVersion: 2
+        x: 2094
+        y: 144
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3586699ae381cc610800000000000000
+      internalID: 1642714621495634003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_28
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 136
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b7567a60cda7ff30800000000000000
+      internalID: 4609343785568458677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_29
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 111
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 284ac7c5e2fd3a190800000000000000
+      internalID: -7952267126793001854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_30
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 118
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f703904ca6e25bf60800000000000000
+      internalID: 8049390945084977279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_31
+      rect:
+        serializedVersion: 2
+        x: 1032
+        y: 116
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 973d6bfc0089057b0800000000000000
+      internalID: -5237519237379599495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_32
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 108
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8d6b86ac852b6b30800000000000000
+      internalID: 4281557156765592972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_33
+      rect:
+        serializedVersion: 2
+        x: 1633
+        y: 108
+        width: 25
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76642671a8feee340800000000000000
+      internalID: 4895113221375149671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_34
+      rect:
+        serializedVersion: 2
+        x: 1679
+        y: 101
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0601c50dc8037800800000000000000
+      internalID: 608840051283002894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_35
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 101
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00925a65f12891450800000000000000
+      internalID: 6060017844712974592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_36
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 97
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 336ad4e28adc8cde0800000000000000
+      internalID: -1312573169163459021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_37
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 95
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e15a73039a88d200800000000000000
+      internalID: 205066147068531170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_38
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 103
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 201abd0e4a1e212b0800000000000000
+      internalID: -5615177687114211070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_39
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 108
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fde21bf87f1387190800000000000000
+      internalID: -7964561001667285281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_40
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 81
+        width: 26
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3c13a473d70a37e0800000000000000
+      internalID: -1785105697522639812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_41
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 93
+        width: 10
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9e0c8cb35fa84670800000000000000
+      internalID: 8523255068979105436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_42
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 94
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1848d49ac0ad7aca0800000000000000
+      internalID: -6005591830160374655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_43
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 96
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2ce024e17b0b5310800000000000000
+      internalID: 1394721093387873322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_44
+      rect:
+        serializedVersion: 2
+        x: 1691
+        y: 104
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2daa1e86e20143560800000000000000
+      internalID: 7292471488133835474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_45
+      rect:
+        serializedVersion: 2
+        x: 1725
+        y: 101
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a3697307f198d670800000000000000
+      internalID: 8563755181546234784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_46
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 85
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 150ac9cbe50847150800000000000000
+      internalID: 5869457358750261329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_47
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 96
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a5b834b30899b980800000000000000
+      internalID: -8522613678146013789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_48
+      rect:
+        serializedVersion: 2
+        x: 1363
+        y: 101
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b446fb24d7a368f40800000000000000
+      internalID: 5730331885540697163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_49
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 85
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47a56ad5eec1ff6f0800000000000000
+      internalID: -648768011219084684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_50
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 85
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00a406c08ead4ff60800000000000000
+      internalID: 8067313522702305792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_51
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 79
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f9b38d92403ec1c0800000000000000
+      internalID: -4481591516518434318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_52
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 83
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2b4aa42e2815fd70800000000000000
+      internalID: 9076187210497805102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_53
+      rect:
+        serializedVersion: 2
+        x: 1526
+        y: 86
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50e196bee50c36e30800000000000000
+      internalID: 4495648366954880517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_54
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 70
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 228f8706cadb26aa0800000000000000
+      internalID: -6169159991493593054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_55
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 76
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cddb5bf06b6838220800000000000000
+      internalID: 2486979535744384476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_56
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 74
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7391c2c9eb20bf920800000000000000
+      internalID: 3025014592396597559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Sprite_UltimateRush_57
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 73
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8812908735fcc030800000000000000
+      internalID: 3516455027798579338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Sprite_UltimateRush_0: -3437349426885035056
+      Sprite_UltimateRush_1: 8167388044155492074
+      Sprite_UltimateRush_10: 365973413707825685
+      Sprite_UltimateRush_11: -1445376031705323644
+      Sprite_UltimateRush_12: 938867965202781521
+      Sprite_UltimateRush_13: 2775484492289639009
+      Sprite_UltimateRush_14: 5269724991669262300
+      Sprite_UltimateRush_15: 8598824800971117904
+      Sprite_UltimateRush_16: 2896511546761613609
+      Sprite_UltimateRush_17: -2377546811683586899
+      Sprite_UltimateRush_18: -8845116814914776713
+      Sprite_UltimateRush_19: 3682857128963204770
+      Sprite_UltimateRush_2: 6977054705677309740
+      Sprite_UltimateRush_20: 5787196813304329804
+      Sprite_UltimateRush_21: -2393426884390635061
+      Sprite_UltimateRush_22: -1910614253976035987
+      Sprite_UltimateRush_23: 1563327018107077580
+      Sprite_UltimateRush_24: 7304938254132492278
+      Sprite_UltimateRush_25: 6073340340214738807
+      Sprite_UltimateRush_26: 6149179250965447455
+      Sprite_UltimateRush_27: 1642714621495634003
+      Sprite_UltimateRush_28: 4609343785568458677
+      Sprite_UltimateRush_29: -7952267126793001854
+      Sprite_UltimateRush_3: -3506341175382368025
+      Sprite_UltimateRush_30: 8049390945084977279
+      Sprite_UltimateRush_31: -5237519237379599495
+      Sprite_UltimateRush_32: 4281557156765592972
+      Sprite_UltimateRush_33: 4895113221375149671
+      Sprite_UltimateRush_34: 608840051283002894
+      Sprite_UltimateRush_35: 6060017844712974592
+      Sprite_UltimateRush_36: -1312573169163459021
+      Sprite_UltimateRush_37: 205066147068531170
+      Sprite_UltimateRush_38: -5615177687114211070
+      Sprite_UltimateRush_39: -7964561001667285281
+      Sprite_UltimateRush_4: -5295353141008491530
+      Sprite_UltimateRush_40: -1785105697522639812
+      Sprite_UltimateRush_41: 8523255068979105436
+      Sprite_UltimateRush_42: -6005591830160374655
+      Sprite_UltimateRush_43: 1394721093387873322
+      Sprite_UltimateRush_44: 7292471488133835474
+      Sprite_UltimateRush_45: 8563755181546234784
+      Sprite_UltimateRush_46: 5869457358750261329
+      Sprite_UltimateRush_47: -8522613678146013789
+      Sprite_UltimateRush_48: 5730331885540697163
+      Sprite_UltimateRush_49: -648768011219084684
+      Sprite_UltimateRush_5: 5640187961995067874
+      Sprite_UltimateRush_50: 8067313522702305792
+      Sprite_UltimateRush_51: -4481591516518434318
+      Sprite_UltimateRush_52: 9076187210497805102
+      Sprite_UltimateRush_53: 4495648366954880517
+      Sprite_UltimateRush_54: -6169159991493593054
+      Sprite_UltimateRush_55: 2486979535744384476
+      Sprite_UltimateRush_56: 3025014592396597559
+      Sprite_UltimateRush_57: 3516455027798579338
+      Sprite_UltimateRush_6: 48312348406480102
+      Sprite_UltimateRush_7: 1349192842819924976
+      Sprite_UltimateRush_8: -2120147372371532827
+      Sprite_UltimateRush_9: 4989047531236245189
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

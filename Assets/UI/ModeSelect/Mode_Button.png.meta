@@ -1,0 +1,2145 @@
+fileFormatVersion: 2
+guid: 52a89a5856dc1644bb432f6e8a17401f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -95121019699099772
+    second: Mode_Button_0
+  - first:
+      213: -49395210309693516
+    second: Mode_Button_1
+  - first:
+      213: -94416745541419402
+    second: Mode_Button_2
+  - first:
+      213: -5695252700528655336
+    second: Mode_Button_3
+  - first:
+      213: -6884767653386359834
+    second: Mode_Button_4
+  - first:
+      213: 3173757995217311374
+    second: Mode_Button_5
+  - first:
+      213: -1778176303509985195
+    second: Mode_Button_6
+  - first:
+      213: 8205089558477872015
+    second: Mode_Button_7
+  - first:
+      213: -1529766654400913500
+    second: Mode_Button_8
+  - first:
+      213: -198562016010545621
+    second: Mode_Button_9
+  - first:
+      213: -6283596353975742670
+    second: Mode_Button_10
+  - first:
+      213: -5094818569874914391
+    second: Mode_Button_11
+  - first:
+      213: 5142396115607277803
+    second: Mode_Button_12
+  - first:
+      213: 6219573755062280863
+    second: Mode_Button_13
+  - first:
+      213: 944438338410168370
+    second: Mode_Button_14
+  - first:
+      213: -1527213567819158330
+    second: Mode_Button_15
+  - first:
+      213: 3489224061060482527
+    second: Mode_Button_16
+  - first:
+      213: -4425456134192410191
+    second: Mode_Button_17
+  - first:
+      213: -7101505205524424474
+    second: Mode_Button_18
+  - first:
+      213: 2056741630443513513
+    second: Mode_Button_19
+  - first:
+      213: 1187614189049154297
+    second: Mode_Button_20
+  - first:
+      213: -3113854328485967850
+    second: Mode_Button_21
+  - first:
+      213: -5314028627979578827
+    second: Mode_Button_22
+  - first:
+      213: -5000165080424879792
+    second: Mode_Button_23
+  - first:
+      213: -4289665772539808881
+    second: Mode_Button_24
+  - first:
+      213: 4105980585097784644
+    second: Mode_Button_25
+  - first:
+      213: -1507358939574061341
+    second: Mode_Button_26
+  - first:
+      213: 3978488958082877200
+    second: Mode_Button_27
+  - first:
+      213: 5471742264434284931
+    second: Mode_Button_28
+  - first:
+      213: -4812298436328728811
+    second: Mode_Button_29
+  - first:
+      213: 4883425847482401098
+    second: Mode_Button_30
+  - first:
+      213: 3984307859731522876
+    second: Mode_Button_31
+  - first:
+      213: 3744581663866762233
+    second: Mode_Button_32
+  - first:
+      213: 8258403313089490087
+    second: Mode_Button_33
+  - first:
+      213: -4248122021929416408
+    second: Mode_Button_34
+  - first:
+      213: -5038861917512001634
+    second: Mode_Button_35
+  - first:
+      213: -1610603733703967036
+    second: Mode_Button_36
+  - first:
+      213: -2464113985555017929
+    second: Mode_Button_37
+  - first:
+      213: 1216480722037027725
+    second: Mode_Button_38
+  - first:
+      213: -7308951249714132162
+    second: Mode_Button_39
+  - first:
+      213: 2141591723816953488
+    second: Mode_Button_40
+  - first:
+      213: 6470333501372597310
+    second: Mode_Button_41
+  - first:
+      213: 3273187648733918096
+    second: Mode_Button_42
+  - first:
+      213: -5805943014841755456
+    second: Mode_Button_43
+  - first:
+      213: 2217317626690007287
+    second: Mode_Button_44
+  - first:
+      213: -4194346557325290582
+    second: Mode_Button_45
+  - first:
+      213: -4364986233331167354
+    second: Mode_Button_46
+  - first:
+      213: 7728918855933746612
+    second: Mode_Button_47
+  - first:
+      213: 4542279722523421184
+    second: Mode_Button_48
+  - first:
+      213: 2304083411773991913
+    second: Mode_Button_49
+  - first:
+      213: 165590150832849358
+    second: Mode_Button_50
+  - first:
+      213: -7554901617098154650
+    second: Mode_Button_51
+  - first:
+      213: 6287641902031668501
+    second: Mode_Button_52
+  - first:
+      213: -4943829853733476946
+    second: Mode_Button_53
+  - first:
+      213: -5969886631471486775
+    second: Mode_Button_54
+  - first:
+      213: 7850854607947360292
+    second: Mode_Button_55
+  - first:
+      213: -1260308363485649631
+    second: Mode_Button_56
+  - first:
+      213: 5691744757151236979
+    second: Mode_Button_57
+  - first:
+      213: -8764841885180365142
+    second: Mode_Button_58
+  - first:
+      213: -4818832906461758445
+    second: Mode_Button_59
+  - first:
+      213: 5998866142510713901
+    second: Mode_Button_60
+  - first:
+      213: -820386937845066862
+    second: Mode_Button_61
+  - first:
+      213: 4368623748559605211
+    second: Mode_Button_62
+  - first:
+      213: -9140571007549311016
+    second: Mode_Button_63
+  - first:
+      213: -8375025121258394596
+    second: Mode_Button_64
+  - first:
+      213: 4273769628414879573
+    second: Mode_Button_65
+  - first:
+      213: -6569217608075715277
+    second: Mode_Button_66
+  - first:
+      213: 7937420355115555896
+    second: Mode_Button_67
+  - first:
+      213: 3011293116318346730
+    second: Mode_Button_68
+  - first:
+      213: -739461285149657188
+    second: Mode_Button_69
+  - first:
+      213: -6576185829223012919
+    second: Mode_Button_70
+  - first:
+      213: -6402775935665809278
+    second: Mode_Button_71
+  - first:
+      213: -1379372240649888288
+    second: Mode_Button_72
+  - first:
+      213: -6411052470835044669
+    second: Mode_Button_73
+  - first:
+      213: -6744318546794403591
+    second: Mode_Button_74
+  - first:
+      213: 2310729048869503285
+    second: Mode_Button_75
+  - first:
+      213: -6349303098261246187
+    second: Mode_Button_76
+  - first:
+      213: -5942036382564224630
+    second: Mode_Button_77
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mode_Button_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 2125
+        height: 709
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4878922cfef0eaef0800000000000000
+      internalID: -95121019699099772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_1
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 634
+        width: 44
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bf82e36153805ff0800000000000000
+      internalID: -49395210309693516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_2
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 707
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67eb72d587090bef0800000000000000
+      internalID: -94416745541419402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_3
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 692
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 814c7e6f7d566f0b0800000000000000
+      internalID: -5695252700528655336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_4
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 690
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6eb6ecadb446470a0800000000000000
+      internalID: -6884767653386359834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_5
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 667
+        width: 21
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e86dbf3d4147b0c20800000000000000
+      internalID: 3173757995217311374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_6
+      rect:
+        serializedVersion: 2
+        x: 1418
+        y: 695
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5582549b216a257e0800000000000000
+      internalID: -1778176303509985195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_7
+      rect:
+        serializedVersion: 2
+        x: 1534
+        y: 687
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8b17532b755ed170800000000000000
+      internalID: 8205089558477872015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_8
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 691
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4af1237355d25cae0800000000000000
+      internalID: -1529766654400913500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_9
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 662
+        width: 25
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b265ec106e09e3df0800000000000000
+      internalID: -198562016010545621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_10
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 675
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23f0651786e2cc8a0800000000000000
+      internalID: -6283596353975742670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_11
+      rect:
+        serializedVersion: 2
+        x: 1343
+        y: 683
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a3ca8311819b49b0800000000000000
+      internalID: -5094818569874914391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_12
+      rect:
+        serializedVersion: 2
+        x: 1349
+        y: 682
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be0de1585067d5740800000000000000
+      internalID: 5142396115607277803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_13
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 630
+        width: 145
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9264d4a06d505650800000000000000
+      internalID: 6219573755062280863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_14
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 648
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 230c2393aa15b1d00800000000000000
+      internalID: 944438338410168370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_15
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 659
+        width: 26
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cc6bf10a5f3ecae0800000000000000
+      internalID: -1527213567819158330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_16
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 636
+        width: 39
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd5814dfbc63c6030800000000000000
+      internalID: 3489224061060482527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_17
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 621
+        width: 41
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b15360d71f9592c0800000000000000
+      internalID: -4425456134192410191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_18
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 663
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e8112614a2627d90800000000000000
+      internalID: -7101505205524424474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_19
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 628
+        width: 88
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a6e755ad930b8c10800000000000000
+      internalID: 2056741630443513513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_20
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 667
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fa0d7c00d04b7010800000000000000
+      internalID: 1187614189049154297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_21
+      rect:
+        serializedVersion: 2
+        x: 1323
+        y: 650
+        width: 15
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61808447cfd59c4d0800000000000000
+      internalID: -3113854328485967850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_22
+      rect:
+        serializedVersion: 2
+        x: 1357
+        y: 659
+        width: 18
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53255072e17c046b0800000000000000
+      internalID: -5314028627979578827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_23
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 638
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05966f2f958db9ab0800000000000000
+      internalID: -5000165080424879792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_24
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 632
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f83fc9e15bb0874c0800000000000000
+      internalID: -4289665772539808881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_25
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 646
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44d6765769f5bf830800000000000000
+      internalID: 4105980585097784644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_26
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 624
+        width: 43
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e6bda1e709c41be0800000000000000
+      internalID: -1507358939574061341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_27
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 629
+        width: 26
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0170851e0ae663730800000000000000
+      internalID: 3978488958082877200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_28
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 632
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 389d81659988feb40800000000000000
+      internalID: 5471742264434284931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_29
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 644
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 517557d9118473db0800000000000000
+      internalID: -4812298436328728811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_30
+      rect:
+        serializedVersion: 2
+        x: 1255
+        y: 628
+        width: 23
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a41462e4fe965c340800000000000000
+      internalID: 4883425847482401098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_31
+      rect:
+        serializedVersion: 2
+        x: 1294
+        y: 645
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c35281f73ea1b4730800000000000000
+      internalID: 3984307859731522876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_32
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 649
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f338330f2d67f330800000000000000
+      internalID: 3744581663866762233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_33
+      rect:
+        serializedVersion: 2
+        x: 1633
+        y: 651
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7acab90fe0ebb9270800000000000000
+      internalID: 8258403313089490087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_34
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 636
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82902605783ab05c0800000000000000
+      internalID: -4248122021929416408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_35
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 626
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e97147678cd521ab0800000000000000
+      internalID: -5038861917512001634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_36
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 632
+        width: 8
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ce38a2007cf5a9e0800000000000000
+      internalID: -1610603733703967036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_37
+      rect:
+        serializedVersion: 2
+        x: 1343
+        y: 624
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73fcbe4b265bdcdd0800000000000000
+      internalID: -2464113985555017929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_38
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 626
+        width: 27
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d83b02185cec1e010800000000000000
+      internalID: 1216480722037027725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_39
+      rect:
+        serializedVersion: 2
+        x: 1442
+        y: 640
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3b44281093619a90800000000000000
+      internalID: -7308951249714132162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_40
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 624
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 096a600835678bd10800000000000000
+      internalID: 2141591723816953488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_41
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 620
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e348f97c90e3bc950800000000000000
+      internalID: 6470333501372597310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_42
+      rect:
+        serializedVersion: 2
+        x: 1530
+        y: 616
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0933bfd03d2bc6d20800000000000000
+      internalID: 3273187648733918096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_43
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 588
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c85236d6952d6fa0800000000000000
+      internalID: -5805943014841755456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_44
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 612
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f0f11532ae75ce10800000000000000
+      internalID: 2217317626690007287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_45
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 596
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa35eb95700bac5c0800000000000000
+      internalID: -4194346557325290582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_46
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 587
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68f43d0c5247c63c0800000000000000
+      internalID: -4364986233331167354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_47
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 590
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bddfb9ffb2a24b60800000000000000
+      internalID: 7728918855933746612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_48
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 589
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00ae773775b690f30800000000000000
+      internalID: 4542279722523421184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_49
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 586
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9eba8abc7afb9ff10800000000000000
+      internalID: 2304083411773991913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_50
+      rect:
+        serializedVersion: 2
+        x: 1372
+        y: 593
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec102b66d5b4c4200800000000000000
+      internalID: 165590150832849358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_51
+      rect:
+        serializedVersion: 2
+        x: 1512
+        y: 575
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66d17dfb109972790800000000000000
+      internalID: -7554901617098154650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_52
+      rect:
+        serializedVersion: 2
+        x: 1518
+        y: 573
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 515857d1ff0324750800000000000000
+      internalID: 6287641902031668501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_53
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 128
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea5ae3a01fcf36bb0800000000000000
+      internalID: -4943829853733476946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_54
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 127
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c8e9cd0db3b62da0800000000000000
+      internalID: -5969886631471486775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_55
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 114
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 428e0f99ba6d3fc60800000000000000
+      internalID: 7850854607947360292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_56
+      rect:
+        serializedVersion: 2
+        x: 1351
+        y: 120
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 125ebf6883c728ee0800000000000000
+      internalID: -1260308363485649631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_57
+      rect:
+        serializedVersion: 2
+        x: 1357
+        y: 128
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 373013253b32dfe40800000000000000
+      internalID: 5691744757151236979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_58
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 105
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa6fb595eb60d5680800000000000000
+      internalID: -8764841885180365142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_59
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 114
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31c326ab001102db0800000000000000
+      internalID: -4818832906461758445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_60
+      rect:
+        serializedVersion: 2
+        x: 1263
+        y: 112
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2c087729f0404350800000000000000
+      internalID: 5998866142510713901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_61
+      rect:
+        serializedVersion: 2
+        x: 1277
+        y: 87
+        width: 17
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 293df573d666d94f0800000000000000
+      internalID: -820386937845066862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_62
+      rect:
+        serializedVersion: 2
+        x: 1317
+        y: 93
+        width: 23
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdd0b32472870ac30800000000000000
+      internalID: 4368623748559605211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_63
+      rect:
+        serializedVersion: 2
+        x: 1373
+        y: 95
+        width: 22
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d7f9c2f81b262180800000000000000
+      internalID: -9140571007549311016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_64
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 87
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1cab66660fe5cb80800000000000000
+      internalID: -8375025121258394596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_65
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 79
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 557a58965da7f4b30800000000000000
+      internalID: 4273769628414879573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_66
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 93
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33dd762046375d4a0800000000000000
+      internalID: -6569217608075715277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_67
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 96
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83c1e9b32c1672e60800000000000000
+      internalID: 7937420355115555896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_68
+      rect:
+        serializedVersion: 2
+        x: 1359
+        y: 95
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aedebb082234ac920800000000000000
+      internalID: 3011293116318346730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_69
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 69
+        width: 35
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c97308501e7ecb5f0800000000000000
+      internalID: -739461285149657188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_70
+      rect:
+        serializedVersion: 2
+        x: 1979
+        y: 87
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c5643894d1bcb4a0800000000000000
+      internalID: -6576185829223012919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_71
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 78
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 288583ab535c427a0800000000000000
+      internalID: -6402775935665809278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_72
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 83
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ed570f514c7bdce0800000000000000
+      internalID: -1379372240649888288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_73
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 47
+        width: 14
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ce9c77bebd5707a0800000000000000
+      internalID: -6411052470835044669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_74
+      rect:
+        serializedVersion: 2
+        x: 1277
+        y: 63
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f8ad3eb30e5762a0800000000000000
+      internalID: -6744318546794403591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_75
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 33
+        width: 23
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5310b02c3db511020800000000000000
+      internalID: 2310729048869503285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_76
+      rect:
+        serializedVersion: 2
+        x: 1221
+        y: 47
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51fe9d0e87eb2e7a0800000000000000
+      internalID: -6349303098261246187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mode_Button_77
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 15
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a81ffce6465a98da0800000000000000
+      internalID: -5942036382564224630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Mode_Button_0: -95121019699099772
+      Mode_Button_1: -49395210309693516
+      Mode_Button_10: -6283596353975742670
+      Mode_Button_11: -5094818569874914391
+      Mode_Button_12: 5142396115607277803
+      Mode_Button_13: 6219573755062280863
+      Mode_Button_14: 944438338410168370
+      Mode_Button_15: -1527213567819158330
+      Mode_Button_16: 3489224061060482527
+      Mode_Button_17: -4425456134192410191
+      Mode_Button_18: -7101505205524424474
+      Mode_Button_19: 2056741630443513513
+      Mode_Button_2: -94416745541419402
+      Mode_Button_20: 1187614189049154297
+      Mode_Button_21: -3113854328485967850
+      Mode_Button_22: -5314028627979578827
+      Mode_Button_23: -5000165080424879792
+      Mode_Button_24: -4289665772539808881
+      Mode_Button_25: 4105980585097784644
+      Mode_Button_26: -1507358939574061341
+      Mode_Button_27: 3978488958082877200
+      Mode_Button_28: 5471742264434284931
+      Mode_Button_29: -4812298436328728811
+      Mode_Button_3: -5695252700528655336
+      Mode_Button_30: 4883425847482401098
+      Mode_Button_31: 3984307859731522876
+      Mode_Button_32: 3744581663866762233
+      Mode_Button_33: 8258403313089490087
+      Mode_Button_34: -4248122021929416408
+      Mode_Button_35: -5038861917512001634
+      Mode_Button_36: -1610603733703967036
+      Mode_Button_37: -2464113985555017929
+      Mode_Button_38: 1216480722037027725
+      Mode_Button_39: -7308951249714132162
+      Mode_Button_4: -6884767653386359834
+      Mode_Button_40: 2141591723816953488
+      Mode_Button_41: 6470333501372597310
+      Mode_Button_42: 3273187648733918096
+      Mode_Button_43: -5805943014841755456
+      Mode_Button_44: 2217317626690007287
+      Mode_Button_45: -4194346557325290582
+      Mode_Button_46: -4364986233331167354
+      Mode_Button_47: 7728918855933746612
+      Mode_Button_48: 4542279722523421184
+      Mode_Button_49: 2304083411773991913
+      Mode_Button_5: 3173757995217311374
+      Mode_Button_50: 165590150832849358
+      Mode_Button_51: -7554901617098154650
+      Mode_Button_52: 6287641902031668501
+      Mode_Button_53: -4943829853733476946
+      Mode_Button_54: -5969886631471486775
+      Mode_Button_55: 7850854607947360292
+      Mode_Button_56: -1260308363485649631
+      Mode_Button_57: 5691744757151236979
+      Mode_Button_58: -8764841885180365142
+      Mode_Button_59: -4818832906461758445
+      Mode_Button_6: -1778176303509985195
+      Mode_Button_60: 5998866142510713901
+      Mode_Button_61: -820386937845066862
+      Mode_Button_62: 4368623748559605211
+      Mode_Button_63: -9140571007549311016
+      Mode_Button_64: -8375025121258394596
+      Mode_Button_65: 4273769628414879573
+      Mode_Button_66: -6569217608075715277
+      Mode_Button_67: 7937420355115555896
+      Mode_Button_68: 3011293116318346730
+      Mode_Button_69: -739461285149657188
+      Mode_Button_7: 8205089558477872015
+      Mode_Button_70: -6576185829223012919
+      Mode_Button_71: -6402775935665809278
+      Mode_Button_72: -1379372240649888288
+      Mode_Button_73: -6411052470835044669
+      Mode_Button_74: -6744318546794403591
+      Mode_Button_75: 2310729048869503285
+      Mode_Button_76: -6349303098261246187
+      Mode_Button_77: -5942036382564224630
+      Mode_Button_8: -1529766654400913500
+      Mode_Button_9: -198562016010545621
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,95 +1,155 @@
-# Core Brawl — Unity LAN Prototype
+<img align="right" src="Assets/UI/Title/Image_CoreBrawlLogo.png" width="148" alt="Core Brawl 로고">
 
-기획 문서의 **각자 PC에서 접속하는 2인 LAN 대전**을 구현한 플레이 가능한 프로토타입입니다.
+# Core Brawl
 
-## 개발 환경
+**피해율을 쌓고 상대를 경기장 밖으로 날려 보내세요.** Core Brawl은 다섯 파이터가 격투대회 스타디움에서 겨루는 2D 플랫폼 격투 게임입니다. 피해율이 높아진 상대를 발판 위에서 추격하거나, 경기장을 떠다니는 코어를 먼저 깨서 궁극기를 노려 보세요.
 
-- **Unity 6.3 LTS — 6000.3.27f1**로 프로젝트를 열어 주세요. 팀원 모두 같은 버전을 사용합니다.
-- Netcode for GameObjects **2.13.3**, Unity Transport **2.7.4**.
-- 패키지 버전은 `Packages/manifest.json`과 `Packages/packages-lock.json`에 기록되어 있습니다.
+**Windows 64비트** · **키보드·마우스** · **훈련장 COM 1~3명** · **LAN 2~4인 개인전**
 
-## 새 타이틀 화면
+[게임 시작](#play) · [조작법](#controls) · [캐릭터](#fighters) · [경기 규칙](#rules) · [Unity 실행과 빌드](#build) · [개발 및 검사](#checks)
 
-`Assets/Scenes/Title.unity`를 열고 **Play**를 누르면 확인할 수 있습니다.
+<a name="play"></a>
 
-- 배경과 로고 페이드인, 로고 크기 전환, 코어 부유·맥동, 시작 안내 문구 점멸.
-- `Title Canvas` 아래의 Background / Floating Core / Core Brawl Logo / Press Any Button / Intro Fade를 Inspector에서 개별 편집할 수 있습니다.
-- 이미지는 `Assets/UI/Title`, 한글 폰트와 라이선스는 `Assets/UI/Fonts`에 있습니다.
-- `Core Brawl → Run Title Checks`에서 페이드 시간 계산을 검사합니다.
-- 현재는 타이틀 화면까지 구현했습니다. 키보드 또는 마우스 입력 시 다음 화면 연결 예정 안내가 표시되며, 모드 선택 화면과 사운드는 아직 없습니다.
-- 기존 `CoreBrawl.unity` 전투 씬과 Windows 프로토타입 빌드 메뉴는 그대로 사용합니다. 빌드 메뉴는 아직 새 타이틀 씬을 포함하지 않습니다.
+## 게임 시작
 
-## 바로 실행
+**실행 파일을 받았다면** ZIP을 모두 풀고 `CoreBrawl.exe`를 실행하세요. 다른 PC에 전달할 때도 `CoreBrawl_Data`와 DLL이 포함된 **빌드 폴더 전체**가 필요합니다. GitHub에서 소스를 받았다면 [Unity 실행과 빌드](#build)부터 진행하세요.
 
-이미 빌드한 경우 `Builds/Windows/CoreBrawl.exe`를 실행하세요. 다른 PC로 옮길 때는 **Windows 폴더 전체**를 복사해야 합니다.
+첫 실행에서는 오프닝이 끝날 때까지 기다리세요. 다음 실행부터는 **SKIP** 안내가 나오면 키 입력이나 마우스 클릭으로 건너뛸 수 있습니다. 타이틀에서 아무 키나 누르거나 클릭하면 포스터가 찢어지며 모드 선택 화면이 열립니다.
 
-GitHub에는 프로젝트 소스만 포함되며 `Builds`, `Library`, `Temp`는 제외됩니다. 처음 내려받은 경우 Unity Hub에서 프로젝트 폴더를 추가하고 Unity **6000.3.27f1**로 열어 패키지 설치가 끝나면 아래 씬을 실행하세요. 실행 파일은 `Core Brawl → Build Windows Prototype` 메뉴에서 생성할 수 있습니다.
+### 혼자 연습하기 · TRAINING
 
-- **SOLO PRACTICE**: 직업과 맵 선택 → READY → AI와 연습.
-- **HOST A LAN MATCH**: 호스트가 방을 열고 로비 상단에 표시된 IPv4 주소를 상대에게 전달.
-- **JOIN**: 같은 LAN의 다른 PC에서 호스트 IP 입력 → JOIN → 각자 직업 선택 → 둘 다 READY.
-- 동일 PC에서 통신 점검 시 두 실행 창을 띄우고 `127.0.0.1` 사용.
-- Windows 방화벽 허용 요청이 나오면 사용자 판단으로 개인 네트워크에서 게임을 허용하세요. 사용하는 포트는 **UDP 7777**입니다. 코드에서 방화벽 설정을 변경하지 않습니다.
-- 공유기의 게스트 Wi-Fi/클라이언트 격리 기능은 PC 간 접속을 막을 수 있습니다.
+1. **TRAINING**을 선택합니다. P1은 플레이어, P2는 기본 COM입니다.
+2. 더 많은 상대와 연습하려면 P3 또는 P4 칸 오른쪽 위의 **+**를 누르세요. 같은 자리에 생긴 **−**로 해당 COM만 뺄 수 있습니다.
+3. 초상화에 마우스를 올려 미리 보고 클릭하거나 숫자키 `1`~`5`로 선택하세요. 같은 캐릭터를 다시 선택하면 준비가 취소됩니다.
+4. **START MATCH**를 누르면 각 COM의 캐릭터가 무작위로 정해집니다. 같은 캐릭터가 여러 번 나올 수 있습니다.
 
-## Unity에서 실행 / 빌드
+경기가 끝나면 **재대결**로 COM을 다시 추첨하거나 **캐릭터 선택**으로 돌아갈 수 있습니다. 같은 상대와 다시 연습하려면 경기 중 `R`을 누르세요.
 
-- Unity **6000.3.27f1**, NGO **2.13.3**, Unity Transport **2.7.4**.
-- **`Assets/Scenes/CoreBrawl.unity`** 열기 → Play. 전용 씬에 Game Controller가 저장되어 있고 게임과 UI는 실행 중 코드로 그립니다.
-- **Scene 탭**: `Arena Preview (editor only)`를 선택하면 기본 아레나 배치가 표시됩니다. Inspector의 Map/Preview Time으로 맵 기믹 미리보기를 바꿀 수 있습니다. Gizmos 표시가 켜져 있어야 합니다.
-- **`Core Brawl → Screen Preview`**: Play 없이 메뉴 / 캐릭터 선택 / 전투 화면을 확인하는 읽기 전용 창입니다.
-- 배치 미리보기는 실제 전투 데이터의 시각화입니다. 미리보기 오브젝트의 Transform을 변경해도 전투 배치는 바뀌지 않습니다. 기존 전투 프로토타입의 UI는 Canvas 오브젝트가 아닌 IMGUI 코드 기반이며 맵 배치는 `ArenaSimulation.Platforms`에서 수정합니다.
-- `Core Brawl → Run Simulation Checks`: 전투/목숨/코어/맵/AI 자동 검사.
-- `Core Brawl → Build Windows Prototype`: 검사 후 Windows 개발 빌드 생성.
-- 빌드 결과: `Builds/build-result.txt`, 자동 검사 결과: `Builds/simulation-checks.txt`.
+### 친구와 대전하기 · LAN BATTLE
 
-## 조작
+모두 **같은 빌드**를 사용하고 같은 로컬 네트워크에 연결하세요. PC 한 대에서 연결만 확인하려면 게임을 두 번 실행하고 참가 창에 `127.0.0.1`을 입력하세요.
+
+| 순서 | 방장 | 참가자 |
+|---|---|---|
+| 1. 입장 | **LAN BATTLE → CREATE ROOM**을 누르고 왕관 아래의 IPv4 주소를 알려 줍니다. | **LAN BATTLE → JOIN GAME**에서 방장의 IPv4 주소를 입력하고 **CONNECT** 또는 `Enter`를 누릅니다. |
+| 2. 준비 | 초상화 또는 숫자키로 캐릭터를 선택합니다. | **YOU** 표시로 내 자리를 확인하고 캐릭터를 선택합니다. |
+| 3. 시작 | 방장 포함 2~4명이 모두 준비하면 **START MATCH**를 누릅니다. | 캐릭터 선택과 동시에 준비됩니다. 같은 캐릭터를 다시 고르면 취소됩니다. |
+
+- **접속이 안 될 때**는 방장 주소, 빌드 버전, 빈자리, 경기 진행 여부를 확인하세요. 통신에는 UDP `7777`을 사용합니다. 다른 PC에서는 `127.0.0.1` 대신 방장의 LAN 주소가 필요합니다.
+- **경기 종료 후** 한 명이 로비 복귀 버튼을 누르면 모두 로비로 돌아가고 준비 상태가 초기화됩니다.
+- **방 나가기**는 로비에서 **BACK** 또는 `Esc`, 전투 중에는 **2초 안에 `Esc` 두 번**입니다. 참가자가 나가도 2명 이상 남으면 이탈자를 탈락 처리하고 경기를 이어 갑니다. 방장만 남으면 로비로 돌아가고, 방장이 나가면 방이 닫힙니다.
+
+<a name="controls"></a>
+
+## 조작법
 
 | 키 | 동작 |
 |---|---|
-| A / D | 이동 및 바라보는 방향 |
-| Space | 점프, 공중에서 한 번 더 점프 |
-| J | 기본 공격 (누르면 연속 공격) |
-| K | 직업별 특수기 |
-| L | 대시 / 짧은 무적 |
-| I | 획득한 궁극기 사용 |
-| F1 | 도움말. 온라인 전투는 계속 진행 |
+| `A` / `D` 또는 `←` / `→` | 좌우 이동과 방향 전환 |
+| `W` 또는 `↑` | 점프. 공중에서 한 번 더 누르면 2단 점프 |
+| `S` 또는 `↓` 유지 | 상단 발판을 통과해 아래로 내려가기 |
+| `J` 반복 | 기본 공격을 최대 4타까지 연결 |
+| `K` | 바라보는 방향으로 옆 스매시 |
+| `W + K` 또는 `↑ + K` | 위 스매시. 공중에서 높이를 되찾는 복귀기로도 사용 |
+| `S + K` 또는 `↓ + K` | 아래 스매시 |
+| `L` | 대시 |
+| `H` 유지 | 지상에서 정면 실드 |
+| `I` | 코어로 얻은 궁극기 사용 |
 
-피해량이 높아질수록 넉백이 커집니다. 화면 외곽의 데스존으로 나가면 목숨을 잃고 피해량이 초기화됩니다. 3목숨을 모두 잃으면 패배합니다. 리스폰 직후에는 짧은 무적이 있습니다.
+**복귀 팁**　발판 밖으로 밀려나면 경기장 쪽으로 이동하면서 공중 점프를 쓰세요. 높이가 더 필요하면 위 방향과 `K`를 동시에 누르세요. 위 스매시는 다시 착지하기 전까지 한 번만 쓸 수 있습니다.
 
-첫 코어는 전투 시작 12초 뒤 중앙에 등장합니다. 체력은 100이며 **마지막 일격을 가한 플레이어**가 궁극기를 얻습니다. 파괴 22초 후 새 코어가 나옵니다. 궁극기는 한 개만 보유할 수 있고 사용 시 소모됩니다.
+### 훈련장 전용 키
 
-## 콘텐츠
+| 키 | 동작 |
+|---|---|
+| `P` | 일시정지·재개 |
+| `R` | 현재 캐릭터 구성으로 경기 초기화 |
+| `T` | COM과 허수아비 전환 후 경기 초기화 |
+| `F2` | 캐릭터와 발판의 판정 영역 표시·숨김 |
+| `Esc` | 경기에서 캐릭터 선택으로 복귀. 선택 화면에서는 모드 선택으로 복귀 |
 
-| 직업 | J | K | I |
-|---|---|---|---|
-| 전사 | 높은 넉백 검 베기 | 돌진 베기 | 거대 검기 |
-| 닌자 | 빠른 근접 연타 | 순간 이동 베기 | 상대에게 순간 이동 후 강타 |
-| 마법사 | 마법탄 | 전방 범위 마법 | 상대 상공 메테오 3개 |
-| 거너 | 빠른 총격 | 산탄 3발 | 상대 상공 미사일 5발 |
+<a name="fighters"></a>
 
-- **SKYLINE**: 기본 아레나와 고정 발판.
-- **DRIFT STATION**: 좌우/상하로 움직이는 발판.
-- **FRACTURE**: 경고 뒤 사라졌다 돌아오는 외곽 발판.
-- 결과 화면에서 호스트가 캐릭터 선택으로 돌아가면 두 플레이어가 다시 Ready하여 재대결합니다.
-- 상대가 나가면 호스트는 대기 로비로 돌아갑니다. 진행 중인 방이나 3번째 접속은 거절합니다.
+## 캐릭터
 
-## 구조
+| 선택 키 | 캐릭터 | 전투 스타일 | 궁극기 |
+|:---:|---|---|---|
+| `1` | [케인 · KAIN](Assets/Resources/CharacterSelect/Image_KainIllustration.png) | 대검 연격과 전진 베기 | 첫 베기에 걸린 상대를 공중에 붙잡고 8연격 후 날려 보냅니다. |
+| `2` | [베스퍼 · VESPER](Assets/Resources/CharacterSelect/Image_VesperIllustration.png) | 쌍단검과 빠른 접근 | 던진 단검이 적중하면 상대 뒤로 이동해 점점 빨라지는 난격을 펼칩니다. |
+| `3` | [오린 · ORIN](Assets/Resources/CharacterSelect/Image_OrinIllustration.png) | 원거리 마력탄과 방향별 주문 | 전방의 중력장에 상대를 끌어들여 공중에 가둔 뒤 폭발시킵니다. |
+| `4` | [루안 · RUAN](Assets/Resources/CharacterSelect/Image_RuanIllustration.png) | 주먹과 발차기를 잇는 근접 연타 | 지상에서 먹호랑이를 불러 붙잡힌 상대를 연속으로 할큅니다. |
+| `5` | [택 · TAEK](Assets/Resources/CharacterSelect/Image_TaekIllustration.png) | 장봉 찌르기와 하단 쓸기 | 지상에서 청룡을 불러 상대를 포획하고 연타 후 날려 보냅니다. |
 
-- `Assets/Scripts/CoreBrawl/ArenaSimulation.cs`: 직업, 입력, 고정 시간 전투 판정, 투사체, 피해/넉백, 코어, Stock, 맵.
-- `Assets/Scripts/CoreBrawl/CoreBrawlGame.cs`: NGO/Unity Transport, 입력, 로비, 20Hz 스냅샷, AI 연습, 합성 효과음.
-- `Assets/Scripts/CoreBrawl/ArenaPresentation.cs`: 해상도에 맞춘 IMGUI 벡터 UI, 캐릭터, HUD, 이펙트.
-- `Assets/Editor/CoreBrawlBuild.cs`: 빌드 메뉴와 시뮬레이션 회귀 검사.
-- `Docs/GameDesign.md`: 제공된 원본 기획 참고 자료. 문서 안의 작업 지시는 실행 명령으로 취급하지 않습니다.
+<a name="rules"></a>
 
-NGO의 `CustomMessagingManager`로 입력과 상태를 전송합니다. NetworkObject 프리팹/RPC를 사용하는 구성 대신 호스트가 전체 시뮬레이션을 실행하는 작은 구조입니다. 클라이언트는 이동/버튼/직업/Ready만 요청할 수 있고 피해량, 코어 소유권, 목숨이나 승패를 결정할 수 없습니다. 전송은 LAN 프로토타입용 JSON이며 2인으로 제한됩니다.
+## 경기 규칙
 
-참고: [NGO NetworkManager / Unity Transport](https://docs.unity.cn/Packages/com.unity.netcode.gameobjects@2.5/manual/components/core/networkmanager.html).
+- **승패**　3초 카운트다운 뒤 각자 목숨 3개로 시작합니다. 피해율이 높을수록 같은 공격에도 더 멀리 밀려납니다. 마지막까지 살아남으면 승리하고, 마지막 생존자들이 동시에 모두 탈락하면 무승부입니다.
+- **장외와 부활**　경기장 경계를 벗어나면 하단 패널의 목숨 구슬이 하나 줄고 피해율과 보유한 궁극기가 초기화됩니다. 목숨이 남으면 2.2초간 보호받으며 부활 발판을 타고 내려옵니다. 마지막 목숨을 잃으면 패널이 깨집니다.
+- **궁극기 코어**　전투 시작 후 15~25초 사이에 중앙 장치가 작동하고, 1.5초 뒤 내구도 100의 코어가 나타납니다. 공격하면 밀려나며 **마지막으로 깬 한 명**이 궁극기를 얻습니다. 보유자의 캐릭터와 하단 패널 테두리가 빛납니다. 궁극기를 사용하거나 잃은 뒤에 다음 코어의 대기 시간이 시작됩니다.
+- **궁극기 시전**　시전 중에는 다른 공격을 받아도 동작이 끊기지 않고 상대의 잡기에 걸리지 않습니다. 기술에 따라 피해율은 오를 수 있습니다.
+- **다인전 시야**　세 명 이상이 살아 있을 때는 궁극기 배경이 발판과 전투원 뒤에 깔려 다른 플레이어도 계속 싸울 수 있습니다. 마지막 두 명이 남으면 1대1 확대 연출로 돌아갑니다.
+- **결과 화면**　마지막 장외 순간에 화면이 느려지고 **GAME SET**이 나타납니다. 종이가 찢어지면 승자의 컷씬과 나머지 플레이어의 순위가 표시됩니다.
 
-## 프로토타입 범위와 한계
+<a name="build"></a>
 
-이 빌드는 전투 흐름과 LAN 검증용입니다. 외부 아트 대신 코드로 그린 캐릭터와 UI를 사용합니다. 인터넷 매칭, 방 검색, 게임패드, 리플레이, 클라이언트 예측/롤백, 정식 스프라이트 애니메이션은 포함하지 않습니다. 고지연 연결에서는 원격 조작이 지연될 수 있습니다. 이동 발판 위에서는 캐릭터가 자동으로 수평 운반되지 않습니다. 밸런스 수치는 조정 전입니다.
+## Unity 실행과 빌드
 
-## 자동 실행 점검 옵션
+| 구성 | 버전 |
+|---|---|
+| [Unity 에디터](ProjectSettings/ProjectVersion.txt) | `6000.3.27f1` |
+| [Netcode for GameObjects](Packages/manifest.json) | `2.13.3` |
+| [Unity Transport](Packages/packages-lock.json) | `2.7.4` |
 
-개발 빌드에서 `-coreSmoke`는 AI 입력으로 약 16초간 실행한 뒤 종료합니다. `-coreHost` / `-coreJoin 127.0.0.1`와 조합하면 별도 프로세스로 실제 NGO 연결을 검사합니다. `-coreReport <절대경로.json>`은 연결/전투 상태를 파일로 기록합니다. 이 옵션 없이 실행하면 일반 메뉴가 표시됩니다.
+최신 개발판은 **`develop`** 브랜치에 있습니다. 처음 내려받을 때 브랜치를 지정하세요.
+
+```bash
+git clone --branch develop https://github.com/CoreBrawl/CoreBrawl.git
+```
+
+1. Unity Hub에서 `Assets`, `Packages`, `ProjectSettings`가 있는 `CoreBrawl` 폴더를 추가하고 위 버전으로 엽니다.
+2. 패키지 설치와 에셋 임포트가 끝나면 [Bootstrap.unity](Assets/Scenes/Bootstrap.unity)를 열고 **Play**를 누릅니다. [Title.unity](Assets/Scenes/Title.unity)에서 시작해도 에디터가 Bootstrap을 먼저 실행합니다.
+3. Windows 빌드는 **Core Brawl → Build Windows Prototype**을 선택합니다. 검사에 통과하면 `Builds/Windows/CoreBrawl.exe`가 생성됩니다. 결과는 `Builds/build-result.txt`에서 확인할 수 있습니다.
+
+개발 빌드는 **Build Windows Prototype (Development)** 메뉴를 사용합니다. 두 메뉴의 출력 폴더가 같으니 두 버전을 보관하려면 먼저 만든 폴더를 따로 복사하세요. `Builds/`는 Git에서 제외됩니다.
+
+<a name="checks"></a>
+
+## 개발 및 검사
+
+[Bootstrap](Assets/Scripts/Network/Bootstrap.cs)이 네트워크를 초기화하고 타이틀을 엽니다. 훈련장은 타이틀에서, LAN 전투는 [Lobby 씬](Assets/Scenes/Lobby.unity)에서 공통 [TrainingRoom](Assets/Scripts/CoreBrawl/TrainingRoom.cs)을 사용합니다. [캐릭터별 테스트 씬과 승리 화면 테스트 씬](Assets/Scenes)은 개별 연출을 확인하는 용도입니다.
+
+| 확인할 부분 | 코드 | Unity의 **Core Brawl** 메뉴 |
+|---|---|---|
+| 오프닝과 참가 팝업 | [TitleIntroPlayer](Assets/Scripts/CoreBrawl/TitleIntroPlayer.cs) · [LanJoinDialog](Assets/Scripts/CoreBrawl/LanJoinDialog.cs) | Run Intro Checks · Run Join Dialog Checks |
+| 캐릭터 선택과 준비 | [훈련장](Assets/Scripts/CoreBrawl/TrainingCharacterSelect.cs) · [LAN](Assets/Scripts/CoreBrawl/LanCharacterSelect.cs) | Check Training Character Selection · Check LAN Character Selection |
+| 전투 판정과 코어 | [ArenaSimulation](Assets/Scripts/CoreBrawl/ArenaSimulation.cs) · [ArenaCore](Assets/Scripts/CoreBrawl/ArenaCore.cs) | Run Simulation Checks |
+| 스타디움과 다인전 연출 | [InkArenaLayout](Assets/Scripts/CoreBrawl/InkArenaLayout.cs) · [TrainingRoomInk](Assets/Scripts/CoreBrawl/TrainingRoomInk.cs) | Check Ink Arena |
+| 접속과 로비 규칙 | [ConnectionManager](Assets/Scripts/Network/ConnectionManager.cs) · [LobbyManager](Assets/Scripts/Manager/LobbyManager.cs) | Run Network Checks |
+
+[LAN 전투](Assets/Scripts/Network/LanArenaSession.cs)는 각 플레이어의 PC에서 자신의 이동·점프·대시를 먼저 처리합니다. 호스트가 초당 60회 전투를 계산해 공격·피해·넉백·목숨·코어·승패를 판정하고 초당 30회 상태를 전송합니다. 피격과 부활 중에는 호스트가 이동까지 제어합니다.
+
+<details>
+<summary>같은 PC에서 LAN 자동 대전 검사하기</summary>
+
+`CoreBrawl.exe`가 있는 폴더에서 PowerShell 창 두 개를 엽니다. 첫 번째 창에서 호스트를 실행하고 몇 초 뒤 두 번째 창에서 참가자를 실행하세요.
+
+```powershell
+# 호스트
+.\CoreBrawl.exe -batchmode -nographics -noaudio -lanSmoke -corePlayers 2 -coreHost -coreReport "$env:TEMP\CoreBrawl-Host.json" -logFile "$env:TEMP\CoreBrawl-Host.log"
+
+# 참가자
+.\CoreBrawl.exe -batchmode -nographics -noaudio -lanSmoke -corePlayers 2 -coreJoin 127.0.0.1 -coreReport "$env:TEMP\CoreBrawl-Guest.json" -logFile "$env:TEMP\CoreBrawl-Guest.log"
+```
+
+두 프로세스가 자동 종료되면 각 JSON에서 `passed`와 `returned`가 모두 `true`인지 확인합니다. 4인 검사는 모든 창에서 `-corePlayers 4`를 사용하고, 참가자 세 명의 보고서와 로그에 서로 다른 파일명을 지정하세요.
+
+[LanSmokeRunner](Assets/Scripts/Network/LanSmokeRunner.cs)는 코어 획득과 탈락 상황을 만들어 전투, 궁극기, 승패와 로비 복귀를 검사합니다. 화면과 소리는 꺼져 있으므로 연출과 음향은 일반 실행에서 확인하세요.
+
+</details>
+
+## 관련 자료
+
+- [초기 기획안](Docs/GameDesign.md) · [프로토타입 검증 기록](Docs/Validation.md) · [케인 전용 LAN 통합 당시의 기록](Docs/LanGameIntegration.md)
+- [오디오 출처](Tools/Audio/Credits.md) · [폰트 라이선스](Assets/UI/Fonts/OFL.txt)
+- [개발 일지 목차](Docs/Leejunseo/Core_Brawl_목차.md) · [전체 작업 일지](Docs/Leejunseo/Core_Brawl_전체작업일지.md) · [팀 작업 규칙](AGENTS.md)

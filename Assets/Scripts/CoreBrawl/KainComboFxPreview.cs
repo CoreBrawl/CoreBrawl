@@ -1,0 +1,495 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CoreBrawl
+{
+    // Isolated art preview: no combat, input bindings or scene flow are changed.
+    public sealed class KainComboFxPreview : MonoBehaviour
+    {
+        [Header("Preview renderers")]
+        [SerializeField] SpriteRenderer fighter;
+        [SerializeField] SpriteRenderer[] slashes;
+        [SerializeField] Texture2D fighterAtlas;
+        [SerializeField] TextAsset fighterData;
+        [SerializeField] Texture2D doubleJumpAtlas;
+        [Header("Playback")]
+        [SerializeField] bool autoLoop = false;
+        [SerializeField, Range(.1f, 1f)] float playbackSpeed = 1;
+        [SerializeField] bool showFighter = true;
+        [Header("Interactive preview")]
+        [SerializeField] bool manualControl = true;
+        [SerializeField] float moveSpeed = 4;
+        [SerializeField] float jumpSpeed = 9;
+        KainUltimatePreview ultimate;
+        KainCombatArt art;
+        SpriteRenderer backdrop;
+        SpriteRenderer dashTrail;
+        Sprite dashSprite;
+        Sprite[] frames;
+        Sprite[] doubleJumpFrames;
+        float rollAge = -1;
+        const float RollDuration = ArenaSimulation.DoubleJumpRollDuration;
+        public static int DoubleJumpFrame(float time) => ArenaSimulation.DoubleJumpFrame(time);
+        bool attackPlaying, shielding, upSmashUsed, upSmashLaunched;
+        bool airJumpUsed, downSmashAirborne;
+        Camera previewCamera;
+        float cameraVelocity, cameraXVelocity, cameraZoomVelocity, normalCameraSize;
+        int queuedAttacks;
+        float comboGraceRemaining;
+        const float ComboGrace = .25f;
+        float verticalSpeed, horizontalInput, dashRemaining, dropTime;
+        const float Gravity = 22;
+        public static float SideSmashTravel(float from, float to) => ArenaSimulation.KainSideSmashTravel(from, to);
+        public static int SmashAttack(bool up, bool down = false) => down ? 6 : up ? 5 : 4;
+        public static bool CanChain(int hit, bool queued) => queued && hit < 3;
+        WarriorSprite warriorAnimation;
+        float age;
+        int selectedHit = -1;
+        int facing = 1;
+        bool paused;
+        public static float HitStart(int hit) => KainVfxTimeline.KainHitStart(hit);
+        public static float HitDuration(int hit) => ArenaSimulation.KainHitDuration(hit);
+        public static int ActiveHit(float time) => KainVfxTimeline.KainActiveHit(time);
+        public static int AttackFrame(int hit, float time) => KainVfxTimeline.KainAttackFrame(hit, time);
+        public const float LoopDuration = 2.4f;
+
+        public static float HitAge(float time, int hit, int selected)
+            => selected < 0 ? time - HitStart(hit) : hit == selected ? time : -1;
+
+        void Awake()
+        {
+            warriorAnimation = new WarriorSprite();
+            var data = JsonUtility.FromJson<WarriorSprite.Sheet>(fighterData.text);
+            frames = new Sprite[data.frames.Length];
+            for(int i=0;i<frames.Length;i++)
+            {
+                var r=data.frames[i].frame;
+                frames[i]=Sprite.Create(fighterAtlas,new Rect(r.x,fighterAtlas.height-r.y-r.h,r.w,r.h),new Vector2(.5f,.1f),r.h/3f);
+            }
+            previewCamera=FindFirstObjectByType<Camera>();
+            if(previewCamera!=null) normalCameraSize=previewCamera.orthographicSize;
+            if(doubleJumpAtlas!=null)
+            {
+                doubleJumpFrames=new Sprite[6];
+                for(int i=0;i<6;i++)
+                    doubleJumpFrames[i]=Sprite.Create(doubleJumpAtlas,new Rect(i%3*320,(1-i/3)*320,320,320),new Vector2(.5f,.1f),320f/3);
+            }
+            art=Resources.Load<KainCombatArt>("KainCombat/Art_KainCombat");
+            var ink=art!=null ? art.inkFx : null;
+            if (ink != null)
+            {
+                dashSprite = Sprite.Create(ink,new Rect(0,ink.height/2,ink.width/2,ink.height/2),Vector2.one*.5f,ink.height/2,0,SpriteMeshType.FullRect);
+                dashTrail = new GameObject("VFX_DashTrail").AddComponent<SpriteRenderer>();
+                dashTrail.transform.SetParent(transform,false);
+                dashTrail.sharedMaterial = fighter.sharedMaterial;
+                dashTrail.sortingOrder = fighter.sortingOrder-1;
+                dashTrail.sprite = dashSprite;
+            }
+            ultimate=GetComponent<KainUltimatePreview>();
+            if(ultimate!=null) ultimate.Initialize(fighter,frames);
+            if(art!=null && art.ultimateBackdrop!=null && previewCamera!=null)
+            {
+                var tex=art.ultimateBackdrop;
+                backdrop=new GameObject("Image_SunderedSun").AddComponent<SpriteRenderer>();
+                backdrop.transform.SetParent(previewCamera.transform,false);
+                backdrop.transform.localPosition=new Vector3(0,0,20);
+                backdrop.sharedMaterial=fighter.sharedMaterial;
+                backdrop.sprite=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),Vector2.one*.5f,tex.height,0,SpriteMeshType.FullRect);
+                backdrop.sortingOrder=-10;
+                backdrop.enabled=false;
+            }
+            age=LoopDuration;
+            CreateFloor("Line_TestGround",-6,6,-.04f);
+            CreateFloor("Line_TestPlatform",-2,2,1.4f);
+            Render();
+        }
+        void CreateFloor(string objectName,float left,float right,float height)
+        {
+            var line=new GameObject(objectName).AddComponent<LineRenderer>();
+            line.sharedMaterial=fighter.sharedMaterial;
+            line.startColor=line.endColor=new Color(.7f,.35f,.15f);
+            line.startWidth=line.endWidth=.035f;
+            line.positionCount=2;
+            line.SetPosition(0,new Vector3(left,height,0));
+            line.SetPosition(1,new Vector3(right,height,0));
+        }
+        void Update()
+        {
+            var keys=Application.isFocused?Keyboard.current:null;
+            if(manualControl)
+            {
+                if(keys!=null && keys.spaceKey.wasPressedThisFrame) paused=!paused;
+                if(keys!=null && keys.rKey.wasPressedThisFrame && ultimate!=null)
+                {
+                    ultimate.ResetLab(); dashRemaining=0; attackPlaying=false; queuedAttacks=0; comboGraceRemaining=0;
+                    rollAge=-1; verticalSpeed=0; shielding=false; paused=false;
+                }
+                if(!paused)
+                {
+                    if(keys!=null && keys.iKey.wasPressedThisFrame) StartUltimate();
+                    if(ultimate!=null) ultimate.Tick(Time.deltaTime*playbackSpeed);
+                    if(ultimate==null || !ultimate.Active) StepManual(keys,Time.deltaTime*playbackSpeed);
+                }
+                Render();
+                return;
+            }
+            if(keys!=null)
+            {
+                if(keys.jKey.wasPressedThisFrame) Replay(-1);
+                if(keys.digit1Key.wasPressedThisFrame) Replay(0);
+                if(keys.digit2Key.wasPressedThisFrame) Replay(1);
+                if(keys.digit3Key.wasPressedThisFrame) Replay(2);
+                if(keys.digit4Key.wasPressedThisFrame) Replay(3);
+                if(keys.digit5Key.wasPressedThisFrame) Replay(4);
+                if(keys.digit6Key.wasPressedThisFrame) Replay(5);
+                if(keys.digit7Key.wasPressedThisFrame) Replay(6);
+                if(keys.spaceKey.wasPressedThisFrame) paused=!paused;
+            }
+            if(!paused) age+=Time.deltaTime*playbackSpeed;
+            if(autoLoop && age>=LoopDuration) age=Mathf.Repeat(age,LoopDuration);
+            Render();
+        }
+        public void StartUltimate()
+        {
+            if(!manualControl || paused || attackPlaying || shielding || ultimate==null || !ultimate.Begin(facing)) return;
+            verticalSpeed=0; rollAge=-1; queuedAttacks=0; comboGraceRemaining=0; dashRemaining=0;
+        }
+        void Replay(int hit) { manualControl=false; dashRemaining=0; selectedHit=hit; age=0; paused=false; comboGraceRemaining=0; rollAge=-1; downSmashAirborne=false; }
+        void QueueAttack(int attack = 0)
+        {
+            if(!attackPlaying && attack==5 && upSmashUsed) return;
+            if(!attackPlaying && attack==5) { upSmashUsed=true; upSmashLaunched=false; }
+            if(!attackPlaying)
+            {
+                selectedHit=attack==0 && comboGraceRemaining>0 && selectedHit>=0 && selectedHit<3?selectedHit+1:attack;
+                attackPlaying=true; age=0; dashRemaining=0; queuedAttacks=0; comboGraceRemaining=0;
+                rollAge=-1;
+                downSmashAirborne=attack==6 && !IsGrounded();
+                if(attack==6) dropTime=0;
+            }
+            else if(selectedHit<4) queuedAttacks=Mathf.Min(queuedAttacks+1,3-selectedHit);
+        }
+        bool IsGrounded()
+        {
+            var position=transform.position;
+            return verticalSpeed==0 && (position.y<=0 ||
+                (dropTime<=0 && Mathf.Abs(position.x)<=2 && Mathf.Abs(position.y-1.4f)<.001f));
+        }
+        void Jump()
+        {
+            if(attackPlaying && selectedHit==6) return;
+            if(!IsGrounded())
+            {
+                if(airJumpUsed) return;
+                airJumpUsed=true;
+                rollAge=attackPlaying?-1:0;
+            }
+            verticalSpeed=jumpSpeed;
+        }
+        void StepManual(Keyboard keys,float dt)
+        {
+            if(rollAge>=0) { rollAge+=dt; if(rollAge>=RollDuration) rollAge=-1; }
+            comboGraceRemaining=Mathf.Max(0,comboGraceRemaining-dt);
+            bool grounded=IsGrounded();
+            shielding=keys!=null && keys.hKey.isPressed && grounded && !attackPlaying;
+            horizontalInput=keys==null?0:(keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0);
+            if(!attackPlaying && !shielding && horizontalInput!=0) facing=(int)horizontalInput;
+            if(keys!=null && keys.lKey.wasPressedThisFrame && !attackPlaying && !shielding) { dashRemaining=.16f; rollAge=-1; }
+            if(keys!=null && keys.wKey.wasPressedThisFrame && !keys.kKey.wasPressedThisFrame && !shielding) Jump();
+            if(keys!=null && keys.sKey.isPressed && !keys.kKey.wasPressedThisFrame && !(attackPlaying && selectedHit==6) && grounded && transform.position.y>0) dropTime=.25f;
+            if(keys!=null && keys.jKey.wasPressedThisFrame && !shielding)
+            {
+                QueueAttack();
+            }
+            if(keys!=null && keys.kKey.wasPressedThisFrame && !shielding && !attackPlaying)
+                QueueAttack(SmashAttack(keys.wKey.isPressed,keys.sKey.isPressed));
+            float smashTravel=attackPlaying && selectedHit==4?SideSmashTravel(age,age+dt)*facing:0;
+            if(attackPlaying)
+            {
+                age+=dt;
+                if(selectedHit==5 && !upSmashLaunched && age>=.12f)
+                {
+                    verticalSpeed=12; upSmashLaunched=true;
+                }
+                if(selectedHit==6 && downSmashAirborne && age>=.09f)
+                {
+                    age=.09f; verticalSpeed=Mathf.Min(verticalSpeed,-18);
+                }
+                while(attackPlaying && age>=HitDuration(selectedHit))
+                {
+                    if(CanChain(selectedHit,queuedAttacks>0)) { age-=HitDuration(selectedHit); selectedHit++; queuedAttacks--; }
+                    else
+                    {
+                        // Keep combo input forgiving without extending movement lock or recovery.
+                        comboGraceRemaining=selectedHit<3?Mathf.Max(0,ComboGrace-(age-HitDuration(selectedHit))):0;
+                        attackPlaying=false; age=LoopDuration; queuedAttacks=0;
+                    }
+                }
+            }
+            else age+=dt;
+            var position=transform.position;
+            float previousY=position.y;
+            float speed=attackPlaying && selectedHit==5 && upSmashLaunched?horizontalInput*moveSpeed*.35f:shielding || attackPlaying?0:dashRemaining>0?facing*moveSpeed*2.5f:horizontalInput*moveSpeed;
+            position.x=Mathf.Clamp(position.x+speed*dt+smashTravel,-4,4);
+            verticalSpeed-=Gravity*dt;
+            position.y+=verticalSpeed*dt;
+            float floor=dropTime<=0 && Mathf.Abs(position.x)<=2 && previousY>=1.4f && verticalSpeed<=0?1.4f:0;
+            if(position.y<=floor) { if(attackPlaying && selectedHit==6 && downSmashAirborne) { downSmashAirborne=false; age=.09f; } position.y=floor; verticalSpeed=0; airJumpUsed=false; rollAge=-1; if(!(attackPlaying && selectedHit==5)) upSmashUsed=false; }
+            transform.position=position;
+            dashRemaining=Mathf.Max(0,dashRemaining-dt);
+            dropTime=Mathf.Max(0,dropTime-dt);
+        }
+#if UNITY_EDITOR
+        public static void CheckManualSimulation()
+        {
+            var testObject=new GameObject("Controller_ManualCheck");
+            try
+            {
+                var preview=testObject.AddComponent<KainComboFxPreview>();
+                preview.attackPlaying=true; preview.selectedHit=0;
+                for(int hit=0;hit<3;hit++)
+                {
+                    preview.age=HitDuration(hit)-.01f; preview.queuedAttacks=1;
+                    preview.StepManual(null,.02f);
+                    if(preview.selectedHit!=hit+1 || !preview.attackPlaying) throw new System.Exception("Buffered hit failed: "+hit);
+                }
+                preview.age=HitDuration(3)-.01f; preview.queuedAttacks=1; preview.StepManual(null,.02f);
+                if(preview.attackPlaying) throw new System.Exception("Fourth hit did not finish");
+                for(int hit=0;hit<4;hit++)
+                {
+                    preview.attackPlaying=true; preview.selectedHit=hit; preview.age=HitDuration(hit)-.01f;
+                    preview.StepManual(null,.02f);
+                    if(preview.attackPlaying) throw new System.Exception("Unbuffered hit chained: "+hit);
+                }
+                preview.QueueAttack();
+                for(int press=0;press<8;press++) preview.QueueAttack();
+                if(preview.queuedAttacks!=3) throw new System.Exception("Rapid input was lost or overflowed");
+                preview.StepManual(null,HitStart(3)+.01f);
+                if(preview.selectedHit!=3 || !preview.attackPlaying || preview.queuedAttacks!=0) throw new System.Exception("Rapid four-hit chain failed");
+                preview.StepManual(null,.5f);
+                if(preview.attackPlaying) throw new System.Exception("Queued input repeated combo");
+                foreach(float interval in new[]{.27f,.30f,.38f})
+                {
+                    preview.QueueAttack();
+                    for(int hit=0;hit<3;hit++)
+                    {
+                        for(int frame=0;frame<20;frame++) preview.StepManual(null,interval/20);
+                        if(preview.attackPlaying) throw new System.Exception("Combo grace extended recovery");
+                        preview.QueueAttack();
+                        if(preview.selectedHit!=hit+1) throw new System.Exception("Spaced combo input restarted: "+interval);
+                    }
+                    preview.StepManual(null,.6f);
+                }
+                preview.QueueAttack(); preview.StepManual(null,.6f); preview.QueueAttack();
+                if(preview.selectedHit!=0) throw new System.Exception("Expired combo did not reset");
+                preview.StepManual(null,.6f);
+                if(SmashAttack(true)!=5 || SmashAttack(false)!=4 || SmashAttack(false,true)!=6 || SmashAttack(true,true)!=6)
+                    throw new System.Exception("Directional attack priority failed");
+                foreach(int skill in new[]{4,5,6})
+                {
+                    if(skill==6) { preview.transform.position=Vector3.zero; preview.verticalSpeed=0; }
+                    preview.QueueAttack(skill); preview.QueueAttack();
+                    if(preview.selectedHit!=skill || preview.queuedAttacks!=0) throw new System.Exception("Directional attack incorrectly chained");
+                    preview.StepManual(null,HitDuration(skill)+.01f);
+                    if(preview.attackPlaying) throw new System.Exception("Directional attack did not finish");
+                }
+                if(SideSmashTravel(0,.06f)!=0 || SideSmashTravel(.34f,.7f)!=0 ||
+                   Mathf.Abs(SideSmashTravel(0,.7f)-2.66f)>.001f)
+                    throw new System.Exception("Side smash movement window failed");
+                foreach(float x in new[]{0f,3f})
+                {
+                    preview.transform.position=new Vector3(x,5,0); preview.verticalSpeed=0;
+                    preview.dropTime=.2f; preview.QueueAttack(6); preview.StepManual(null,.1f);
+                    if(!preview.downSmashAirborne || preview.verticalSpeed>=-18 || preview.dropTime!=0)
+                        throw new System.Exception("Down smash did not dive / clear drop-through");
+                    preview.Jump();
+                    if(preview.verticalSpeed>=0) throw new System.Exception("Jump cancelled down smash");
+                    int steps=0;
+                    while(preview.downSmashAirborne && steps++<120) preview.StepManual(null,1f/60);
+                    float expectedFloor=x==0?1.4f:0;
+                    if(preview.downSmashAirborne || !preview.attackPlaying || Mathf.Abs(preview.transform.position.y-expectedFloor)>.001f || Mathf.Abs(preview.age-.09f)>.001f)
+                        throw new System.Exception("Down smash landing / impact timing failed");
+                    preview.StepManual(null,.4f);
+                    if(preview.attackPlaying) throw new System.Exception("Down smash recovery did not finish");
+                }
+                float edgeTravel=SideSmashTravel(.07f,.09f);
+                if(edgeTravel>=SideSmashTravel(.19f,.21f) || Mathf.Abs(edgeTravel-SideSmashTravel(.31f,.33f))>.001f)
+                    throw new System.Exception("Side smash easing failed");
+                foreach(int direction in new[]{-1,1})
+                {
+                    preview.transform.position=Vector3.zero; preview.verticalSpeed=0; preview.facing=direction;
+                    preview.QueueAttack(4);
+                    for(int step=0;step<45;step++) preview.StepManual(null,1f/60);
+                    if(Mathf.Abs(preview.transform.position.x-direction*2.66f)>.01f || preview.attackPlaying)
+                        throw new System.Exception("Side smash dash direction / distance failed");
+                }
+                preview.transform.position=new Vector3(0,2,0); preview.upSmashUsed=false;
+                preview.QueueAttack(5); preview.StepManual(null,.13f);
+                if(preview.verticalSpeed<=0 || preview.transform.position.y<=2) throw new System.Exception("Up smash did not rise");
+                preview.attackPlaying=false; preview.QueueAttack(5);
+                if(preview.attackPlaying) throw new System.Exception("Air recovery reused without landing");
+                for(int i=0;i<180;i++) preview.StepManual(null,1f/60);
+                if(preview.upSmashUsed) throw new System.Exception("Landing did not reset recovery");
+                preview.transform.position=Vector3.zero; preview.verticalSpeed=0;
+                preview.Jump();
+                if(preview.airJumpUsed || preview.verticalSpeed!=preview.jumpSpeed) throw new System.Exception("Ground jump failed");
+                preview.StepManual(null,.2f); preview.Jump();
+                if(!preview.airJumpUsed || preview.verticalSpeed!=preview.jumpSpeed) throw new System.Exception("Second jump failed");
+                if(DoubleJumpFrame(preview.rollAge)!=0) throw new System.Exception("Double jump roll did not start");
+                preview.StepManual(null,.1f);
+                if(DoubleJumpFrame(preview.rollAge)!=3 || DoubleJumpFrame(RollDuration-.001f)!=5) throw new System.Exception("Double jump roll did not advance");
+                float beforeThirdJump=preview.verticalSpeed; preview.Jump();
+                if(preview.verticalSpeed!=beforeThirdJump) throw new System.Exception("Third jump allowed");
+                preview.verticalSpeed=0; preview.Jump();
+                if(preview.verticalSpeed!=0) throw new System.Exception("Apex incorrectly reset jump");
+                for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
+                if(Mathf.Abs(testObject.transform.position.y-1.4f)>.001f || preview.airJumpUsed) throw new System.Exception("Jump / platform landing reset failed");
+                preview.dropTime=.25f;
+                for(int i=0;i<90;i++) preview.StepManual(null,1f/60);
+                if(testObject.transform.position.y!=0 || preview.airJumpUsed) throw new System.Exception("Platform drop / ground reset failed");
+                if(preview.rollAge!=-1 || DoubleJumpFrame(RollDuration)!=-1) throw new System.Exception("Roll did not end");
+                preview.Jump(); preview.StepManual(null,.15f); preview.Jump(); preview.QueueAttack();
+                if(preview.rollAge!=-1 || !preview.attackPlaying) throw new System.Exception("Attack did not interrupt roll");
+                preview.attackPlaying=false; preview.rollAge=.1f;
+                preview.transform.position=new Vector3(3,.01f,0); preview.verticalSpeed=-1;
+                preview.StepManual(null,.05f);
+                if(preview.rollAge!=-1) throw new System.Exception("Landing did not interrupt roll");
+            }
+            finally { DestroyImmediate(testObject); }
+        }
+#endif
+        void LateUpdate()
+        {
+            if(previewCamera==null || paused) return;
+            float zoom=ultimate!=null?ultimate.CameraZoom:1;
+            previewCamera.orthographicSize=Mathf.SmoothDamp(previewCamera.orthographicSize,normalCameraSize*zoom,ref cameraZoomVelocity,zoom<1?.1f:.28f);
+            var position=previewCamera.transform.position;
+            if(ultimate!=null && ultimate.Active)
+            {
+                var focus=ultimate.CameraFocus;
+                position.x=Mathf.SmoothDamp(position.x,focus.x,ref cameraXVelocity,.12f);
+                position.y=Mathf.SmoothDamp(position.y,Mathf.Max(2,focus.y),ref cameraVelocity,.15f);
+                previewCamera.transform.position=position;
+                return;
+            }
+            position.x=Mathf.SmoothDamp(position.x,transform.position.x+facing*.5f,ref cameraXVelocity,.12f);
+            position.y=Mathf.SmoothDamp(position.y,Mathf.Max(2,transform.position.y+1),ref cameraVelocity,.15f);
+            previewCamera.transform.position=position;
+        }
+        void Render()
+        {
+            int active=selectedHit<0?ActiveHit(age):selectedHit;
+            float local=HitAge(age,active,selectedHit);
+            bool attacking=(!manualControl || attackPlaying) && local>=0 && local<HitDuration(active);
+            fighter.enabled=showFighter;
+            fighter.flipX=facing<0;
+            string idleAnimation=manualControl && verticalSpeed!=0?(verticalSpeed>0?"Jump":"Fall"):manualControl && horizontalInput!=0 && !shielding?"Run":"Idle";
+            int frameIndex=attacking?AttackFrame(active,local):warriorAnimation.FrameAt(idleAnimation,age,true);
+            bool dashing = manualControl && !attackPlaying && !shielding && dashRemaining>0;
+            if (dashing) frameIndex = warriorAnimation.FrameAt("DashSlash",.12f,false);
+            if (dashTrail != null)
+            {
+                dashTrail.enabled = dashing;
+                if (dashing)
+                {
+                    var trail = KainVfxTimeline.Dash(1-dashRemaining/.16f);
+                    dashTrail.transform.localPosition = new Vector3(facing*trail.offset.x,trail.offset.y,0);
+                    dashTrail.transform.localScale = new Vector3(trail.size.x/dashSprite.bounds.size.x,trail.size.y,1);
+                    dashTrail.flipX = facing<0;
+                    dashTrail.color = new Color(1,1,1,trail.alpha);
+                }
+            }
+            fighter.color=shielding?new Color(.5f,.8f,1):Color.white;
+            fighter.sprite=frames[frameIndex];
+            int rollFrame=DoubleJumpFrame(rollAge);
+            if(manualControl && !attacking && rollFrame>=0 && doubleJumpFrames!=null)
+                fighter.sprite=doubleJumpFrames[rollFrame];
+            for(int i=0;i<slashes.Length;i++)
+            {
+                var sample=KainVfxTimeline.Slash(i,local);
+                var slash=slashes[i];
+                slash.enabled=attacking && i==active && sample.alpha>0 && !(i==6 && downSmashAirborne);
+                if(!slash.enabled) continue;
+                slash.transform.localPosition=new Vector3(facing*sample.offset.x,sample.offset.y,0);
+                slash.transform.localRotation=Quaternion.Euler(0,0,sample.angle*facing);
+                var bounds=slash.sprite.bounds.size;
+                slash.transform.localScale=new Vector3((i==4?-facing:facing)*sample.size.x/bounds.x,sample.size.y/bounds.y,1);
+                slash.color=new Color(1,1,1,sample.alpha);
+            }
+            if(ultimate!=null) ultimate.Render();
+            if(backdrop!=null)
+            {
+                backdrop.enabled=ultimate!=null && ultimate.Capturing;
+                if(backdrop.enabled)
+                {
+                    float t=ultimate.Age;
+                    float h=2*previewCamera.orthographicSize*(1+BladeInk.Bleed(t,false)/640);
+                    float w=h*previewCamera.aspect/backdrop.sprite.bounds.size.x;
+                    backdrop.transform.localScale=new Vector3(w,h,1);
+                    backdrop.color=new Color(.9f,.9f,.9f,BladeInk.Cover(t,false));
+                }
+            }
+        }
+
+        // Project the extra ink layers onto the same sprite pivots as the arena.
+        void DrawInkPreview()
+        {
+            bool cut=ultimate!=null && ultimate.Capturing;
+            int hit=selectedHit<0 ? ActiveHit(age) : selectedHit;
+            float t=HitAge(age,hit,selectedHit);
+            if(!cut && ((manualControl && !attackPlaying) || t<0 || t>=HitDuration(hit))) return;
+            var old=GUI.matrix;
+            var point=previewCamera.WorldToScreenPoint(cut ? ultimate.SunderCenter() : transform.position);
+            float ratio=previewCamera.pixelHeight*3/(2*previewCamera.orthographicSize*InkArenaLayout.FighterSize);
+            GUI.matrix=Matrix4x4.TRS(new Vector3(point.x,Screen.height-point.y,0),Quaternion.identity,new Vector3(ratio,ratio,1));
+            if(cut)
+            {
+                ultimate.DrawSunder(art);
+                GUI.matrix=Matrix4x4.Scale(new Vector3(Screen.width/1280f,Screen.height/720f,1));
+                BladeInk.Bars(ultimate.Age,false);
+            }
+            else art.DrawWind(hit,t,facing,Vector2.zero,downSmashAirborne);
+            GUI.matrix=old;
+        }
+
+        void OnGUI()
+        {
+            if (Event.current.type==EventType.Repaint && art!=null && previewCamera!=null)
+                DrawInkPreview();
+            GUI.enabled=ultimate==null || !ultimate.Active;
+            GUI.Box(new Rect(16,16,620,360),"KAIN / COMBO FX LAB");
+            GUI.Label(new Rect(30,45,540,24),manualControl?"A/D: move  W: double jump  S: drop   J x4: combo   H: guard":"J: full combo    1 / 2 / 3 / 4: single hit    Space: pause");
+            if(GUI.Button(new Rect(30,250,180,28),manualControl?"Manual control: ON":"Switch to manual"))
+            {
+                manualControl=true; dashRemaining=0; autoLoop=false; paused=false; attackPlaying=false;
+                queuedAttacks=0; comboGraceRemaining=0; shielding=false; age=LoopDuration; rollAge=-1;
+            }
+            GUI.Label(new Rect(225,250,340,24),"L: dash | Space: pause");
+            GUI.Label(new Rect(30,280,540,24),"K or A/D+K: side smash   W+K: rising recovery   S+K: down smash");
+            GUI.Label(new Rect(30,306,570,24),"Up smash: once per airtime; landing resets it. J: basic combo.");
+            if(GUI.Button(new Rect(30,332,160,24),"Side smash FX [5]")) Replay(4);
+            if(GUI.Button(new Rect(200,332,160,24),"Up smash FX [6]")) Replay(5);
+            if(GUI.Button(new Rect(370,332,160,24),"Down smash FX [7]")) Replay(6);
+            if(GUI.Button(new Rect(30,75,115,28),"Replay combo")) Replay(-1);
+            if(GUI.Button(new Rect(155,75,115,28),paused?"Resume":"Pause")) paused=!paused;
+            if(GUI.Button(new Rect(280,75,125,28),"Flip direction")) facing=-facing;
+            GUI.enabled=!manualControl && (ultimate==null || !ultimate.Active);
+            autoLoop=GUI.Toggle(new Rect(30,115,170,24),autoLoop,"Auto loop");
+            GUI.enabled=ultimate==null || !ultimate.Active;
+            showFighter=GUI.Toggle(new Rect(210,115,180,24),showFighter,"Show Kain");
+            GUI.Label(new Rect(30,146,130,24),$"Speed: {playbackSpeed:0.00}x");
+            playbackSpeed=GUI.HorizontalSlider(new Rect(170,155,230,20),playbackSpeed,.1f,1);
+            GUI.Label(new Rect(30,178,370,24),"Scrub timeline (pauses playback)");
+            float scrub=GUI.HorizontalSlider(new Rect(30,214,370,20),Mathf.Min(age,LoopDuration),0,LoopDuration);
+            if(Mathf.Abs(scrub-Mathf.Min(age,LoopDuration))>.001f) {manualControl=false; if(selectedHit<4) selectedHit=-1; age=scrub; paused=true; Render();}
+            GUI.enabled=true;
+        }
+        void OnDestroy()
+        {
+            if(backdrop!=null) { Destroy(backdrop.sprite); Destroy(backdrop.gameObject); }
+            if(dashSprite!=null) Destroy(dashSprite);
+            if(frames!=null) foreach(var frame in frames) if(frame!=null) Destroy(frame);
+            if(doubleJumpFrames!=null) foreach(var frame in doubleJumpFrames) if(frame!=null) Destroy(frame);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1f4a335ef114e93ad070ffbded444e5, type: 3}
+  m_Name: Art_RuanCombat
+  m_EditorClassIdentifier: Assembly-CSharp::CoreBrawl.RuanCombatArt
+  comboPoses: {fileID: 2800000, guid: 7568a942809e402f96e622d6815c82c4, type: 3}
+  comboFx: {fileID: 2800000, guid: d86bf2273027a564a96f7f037a2f775a, type: 3}
+  smashPoses: {fileID: 2800000, guid: fa1f344296bf4b6c9a7f66df6cf89221, type: 3}
+  smashFx: {fileID: 2800000, guid: 6bfb28a03fd04420b2e25231b006fb5d, type: 3}
+  tigerPoses: {fileID: 2800000, guid: 580d5f445fb04a19871dc386691bada4, type: 3}
+  tigerFx: {fileID: 2800000, guid: 8d15d3871e714fc9b0c443ff9ccc2ac6, type: 3}
+  tigerHead: {fileID: 2800000, guid: 55e182bb0f7c45e4ab54007647b36b0f, type: 3}
