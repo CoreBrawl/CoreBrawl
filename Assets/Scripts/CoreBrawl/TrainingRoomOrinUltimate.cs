@@ -15,14 +15,6 @@ namespace CoreBrawl
             return t < .33f ? 16 : t < .49f ? 15 : 17;
         }
 
-        Fighter OrinCaster()
-        {
-            if (!KainVfxTimeline.IsDuel(Simulation.state)) return null;
-            foreach (var p in Simulation.state.players)
-                if (p.job == ArenaSimulation.OrinJob && p.stocks > 0 && p.action == ArenaSimulation.GravityWellAction) return p;
-            return null;
-        }
-
         void OrinWellCamera(Fighter p,ref Vector2 center,ref float zoom)
         {
             float age = p.actionAge, t = age-ArenaSimulation.OrinWellFinish;

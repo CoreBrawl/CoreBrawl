@@ -7,8 +7,7 @@ namespace CoreBrawl
         static float OrinSkyAlpha(float age) => Ramp(ArenaSimulation.OrinGrabStart,.68f,age)
             *(1-Ramp(ArenaSimulation.OrinWellFinish+.27f,ArenaSimulation.OrinWellEnd,age));
 
-        // Draw the sky in screen space, between the arena and both live fighters.
-        void DrawOrinSky(Fighter p)
+        void DrawOrinSky(Fighter p,bool wide=false)
         {
             float age = p.actionAge, t = age-ArenaSimulation.OrinWellFinish;
             if (!p.ultimateConnected)
@@ -21,6 +20,8 @@ namespace CoreBrawl
             float tension = Ramp(-.53f,0,t)*(1-Ramp(0,.14f,t));
             float scale = 1.09f+.08f*tension;
             KainCombatArt.Texture(orinArt.firmament,new Vector2(640,333+54*lift),1280*scale,720*scale,1,0,fade,new Rect(0,0,1,1));
+            // Keep small ink silhouettes readable against the dark edges of the sky.
+            if (wide) Box(0,0,1280,720,Fade(amethyst,.12f*fade));
             for (int i=0; i<36; i++)
             {
                 float x = Mathf.Repeat(i*489.07f+age*(6+i%4)*p.face,1280);

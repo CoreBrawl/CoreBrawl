@@ -133,17 +133,37 @@ namespace CoreBrawl
         }
 
 
+        void DrawUltimateBackdrop(Fighter caster,bool wide)
+        {
+            switch (caster.job)
+            {
+                case ArenaSimulation.OrinJob: DrawOrinSky(caster,wide); break;
+                case ArenaSimulation.RuanJob: DrawTigerBackdrop(caster); break;
+                case ArenaSimulation.TaekJob: DrawDragonBackdrop(caster); break;
+                default: DrawBladeBackdrop(caster); break;
+            }
+        }
+
+        void DrawFighterEffects(Fighter fighter,MatchState state)
+        {
+            if (fighter.job == ArenaSimulation.VesperJob) DrawVesperEffects(fighter);
+            else if (fighter.job == ArenaSimulation.OrinJob) DrawOrinHighlights(fighter);
+            else if (fighter.job==0) kainArt.DrawEffects(fighter,state);
+        }
+
         void DrawInkArena()
         {
             var state=Simulation.state;
             var me=state.players[0];
             var sceneMatrix=GUI.matrix;
-            var caster = OrinCaster();
-            var summon = SummonCaster();
-            var blade = caster==null && summon==null ? KainVfxTimeline.DuelCaster(state) : null;
-            bool bladeCut = blade!=null && blade.ultimateConnected;
-            // Keep the summon and its captive in the arena even when a third fighter needs the full view.
-            bool summonCut = summon!=null && KainVfxTimeline.IsDuel(state);
+            var backdrop = KainVfxTimeline.BackdropCaster(state);
+            bool duel = backdrop!=null && KainVfxTimeline.IsDuel(state);
+            bool wide = backdrop!=null && !duel;
+            var caster = duel && backdrop.job==ArenaSimulation.OrinJob ? backdrop : null;
+            var summon = backdrop!=null && (backdrop.job==ArenaSimulation.RuanJob || backdrop.job==ArenaSimulation.TaekJob) ? backdrop : null;
+            var blade = duel && caster==null && summon==null ? backdrop : null;
+            bool bladeCut = blade!=null;
+            bool summonCut = duel && summon!=null;
             bool dragon = summon!=null && summon.job==ArenaSimulation.TaekJob;
             int summonVictim = summon==null ? -1 : summon.actionHit ? summon.ruanLaunchTarget : summon.ultimateTarget;
             if (summonVictim>=0)
@@ -165,6 +185,8 @@ namespace CoreBrawl
                 center = TrainingArenaCamera.Center(center,zoom);
             }
             DrawStadiumCrowd(center,zoom,state.time);
+            // Replace the stands only. The platforms, core and all active fighters stay in view.
+            if (wide) DrawUltimateBackdrop(backdrop,wide:true);
             GUI.matrix=sceneMatrix*TrainingArenaCamera.Matrix(center,zoom);
             if(hitFlash>0)
             {
@@ -175,14 +197,11 @@ namespace CoreBrawl
             // Dim the complete map before drawing combat objects, fighters and HUD.
             Box(0,0,InkArenaLayout.CanvasWidth,InkArenaLayout.CanvasHeight,new Color(.025f,.02f,.015f,ultimateDim));
             DrawCore();
-            if (caster != null || summonCut || bladeCut)
+            if (duel)
             {
                 var arena = GUI.matrix;
                 GUI.matrix = sceneMatrix;
-                if (caster != null) DrawOrinSky(caster);
-                else if (bladeCut) DrawBladeBackdrop(blade);
-                else if (dragon) DrawDragonBackdrop(summon);
-                else DrawTigerBackdrop(summon);
+                DrawUltimateBackdrop(backdrop,wide:false);
                 GUI.matrix = arena;
             }
             DrawSwordEchoes();
@@ -196,13 +215,38 @@ namespace CoreBrawl
                     else DrawOrinSmash(p);
                 }
             int visibleMarkers = 0;
+            void DrawSummon()
+            {
+                var victim = summonVictim>=0 ? state.players[summonVictim] : null;
+                if (dragon) DrawTaekDragon(summon,victim);
+                else DrawRuanTiger(summon,victim);
+            }
+
+            // In a wide shot, finish drawing the ultimate pair and its effects before
+            // drawing anyone still free to move. Each fighter is drawn only once.
+            int paired = 0;
+            if (wide && summon!=null) DrawSummon();
+            else if (wide)
+            {
+                for (int i=0;i<state.players.Length;i++)
+                {
+                    var fighter = state.players[i];
+                    if (fighter.stocks<=0) continue;
+                    if (fighter!=backdrop && (i!=backdrop.ultimateTarget || fighter.capturedBy<0)) continue;
+                    DrawInkFighter(i);
+                    paired |= 1 << i;
+                }
+                visibleMarkers = paired;
+                DrawFighterEffects(backdrop,state);
+            }
+
             // The staff trail and Taek's pose share a pivot. Draw them over the target, as in the lab.
             for(int pass=0;pass<2;pass++)
             for(int i=0;i<state.players.Length;i++)
             {
                 // Each summon draws its own captive and caster once, independent of slot order.
                 var fighter = state.players[i];
-                if (fighter==summon || summonVictim==i) continue;
+                if (fighter==summon || summonVictim==i || (paired & (1<<i))!=0) continue;
                 bool staff = fighter.job==ArenaSimulation.TaekJob &&
                     (fighter.action==ArenaSimulation.TaekThrustAction || LabSmashPreview(fighter)!=0);
                 if (pass!=(staff ? 1 : 0)) continue;
@@ -213,19 +257,9 @@ namespace CoreBrawl
                     if (fighter.stocks > 0 && !bladeCut) visibleMarkers |= 1 << i;
                 }
             }
-            if (summon!=null)
-            {
-                var victim = summonVictim>=0 ? state.players[summonVictim] : null;
-                if (dragon) DrawTaekDragon(summon,victim);
-                else DrawRuanTiger(summon,victim);
-            }
-            // Attack trails sit above both actors, matching the preview renderer sorting order.
+            if (summonCut) DrawSummon();
             foreach(var p in state.players)
-            {
-                if (p.job == ArenaSimulation.VesperJob) DrawVesperEffects(p);
-                else if (p.job == ArenaSimulation.OrinJob) DrawOrinHighlights(p);
-                else if (p.job==0) kainArt.DrawEffects(p,state);
-            }
+                if (!wide || p!=backdrop) DrawFighterEffects(p,state);
             DrawOrinSpells();
             foreach(var pulse in state.pulses)
             {

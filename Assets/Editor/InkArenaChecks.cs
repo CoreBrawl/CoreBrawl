@@ -14,6 +14,7 @@ public static class InkArenaChecks
         void Check(bool ok,string message) { if(!ok) throw new Exception("Ink arena: "+message); passed.Add(message); }
         var ink=new WarriorSprite();
         Check(ink.IsValid,"Default warrior sprites contain 24 frames and 7 tags");
+        CheckUltimateBackdrops(Check);
         Check(ink.FrameAt("Slash",.245f,false)==15,"Slash contact matches combat timing");
         Check(ink.FrameAt("DashSlash",.205f,false)==20,"Rush contact matches combat timing");
         var backdrop=Resources.Load<Texture2D>("TrainingInk/Arena_Background");
@@ -177,6 +178,47 @@ public static class InkArenaChecks
         }
         Directory.CreateDirectory("Builds"); File.WriteAllLines("Builds/ink-arena-checks.txt",passed);
         Debug.Log("Ink arena: "+passed.Count+" checks passed.");
+    }
+
+    static void CheckUltimateBackdrops(Action<bool,string> check)
+    {
+        foreach (var (job,action) in new[]
+        {
+            (0,ArenaSimulation.UltimateAction),
+            (ArenaSimulation.VesperJob,ArenaSimulation.CrossSealAction),
+            (ArenaSimulation.OrinJob,ArenaSimulation.GravityWellAction),
+            (ArenaSimulation.RuanJob,ArenaSimulation.RuanStompAction),
+            (ArenaSimulation.TaekJob,ArenaSimulation.TaekDragonAction)
+        })
+        {
+            var caster = new Fighter { job=job, action=action, ultimateConnected=true };
+            var match = new MatchState { phase=2, players=new[]{ new Fighter(),new Fighter(),new Fighter(),caster } };
+            string label = "Ultimate backdrop job "+job+" ";
+            check(KainVfxTimeline.BackdropCaster(match)==caster && !KainVfxTimeline.IsDuel(match) &&
+                KainVfxTimeline.DuelCaster(match)==null,label+"uses the wide camera with four fighters");
+            match.players[2].stocks=0;
+            match.players[1].respawning=true;
+            var remote = LanArenaSession.DecodeSnapshot(LanArenaSession.EncodeSnapshot(match));
+            check(KainVfxTimeline.BackdropCaster(remote)==remote.players[3] && !KainVfxTimeline.IsDuel(remote),
+                label+"keeps the background in a sparse LAN match during respawn");
+            match.players[1].stocks=0;
+            check(KainVfxTimeline.IsDuel(match) && KainVfxTimeline.BackdropCaster(match)==caster,
+                label+"retains the cinematic for the last two");
+            match.phase=3;
+            check(KainVfxTimeline.BackdropCaster(match)==null,label+"clears on game set");
+            match.phase=2;
+            caster.respawning=true;
+            check(KainVfxTimeline.BackdropCaster(match)==null,label+"ignores a respawning caster");
+            caster.respawning=false;
+            caster.stocks=0;
+            check(KainVfxTimeline.BackdropCaster(match)==null,label+"ignores eliminated fighters");
+            caster.stocks=3;
+            caster.ultimateConnected=false;
+            bool blade=job==0 || job==ArenaSimulation.VesperJob;
+            check(KainVfxTimeline.BackdropCaster(match)==(blade ? null : caster),label+"preserves miss timing");
+            caster.action=0;
+            check(KainVfxTimeline.BackdropCaster(match)==null,label+"clears at action end");
+        }
     }
     public static void PrepareAndBuild()
     {
