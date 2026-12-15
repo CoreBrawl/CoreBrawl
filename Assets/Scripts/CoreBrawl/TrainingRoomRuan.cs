@@ -54,15 +54,5 @@ namespace CoreBrawl
                 distance = Mathf.Clamp((state.coreX-p.x)*p.face,0,reach);
             return distance>0 ? distance : reach;
         }
-
-        Fighter SummonCaster()
-        {
-            if (Simulation.state.phase!=2) return null;
-            foreach (var p in Simulation.state.players)
-                if (p.stocks>0 && !p.respawning && (p.job==ArenaSimulation.RuanJob || p.job==ArenaSimulation.TaekJob)
-                    && KainVfxTimeline.CastingUltimate(p))
-                    return p;
-            return null;
-        }
     }
 }

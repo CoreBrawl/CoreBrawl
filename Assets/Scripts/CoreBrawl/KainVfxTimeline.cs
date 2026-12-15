@@ -190,6 +190,20 @@ namespace CoreBrawl
             var opening=origin+new Vector2(face*1.6f,1.6f);
             return connected?Vector2.Lerp(opening,anchor+Vector2.up*.8f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.65f,age))):opening;
         }
+        // Background art also plays in a full arena. Blade cut-ins start on hit, while
+        // the well, tiger and dragon have their own wind-up and miss fades.
+        public static Fighter BackdropCaster(MatchState state)
+        {
+            if (state.phase!=2) return null;
+            foreach (var p in state.players)
+            {
+                if (p.stocks<=0 || p.respawning || !CastingUltimate(p)) continue;
+                if ((p.job==0 || p.job==ArenaSimulation.VesperJob) && !p.ultimateConnected) continue;
+                return p;
+            }
+            return null;
+        }
+
         // A third fighter can still move and ring out while the other two are locked.
         public static Fighter DuelCaster(MatchState state)
         {
